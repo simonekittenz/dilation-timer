@@ -210,6 +210,18 @@ describe('+1 min and "Chill out" on the switch screen', () => {
 		expect(escalateAt(s, W)).toBe(later + W);
 	});
 
+	it('+1 min after "Chill out" adds a minute to the quiet time, which is what the nudge waits for', () => {
+		let s = chillOut(ended(), 200_000, W); // quiet until 320_000
+		expect(escalateAt(s, W)).toBe(200_000 + W);
+		s = extendSwitchWindow(s, 210_000, W);
+		expect(escalateAt(s, W)).toBe(200_000 + W + ADD_WINDOW_MS);
+		expect(switchWindowLeftMs(s, 210_000, W)).toBe(110_000 + ADD_WINDOW_MS);
+		s = extendSwitchWindow(s, 211_000, W);
+		expect(escalateAt(s, W)).toBe(200_000 + W + 2 * ADD_WINDOW_MS);
+		expect(isEscalated(s, 200_000 + W + 2 * ADD_WINDOW_MS - 1, W)).toBe(false);
+		expect(isEscalated(s, 200_000 + W + 2 * ADD_WINDOW_MS, W)).toBe(true);
+	});
+
 	it('"Chill out" does nothing before the alarm has escalated', () => {
 		const s = ended();
 		expect(chillOut(s, 70_000, W)).toBe(s);

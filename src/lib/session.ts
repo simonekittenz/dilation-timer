@@ -166,7 +166,13 @@ export function extendSwitchWindow(
 	switchWindowMs: number
 ): ActiveSession {
 	if (s.phase !== 'switch' || isEscalated(s, now, switchWindowMs)) return s;
-	return { ...s, windowExtraMs: (s.windowExtraMs ?? 0) + ADD_WINDOW_MS };
+	// after "Chill out" the time the nudge waits for is `quietUntil`, which is later than the normal window:
+	// adding to the window alone would change nothing, so a quiet time moves back by the same minute
+	return {
+		...s,
+		windowExtraMs: (s.windowExtraMs ?? 0) + ADD_WINDOW_MS,
+		...(s.quietUntil != null ? { quietUntil: s.quietUntil + ADD_WINDOW_MS } : {})
+	};
 }
 
 /**
