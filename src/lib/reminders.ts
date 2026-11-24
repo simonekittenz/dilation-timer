@@ -7,10 +7,16 @@ import type { LogEntry, Reminders, Settings, SlotId } from './types';
 export const REMINDER_ID = 42_000;
 /** How many days ahead are scheduled. The plan is redone every time the app is opened. */
 export const REMINDER_DAYS = 14;
-export const SLOT_ORDER: readonly SlotId[] = ['morning', 'evening', 'daily'];
+export const SLOT_ORDER: readonly SlotId[] = ['morning', 'afternoon', 'evening', 'daily'];
+/**
+ * A day has at most two sessions, so a reminder's id depends on the day and on whether it is the first or the
+ * second session of that day, not on the part of the day. That keeps the ids (and what the iPhone has to keep
+ * waiting) the same however the sessions are spread over the day.
+ */
+const IDS_PER_DAY = 3;
 /** Every id a plan can use. */
 export const REMINDER_IDS: readonly number[] = Array.from(
-	{ length: REMINDER_DAYS * SLOT_ORDER.length },
+	{ length: REMINDER_DAYS * IDS_PER_DAY },
 	(_, i) => REMINDER_ID + i
 );
 /** The "remind me again" notification. Only one exists at a time. */
@@ -20,7 +26,10 @@ export const SNOOZE_MINUTES = 30;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export function defaultReminders(): Reminders {
-	return { enabled: true, times: { morning: '08:00', evening: '20:00', daily: '10:00' } };
+	return {
+		enabled: true,
+		times: { morning: '08:00', afternoon: '14:00', evening: '20:00', daily: '10:00' }
+	};
 }
 
 /** Reads reminders from storage or a backup, whatever shape they are in. */
@@ -62,6 +71,7 @@ export interface PlannedReminder {
 
 const TITLES: Record<SlotId, string> = {
 	morning: 'Time for your morning session ♡',
+	afternoon: 'Time for your afternoon session ♡',
 	evening: 'Time for your evening session ♡',
 	daily: 'Time for your session ♡'
 };
@@ -91,12 +101,12 @@ export function planReminders(
 		const body = resolveSteps(settings.dilators, phase.steps)
 			.map((s) => `${s.label} · ${s.minutes} min`)
 			.join(', ');
-		for (const view of slotsForDate(settings, date, '00:00', log)) {
+		for (const [position, view] of slotsForDate(settings, date, '00:00', log).entries()) {
 			if (view.status === 'done' || view.status === 'skipped') continue;
 			const at = atLocalTime(date, reminders.times[view.slot]);
 			if (at <= now) continue;
 			planned.push({
-				id: REMINDER_ID + k * SLOT_ORDER.length + SLOT_ORDER.indexOf(view.slot),
+				id: REMINDER_ID + k * IDS_PER_DAY + Math.min(position, IDS_PER_DAY - 1),
 				at,
 				slot: view.slot,
 				date,

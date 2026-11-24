@@ -10,6 +10,7 @@
 
 	const NAMES: Record<SlotId, string> = {
 		morning: 'Morning session',
+		afternoon: 'Afternoon session',
 		evening: 'Evening session',
 		daily: 'Daily session'
 	};

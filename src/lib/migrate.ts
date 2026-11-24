@@ -9,7 +9,7 @@ const OLD_BUNNY_MESSAGE = 'The bunny is doing a happy hop for you 🐰';
 
 /** Older versions stored clock times ("08:00"); map them to parts of the day. */
 export function normalizeSlot(raw: unknown): SlotId | null {
-	if (raw === 'morning' || raw === 'evening' || raw === 'daily') return raw;
+	if (raw === 'morning' || raw === 'afternoon' || raw === 'evening' || raw === 'daily') return raw;
 	if (typeof raw === 'string') {
 		const m = TIME.exec(raw);
 		if (m) return Number(m[1]) < 12 ? 'morning' : 'evening';

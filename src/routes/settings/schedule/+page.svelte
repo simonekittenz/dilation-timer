@@ -12,7 +12,7 @@
 		pushBackPhase,
 		resizePhase
 	} from '#lib/phases.ts';
-	import { phaseProgress } from '#lib/schedule.ts';
+	import { phaseProgress, sessionsChoice, slotsForChoice } from '#lib/schedule.ts';
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
 	import StepsEditor from '#lib/StepsEditor.svelte';
 	import Stepper from '#lib/Stepper.svelte';
@@ -154,18 +154,14 @@
 			<label class="field-row">
 				<span class="label small">Sessions per day</span>
 				<select
-					value={phase.slots.length > 1 ? 'two' : phase.slots.length === 1 ? 'one' : 'none'}
-					onchange={(e) =>
-						(phase.slots =
-							e.currentTarget.value === 'two'
-								? ['morning', 'evening']
-								: e.currentTarget.value === 'one'
-									? ['daily']
-									: [])}
+					value={sessionsChoice(phase.slots)}
+					onchange={(e) => (phase.slots = slotsForChoice(e.currentTarget.value))}
 				>
 					<option value="none">None (rest days)</option>
 					<option value="one">Once a day</option>
-					<option value="two">Morning &amp; evening</option>
+					<option value="morning-evening">Morning &amp; evening</option>
+					<option value="morning-afternoon">Morning &amp; afternoon</option>
+					<option value="afternoon-evening">Afternoon &amp; evening</option>
 				</select>
 			</label>
 

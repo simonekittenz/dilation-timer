@@ -44,7 +44,7 @@ describe('buildSettings', () => {
 		const { draft, text } = fresh();
 		draft.reminders = {
 			enabled: true,
-			times: { morning: '07:00', evening: '21:00', daily: '10:00' }
+			times: { morning: '07:00', afternoon: '14:00', evening: '21:00', daily: '10:00' }
 		};
 		expect(buildSettings(draft, text)!.reminders).toEqual(draft.reminders);
 		expect(buildSettings(fresh().draft, text)!.reminders).toBeUndefined();

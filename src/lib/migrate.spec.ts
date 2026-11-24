@@ -104,7 +104,7 @@ describe('migrate', () => {
 		} as never).reminders;
 		expect(kept).toEqual({
 			enabled: true,
-			times: { morning: '07:00', evening: '20:00', daily: '09:30' }
+			times: { morning: '07:00', afternoon: '14:00', evening: '20:00', daily: '09:30' }
 		});
 	});
 });

@@ -56,7 +56,9 @@ to switch to the next one.
   phone's own alarm clock shows a notification when a timer ends, then gentle reminders. Settings has a
   "Send a test". A web page can't do this, so the browser version needs the screen on during a session.
   (Tried on Android; the iPhone app uses the same code but hasn't been tried.)
-- **Daily reminders (apps only).** Pick a time for each session (morning, evening or once a day) and
+- **Your own sessions per day.** Each phase of the schedule can have no sessions (rest days), one a day, or two:
+  morning & evening (the usual one), morning & afternoon, or afternoon & evening. Settings → Schedule.
+- **Daily reminders (apps only).** Pick a time for each session (morning, afternoon, evening or once a day) and
   the phone reminds you on the days that have one. The reminder has buttons to start the session, be
   reminded again in 30 minutes, or turn that one off. Set up from a small button on Today, or in Settings.
 

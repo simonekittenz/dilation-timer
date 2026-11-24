@@ -257,7 +257,10 @@ class Store {
 	/** A button on a reminder was tapped. All of them open the app first. */
 	private async onReminderAction(action: ReminderAction, extra: { slot?: string; date?: string }) {
 		const slot =
-			extra.slot === 'morning' || extra.slot === 'evening' || extra.slot === 'daily'
+			extra.slot === 'morning' ||
+			extra.slot === 'afternoon' ||
+			extra.slot === 'evening' ||
+			extra.slot === 'daily'
 				? extra.slot
 				: null;
 		const current = slot !== null && extra.date === this.today;

@@ -9,6 +9,8 @@ import {
 	nextOpenSlot,
 	phaseForDate,
 	phaseProgress,
+	sessionsChoice,
+	slotsForChoice,
 	slotsForDate
 } from './schedule';
 import type { LogEntry } from './types';
@@ -161,5 +163,75 @@ describe('schedule', () => {
 		expect(both.map((s) => s.status)).toEqual(['done', 'done']);
 		expect(nextOpenSlot(slots)?.slot).toBe('evening');
 		expect(nextOpenSlot(both)).toBeUndefined();
+	});
+});
+
+describe('choosing which parts of the day get a session', () => {
+	const withSlots = (slots: ('morning' | 'afternoon' | 'evening' | 'daily')[]) => {
+		const s = defaultSettings(new Date(2026, 0, 1));
+		s.phases = s.phases.map((p) => ({ ...p, slots }));
+		return s;
+	};
+	const day = '2026-01-20';
+
+	it('is morning and evening unless you choose otherwise', () => {
+		const phase = phaseForDate(settings, day)!;
+		expect(phase.slots).toEqual(['morning', 'evening']);
+		expect(sessionsChoice(phase.slots)).toBe('morning-evening');
+		expect(slotsForChoice('morning-evening')).toEqual(['morning', 'evening']);
+	});
+
+	it('goes both ways between a choice and the parts of the day', () => {
+		for (const choice of [
+			'none',
+			'one',
+			'morning-evening',
+			'morning-afternoon',
+			'afternoon-evening'
+		] as const)
+			expect(sessionsChoice(slotsForChoice(choice))).toBe(choice);
+		expect(slotsForChoice('morning-afternoon')).toEqual(['morning', 'afternoon']);
+		expect(slotsForChoice('afternoon-evening')).toEqual(['afternoon', 'evening']);
+		expect(slotsForChoice('one')).toEqual(['daily']);
+		expect(slotsForChoice('none')).toEqual([]);
+	});
+
+	it('labels the slots and opens the afternoon at noon', () => {
+		const s = withSlots(['afternoon', 'evening']);
+		const morning = slotsForDate(s, day, '09:00', []);
+		expect(morning.map((v) => [v.label, v.status])).toEqual([
+			['Afternoon', 'upcoming'],
+			['Evening', 'upcoming']
+		]);
+		expect(slotsForDate(s, day, '13:00', []).map((v) => v.status)).toEqual(['due', 'upcoming']);
+		// an afternoon session still open when the evening begins is overdue
+		expect(slotsForDate(s, day, '18:00', []).map((v) => v.status)).toEqual(['overdue', 'due']);
+	});
+
+	it('morning and afternoon: the afternoon is the last of the day, so it never goes overdue', () => {
+		const s = withSlots(['morning', 'afternoon']);
+		expect(slotsForDate(s, day, '10:00', []).map((v) => v.status)).toEqual(['due', 'upcoming']);
+		expect(slotsForDate(s, day, '14:00', []).map((v) => v.status)).toEqual(['overdue', 'due']);
+		expect(slotsForDate(s, day, '23:30', []).map((v) => v.status)).toEqual(['overdue', 'due']);
+	});
+
+	it('matches an afternoon session in the log to the afternoon', () => {
+		const s = withSlots(['afternoon', 'evening']);
+		const e: LogEntry = {
+			id: 'a',
+			date: day,
+			slot: 'afternoon',
+			startedAt: 0,
+			finishedAt: 1,
+			steps: []
+		};
+		expect(slotsForDate(s, day, '15:00', [e]).map((v) => v.status)).toEqual(['done', 'upcoming']);
+	});
+
+	it('late night still counts for yesterday evening, and only when there is an evening session', () => {
+		const withEvening = withSlots(['afternoon', 'evening']);
+		expect(lateNightSession(withEvening, '2026-01-21', '01:00', [])?.date).toBe(day);
+		const noEvening = withSlots(['morning', 'afternoon']);
+		expect(lateNightSession(noEvening, '2026-01-21', '01:00', [])).toBeNull();
 	});
 });

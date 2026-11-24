@@ -1,5 +1,5 @@
 /** A part of the day rather than a clock time: 'daily' is a once-a-day session. */
-export type SlotId = 'morning' | 'evening' | 'daily';
+export type SlotId = 'morning' | 'afternoon' | 'evening' | 'daily';
 
 /** One dilator in your kit. Defined once in Settings, referenced by id from phases. */
 export interface Dilator {

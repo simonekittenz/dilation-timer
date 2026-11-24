@@ -58,7 +58,7 @@ describe('planReminders', () => {
 	it('uses the times that were picked', () => {
 		const s = settings({
 			enabled: true,
-			times: { morning: '07:15', evening: '21:30', daily: '09:00' }
+			times: { morning: '07:15', afternoon: '14:00', evening: '21:30', daily: '09:00' }
 		});
 		const plan = planReminders(s, [], early(15), 1);
 		expect(plan.map((p) => p.at)).toEqual([
@@ -159,7 +159,7 @@ describe('normalizeReminders', () => {
 		expect(normalizeReminders('nope')).toBeUndefined();
 		expect(normalizeReminders({ enabled: true, times: { morning: '07:30' } })).toEqual({
 			enabled: true,
-			times: { morning: '07:30', evening: '20:00', daily: '10:00' }
+			times: { morning: '07:30', afternoon: '14:00', evening: '20:00', daily: '10:00' }
 		});
 	});
 
@@ -167,5 +167,37 @@ describe('normalizeReminders', () => {
 		const r = normalizeReminders({ enabled: 'yes', times: { morning: '25:00', evening: 'late' } })!;
 		expect(r.enabled).toBe(false);
 		expect(r.times).toEqual(defaultReminders().times);
+	});
+});
+
+describe('reminders with an afternoon session', () => {
+	it('plans the afternoon at its own time, with its own title, and keeps ids inside the range', () => {
+		const st = settings({
+			enabled: true,
+			times: { morning: '08:00', afternoon: '14:30', evening: '20:00', daily: '10:00' }
+		});
+		st.phases = st.phases.map((p) => ({ ...p, slots: ['afternoon', 'evening'] }));
+		const plan = planReminders(st, [], early(20));
+		const day20 = plan.filter((r) => r.date === onDay(20));
+		expect(day20.map((r) => [r.slot, r.title])).toEqual([
+			['afternoon', 'Time for your afternoon session ♡'],
+			['evening', 'Time for your evening session ♡']
+		]);
+		expect(day20[0].at).toBe(atLocalTime(onDay(20), '14:30'));
+		expect(new Set(plan.map((r) => r.id)).size).toBe(plan.length);
+		expect(plan.every((r) => REMINDER_IDS.includes(r.id))).toBe(true);
+	});
+
+	it('lists the afternoon among the schedule parts, in the order of the day', () => {
+		const st = settings();
+		st.phases = st.phases.map((p) => ({ ...p, slots: ['morning', 'afternoon'] }));
+		expect(slotsInSchedule(st)).toEqual(['morning', 'afternoon']);
+	});
+
+	it('starts everyone with an afternoon time of 14:00, and keeps one that was set', () => {
+		expect(defaultReminders().times.afternoon).toBe('14:00');
+		expect(
+			normalizeReminders({ enabled: true, times: { afternoon: '15:45' } })!.times.afternoon
+		).toBe('15:45');
 	});
 });

@@ -3,25 +3,56 @@ import type { LogEntry, Phase, Settings, SlotId, SlotStatus, SlotView } from './
 
 export const SLOT_LABELS: Record<SlotId, string> = {
 	morning: 'Morning',
+	afternoon: 'Afternoon',
 	evening: 'Evening',
 	daily: 'Today'
 };
 
 export const SLOT_EMOJI: Record<SlotId, string> = {
 	morning: '☀️',
+	afternoon: '🌤️',
 	evening: '🌙',
 	daily: '🌸'
 };
 
 /**
  * When each part of the day opens, and when (if ever) an open slot counts as overdue.
- * Evening and daily slots can't go overdue: the day just ends.
+ * Evening and daily slots can't go overdue: the day just ends, and neither can an afternoon one that is
+ * the last session of the day (see `statusFor`).
  */
 const WINDOWS: Record<SlotId, { opensAt: string; overdueAt: string | null }> = {
 	morning: { opensAt: '00:00', overdueAt: '12:00' },
+	afternoon: { opensAt: '12:00', overdueAt: '17:00' },
 	evening: { opensAt: '17:00', overdueAt: null },
 	daily: { opensAt: '00:00', overdueAt: null }
 };
+
+/** The ways a phase can be planned: nothing, one session, or two of the three parts of the day. */
+export type SessionsChoice =
+	'none' | 'one' | 'morning-evening' | 'morning-afternoon' | 'afternoon-evening';
+
+const PAIRS: Record<Exclude<SessionsChoice, 'none' | 'one'>, SlotId[]> = {
+	'morning-evening': ['morning', 'evening'],
+	'morning-afternoon': ['morning', 'afternoon'],
+	'afternoon-evening': ['afternoon', 'evening']
+};
+
+/** Which choice a phase's parts of the day amount to (anything unfamiliar counts as morning & evening). */
+export function sessionsChoice(slots: SlotId[]): SessionsChoice {
+	if (slots.length === 0) return 'none';
+	if (slots.length === 1) return 'one';
+	for (const [choice, pair] of Object.entries(PAIRS))
+		if (pair[0] === slots[0] && pair[1] === slots[1]) return choice as SessionsChoice;
+	return 'morning-evening';
+}
+
+/** The parts of the day for a choice. Morning & evening is the usual one. */
+export function slotsForChoice(choice: string): SlotId[] {
+	if (choice === 'one') return ['daily'];
+	if (choice in PAIRS) return [...PAIRS[choice as keyof typeof PAIRS]];
+	if (choice === 'none') return [];
+	return [...PAIRS['morning-evening']];
+}
 
 export function phaseForDay(phases: Phase[], day: number): Phase | undefined {
 	return phases.find((p) => day >= p.fromDay && (p.toDay === null || day <= p.toDay));
@@ -53,9 +84,11 @@ export function daysUntilDilation(phases: Phase[], day: number): number | null {
 	return upcoming.length ? Math.min(...upcoming) : null;
 }
 
-function statusFor(slot: SlotId, nowTime: string): SlotStatus {
+/** `lastOfDay`: nothing comes after it, so it cannot be overdue (the day just ends). */
+function statusFor(slot: SlotId, nowTime: string, lastOfDay: boolean): SlotStatus {
 	const w = WINDOWS[slot];
-	if (w.overdueAt && nowTime >= w.overdueAt) return 'overdue';
+	if (w.overdueAt && !(slot === 'afternoon' && lastOfDay) && nowTime >= w.overdueAt)
+		return 'overdue';
 	return nowTime >= w.opensAt ? 'due' : 'upcoming';
 }
 
@@ -69,7 +102,7 @@ export function slotsForDate(
 	const phase = phaseForDate(settings, date);
 	if (!phase) return [];
 	const claimed = new Set<string>();
-	return phase.slots.map((slot) => {
+	return phase.slots.map((slot, index) => {
 		const entry = log.find(
 			(e) =>
 				e.date === date &&
@@ -81,7 +114,7 @@ export function slotsForDate(
 			claimed.add(entry.id);
 			return { slot, label, status: entry.skipped ? 'skipped' : 'done', entry };
 		}
-		return { slot, label, status: statusFor(slot, nowTime) };
+		return { slot, label, status: statusFor(slot, nowTime, index === phase.slots.length - 1) };
 	});
 }
 
