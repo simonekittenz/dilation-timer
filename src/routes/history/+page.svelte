@@ -47,7 +47,11 @@
 					<strong>{e.slot ? SLOT_LABELS[e.slot] : 'Session'} skipped</strong>
 					<p class="muted">Marked as skipped at {time(e.startedAt)}</p>
 				{:else}
-					<strong>{time(e.startedAt)}</strong>
+					<strong data-testid="entry-time"
+						>{time(e.startedAt)}{e.finishedAt > e.startedAt
+							? ` – ${time(e.finishedAt)}`
+							: ''}</strong
+					>
 					{#if e.custom}
 						<span class="muted">
 							(custom session{e.slot

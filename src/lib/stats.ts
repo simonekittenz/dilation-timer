@@ -1,5 +1,5 @@
-import { addDays, dayNumber } from './dates';
-import { isRestPhase, phaseForDate } from './schedule';
+import { addDays, dayNumber, formatClockTime, toDateString } from './dates';
+import { SLOT_LABELS, isRestPhase, phaseForDate } from './schedule';
 import { alertStart } from './session';
 import type { ActiveSession, LogEntry, Settings } from './types';
 
@@ -93,6 +93,54 @@ export function readyStats(log: LogEntry[]): Series | null {
 		.map((e) => e.steps[0]?.readySeconds)
 		.filter(isNumber);
 	return seriesOf(values);
+}
+
+/** One kind of session (morning, evening, ...) and when you usually finish it. */
+export interface FinishStats {
+	key: string;
+	label: string;
+	/** Minutes after midnight, oldest first. A session that ran past midnight counts as 24:30 and so on. */
+	values: number[];
+	typical: number;
+	earliest: number;
+	latest: number;
+}
+
+const FINISH_ORDER = ['morning', 'afternoon', 'evening', 'daily', 'other'];
+
+/** "08:52" (or "8:52 AM"): minutes after midnight, the way this phone shows the time. */
+export function formatMinutesOfDay(minutes: number): string {
+	const m = Math.round(minutes) % 1440;
+	return formatClockTime(new Date(2000, 0, 1, Math.floor(m / 60), m % 60).getTime());
+}
+
+/** When sessions finished, per part of the day. Sessions without a part of the day are grouped as "Other". */
+export function finishStats(log: LogEntry[]): FinishStats[] {
+	const groups = new Map<string, number[]>();
+	for (const e of doneSessions(log)) {
+		if (!isNumber(e.finishedAt) || e.finishedAt < e.startedAt) continue;
+		const at = new Date(e.finishedAt);
+		// a late-night session is logged on the evening before: its finish time carries on past 24:00
+		const daysLater = Math.max(0, dayNumber(e.date, toDateString(at)) - 1);
+		const minutes = daysLater * 1440 + at.getHours() * 60 + at.getMinutes();
+		const key = e.slot ?? 'other';
+		groups.set(key, [...(groups.get(key) ?? []), minutes]);
+	}
+	return [...groups]
+		.sort(([a], [b]) => FINISH_ORDER.indexOf(a) - FINISH_ORDER.indexOf(b))
+		.map(([key, values]) => ({
+			key,
+			label:
+				key === 'other'
+					? 'Other sessions'
+					: key === 'daily'
+						? 'Daily'
+						: SLOT_LABELS[key as keyof typeof SLOT_LABELS],
+			values,
+			typical: Math.round(middle(values)),
+			earliest: Math.min(...values),
+			latest: Math.max(...values)
+		}));
 }
 
 export interface SwapStats {

@@ -56,6 +56,9 @@ to switch to the next one.
   phone's own alarm clock shows a notification when a timer ends, then gentle reminders. Settings has a
   "Send a test". A web page can't do this, so the browser version needs the screen on during a session.
   (Tried on Android; the iPhone app uses the same code but hasn't been tried.)
+- **When you finish.** History shows each session as start – finish (like 08:05 – 08:52), and Statistics has a
+  **When you finish** card: the time you usually finish for each part of the day, how early and late it gets, and a
+  little chart of the latest ones.
 - **Your own sessions per day.** Each phase of the schedule can have no sessions (rest days), one a day, or two:
   morning & evening (the usual one), morning & afternoon, or afternoon & evening. Settings → Schedule.
 - **Daily reminders (apps only).** Pick a time for each session (morning, afternoon, evening or once a day) and

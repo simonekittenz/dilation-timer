@@ -8,6 +8,8 @@
 		consistency,
 		dayCells,
 		describeSeconds,
+		finishStats,
+		formatMinutesOfDay,
 		holdStats,
 		readyStats,
 		swapStats,
@@ -26,6 +28,7 @@
 	const ready = $derived(readyStats(log));
 	const swaps = $derived(swapStats(log));
 	const holds = $derived(holdStats(log));
+	const finishes = $derived(finishStats(log));
 	const nickname = (label: string) =>
 		store.settings.dilators.find((d) => d.name === label)?.nickname;
 
@@ -151,6 +154,27 @@
 				<dd>{describeSeconds(sums.seconds)}</dd>
 			</div>
 		</dl>
+	</section>
+
+	<section class="card" data-testid="stats-finish">
+		<h2>When you finish</h2>
+		<p class="muted note">The time of day a session ended, for each part of the day.</p>
+		<ul class="rows">
+			{#each finishes as f (f.key)}
+				<li>
+					<span class="name">{f.label}</span>
+					<span class="nums">
+						<strong>{formatMinutesOfDay(f.typical)}</strong>
+						<span class="muted">
+							usually{f.values.length > 1
+								? ` · ${formatMinutesOfDay(f.earliest)} to ${formatMinutesOfDay(f.latest)}`
+								: ''} · {f.values.length}×
+						</span>
+					</span>
+					{#if f.values.length > 1}<Spark values={f.values} />{/if}
+				</li>
+			{/each}
+		</ul>
 	</section>
 
 	<section class="card" data-testid="stats-swaps">

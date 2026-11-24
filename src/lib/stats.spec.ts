@@ -7,6 +7,8 @@ import {
 	dayFill,
 	dayLabel,
 	describeSeconds,
+	finishStats,
+	formatMinutesOfDay,
 	holdSeconds,
 	holdStats,
 	praise,
@@ -349,5 +351,70 @@ describe('day by day', () => {
 			session('2026-01-16', 'morning', 300)
 		]);
 		expect(a[0]).toMatchObject({ label: 'A', sessions: 2, totalSeconds: 900, averageSeconds: 450 });
+	});
+});
+
+describe('finishStats: when you finish', () => {
+	const at = (
+		date: string,
+		h: number,
+		m: number,
+		slot: LogEntry['slot'],
+		skipped = false
+	): LogEntry => {
+		const [y, mo, d] = date.split('-').map(Number);
+		const finishedAt = new Date(y, mo - 1, d, h, m).getTime();
+		return {
+			id: `${date}-${h}-${m}-${slot}`,
+			date,
+			slot,
+			startedAt: finishedAt - 40 * MIN,
+			finishedAt,
+			skipped,
+			steps: []
+		};
+	};
+
+	it('groups by part of the day, in the order of the day, with the middle time as the usual one', () => {
+		const log = [
+			at('2026-02-03', 21, 30, 'evening'),
+			at('2026-02-03', 8, 50, 'morning'),
+			at('2026-02-02', 21, 0, 'evening'),
+			at('2026-02-02', 9, 10, 'morning'),
+			at('2026-02-01', 20, 40, 'evening'),
+			at('2026-02-01', 8, 30, 'morning'),
+			at('2026-02-01', 15, 0, null)
+		];
+		const out = finishStats(log);
+		expect(out.map((g) => g.label)).toEqual(['Morning', 'Evening', 'Other sessions']);
+		const morning = out[0];
+		expect(morning.values).toEqual([8 * 60 + 30, 9 * 60 + 10, 8 * 60 + 50]); // oldest first
+		expect(morning.typical).toBe(8 * 60 + 50);
+		expect(morning.earliest).toBe(8 * 60 + 30);
+		expect(morning.latest).toBe(9 * 60 + 10);
+		expect(out[1].typical).toBe(21 * 60);
+	});
+
+	it('leaves out skipped sessions, and has nothing without sessions', () => {
+		expect(finishStats([at('2026-02-01', 8, 0, 'morning', true)])).toEqual([]);
+		expect(finishStats([])).toEqual([]);
+	});
+
+	it('counts a late-night session that ended after midnight as later than the evening, not as the morning', () => {
+		const late = at('2026-02-02', 0, 20, 'evening'); // logged on the 2nd, finished at 00:20 on the 3rd
+		late.date = '2026-02-02';
+		const lateNextDay = { ...late, finishedAt: new Date(2026, 1, 3, 0, 20).getTime() };
+		const out = finishStats([lateNextDay, at('2026-02-01', 21, 0, 'evening')]);
+		expect(out[0].values).toEqual([21 * 60, 24 * 60 + 20]);
+		expect(out[0].latest).toBe(24 * 60 + 20);
+		expect(formatMinutesOfDay(24 * 60 + 20)).toBe(formatMinutesOfDay(20));
+	});
+
+	it('names a daily session and the afternoon', () => {
+		const out = finishStats([
+			at('2026-02-01', 15, 0, 'afternoon'),
+			at('2026-02-01', 11, 0, 'daily')
+		]);
+		expect(out.map((g) => g.label)).toEqual(['Afternoon', 'Daily']);
 	});
 });
