@@ -83,6 +83,9 @@ export interface Settings {
 	streak?: boolean;
 	/** Android app: keep the running session's timer on the lock screen. Missing means yes. */
 	lockScreenTimer?: boolean;
+	/** Android app: the alerts (timer ended, still waiting, all done) ring on the alarm volume, so they sound even
+	 * when the phone is on vibrate. Missing means yes. */
+	ringLikeAlarm?: boolean;
 	/** Adapt the nudge to how long you usually take to swap. Missing means yes; off nudges after the window only. */
 	smartTimer?: boolean;
 	/** Swap times you set yourself, by dilator name (see `SwapOverride`). */

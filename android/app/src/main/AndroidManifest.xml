@@ -20,6 +20,9 @@
             </intent-filter>
         </activity>
 
+        <!-- swaps the words on the lock screen notice when its countdown ends (see NoticeAfterReceiver.java) -->
+        <receiver android:name=".NoticeAfterReceiver" android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

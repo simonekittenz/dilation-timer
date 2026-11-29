@@ -12,5 +12,6 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SessionNoticePlugin.class);
         registerPlugin(DeviceHelpPlugin.class);
         super.onCreate(savedInstanceState);
+        AlarmChannels.create(this);
     }
 }

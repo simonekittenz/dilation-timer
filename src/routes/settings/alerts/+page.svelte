@@ -171,6 +171,25 @@
 			/>
 		</label>
 	{/if}
+	{#if nativePlatform() === 'android'}
+		<label class="item">
+			<span class="text">
+				<span class="label">Ring like an alarm</span>
+				<span class="hint">
+					When a timer ends while you're away, ring on the alarm volume, like a clock does, so it
+					still sounds when your phone is on vibrate. Turn the alarm volume up in your phone's sound
+					settings
+				</span>
+			</span>
+			<input
+				type="checkbox"
+				class="toggle"
+				checked={draft.ringLikeAlarm !== false}
+				onchange={(e) => (draft.ringLikeAlarm = e.currentTarget.checked)}
+				aria-label="Ring like an alarm"
+			/>
+		</label>
+	{/if}
 	<div class="block" data-testid="smart-timer">
 		<div class="item-head">
 			<span class="label">Smart timer</span>

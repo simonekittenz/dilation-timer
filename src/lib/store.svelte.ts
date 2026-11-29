@@ -466,7 +466,8 @@ class Store {
 						Date.now(),
 						this.switchWindowMs
 					),
-					this.settings.volume === 0
+					this.settings.volume === 0,
+					this.settings.ringLikeAlarm !== false
 				);
 			}
 		});
@@ -492,7 +493,7 @@ class Store {
 
 	/** Settings' "send a test alert": lets the user lock their phone and see it work. */
 	testLockedScreenAlert() {
-		return sendTestAlert(this.settings.volume === 0);
+		return sendTestAlert(this.settings.volume === 0, 10, this.settings.ringLikeAlarm !== false);
 	}
 
 	private save() {

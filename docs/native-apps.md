@@ -131,6 +131,15 @@ the apps hand the job to the phone's alarm clock instead (`@capacitor/local-noti
   `USE_EXACT_ALARM` is declared so timing is exact without a settings detour.
 - A notification sound does not duck other audio the way the in-app alarm does; that is Android's
   normal behaviour for notifications.
+- **Ring like an alarm (Android, on by default; Settings → Sessions & alerts).** A notification sound follows
+  the ringer switch, so on _vibrate_ the alerts only buzzed (reported by a tester with a Samsung phone). The
+  alerts (timer ended, still waiting, all done; not the daily reminders) can instead use channels whose
+  sound has the _alarm_ usage, which plays on the alarm volume like a clock. The notifications plugin cannot
+  set that, so `AlarmChannels.java` makes them when the app starts (`dt-switch-alarm-v1`, `dt-nudge-alarm-v1`,
+  `dt-done-alarm-v1`) and `notifications.ts` picks them when `ringLikeAlarm` is on. Checked on the Android 15
+  emulator with the ringer on vibrate and on silent: a notification on the old channel started no sound at all,
+  one on the alarm channel started a player with `USAGE_ALARM` in both. **Not checked on a Samsung phone**
+  (it adds its own sound rules, and "alarm volume" must be up). The volume setting 0 still means silent.
 
 ### The timer on the lock screen (Android)
 
@@ -142,9 +151,18 @@ after the timer ends, which is when the "Time to switch" alert takes over. While
 it shows the time left, or counts up, and goes by itself after 3 hours at most. It has its own channel
 (`dt-session-v1`, low importance) and id (40900, away from the alerts' 41000 and up).
 
+It follows the iPhone's Live Activity: your bunny or kitty as the picture (six PNGs in `res/drawable-nodpi`,
+drawn from `SessionMascot.swift`, a different face for waiting to switch and for all done), and when a
+countdown ends the words change by themselves, to "Time to switch ♡ / Swap to ..." with the clock counting up
+since then, or "All done! 🎉". The app cannot do that while it is away, so `SessionNoticePlugin` has the phone's
+alarm clock wake `NoticeAfterReceiver` at that moment. (A progress bar was left out: Android's bar does not
+move by itself, only the clock does, and the iPhone card has none now either.)
+
 On **Android 16 and newer** it also asks to be promoted to a Live Update (`POST_PROMOTED_NOTIFICATIONS`,
-`android.requestPromotedOngoing`): a chip in the status bar plus a card on the lock screen. Older versions
-just show the notification. A switch under Settings → Sessions & alerts turns it off. Checked on the Android 15
+`android.requestPromotedOngoing`): a chip in the status bar plus a card on the lock screen. On **Samsung**
+(One UI 8 and newer) the same request is what puts it in the Now Bar, but Samsung only lets apps it has not
+listed do that after turning on Settings → Developer options → _Live notifications for all apps_; on One UI 7 and
+older third-party apps cannot use the Now Bar at all. Older Android versions just show the notification. A switch under Settings → Sessions & alerts turns it off. Checked on the Android 15
 emulator (it appears when the app is left, ticks, and hands over to the alert); **the Android 16 chip is not
 checked yet** (needs an Android 16 phone or emulator image).
 

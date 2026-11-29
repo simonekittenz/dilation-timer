@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALERT_ID, PLAN_IDS, TEST_ALERT_ID, type BackgroundAlert } from './backgroundAlerts';
 import { REMINDER_IDS, SNOOZE_ID, SNOOZE_MINUTES, type PlannedReminder } from './reminders';
 import {
+	ALARM_CHANNELS,
 	armAlerts,
 	CHANNELS,
 	IOS_SOUNDS,
@@ -88,6 +89,43 @@ describe('locked-screen alerts', () => {
 		await armAlerts(alerts, true);
 		const sent = api.schedule.mock.calls[0][0].notifications;
 		expect(sent.every((n) => n.channelId === CHANNELS.quiet)).toBe(true);
+	});
+
+	it('rings on the alarm channels when asked to, so the vibrate switch does not silence it', async () => {
+		const { api } = fake();
+		setNotificationsForTests(api);
+		const withDone: BackgroundAlert[] = [
+			...alerts,
+			{ id: ALERT_ID + 2, at: 200_000, kind: 'done', title: 'All done', body: 'b' }
+		];
+		await armAlerts(withDone, false, true);
+		const sent = api.schedule.mock.calls[0][0].notifications;
+		expect(sent.map((n) => n.channelId)).toEqual([
+			ALARM_CHANNELS.switch,
+			ALARM_CHANNELS.nudge,
+			ALARM_CHANNELS.done
+		]);
+		// all three are also made from here, so they exist even if the app could not make them itself
+		expect(api.createChannel.mock.calls.map((c) => c[0].id)).toEqual(
+			expect.arrayContaining(Object.values(ALARM_CHANNELS))
+		);
+	});
+
+	it('is still silent when the volume is off, even with the alarm sound on', async () => {
+		const { api } = fake();
+		setNotificationsForTests(api);
+		await armAlerts(alerts, true, true);
+		const sent = api.schedule.mock.calls[0][0].notifications;
+		expect(sent.every((n) => n.channelId === CHANNELS.quiet)).toBe(true);
+	});
+
+	it('the test alert uses the alarm channel too, so it shows what the alerts will do', async () => {
+		const { api } = fake();
+		setNotificationsForTests(api);
+		await sendTestAlert(false, 10, true);
+		expect(api.schedule.mock.calls[0][0].notifications[0].channelId).toBe(ALARM_CHANNELS.switch);
+		await sendTestAlert(false, 10, false);
+		expect(api.schedule.mock.calls[1][0].notifications[0].channelId).toBe(CHANNELS.switch);
 	});
 
 	it('schedules nothing without permission', async () => {

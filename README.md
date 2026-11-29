@@ -59,6 +59,9 @@ to switch to the next one.
 - **When you finish.** History shows each session as start – finish (like 08:05 – 08:52), and Statistics has a
   **When you finish** card: the time you usually finish for each part of the day, how early and late it gets, and a
   little chart of the latest ones.
+- **Rings like an alarm (Android).** The alerts for a timer ending use the alarm volume, so they still sound when
+  the phone is on vibrate. The lock screen timer shows your bunny or kitty and changes to "Time to switch ♡"
+  when a timer ends, like the iPhone's Live Activity, and can show in Samsung's Now Bar on One UI 8.
 - **Your own sessions per day.** Each phase of the schedule can have no sessions (rest days), one a day, or two:
   morning & evening (the usual one), morning & afternoon, or afternoon & evening. Settings → Schedule.
 - **Daily reminders (apps only).** Pick a time for each session (morning, afternoon, evening or once a day) and

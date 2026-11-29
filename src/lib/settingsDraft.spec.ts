@@ -26,6 +26,13 @@ describe('buildSettings', () => {
 		expect(out.swapOverrides).toEqual({ '#3': { ms: 240_000, since: 7 } });
 	});
 
+	it('keeps the choice to ring like an alarm, which is on unless turned off', () => {
+		const { draft, text } = fresh();
+		expect(buildSettings(draft, text)!.ringLikeAlarm).toBe(true);
+		draft.ringLikeAlarm = false;
+		expect(buildSettings(draft, text)!.ringLikeAlarm).toBe(false);
+	});
+
 	it('keeps the choice about the start screen', () => {
 		const { draft, text } = fresh();
 		expect(buildSettings(draft, text)!.startScreen).toBe(true);

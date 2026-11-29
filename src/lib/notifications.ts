@@ -64,6 +64,17 @@ export const CHANNELS = {
 	reminder: 'dt-reminder-v1'
 } as const;
 
+/**
+ * Android: the same alerts on channels whose sound is an alarm (the alarm volume, which the vibrate switch
+ * does not silence), made natively in MainActivity (`AlarmChannels.java`) because the notifications plugin cannot
+ * set that. The settings switch "Ring like an alarm" picks these instead of the ones above.
+ */
+export const ALARM_CHANNELS = {
+	switch: 'dt-switch-alarm-v1',
+	nudge: 'dt-nudge-alarm-v1',
+	done: 'dt-done-alarm-v1'
+} as const;
+
 /** Importance 4 = high: a sound and a banner. 3 = default. */
 const CHANNEL_DEFS = [
 	{
@@ -88,6 +99,33 @@ const CHANNEL_DEFS = [
 		id: CHANNELS.done,
 		name: 'Session finished',
 		description: 'When the last dilator is done',
+		importance: 4,
+		visibility: 1,
+		sound: 'bg_done',
+		vibration: true
+	},
+	{
+		id: ALARM_CHANNELS.switch,
+		name: 'Time to switch (rings like an alarm)',
+		description: 'When a dilator timer ends, on the alarm volume',
+		importance: 4,
+		visibility: 1,
+		sound: 'bg_ping',
+		vibration: true
+	},
+	{
+		id: ALARM_CHANNELS.nudge,
+		name: 'Still waiting reminders (rings like an alarm)',
+		description: 'Gentle reminders to switch, on the alarm volume',
+		importance: 4,
+		visibility: 1,
+		sound: 'bg_nudge',
+		vibration: true
+	},
+	{
+		id: ALARM_CHANNELS.done,
+		name: 'Session finished (rings like an alarm)',
+		description: 'When the last dilator is done, on the alarm volume',
 		importance: 4,
 		visibility: 1,
 		sound: 'bg_done',
@@ -188,8 +226,8 @@ async function ensureChannels(n: NotificationsApi) {
 	channelsReady = true;
 }
 
-const channelFor = (kind: AlertKind | 'reminder', quiet: boolean) =>
-	quiet ? CHANNELS.quiet : CHANNELS[kind];
+const channelFor = (kind: AlertKind | 'reminder', quiet: boolean, alarm = false) =>
+	quiet ? CHANNELS.quiet : alarm && kind !== 'reminder' ? ALARM_CHANNELS[kind] : CHANNELS[kind];
 
 /** The sound to name on the notification: only an iPhone needs it, and none when the volume is off. */
 function soundFor(kind: AlertKind | 'reminder', quiet: boolean): { sound?: string } {
@@ -211,7 +249,7 @@ function cancelAll(n: NotificationsApi) {
 }
 
 /** The app is going away for a while: hand these to the phone's alarm clock. */
-export function armAlerts(alerts: BackgroundAlert[], quiet: boolean): Promise<void> {
+export function armAlerts(alerts: BackgroundAlert[], quiet: boolean, alarm = false): Promise<void> {
 	return enqueue(() =>
 		use(async (n) => {
 			if (toPermission((await n.checkPermissions()).display) !== 'granted') return;
@@ -223,7 +261,7 @@ export function armAlerts(alerts: BackgroundAlert[], quiet: boolean): Promise<vo
 					id: a.id,
 					title: a.title,
 					body: a.body,
-					channelId: channelFor(a.kind, quiet),
+					channelId: channelFor(a.kind, quiet, alarm),
 					...soundFor(a.kind, quiet),
 					// exact time, and even while the phone is in deep sleep
 					schedule: { at: new Date(a.at), allowWhileIdle: true }
@@ -250,7 +288,7 @@ export function noteAppActive(isActive: boolean) {
 	inFront = isActive;
 }
 
-export function sendTestAlert(quiet: boolean, inSeconds = 10): Promise<boolean> {
+export function sendTestAlert(quiet: boolean, inSeconds = 10, alarm = false): Promise<boolean> {
 	return enqueue(() =>
 		use(async (n) => {
 			if (toPermission((await n.checkPermissions()).display) !== 'granted') return false;
@@ -261,7 +299,7 @@ export function sendTestAlert(quiet: boolean, inSeconds = 10): Promise<boolean> 
 						id: TEST_ALERT_ID,
 						title: 'Test alert 🔔',
 						body: 'If you can see this on your lock screen, locked-screen alerts work.',
-						channelId: channelFor('switch', quiet),
+						channelId: channelFor('switch', quiet, alarm),
 						...soundFor('switch', quiet),
 						schedule: { at: new Date(Date.now() + inSeconds * 1000), allowWhileIdle: true }
 					}
