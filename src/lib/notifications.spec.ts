@@ -17,7 +17,9 @@ import {
 	getAlertsPermission,
 	notificationsAvailable,
 	sendTestAlert,
+	setAlarmAlertsForTests,
 	setNotificationsForTests,
+	type AlarmAlertsApi,
 	type NotificationsApi
 } from './notifications';
 
@@ -54,7 +56,18 @@ const alerts: BackgroundAlert[] = [
 	{ id: ALERT_ID + 1, at: 160_000, kind: 'nudge', title: 'Psst', body: 'b' }
 ];
 
-afterEach(() => setNotificationsForTests(undefined));
+afterEach(() => {
+	setNotificationsForTests(undefined);
+	setAlarmAlertsForTests(undefined);
+});
+
+function fakeAlarm() {
+	const api = {
+		arm: vi.fn(async (_o: Parameters<AlarmAlertsApi['arm']>[0]) => undefined),
+		disarm: vi.fn(async (_o: Parameters<AlarmAlertsApi['disarm']>[0]) => undefined)
+	};
+	return api as unknown as AlarmAlertsApi & typeof api;
+}
 
 describe('locked-screen alerts', () => {
 	it('does nothing in a normal browser', async () => {
@@ -109,6 +122,72 @@ describe('locked-screen alerts', () => {
 		expect(api.createChannel.mock.calls.map((c) => c[0].id)).toEqual(
 			expect.arrayContaining(Object.values(ALARM_CHANNELS))
 		);
+	});
+
+	it('rings like an alarm through our own plugin (category alarm), not the notifications plugin', async () => {
+		const { api } = fake();
+		const alarm = fakeAlarm();
+		setNotificationsForTests(api);
+		setAlarmAlertsForTests(alarm);
+		await armAlerts(alerts, false, true);
+		expect(api.schedule).not.toHaveBeenCalled();
+		const sent = alarm.arm.mock.calls[0][0].alerts;
+		expect(sent.map((a) => [a.id, a.at, a.channelId])).toEqual([
+			[ALERT_ID, 100_000, ALARM_CHANNELS.switch],
+			[ALERT_ID + 1, 160_000, ALARM_CHANNELS.nudge]
+		]);
+		expect(sent[0]).toMatchObject({ title: 'Time to switch', body: 'b' });
+	});
+
+	it('clears what our plugin scheduled before arming again, and when the app is back', async () => {
+		const { api } = fake();
+		const alarm = fakeAlarm();
+		setNotificationsForTests(api);
+		setAlarmAlertsForTests(alarm);
+		await armAlerts(alerts, false, true);
+		expect(alarm.disarm).toHaveBeenCalledWith({ ids: [...PLAN_IDS], alsoClear: [TEST_ALERT_ID] });
+		expect(alarm.disarm.mock.invocationCallOrder[0]).toBeLessThan(
+			alarm.arm.mock.invocationCallOrder[0]
+		);
+		alarm.disarm.mockClear();
+		await disarmAlerts();
+		expect(alarm.disarm).toHaveBeenCalledTimes(1);
+	});
+
+	it('uses the normal way when the alarm plugin is not there or fails, so an alert is never lost', async () => {
+		const { api } = fake();
+		const alarm = fakeAlarm();
+		alarm.arm.mockRejectedValue(new Error('no'));
+		setNotificationsForTests(api);
+		setAlarmAlertsForTests(alarm);
+		await armAlerts(alerts, false, true);
+		expect(api.schedule.mock.calls[0][0].notifications.map((n) => n.channelId)).toEqual([
+			ALARM_CHANNELS.switch,
+			ALARM_CHANNELS.nudge
+		]);
+	});
+
+	it('the alarm plugin is not used when the alarm sound is off, or the volume is', async () => {
+		const { api } = fake();
+		const alarm = fakeAlarm();
+		setNotificationsForTests(api);
+		setAlarmAlertsForTests(alarm);
+		await armAlerts(alerts, false, false);
+		await armAlerts(alerts, true, true);
+		expect(alarm.arm).not.toHaveBeenCalled();
+	});
+
+	it('the test alert goes through it too', async () => {
+		const { api } = fake();
+		const alarm = fakeAlarm();
+		setNotificationsForTests(api);
+		setAlarmAlertsForTests(alarm);
+		expect(await sendTestAlert(false, 10, true)).toBe(true);
+		expect(api.schedule).not.toHaveBeenCalled();
+		expect(alarm.arm.mock.calls[0][0].alerts[0]).toMatchObject({
+			id: TEST_ALERT_ID,
+			channelId: ALARM_CHANNELS.switch
+		});
 	});
 
 	it('is still silent when the volume is off, even with the alarm sound on', async () => {

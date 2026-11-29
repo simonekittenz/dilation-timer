@@ -134,12 +134,19 @@ the apps hand the job to the phone's alarm clock instead (`@capacitor/local-noti
 - **Ring like an alarm (Android, on by default; Settings → Sessions & alerts).** A notification sound follows
   the ringer switch, so on _vibrate_ the alerts only buzzed (reported by a tester with a Samsung phone). The
   alerts (timer ended, still waiting, all done; not the daily reminders) can instead use channels whose
-  sound has the _alarm_ usage, which plays on the alarm volume like a clock. The notifications plugin cannot
-  set that, so `AlarmChannels.java` makes them when the app starts (`dt-switch-alarm-v1`, `dt-nudge-alarm-v1`,
-  `dt-done-alarm-v1`) and `notifications.ts` picks them when `ringLikeAlarm` is on. Checked on the Android 15
-  emulator with the ringer on vibrate and on silent: a notification on the old channel started no sound at all,
-  one on the alarm channel started a player with `USAGE_ALARM` in both. **Not checked on a Samsung phone**
-  (it adds its own sound rules, and "alarm volume" must be up). The volume setting 0 still means silent.
+  sound has the _alarm_ usage, which plays on the alarm volume like a clock. Two parts, both needed:
+  1. `AlarmChannels.java` makes the channels when the app starts (`dt-switch-alarm-v1`, `dt-nudge-alarm-v1`,
+     `dt-done-alarm-v1`), because the notifications plugin cannot set a sound's usage.
+  2. **From Android 16 a notification may only keep the alarm usage when its category is "alarm"**
+     (otherwise the system quietly turns the sound back into a normal notification sound: the log says
+     `shouldNotificationSoundPlay false: muted stream:5`). The notifications plugin cannot set a category, so
+     with the switch on these alerts are scheduled by our own `AlarmAlertsPlugin.java` (the phone's alarm clock,
+     `setExactAndAllowWhileIdle`) and posted by `AlertReceiver.java` with `CATEGORY_ALARM`. If that plugin is
+     missing or fails, `notifications.ts` falls back to the notifications plugin so an alert is never lost.
+     Checked on the emulators with the ringer on vibrate: Android 15 (plain channel: no sound; alarm channel: an
+     alarm-usage player; also on silent) and Android 16.1 (alert posted with category alarm, and a `USAGE_ALARM`
+     player started one second after the timer ended). **Not checked on a Samsung phone** (it adds its own sound
+     rules, and the alarm volume must be up). The volume setting 0 still means silent.
 
 ### The timer on the lock screen (Android)
 
@@ -163,8 +170,9 @@ On **Android 16 and newer** it also asks to be promoted to a Live Update (`POST_
 (One UI 8 and newer) the same request is what puts it in the Now Bar, but Samsung only lets apps it has not
 listed do that after turning on Settings → Developer options → _Live notifications for all apps_; on One UI 7 and
 older third-party apps cannot use the Now Bar at all. Older Android versions just show the notification. A switch under Settings → Sessions & alerts turns it off. Checked on the Android 15
-emulator (it appears when the app is left, ticks, and hands over to the alert); **the Android 16 chip is not
-checked yet** (needs an Android 16 phone or emulator image).
+emulator (it appears when the app is left, ticks, and hands over to the alert). On the Android 16.1 emulator the
+system accepts it as a Live Update (`PROMOTED_ONGOING`): a card at the top of the shade and a chip in the status bar
+("Swap!" once a timer has ended). **Not checked on a Samsung phone** (the Now Bar).
 
 ### The timer on the lock screen (iPhone)
 

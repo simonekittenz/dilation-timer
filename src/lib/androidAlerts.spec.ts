@@ -24,6 +24,19 @@ describe('the Android alerts that ring like an alarm', () => {
 	});
 });
 
+describe('the alerts that Android 16 lets keep the alarm sound', () => {
+	it("are posted by our own receiver with the category alarm, scheduled by the phone's alarm clock", () => {
+		const receiver = java('AlertReceiver');
+		expect(receiver).toContain('NotificationCompat.CATEGORY_ALARM');
+		expect(java('AlarmAlertsPlugin')).toContain('setExactAndAllowWhileIdle');
+		expect(java('AlarmAlertsPlugin')).toContain('@CapacitorPlugin(name = "AlarmAlerts")');
+		expect(java('MainActivity')).toContain('registerPlugin(AlarmAlertsPlugin.class)');
+		expect(read('android/app/src/main/AndroidManifest.xml')).toMatch(
+			/<receiver android:name="\.AlertReceiver"[^>]*exported="false"/
+		);
+	});
+});
+
 describe('the Android Live Update', () => {
 	const plugin = java('SessionNoticePlugin');
 

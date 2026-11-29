@@ -161,6 +161,45 @@ export const IOS_SOUNDS = {
 	reminder: 'public/sounds/ping.wav'
 } as const;
 
+/**
+ * Android's alerts that ring like an alarm: scheduled by our own plugin (`AlarmAlertsPlugin.java`) instead,
+ * because they must be notifications of the category "alarm", which the notifications plugin cannot make.
+ */
+export interface AlarmAlertsApi {
+	arm(options: {
+		alerts: { id: number; at: number; title: string; body: string; channelId: string }[];
+	}): Promise<void>;
+	disarm(options: { ids: number[]; alsoClear?: number[] }): Promise<void>;
+}
+
+let injectedAlarm: AlarmAlertsApi | null | undefined;
+let alarmPlugin: Promise<{ plugin: AlarmAlertsApi }> | null = null;
+
+/** Tests swap in a fake (or `null` for "not there"); `undefined` resets. */
+export function setAlarmAlertsForTests(api: AlarmAlertsApi | null | undefined) {
+	injectedAlarm = api;
+	alarmPlugin = null;
+}
+
+function alarmAlertsAvailable(): boolean {
+	return injectedAlarm === undefined ? nativePlatform() === 'android' : injectedAlarm !== null;
+}
+
+/** Runs `fn` with our alarm plugin. Never throws: if it is not there or fails, the normal alert path still runs. */
+async function useAlarm<T>(fn: (a: AlarmAlertsApi) => Promise<T>): Promise<T | undefined> {
+	if (!alarmAlertsAvailable()) return undefined;
+	try {
+		if (injectedAlarm) return await fn(injectedAlarm);
+		alarmPlugin ??= import('@capacitor/core').then(({ registerPlugin }) => ({
+			plugin: registerPlugin<AlarmAlertsApi>('AlarmAlerts')
+		}));
+		return await fn((await alarmPlugin).plugin);
+	} catch (error) {
+		console.warn('The alarm alerts failed.', error);
+		return undefined;
+	}
+}
+
 let injected: NotificationsApi | null | undefined;
 let testPlatform: 'ios' | 'android' | 'web' = 'web';
 let queue: Promise<unknown> = Promise.resolve();
@@ -245,7 +284,9 @@ function cancelAll(n: NotificationsApi) {
 	const showing = [...ids, { id: TEST_ALERT_ID }];
 	return n
 		.cancel({ notifications: ids })
-		.then(() => n.removeDeliveredNotifications({ notifications: showing }));
+		.then(() => n.removeDeliveredNotifications({ notifications: showing }))
+		.then(() => useAlarm((a) => a.disarm({ ids: [...PLAN_IDS], alsoClear: [TEST_ALERT_ID] })))
+		.then(() => undefined);
 }
 
 /** The app is going away for a while: hand these to the phone's alarm clock. */
@@ -256,6 +297,22 @@ export function armAlerts(alerts: BackgroundAlert[], quiet: boolean, alarm = fal
 			await ensureChannels(n);
 			await cancelAll(n);
 			if (!alerts.length) return;
+			// ringing like an alarm: our own plugin schedules them (see AlarmAlertsApi); if it cannot, the normal way does
+			if (alarm && !quiet) {
+				const done = await useAlarm(async (a) => {
+					await a.arm({
+						alerts: alerts.map((x) => ({
+							id: x.id,
+							at: x.at,
+							title: x.title,
+							body: x.body,
+							channelId: channelFor(x.kind, false, true)
+						}))
+					});
+					return true;
+				});
+				if (done) return;
+			}
 			await n.schedule({
 				notifications: alerts.map((a) => ({
 					id: a.id,
@@ -293,25 +350,46 @@ export function sendTestAlert(quiet: boolean, inSeconds = 10, alarm = false): Pr
 		use(async (n) => {
 			if (toPermission((await n.checkPermissions()).display) !== 'granted') return false;
 			await ensureChannels(n);
-			await n.schedule({
-				notifications: [
-					{
-						id: TEST_ALERT_ID,
-						title: 'Test alert 🔔',
-						body: 'If you can see this on your lock screen, locked-screen alerts work.',
-						channelId: channelFor('switch', quiet, alarm),
-						...soundFor('switch', quiet),
-						schedule: { at: new Date(Date.now() + inSeconds * 1000), allowWhileIdle: true }
-					}
-				]
-			});
+			const viaAlarm =
+				alarm && !quiet
+					? await useAlarm(async (a) => {
+							await a.arm({
+								alerts: [
+									{
+										id: TEST_ALERT_ID,
+										at: Date.now() + inSeconds * 1000,
+										title: 'Test alert 🔔',
+										body: 'If you can see this on your lock screen, locked-screen alerts work.',
+										channelId: channelFor('switch', false, true)
+									}
+								]
+							});
+							return true;
+						})
+					: undefined;
+			if (!viaAlarm)
+				await n.schedule({
+					notifications: [
+						{
+							id: TEST_ALERT_ID,
+							title: 'Test alert 🔔',
+							body: 'If you can see this on your lock screen, locked-screen alerts work.',
+							channelId: channelFor('switch', quiet, alarm),
+							...soundFor('switch', quiet),
+							schedule: { at: new Date(Date.now() + inSeconds * 1000), allowWhileIdle: true }
+						}
+					]
+				});
 			// If you stay in the app and watch it go off, take it down again afterwards so it doesn't
 			// leave a dot on the icon. (If you leave, coming back to the app clears it.)
 			setTimeout(
 				() => {
 					if (inFront)
 						void enqueue(() =>
-							use((m) => m.removeDeliveredNotifications({ notifications: [{ id: TEST_ALERT_ID }] }))
+							use(async (m) => {
+								await m.removeDeliveredNotifications({ notifications: [{ id: TEST_ALERT_ID }] });
+								await useAlarm((a) => a.disarm({ ids: [], alsoClear: [TEST_ALERT_ID] }));
+							})
 						);
 				},
 				(inSeconds + TEST_ALERT_SHOWN_FOR_SECONDS) * 1000

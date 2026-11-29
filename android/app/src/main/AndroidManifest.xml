@@ -22,6 +22,8 @@
 
         <!-- swaps the words on the lock screen notice when its countdown ends (see NoticeAfterReceiver.java) -->
         <receiver android:name=".NoticeAfterReceiver" android:exported="false" />
+        <!-- posts the alerts that ring like an alarm when their time comes (see AlertReceiver.java) -->
+        <receiver android:name=".AlertReceiver" android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
