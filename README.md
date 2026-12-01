@@ -62,6 +62,8 @@ to switch to the next one.
 - **Rings like an alarm (Android).** The alerts for a timer ending use the alarm volume, so they still sound when
   the phone is on vibrate. The lock screen timer shows your bunny or kitty and changes to "Time to switch ♡"
   when a timer ends, like the iPhone's Live Activity, and can show in Samsung's Now Bar on One UI 8.
+- **Hold for five minutes.** On the timer screen, tap + or − for a minute; hold it down and it steps by five
+  minutes, and keeps going while you hold.
 - **Your own sessions per day.** Each phase of the schedule can have no sessions (rest days), one a day, or two:
   morning & evening (the usual one), morning & afternoon, or afternoon & evening. Settings → Schedule, where one
   choice at the top also sets it for every phase from now on that has two sessions a day.

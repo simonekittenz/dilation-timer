@@ -7,6 +7,7 @@
 	import Swatch from './Swatch.svelte';
 	import { formatClock, formatClockTime } from './dates';
 	import { ask } from './dialog.svelte';
+	import { createHoldRepeat } from './holdRepeat';
 	import { pickMessage } from './messages';
 	import {
 		ADJUST_MS,
@@ -37,6 +38,37 @@
 	const overrun = $derived(isOverrun(s, store.now));
 	const finish = $derived(overrun ? null : estimatedFinish(s, store.now, store.switchWindowFor));
 	const canShorten = $derived(left >= ADJUST_MS + 1000);
+
+	/** Tap for one minute; hold for steps of five (and on, while you keep holding). */
+	const BIG_STEP = 5;
+	let holdingMinus = $state(false);
+	let holdingPlus = $state(false);
+	const minus = createHoldRepeat({
+		onTap: () => {
+			store.addMinutes(-1);
+			clockLit++;
+		},
+		onHold: () => {
+			store.addMinutes(-BIG_STEP);
+			clockLit++;
+		},
+		onHolding: (h) => (holdingMinus = h)
+	});
+	const plus = createHoldRepeat({
+		onTap: () => {
+			store.addMinutes(1);
+			clockLit++;
+		},
+		onHold: () => {
+			store.addMinutes(BIG_STEP);
+			clockLit++;
+		},
+		onHolding: (h) => (holdingPlus = h)
+	});
+	$effect(() => () => {
+		minus.up();
+		plus.up();
+	});
 	const bubble = $derived.by(() => {
 		const m = store.settings.messages;
 		const name = current.nickname || current.label;
@@ -205,17 +237,19 @@
 				<div class="row">
 					<button
 						class="round"
-						onclick={() => {
-							store.addMinutes(-1);
-							clockLit++;
-						}}
+						onpointerdown={minus.down}
+						onpointerup={minus.up}
+						onpointercancel={minus.up}
+						onpointerleave={minus.up}
+						oncontextmenu={(e) => e.preventDefault()}
+						onclick={minus.click}
 						disabled={!canShorten}
-						aria-label="Remove one minute"
+						aria-label="Remove one minute. Hold to remove five at a time"
 					>
 						<span class="disc">
 							<svg viewBox="0 0 24 24" aria-hidden="true"><path class="line" d="M6 12h12" /></svg>
 						</span>
-						<span class="cap">− 1 min</span>
+						<span class="cap">{holdingMinus ? `− ${BIG_STEP} min` : '− 1 min'}</span>
 					</button>
 					{#if paused}
 						<button
@@ -254,18 +288,20 @@
 					{/if}
 					<button
 						class="round"
-						onclick={() => {
-							store.addMinutes(1);
-							clockLit++;
-						}}
-						aria-label="Add one minute"
+						onpointerdown={plus.down}
+						onpointerup={plus.up}
+						onpointercancel={plus.up}
+						onpointerleave={plus.up}
+						oncontextmenu={(e) => e.preventDefault()}
+						onclick={plus.click}
+						aria-label="Add one minute. Hold to add five at a time"
 					>
 						<span class="disc">
 							<svg viewBox="0 0 24 24" aria-hidden="true"
 								><path class="line" d="M6 12h12M12 6v12" /></svg
 							>
 						</span>
-						<span class="cap">+ 1 min</span>
+						<span class="cap">{holdingPlus ? `+ ${BIG_STEP} min` : '+ 1 min'}</span>
 					</button>
 				</div>
 			{/if}
@@ -759,6 +795,10 @@
 		color: var(--muted);
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
+		/* holding a button is a thing here: no text selection or callout while the finger rests on it */
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-touch-callout: none;
 	}
 	.disc {
 		display: grid;
