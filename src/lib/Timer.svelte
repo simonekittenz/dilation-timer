@@ -32,9 +32,9 @@
 
 	/**
 	 * Things that have only just begun settle in softly: a session that just started (the start screen), and a timer
-	 * that just began (the dial draws itself, a sheen glides across the card, and on the very first one a few small
-	 * stars light up along the dial). Based on when the timer really began, not on its clock, so pausing and
-	 * adding minutes do not replay it.
+	 * that just began (a sheen glides across the card). Only the very first timer of a session also draws the dial
+	 * in and lights a few small stars along it; the next dilators just carry on. Based on when the timer really
+	 * began, not on its clock, so pausing and adding minutes do not replay it.
 	 */
 	const NEW_MS = 2000;
 	const justStarted = $derived(s.phase === 'start' && store.now - s.startedAt < NEW_MS);
@@ -205,7 +205,7 @@
 
 	{#if s.phase === 'running'}
 		<div class="stage">
-			<div class="ring" class:paused class:draw={newTimer}>
+			<div class="ring" class:paused class:draw={firstTimer}>
 				<svg viewBox="0 0 200 200" aria-hidden="true">
 					<defs>
 						<!-- the picture is turned a quarter, so this runs from the bottom of the dial (x = 0) to the top (x = 200):

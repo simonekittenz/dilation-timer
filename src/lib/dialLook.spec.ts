@@ -39,7 +39,9 @@ describe('a session settling in (not a celebration)', () => {
 	const twinkles = read('src/lib/Twinkles.svelte');
 
 	it('draws the dial in and glides a sheen across the card when a timer begins, and nothing flies about', () => {
-		expect(timer).toContain('class:draw={newTimer}');
+		// the first timer of a session only: the dial does not redraw itself on every switch
+		expect(timer).toContain('class:draw={firstTimer}');
+		expect(timer).not.toContain('class:draw={newTimer}');
 		expect(timer).toContain('pathLength="1"');
 		expect(timer).toContain('.timer.sheen::before');
 		// no confetti component any more
