@@ -24,7 +24,7 @@ describe('planBackgroundAlerts', () => {
 		const s = startSession(steps, null, '2026-01-01', 0, 'x');
 		const plan = planBackgroundAlerts(s, 60_000, W);
 		expect(plan[0]).toMatchObject({ id: ALERT_ID, kind: 'switch', at: 5 * MIN });
-		expect(plan[0].body).toContain('Dilator 2 “Sunny”');
+		expect(plan[0].body).toContain('#2 Sunny');
 		const nudges = plan.slice(1);
 		expect(nudges).toHaveLength(MAX_NUDGES);
 		expect(nudges[0].at).toBe(5 * MIN + W);

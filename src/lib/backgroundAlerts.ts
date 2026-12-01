@@ -1,3 +1,4 @@
+import { displayName } from './dilators';
 import { escalateAt, plannedEnd } from './session';
 import type { ActiveSession, SessionStep } from './types';
 
@@ -25,8 +26,7 @@ export interface BackgroundAlert {
 	body: string;
 }
 
-export const who = (step: SessionStep) =>
-	step.nickname ? `${step.label} “${step.nickname}”` : step.label;
+export const who = (step: SessionStep) => displayName(step.label, step.nickname);
 
 function nudges(next: SessionStep, firstAt: number, now: number): BackgroundAlert[] {
 	const alerts: BackgroundAlert[] = [];

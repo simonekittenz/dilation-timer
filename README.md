@@ -63,8 +63,9 @@ to switch to the next one.
   the phone is on vibrate. The lock screen timer shows your bunny or kitty and changes to "Time to switch ♡"
   when a timer ends, like the iPhone's Live Activity, and can show in Samsung's Now Bar on One UI 8.
 - **Little happy sounds.** Starting a session, pressing **Go!** and pressing **I switched** each play a short cute
-  sound (and a tiny buzz on a phone), and a new session comes in with a burst of sparkles. They follow the volume
-  setting, and respect reduced motion.
+  sound (and a tiny buzz on a phone). A session settles in softly: a sheen glides across the card, a few small
+  stars twinkle round the bunny (or along the dial) and the dial draws itself in. The sounds follow the volume
+  setting, and the motion is left out when reduced motion is on.
 - **Hold for five minutes.** On the timer screen, tap + or − for a minute; hold it down and it steps by five
   minutes, and keeps going while you hold.
 - **Your own sessions per day.** Each phase of the schedule can have no sessions (rest days), one a day, or two:

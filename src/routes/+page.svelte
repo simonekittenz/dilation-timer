@@ -7,7 +7,6 @@
 	import NewDilatorCard from '#lib/NewDilatorCard.svelte';
 	import PushBackNote from '#lib/PushBackNote.svelte';
 	import ReminderPrompt from '#lib/ReminderPrompt.svelte';
-	import SparkleBurst from '#lib/SparkleBurst.svelte';
 	import Schedule from '#lib/Schedule.svelte';
 	import Setup from '#lib/Setup.svelte';
 	import StreakCard from '#lib/StreakCard.svelte';
@@ -40,9 +39,6 @@
 	// the "pushed back" note belongs to this visit: leave Today and it is gone, so Undo can't clash
 	onDestroy(() => store.dismissPushBackNote());
 	const steps = $derived(phase ? resolveSteps(store.settings.dilators, phase.steps) : []);
-	/** A session that has only just begun: it comes in softly, with a burst of sparkles. */
-	const FRESH_MS = 2000;
-	const fresh = $derived(!!store.active && store.now - store.active.startedAt < FRESH_MS);
 	const late = $derived(store.lateNight);
 	const lateSteps = $derived(late ? resolveSteps(store.settings.dilators, late.phase.steps) : []);
 </script>
@@ -105,7 +101,6 @@
 	<Setup />
 {:else if store.active}
 	<div class="come-in"><Timer /></div>
-	{#if fresh}<SparkleBurst />{/if}
 {:else if phase && isRestPhase(phase)}
 	<section class="rest card">
 		<Mascot size={96} />

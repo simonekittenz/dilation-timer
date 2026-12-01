@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -31,5 +31,32 @@ describe('the timer dial and its backdrop', () => {
 		expect(css).toContain('--glow:');
 		expect(css.match(/--bg-deep:/g)).toHaveLength(2); // light and dark
 		expect(css).toContain('linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%)');
+	});
+});
+
+describe('a session settling in (not a celebration)', () => {
+	const timer = read('src/lib/Timer.svelte');
+	const twinkles = read('src/lib/Twinkles.svelte');
+
+	it('draws the dial in and glides a sheen across the card when a timer begins, and nothing flies about', () => {
+		expect(timer).toContain('class:draw={newTimer}');
+		expect(timer).toContain('pathLength="1"');
+		expect(timer).toContain('.timer.sheen::before');
+		// no confetti component any more
+		expect(existsSync(new URL('../../src/lib/SparkleBurst.svelte', import.meta.url))).toBe(false);
+		expect(read('src/routes/+page.svelte')).not.toContain('SparkleBurst');
+	});
+
+	it('twinkles in place: small stars that fade, drawn with CSS (no emoji, no picture for other rules to stretch)', () => {
+		expect(twinkles).not.toContain('<svg');
+		expect(twinkles).toContain('clip-path: polygon');
+		expect(twinkles).toContain('animation: twinkle');
+		// they stay where they are: the movement is only a little turn and growing and shrinking
+		expect(twinkles).not.toContain('translate(var(--x)');
+	});
+
+	it('is based on when the timer really began, so pausing and adding minutes do not replay it', () => {
+		expect(timer).toContain('s.records[s.stepIndex]?.startedAt');
+		expect(timer).toContain('const firstTimer = $derived(newTimer && s.stepIndex === 0)');
 	});
 });

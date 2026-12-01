@@ -20,6 +20,7 @@
 	--glow: rgba(255, 255, 255, 0.85);
 	--bg-deep: #ffd9ea;
 	--hilite: rgba(255, 255, 255, 0.75);
+	--sheen: rgba(255, 255, 255, 0.65);
 	--shade: rgba(255, 79, 154, 0.16);
 	color-scheme: light dark;
 }
@@ -44,6 +45,7 @@
 		--glow: rgba(255, 143, 194, 0.12);
 		--bg-deep: #371b2f;
 		--hilite: rgba(255, 255, 255, 0.07);
+		--sheen: rgba(255, 143, 194, 0.14);
 		--shade: rgba(0, 0, 0, 0.3);
 	}
 }

@@ -27,14 +27,14 @@ describe('what the lock screen timer says', () => {
 		const n = planSessionNotice(s, 2 * MIN)!;
 		expect(n).toMatchObject({
 			title: '#2 · 1 of 3',
-			text: 'Then #3 “Bun”',
+			text: 'Then #3 Bun',
 			clock: 'down',
 			at: 10 * MIN
 		});
 		// when the timer ends the alert for it takes over: this one must not stay behind it
 		expect(n.expiresInMs).toBe(8 * MIN + 500);
 		// the iPhone cannot update it once the app is away, so it carries the words for after the countdown
-		expect(n).toMatchObject({ afterTitle: 'Time to switch ♡', afterText: 'Swap to #3 “Bun”' });
+		expect(n).toMatchObject({ afterTitle: 'Time to switch ♡', afterText: 'Swap to #3 Bun' });
 	});
 
 	it('says when the countdown began, for the bar on the iPhone lock screen', () => {
@@ -91,7 +91,7 @@ describe('what the lock screen timer says', () => {
 		const s = tick(begin(), 10 * MIN);
 		expect(planSessionNotice(s, 12 * MIN)).toMatchObject({
 			title: 'Time to switch ♡',
-			text: 'Swap to #3 “Bun”',
+			text: 'Swap to #3 Bun',
 			clock: 'up',
 			at: 10 * MIN,
 			expiresInMs: NOTICE_LINGER_MS

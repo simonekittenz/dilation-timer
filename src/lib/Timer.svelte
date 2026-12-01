@@ -5,9 +5,11 @@
 	import MascotEars from './MascotEars.svelte';
 	import DilatorName from './DilatorName.svelte';
 	import SessionOverview from './SessionOverview.svelte';
+	import Twinkles from './Twinkles.svelte';
 	import Swatch from './Swatch.svelte';
 	import { formatClock, formatClockTime } from './dates';
 	import { ask } from './dialog.svelte';
+	import { displayName } from './dilators';
 	import { createHoldRepeat } from './holdRepeat';
 	import { pickMessage } from './messages';
 	import {
@@ -27,6 +29,18 @@
 
 	const s = $derived(store.active!);
 	const left = $derived(remainingMs(s, store.now));
+
+	/**
+	 * Things that have only just begun settle in softly: a session that just started (the start screen), and a timer
+	 * that just began (the dial draws itself, a sheen glides across the card, and on the very first one a few small
+	 * stars light up along the dial). Based on when the timer really began, not on its clock, so pausing and
+	 * adding minutes do not replay it.
+	 */
+	const NEW_MS = 2000;
+	const justStarted = $derived(s.phase === 'start' && store.now - s.startedAt < NEW_MS);
+	const timerBegan = $derived(s.records[s.stepIndex]?.startedAt ?? s.stepStartedAt);
+	const newTimer = $derived(s.phase === 'running' && store.now - timerBegan < NEW_MS);
+	const firstTimer = $derived(newTimer && s.stepIndex === 0);
 	const paused = $derived(isPaused(s));
 	const progress = $derived(
 		s.phase === 'running' ? Math.min(1, Math.max(0, 1 - left / stepDurationMs(s))) : 1
@@ -147,7 +161,7 @@
 	<MascotEars />
 {/if}
 
-<section class="timer" class:alert={escalated}>
+<section class="timer" class:alert={escalated} class:sheen={justStarted || newTimer}>
 	{#if !store.soundReady}
 		<p class="soundhint">🔇 Tap anywhere to turn the alarm sound on</p>
 	{/if}
@@ -165,7 +179,7 @@
 			{#each s.steps as step, i (i)}
 				{@const done = i < s.stepIndex || s.phase === 'finished'}
 				{@const now = i === s.stepIndex && s.phase !== 'finished'}
-				{@const name = step.nickname ? `${step.label} (${step.nickname})` : step.label}
+				{@const name = displayName(step.label, step.nickname)}
 				<span
 					class="chip"
 					role="listitem"
@@ -191,7 +205,7 @@
 
 	{#if s.phase === 'running'}
 		<div class="stage">
-			<div class="ring" class:paused>
+			<div class="ring" class:paused class:draw={newTimer}>
 				<svg viewBox="0 0 200 200" aria-hidden="true">
 					<defs>
 						<!-- the picture is turned a quarter, so this runs from the bottom of the dial (x = 0) to the top (x = 200):
@@ -222,7 +236,7 @@
 							/>
 						</linearGradient>
 					</defs>
-					<circle class="track" cx="100" cy="100" r={R} />
+					<circle class="track" cx="100" cy="100" r={R} pathLength="1" />
 					<circle
 						class="prog"
 						cx="100"
@@ -232,6 +246,7 @@
 						stroke-dashoffset={C * (1 - progress)}
 					/>
 				</svg>
+				{#if firstTimer}<Twinkles radius={44} />{/if}
 				<div class="inside">
 					<div class="pet"><Mascot size={88} /></div>
 					{#if overrun}
@@ -372,7 +387,10 @@
 	{:else if s.phase === 'start'}
 		{@const first = s.steps[s.stepIndex]}
 		<div class="stage startstage">
-			<span class="startmascot"><Mascot mood="happy" size={110} /></span>
+			<span class="startmascot">
+				<Mascot mood="happy" size={110} />
+				{#if justStarted}<Twinkles radius={58} count={7} />{/if}
+			</span>
 			<p class="title">Let's get started ♡</p>
 			<p class="big swap">
 				Bring in <Swatch color={first.color} size={34} />
@@ -614,6 +632,62 @@
 	}
 	.timer.alert {
 		border-color: var(--warn);
+	}
+	/* a soft sheen glides across the card once, like light moving over a glossy button */
+	.timer.sheen::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		pointer-events: none;
+		background: linear-gradient(105deg, transparent 38%, var(--sheen) 50%, transparent 62%);
+		background-size: 300% 100%;
+		animation: sheen 1.5s 0.15s ease-out both;
+	}
+	@keyframes sheen {
+		from {
+			background-position: 100% 0;
+			opacity: 1;
+		}
+		80% {
+			opacity: 1;
+		}
+		to {
+			background-position: 0% 0;
+			opacity: 0;
+		}
+	}
+	/* the dial draws itself in: the ring runs round once, then the face, the friend and the arc fade up */
+	.ring.draw .track {
+		stroke-dasharray: 1;
+		animation: draw 1s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+	}
+	@keyframes draw {
+		from {
+			stroke-dashoffset: 1;
+		}
+		to {
+			stroke-dashoffset: 0;
+		}
+	}
+	.ring.draw::before {
+		animation: dial-in 0.7s 0.2s ease-out both;
+	}
+	.ring.draw .prog {
+		animation: dial-in 0.6s 0.55s ease-out both;
+	}
+	.ring.draw .inside {
+		animation: dial-in 0.7s 0.3s ease-out both;
+	}
+	@keyframes dial-in {
+		from {
+			opacity: 0;
+		}
+	}
+	.startmascot {
+		position: relative;
+		display: grid;
+		place-items: center;
 	}
 	/* the glow breathes by fading a layer in and out, not by animating a big blurred shadow */
 	.timer.alert::after {
@@ -1354,6 +1428,11 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
+		.timer.sheen::before,
+		.ring.draw .track,
+		.ring.draw::before,
+		.ring.draw .prog,
+		.ring.draw .inside,
 		.breathe,
 		.blink,
 		.blink::after,

@@ -19,8 +19,19 @@ export const PALETTE = ['#ff9ccb', '#7fd6c2', '#8ec5ff', '#ffb870', '#c3e88d', '
 
 export const FALLBACK_COLOR = '#ff9ccb';
 
+/** "Dilator 3" is long to read again and again: with a nickname it is shown as "#3". Other names stay as they are. */
+export function shortLabel(label: string): string {
+	const m = /^Dilator\s*(\d+)$/i.exec(label.trim());
+	return m ? `#${m[1]}` : label;
+}
+
+/** The name as it is written in a line of text: "Dilator 3", or "#3 Sunny" when it has a nickname. */
+export function displayName(label: string, nickname?: string): string {
+	return nickname ? `${shortLabel(label)} ${nickname}` : label;
+}
+
 export function dilatorLabel(d: Dilator): string {
-	return d.nickname ? `${d.name} (${d.nickname})` : d.name;
+	return displayName(d.name, d.nickname);
 }
 
 export function resolveSteps(dilators: Dilator[], steps: Step[]): SessionStep[] {
