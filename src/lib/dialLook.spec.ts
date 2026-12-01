@@ -62,3 +62,11 @@ describe('a session settling in (not a celebration)', () => {
 		expect(timer).toContain('const firstTimer = $derived(newTimer && s.stepIndex === 0)');
 	});
 });
+
+describe('tapping + 1 min again and again', () => {
+	it('can never zoom the page: the round timer buttons take no zoom or pan gestures at all', () => {
+		const timer = read('src/lib/Timer.svelte');
+		const round = timer.slice(timer.indexOf('\t.round {'), timer.indexOf('\t.disc {'));
+		expect(round).toContain('touch-action: none');
+	});
+});

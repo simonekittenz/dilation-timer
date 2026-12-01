@@ -932,6 +932,9 @@
 		user-select: none;
 		-webkit-user-select: none;
 		-webkit-touch-callout: none;
+		/* tapping one of these again and again (+ 1 min) must never count as a double tap that zooms the page, and a
+		   finger resting on one must not start scrolling or panning: they are not on a scrolling part of the screen */
+		touch-action: none;
 	}
 	.disc {
 		display: grid;

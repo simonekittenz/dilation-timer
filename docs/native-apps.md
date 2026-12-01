@@ -431,3 +431,8 @@ Holding a finger on the page used to select text (a hold on +1 min even more, no
 selected again. (An iPhone will not type into a text box inside `user-select: none` without that override.)
 Checked in Chrome with touch events: holding on the clock selects nothing, text boxes are 16px, the viewport is locked
 and a pinch is cancelled when the page believes it is the app. **Not tried on a real phone.**
+
+**Rapid taps on + 1 min (the tester's own words: "tapping the + 1 min a lot").** The double-tap fix did not hold on her
+phone, and these buttons are now also press-and-hold buttons. So the round timer buttons have `touch-action: none` (no
+zoom, no pan from a touch that starts on them), on top of the viewport lock above. Checked in Chrome with simulated
+touches: ten taps 90 ms apart add ten minutes, none lost, and the page scale stays 1.
