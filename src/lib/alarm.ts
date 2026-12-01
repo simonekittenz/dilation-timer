@@ -1,4 +1,5 @@
 import {
+	cueNative,
 	keepAwakeNative,
 	loopNative,
 	nativeAudioAvailable,
@@ -124,6 +125,21 @@ function sound(name: SoundName, web: () => void) {
 	web();
 }
 
+/**
+ * Like `sound`, for the small happy sounds of the big buttons: in the app they are played as a quiet cue (see
+ * AudioDuckingPlugin.cue), so they do not lower anyone's music and keep to the phone's silent mode.
+ */
+function cue(name: SoundName, web: () => void) {
+	if (volume <= 0 || !appActive) return;
+	if (nativeAudioAvailable()) {
+		void cueNative(name, volume).then((played) => {
+			if (!played) web();
+		});
+		return;
+	}
+	web();
+}
+
 function webPlay(notes: Note[]) {
 	if (ready()) schedule(notes, ctx!.currentTime);
 }
@@ -170,19 +186,19 @@ export function celebrate(times = CELEBRATE_TIMES) {
 /** Pressing "Start session": a little rising sparkle. */
 export function cueStart() {
 	navigator.vibrate?.(20);
-	sound('start', () => webPlay(startScore()));
+	cue('start', () => webPlay(startScore()));
 }
 
 /** Pressing "Go!": the timer starts, with a happy little trill. */
 export function cueGo() {
 	navigator.vibrate?.([20, 40, 20]);
-	sound('go', () => webPlay(goScore()));
+	cue('go', () => webPlay(goScore()));
 }
 
 /** Pressing "I switched": a soft bloop-bip. */
 export function cueSwitched() {
 	navigator.vibrate?.(20);
-	sound('switched', () => webPlay(switchedScore()));
+	cue('switched', () => webPlay(switchedScore()));
 }
 
 /** One ping, so moving the volume slider lets you hear the new level. */

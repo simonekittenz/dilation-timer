@@ -18,6 +18,7 @@ public class AudioDuckingPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "AudioDucking"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "play", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cue", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "loop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepAwake", returnType: CAPPluginReturnPromise)
@@ -42,6 +43,8 @@ public class AudioDuckingPlugin: CAPPlugin, CAPBridgedPlugin {
         epochLock.unlock()
     }
     private var player: AVAudioPlayer?
+    /// The small cue sound, kept until it has played (a player that nothing holds on to stops at once).
+    private var cuePlayer: AVAudioPlayer?
     private var loopTimer: DispatchSourceTimer?
     private let finishObserver = FinishObserver()
 
@@ -152,6 +155,35 @@ public class AudioDuckingPlugin: CAPPlugin, CAPBridgedPlugin {
         next.prepareToPlay()
         player?.stop()
         player = next
+        next.play()
+    }
+
+    /// A small happy sound for a button press. It does not lower other apps' audio, does not touch a ringing alarm, and
+    /// uses the "ambient" session, which follows the silent switch (unlike the alarm, which rings through it).
+    @objc func cue(_ call: CAPPluginCall) {
+        guard let request = request(from: call) else { return }
+        audioQueue.async {
+            do {
+                try self.playCue(request)
+                call.resolve()
+            } catch {
+                call.reject("Couldn't play the sound", nil, error)
+            }
+        }
+    }
+
+    /// Call it on `audioQueue`.
+    private func playCue(_ request: Request) throws {
+        let session = AVAudioSession.sharedInstance()
+        // an alarm that is ringing keeps its own session
+        if player?.isPlaying != true {
+            try session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
+            try session.setActive(true)
+        }
+        let next = try AVAudioPlayer(contentsOf: request.url)
+        next.volume = request.volume
+        next.prepareToPlay()
+        cuePlayer = next
         next.play()
     }
 

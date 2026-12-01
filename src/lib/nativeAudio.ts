@@ -9,6 +9,11 @@ import type { SoundName } from './sounds';
 export interface AudioDuckingPlugin {
 	/** Plays a bundled sound once. Resolves as soon as playback has started. */
 	play(options: { sound: SoundName; volume: number }): Promise<void>;
+	/**
+	 * A small happy sound for a button press: it plays on its own, does not lower other apps' music, does not touch
+	 * an alarm that is ringing, and follows the phone's silent mode (unlike the alarm, which does not).
+	 */
+	cue(options: { sound: SoundName; volume: number }): Promise<void>;
 	/** Plays a sound now and again every `intervalMs` until stop(). */
 	loop(options: { sound: SoundName; volume: number; intervalMs: number }): Promise<void>;
 	stop(): Promise<void>;
@@ -68,6 +73,9 @@ async function call(run: (p: AudioDuckingPlugin) => Promise<void>): Promise<bool
 
 export const playNative = (sound: SoundName, volume: number) =>
 	call((p) => p.play({ sound, volume }));
+
+export const cueNative = (sound: SoundName, volume: number) =>
+	call((p) => p.cue({ sound, volume }));
 
 export const loopNative = (sound: SoundName, volume: number, intervalMs: number) =>
 	call((p) => p.loop({ sound, volume, intervalMs }));

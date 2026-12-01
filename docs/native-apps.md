@@ -399,3 +399,15 @@ return to normal in the quiet gaps. Please report back if it pauses instead, or 
 
 Edit the notes in `src/lib/sounds.ts`, run `npm run sounds:render`, commit the new WAVs, then
 `npm run cap:sync`. The web app and the apps always share the same notes.
+
+### The small happy sounds (`start`, `go`, `switched`)
+
+Pressing **Start session**, **Go!** and **I switched** each play a short cue (`cueStart`, `cueGo`, `cueSwitched` in
+`alarm.ts`). In the apps they do **not** go through the alarm player (which lowers other apps' music and rings
+through the silent switch). They use the plugin's own `cue` call: on iPhone an `.ambient` audio session
+(follows the silent switch, mixes with other audio), on Android the `USAGE_ASSISTANCE_SONIFICATION` usage with no
+audio focus request (follows the system sound volume, so it is quiet on vibrate and silent). They follow the
+volume setting and stay quiet while the app is away. The notes stay at C6 and below like every other sound.
+Checked: the files are inside both apps; on the Android 15 emulator pressing the buttons in the app logged
+`cue start`, `cue go` and `cue switched` (and the alarm was stopped before the last one); on the iPhone simulator
+all three played from the app bundle in the ambient session. **Not heard on a real phone.**

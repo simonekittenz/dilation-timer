@@ -59,6 +59,25 @@ public class AudioDuckingPlugin extends Plugin {
         });
     }
 
+    /**
+     * A small happy sound for a button press. Unlike the alarm it asks nobody to lower their audio, leaves a ringing
+     * alarm alone, and uses the "system sounds" volume, so it stays quiet on vibrate and silent.
+     */
+    @PluginMethod
+    public void cue(PluginCall call) {
+        final String sound = soundName(call);
+        if (sound == null) return;
+        final float volume = volume(call);
+        main.post(() -> {
+            try {
+                playCue(sound, volume);
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("Couldn't play the sound", e);
+            }
+        });
+    }
+
     /** Plays a sound now and again every intervalMs until stop(). */
     @PluginMethod
     public void loop(PluginCall call) {
@@ -138,6 +157,43 @@ public class AudioDuckingPlugin extends Plugin {
             next.start();
             player = next;
             Log.d(TAG, "playing " + sound + " at volume " + volume);
+        } catch (Exception e) {
+            next.release();
+            throw e;
+        }
+    }
+
+    private MediaPlayer cuePlayer;
+
+    private void playCue(String sound, float volume) throws Exception {
+        if (cuePlayer != null) {
+            try {
+                cuePlayer.release();
+            } catch (Exception ignored) {
+                // already released
+            }
+            cuePlayer = null;
+        }
+        MediaPlayer next = new MediaPlayer();
+        try {
+            try (AssetFileDescriptor afd = getContext().getAssets().openFd("public/sounds/" + sound + ".wav")) {
+                next.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            }
+            next.setAudioAttributes(
+                new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            );
+            next.setVolume(volume, volume);
+            next.setOnCompletionListener(mp -> {
+                mp.release();
+                if (cuePlayer == mp) cuePlayer = null;
+            });
+            next.prepare();
+            next.start();
+            cuePlayer = next;
+            Log.d(TAG, "cue " + sound + " at volume " + volume);
         } catch (Exception e) {
             next.release();
             throw e;

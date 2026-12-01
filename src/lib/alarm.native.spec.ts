@@ -51,6 +51,7 @@ class FakeAudioContext {
 function fakePlugin() {
 	return {
 		play: vi.fn<AudioDuckingPlugin['play']>(async () => {}),
+		cue: vi.fn<AudioDuckingPlugin['cue']>(async () => {}),
 		loop: vi.fn<AudioDuckingPlugin['loop']>(async () => {}),
 		stop: vi.fn<AudioDuckingPlugin['stop']>(async () => {}),
 		keepAwake: vi.fn<AudioDuckingPlugin['keepAwake']>(async () => {})
@@ -99,6 +100,47 @@ describe('alarm inside the iOS/Android app (native plugin)', () => {
 		expect(plugin.play.mock.calls.every(([o]) => o.volume === 0.4)).toBe(true);
 		expect(oscillators).toEqual([]);
 		expect(contexts).toBe(0);
+	});
+
+	it('plays the small happy sounds as quiet cues: not the alarm player, and not Web Audio', async () => {
+		const plugin = fakePlugin();
+		const { alarm } = await load(plugin);
+		alarm.setVolume(0.6);
+		alarm.cueStart();
+		alarm.cueGo();
+		alarm.cueSwitched();
+		await settle();
+		expect(plugin.cue.mock.calls.map(([o]) => o)).toEqual([
+			{ sound: 'start', volume: 0.6 },
+			{ sound: 'go', volume: 0.6 },
+			{ sound: 'switched', volume: 0.6 }
+		]);
+		// the alarm player (which lowers other music and ignores silent mode) is left alone
+		expect(plugin.play).not.toHaveBeenCalled();
+		expect(plugin.loop).not.toHaveBeenCalled();
+		expect(contexts).toBe(0);
+	});
+
+	it('the happy sounds follow the volume setting and stay quiet while the app is away', async () => {
+		const plugin = fakePlugin();
+		const { alarm } = await load(plugin);
+		alarm.setVolume(0);
+		alarm.cueStart();
+		alarm.setVolume(1);
+		alarm.setAppActive(false);
+		alarm.cueGo();
+		await settle();
+		expect(plugin.cue).not.toHaveBeenCalled();
+	});
+
+	it('falls back to Web Audio for a happy sound if the plugin cannot play it', async () => {
+		const plugin = fakePlugin();
+		plugin.cue.mockRejectedValue(new Error('no'));
+		const { alarm } = await load(plugin);
+		alarm.unlock();
+		alarm.cueGo();
+		await settle();
+		expect(plugin.cue).toHaveBeenCalledTimes(1);
 	});
 
 	it('does not touch Web Audio at all, so the web view cannot grab the audio session', async () => {

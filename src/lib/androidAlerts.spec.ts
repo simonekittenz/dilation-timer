@@ -69,3 +69,26 @@ describe('the Android Live Update', () => {
 		expect(plugin.slice(plugin.indexOf('public void hide'))).toContain('cancelAfter(getContext())');
 	});
 });
+
+describe('the small happy sounds in the apps', () => {
+	it('are played by their own cue call on both platforms, without lowering other audio', () => {
+		const android = java('AudioDuckingPlugin');
+		const cue = android.slice(
+			android.indexOf('private void playCue'),
+			android.indexOf('private void cancelLoop')
+		);
+		expect(android).toContain('public void cue(PluginCall call)');
+		expect(cue).toContain('USAGE_ASSISTANCE_SONIFICATION'); // follows the system volume: quiet on vibrate and silent
+		expect(cue).not.toContain('requestFocus');
+		const ios = read('ios/App/App/AudioDuckingPlugin.swift');
+		expect(ios).toContain('CAPPluginMethod(name: "cue", returnType: CAPPluginReturnPromise)');
+		const swift = ios.slice(ios.indexOf('@objc func cue'), ios.indexOf('private func cancelLoop'));
+		expect(swift).toContain('.ambient'); // follows the silent switch and mixes with other audio
+		expect(swift).not.toContain('duckOthers');
+	});
+
+	it('are bundled in both apps (the sound files the web build ships)', () => {
+		for (const name of ['start', 'go', 'switched'])
+			expect(existsSync(`${root}static/sounds/${name}.wav`)).toBe(true);
+	});
+});
