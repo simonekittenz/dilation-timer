@@ -29,7 +29,7 @@
 		<p class="status {form.status}" role="status" aria-live="polite">
 			{#if form.status === 'saved'}
 				Saved ✓
-			{:else}
+			{:else if form.status === 'waiting'}
 				Not saved yet, finish the empty date or day field
 			{/if}
 		</p>

@@ -11,11 +11,19 @@ import type { Settings } from './types';
  * The Settings form, shared by all the Settings pages. It lives in the Settings layout, so moving between
  * the pages keeps what is on screen, and every change is validated and stored straight away.
  */
+/** How long "Saved ✓" stays on screen after a change. */
+export const SAVED_SHOWN_MS = 3000;
+
 export class SettingsForm {
 	draft = $state<Settings>($state.snapshot(store.settings));
 	messageText = $state<MessageText>(messagesToText(store.settings.messages));
-	status = $state<'saved' | 'waiting'>('saved');
+	/**
+	 * 'idle': nothing has been changed (so nothing is said). 'saved': a change was just saved, shown for a few
+	 * seconds. 'waiting': a field is half filled in, so the change is not saved yet.
+	 */
+	status = $state<'idle' | 'saved' | 'waiting'>('idle');
 	#first = true;
+	#fade: ReturnType<typeof setTimeout> | undefined;
 
 	inUse = $derived(stepsInUse(this.draft));
 	/** Until the surgery date has been chosen, startDate is only a placeholder that must not be shown. */
@@ -31,6 +39,7 @@ export class SettingsForm {
 				this.#first = false;
 				return;
 			}
+			clearTimeout(this.#fade);
 			if (!next) {
 				this.status = 'waiting';
 				return;
@@ -38,6 +47,7 @@ export class SettingsForm {
 			// untrack: saving reads the store's settings, which would make this effect re-trigger itself.
 			untrack(() => store.updateSettings(next));
 			this.status = 'saved';
+			this.#fade = setTimeout(() => (this.status = 'idle'), SAVED_SHOWN_MS);
 		});
 	}
 
