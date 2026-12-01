@@ -119,12 +119,16 @@ export function goScore(): Note[] {
 	return notes;
 }
 
-/** "I switched": a soft two-note bloop-bip. */
+/** "I switched": the same sparkle as starting a session, but simpler: three notes going up, a little quicker. */
 export function switchedScore(): Note[] {
-	return [
-		{ freq: NOTES.C5, at: 0, length: 0.14, gain: 0.95, wave: 'triangle', decay: true },
-		{ freq: NOTES.G5, at: 0.1, length: 0.3, gain: 0.95, wave: 'triangle', decay: true }
-	];
+	return [NOTES.E5, NOTES.G5, NOTES.C6].map((freq, k) => ({
+		freq,
+		at: k * 0.07,
+		length: k === 2 ? 0.4 : 0.16,
+		gain: 0.9,
+		wave: 'triangle' as const,
+		decay: true
+	}));
 }
 
 export function scoreFor(name: SoundName): Note[] {

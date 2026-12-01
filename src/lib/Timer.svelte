@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import Bubble from './Bubble.svelte';
 	import Mascot from './Mascot.svelte';
 	import MascotEars from './MascotEars.svelte';
 	import DilatorName from './DilatorName.svelte';
@@ -221,7 +222,7 @@
 					</p>
 				</div>
 			</div>
-			{#if bubble && !paused}<p class="bubble">{bubble}</p>{/if}
+			{#if bubble}<Bubble text={paused ? '' : bubble} />{/if}
 		</div>
 
 		<div class="pad">
@@ -498,7 +499,7 @@
 					</div>
 				</div>
 			{/each}
-			{#if bubble && conquered.length === 0}<p class="bubble">{bubble}</p>{/if}
+			{#if bubble && conquered.length === 0}<Bubble text={bubble} />{/if}
 			{#if summary}
 				<section class="summary" data-testid="session-summary" aria-label="Your session in numbers">
 					<dl class="facts">
@@ -884,16 +885,6 @@
 			opacity: 0.45;
 		}
 	}
-	.bubble {
-		position: relative;
-		max-width: 90%;
-		padding: 0.6rem 1rem;
-		border-radius: 18px;
-		background: var(--accent-soft);
-		color: var(--ink);
-		font-weight: 700;
-		font-size: 0.95rem;
-	}
 	.title {
 		font-size: 1.2rem;
 		font-weight: 800;
@@ -1175,10 +1166,6 @@
 			width: 2.9rem;
 			height: 2.9rem;
 		}
-		.bubble {
-			padding: 0.45rem 0.9rem;
-			font-size: 0.85rem;
-		}
 	}
 	/* the smallest screens: the clock matters more than the bunny inside the ring */
 	@media (max-width: 600px) and (max-height: 680px) {
@@ -1306,11 +1293,6 @@
 		}
 		.conquered {
 			padding: 0.4rem 0.8rem;
-		}
-	}
-	@media (orientation: landscape) and (max-height: 430px) {
-		.bubble {
-			display: none;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
