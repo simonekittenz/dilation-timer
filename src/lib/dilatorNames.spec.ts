@@ -35,6 +35,8 @@ describe('how a dilator with a nickname is written', () => {
 	it('is shown on screen without quotes and without slanted letters', () => {
 		const component = read('src/lib/DilatorName.svelte');
 		expect(component).toContain('shortLabel(label)');
+		// a real space between the two, so screen readers and copy and paste read "#1 Pip"
+		expect(component).toContain('{\' \'}<span class="nick">');
 		expect(component).not.toMatch(/[\u201C\u201D]/); // curly quotation marks
 		expect(component).not.toContain('italic');
 	});

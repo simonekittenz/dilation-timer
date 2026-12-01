@@ -413,3 +413,21 @@ volume setting and stay quiet while the app is away. The notes stay at C6 and be
 Checked: the files are inside both apps; on the Android 15 emulator pressing the buttons in the app logged
 `cue start`, `cue go` and `cue switched` (and the alarm was stopped before the last one); on the iPhone simulator
 all three played from the app bundle in the ambient session. **Not heard on a real phone.**
+
+## The page must not zoom or select text
+
+A tester got the page zoomed in on her iPhone, after the double tap fix (`touch-action: manipulation`, 1.14) had gone
+in. The other ways a phone zooms a page, all closed (`src/app.css`, `src/lib/noZoom.ts`):
+
+- **A text box smaller than 16px.** An iPhone zooms the whole page in when you tap one, and does not zoom back. On a
+  touch screen (`pointer: coarse`) every text box, select and text area is 16px.
+- **A pinch, or a second finger while holding a button.** In the apps and the installed web app (`isNative() ||
+isStandalonePwa()`) the viewport says `maximum-scale=1, user-scalable=no` and the iPhone's `gesturestart`,
+  `gesturechange` and `gestureend` are cancelled. A normal browser tab keeps its zoom, for people who need it.
+- **A turned phone making the text bigger:** `text-size-adjust: 100%`.
+
+Holding a finger on the page used to select text (a hold on +1 min even more, now that holding does something).
+`body` is `user-select: none` with `-webkit-touch-callout: none`; text boxes, `code` and `.selectable` can be
+selected again. (An iPhone will not type into a text box inside `user-select: none` without that override.)
+Checked in Chrome with touch events: holding on the clock selects nothing, text boxes are 16px, the viewport is locked
+and a pinch is cancelled when the page believes it is the app. **Not tried on a real phone.**

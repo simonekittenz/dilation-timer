@@ -4,6 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { page, updated } from '$app/state';
 	import ConfirmDialog from '#lib/ConfirmDialog.svelte';
+	import { lockPageZoom } from '#lib/noZoom.ts';
 	import { isNative } from '#lib/platform.ts';
 	import { routePath } from '#lib/route.ts';
 	import { store } from '#lib/store.svelte.ts';
@@ -22,6 +23,12 @@
 		updates.start(); // the Android app only: is there a newer version to download?
 		void startAnalytics(); // the website only: anonymous page-view counts
 	}
+
+	// In the apps and the installed web app the page never zooms (a browser tab keeps its zoom, for anyone who needs it)
+	$effect(() => {
+		if (!browser || !(isNative() || isStandalonePwa())) return;
+		return lockPageZoom();
+	});
 
 	// Brand-new visitors on the website see the start page once (the app, the installed web app,
 	// and anyone who already has data or has chosen never do).
