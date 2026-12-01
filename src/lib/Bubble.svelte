@@ -36,7 +36,7 @@
 		display: grid;
 		place-items: center;
 		box-sizing: border-box;
-		width: min(100%, 22rem);
+		width: min(86%, 20rem);
 		min-height: calc(var(--size) * var(--line) * 2 + var(--pad) * 2);
 		margin: 0;
 		padding: var(--pad) 1rem;

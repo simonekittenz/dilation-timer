@@ -141,6 +141,9 @@
 
 	const R = 88;
 	const C = 2 * Math.PI * R;
+	/** The shine runs a little outside the arc, on a slightly bigger circle, so it has its own length. */
+	const SHINE_R = R + 2.6;
+	const SHINE_C = 2 * Math.PI * SHINE_R;
 </script>
 
 {#if store.cueActive}
@@ -193,6 +196,35 @@
 		<div class="stage">
 			<div class="ring" class:paused>
 				<svg viewBox="0 0 200 200" aria-hidden="true">
+					<defs>
+						<!-- the picture is turned a quarter, so this runs from the bottom of the dial (x = 0) to the top (x = 200):
+						     deeper at the bottom, lighter at the top, like the buttons -->
+						<linearGradient
+							id="ring-fill"
+							gradientUnits="userSpaceOnUse"
+							x1="0"
+							y1="0"
+							x2="200"
+							y2="0"
+						>
+							<stop offset="0" style="stop-color: var(--accent-strong)" />
+							<stop offset="1" style="stop-color: var(--accent)" />
+						</linearGradient>
+						<linearGradient
+							id="ring-track"
+							gradientUnits="userSpaceOnUse"
+							x1="0"
+							y1="0"
+							x2="200"
+							y2="0"
+						>
+							<stop offset="0" style="stop-color: var(--accent-soft)" />
+							<stop
+								offset="1"
+								style="stop-color: color-mix(in srgb, var(--accent-soft) 55%, var(--surface))"
+							/>
+						</linearGradient>
+					</defs>
 					<circle class="track" cx="100" cy="100" r={R} />
 					<circle
 						class="prog"
@@ -202,9 +234,18 @@
 						stroke-dasharray={C}
 						stroke-dashoffset={C * (1 - progress)}
 					/>
+					<!-- a thin light line along the arc, the shine of a glossy button -->
+					<circle
+						class="shine"
+						cx="100"
+						cy="100"
+						r={SHINE_R}
+						stroke-dasharray={SHINE_C}
+						stroke-dashoffset={SHINE_C * (1 - progress)}
+					/>
 				</svg>
 				<div class="inside">
-					<div class="pet"><Mascot size={64} /></div>
+					<div class="pet"><Mascot size={88} /></div>
 					{#if overrun}
 						<p class="planned" data-testid="planned-time" aria-label="Planned time">
 							{formatClock(stepDurationMs(s))}
@@ -566,11 +607,16 @@
 		text-align: center;
 		padding: 1.1rem 1rem 1.4rem;
 		border-radius: 36px;
-		background: var(--surface);
+		background: linear-gradient(
+			180deg,
+			var(--surface) 0%,
+			color-mix(in srgb, var(--accent-soft) 30%, var(--surface)) 100%
+		);
 		border: 3px solid var(--line);
 		box-shadow:
 			0 6px 0 var(--line),
-			var(--shadow);
+			var(--shadow),
+			inset 0 3px 0 var(--hilite);
 	}
 	/* on a phone the card fills the screen: strip on top, clock in the middle, controls under the thumb */
 	@media (max-width: 600px) {
@@ -715,12 +761,43 @@
 		stroke-width: 12;
 	}
 	.track {
-		stroke: var(--accent-soft);
+		stroke: url(#ring-track);
 	}
 	.prog {
-		stroke: var(--accent-strong);
+		stroke: url(#ring-fill);
 		stroke-linecap: round;
 		transition: stroke-dashoffset 0.25s linear;
+	}
+	.shine {
+		fill: none;
+		stroke: rgba(255, 255, 255, 0.5);
+		stroke-width: 2.4;
+		stroke-linecap: round;
+		transition: stroke-dashoffset 0.25s linear;
+	}
+	/* the face of the dial sits in the ring a little sunken: shaded along the top, lit along the bottom */
+	.ring::before {
+		content: '';
+		position: absolute;
+		inset: 9.5%;
+		border-radius: 50%;
+		background: radial-gradient(
+			circle at 50% 30%,
+			var(--surface) 0%,
+			var(--surface) 45%,
+			color-mix(in srgb, var(--accent-soft) 45%, var(--surface)) 100%
+		);
+		box-shadow:
+			inset 0 6px 12px var(--shade),
+			inset 0 -3px 0 var(--hilite);
+	}
+	.ring svg {
+		position: relative;
+	}
+	/* the bunny or kitty is about a quarter of the dial across, whatever size the phone gives the dial */
+	.pet :global(svg) {
+		width: clamp(3.6rem, 27cqw, 6.6rem);
+		height: auto;
 	}
 	.inside {
 		position: absolute;

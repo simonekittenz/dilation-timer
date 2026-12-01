@@ -15,6 +15,12 @@
 	--bunny: #ffffff;
 	--bunny-line: #f6a9c9;
 	--radius: 22px;
+	/* a little light from above: the page gets lighter at the top and deeper at the bottom, and cards and the timer dial
+	   catch a soft highlight along their top edge, like the glossy buttons do */
+	--glow: rgba(255, 255, 255, 0.85);
+	--bg-deep: #ffd9ea;
+	--hilite: rgba(255, 255, 255, 0.75);
+	--shade: rgba(255, 79, 154, 0.16);
 	color-scheme: light dark;
 }
 
@@ -35,6 +41,10 @@
 		--shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 		--bunny: #fff3f9;
 		--bunny-line: #e48db5;
+		--glow: rgba(255, 143, 194, 0.12);
+		--bg-deep: #371b2f;
+		--hilite: rgba(255, 255, 255, 0.07);
+		--shade: rgba(0, 0, 0, 0.3);
 	}
 }
 
@@ -53,15 +63,19 @@ body {
 	line-height: 1.4;
 	background-color: var(--bg);
 	background-image:
+		radial-gradient(130% 60% at 50% -10%, var(--glow), transparent 70%),
 		radial-gradient(circle at 12% 8%, var(--bg2) 0 14%, transparent 15%),
 		radial-gradient(circle at 92% 30%, var(--bg2) 0 10%, transparent 11%),
 		radial-gradient(circle at 20% 85%, var(--bg2) 0 12%, transparent 13%),
-		radial-gradient(var(--accent-soft) 1.5px, transparent 2px);
+		radial-gradient(var(--accent-soft) 1.5px, transparent 2px),
+		linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
 	background-size:
 		auto,
 		auto,
 		auto,
-		26px 26px;
+		auto,
+		26px 26px,
+		auto;
 	background-attachment: fixed;
 	-webkit-tap-highlight-color: transparent;
 }
@@ -136,11 +150,17 @@ a.btn {
 }
 
 .card {
-	background: var(--surface);
+	background: linear-gradient(
+		180deg,
+		var(--surface),
+		color-mix(in srgb, var(--accent-soft) 26%, var(--surface))
+	);
 	border: 2px solid var(--line);
 	border-radius: var(--radius);
 	padding: 1rem 1.2rem;
-	box-shadow: 0 4px 0 var(--line);
+	box-shadow:
+		0 4px 0 var(--line),
+		inset 0 2px 0 var(--hilite);
 }
 
 .muted {

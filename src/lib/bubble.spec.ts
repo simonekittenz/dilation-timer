@@ -20,7 +20,7 @@ describe('the encouragement under the timer', () => {
 		expect(bubble).not.toMatch(/fly|scale|slide|transform/);
 		// the pill is outside the keyed part, so it is never rebuilt or resized by a new message
 		expect(bubble.indexOf('<p class="bubble"')).toBeLessThan(bubble.indexOf('{#key text}'));
-		expect(bubble).toContain('width: min(100%, 22rem)');
+		expect(bubble).toContain('width: min(86%, 20rem)');
 		expect(bubble).toContain('grid-area: 1 / 1');
 	});
 
