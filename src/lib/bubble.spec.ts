@@ -13,10 +13,14 @@ describe('the encouragement under the timer', () => {
 		expect(bubble).toContain('-webkit-line-clamp: 2');
 	});
 
-	it('swaps messages by fading one out while the next fades in, on top of each other', () => {
+	it('swaps messages with a quiet fade only: no movement, and the pill itself stays put', () => {
 		expect(bubble).toContain('{#key text}');
-		expect(bubble).toMatch(/in:fly\|global/);
+		expect(bubble).toMatch(/in:fade\|global/);
 		expect(bubble).toMatch(/out:fade\|global/);
+		expect(bubble).not.toMatch(/fly|scale|slide|transform/);
+		// the pill is outside the keyed part, so it is never rebuilt or resized by a new message
+		expect(bubble.indexOf('<p class="bubble"')).toBeLessThan(bubble.indexOf('{#key text}'));
+		expect(bubble).toContain('width: min(100%, 22rem)');
 		expect(bubble).toContain('grid-area: 1 / 1');
 	});
 
