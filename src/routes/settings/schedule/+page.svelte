@@ -13,6 +13,7 @@
 		resizePhase
 	} from '#lib/phases.ts';
 	import {
+		SESSION_CHOICES,
 		phaseProgress,
 		sessionsChoice,
 		sharedPair,
@@ -21,6 +22,7 @@
 		type TwoSessions
 	} from '#lib/schedule.ts';
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
+	import ChoiceChips from '#lib/ChoiceChips.svelte';
 	import StepsEditor from '#lib/StepsEditor.svelte';
 	import Stepper from '#lib/Stepper.svelte';
 	import type { Phase, ProgramId } from '#lib/types.ts';
@@ -167,19 +169,15 @@
 			</span>
 		</summary>
 		<div class="body sections">
-			<label class="field-row">
+			<div class="sect">
 				<span class="label small">Sessions per day</span>
-				<select
+				<ChoiceChips
+					label="Sessions per day"
 					value={sessionsChoice(phase.slots)}
-					onchange={(e) => (phase.slots = slotsForChoice(e.currentTarget.value))}
-				>
-					<option value="none">None (rest days)</option>
-					<option value="one">Once a day</option>
-					<option value="morning-evening">Morning &amp; evening</option>
-					<option value="morning-afternoon">Morning &amp; afternoon</option>
-					<option value="afternoon-evening">Afternoon &amp; evening</option>
-				</select>
-			</label>
+					options={SESSION_CHOICES}
+					onchange={(choice) => (phase.slots = slotsForChoice(choice))}
+				/>
+			</div>
 
 			{#if phase.toDay !== null}
 				<div class="sect">
@@ -319,15 +317,14 @@
 		</div>
 		{#if pair !== null}
 			<div class="block" data-testid="whole-schedule-sessions">
-				<label class="field-row">
-					<span class="label small">Your two sessions a day</span>
-					<select value={pair} onchange={(e) => setPair(e.currentTarget.value)}>
-						{#if pair === 'mixed'}<option value="mixed" disabled>Different per phase</option>{/if}
-						<option value="morning-evening">Morning &amp; evening</option>
-						<option value="morning-afternoon">Morning &amp; afternoon</option>
-						<option value="afternoon-evening">Afternoon &amp; evening</option>
-					</select>
-				</label>
+				<span class="label small">Your two sessions a day</span>
+				<ChoiceChips
+					label="Your two sessions a day"
+					value={pair ?? ''}
+					options={SESSION_CHOICES.filter((c) => c.value.includes('-'))}
+					onchange={setPair}
+				/>
+				{#if pair === 'mixed'}<p class="hint">Right now they differ from phase to phase.</p>{/if}
 				<p class="hint">
 					For every phase from now on that has two sessions a day. Rest weeks and once-a-day phases
 					stay as they are, and you can still change a single phase below.

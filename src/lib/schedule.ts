@@ -31,6 +31,27 @@ const WINDOWS: Record<SlotId, { opensAt: string; overdueAt: string | null }> = {
 export type SessionsChoice =
 	'none' | 'one' | 'morning-evening' | 'morning-afternoon' | 'afternoon-evening';
 
+/** How each choice is shown to the person: a name, and the little pictures of its parts of the day. */
+export const SESSION_CHOICES: { value: SessionsChoice; label: string; icon: string }[] = [
+	{ value: 'none', label: 'Rest days', icon: '😴' },
+	{ value: 'one', label: 'Once a day', icon: SLOT_EMOJI.daily },
+	{
+		value: 'morning-evening',
+		label: 'Morning & evening',
+		icon: `${SLOT_EMOJI.morning}${SLOT_EMOJI.evening}`
+	},
+	{
+		value: 'morning-afternoon',
+		label: 'Morning & afternoon',
+		icon: `${SLOT_EMOJI.morning}${SLOT_EMOJI.afternoon}`
+	},
+	{
+		value: 'afternoon-evening',
+		label: 'Afternoon & evening',
+		icon: `${SLOT_EMOJI.afternoon}${SLOT_EMOJI.evening}`
+	}
+];
+
 const PAIRS: Record<Exclude<SessionsChoice, 'none' | 'one'>, SlotId[]> = {
 	'morning-evening': ['morning', 'evening'],
 	'morning-afternoon': ['morning', 'afternoon'],
