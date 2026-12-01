@@ -78,7 +78,9 @@ describe('the small happy sounds in the apps', () => {
 			android.indexOf('private void cancelLoop')
 		);
 		expect(android).toContain('public void cue(PluginCall call)');
-		expect(cue).toContain('USAGE_ASSISTANCE_SONIFICATION'); // follows the system volume: quiet on vibrate and silent
+		// the media volume, like the app's other sounds: the system sounds volume is often off, and the vibrate switch mutes it
+		expect(cue).toContain('USAGE_GAME');
+		expect(cue).not.toContain('USAGE_ASSISTANCE_SONIFICATION');
 		expect(cue).not.toContain('requestFocus');
 		const ios = read('ios/App/App/AudioDuckingPlugin.swift');
 		expect(ios).toContain('CAPPluginMethod(name: "cue", returnType: CAPPluginReturnPromise)');

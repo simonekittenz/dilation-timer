@@ -60,8 +60,9 @@ public class AudioDuckingPlugin extends Plugin {
     }
 
     /**
-     * A small happy sound for a button press. Unlike the alarm it asks nobody to lower their audio, leaves a ringing
-     * alarm alone, and uses the "system sounds" volume, so it stays quiet on vibrate and silent.
+     * A small happy sound for a button press. Unlike the alarm it asks nobody to lower their audio and leaves a ringing
+     * alarm alone. It plays on the media volume, like the app's other sounds (the "system sounds" volume is often
+     * turned right down, and the vibrate switch silences it, so the sounds could not be heard).
      */
     @PluginMethod
     public void cue(PluginCall call) {
@@ -181,7 +182,7 @@ public class AudioDuckingPlugin extends Plugin {
             }
             next.setAudioAttributes(
                 new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setUsage(AudioAttributes.USAGE_GAME)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build()
             );
