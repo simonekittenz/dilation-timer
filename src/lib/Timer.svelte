@@ -141,9 +141,6 @@
 
 	const R = 88;
 	const C = 2 * Math.PI * R;
-	/** The shine runs a little outside the arc, on a slightly bigger circle, so it has its own length. */
-	const SHINE_R = R + 2.6;
-	const SHINE_C = 2 * Math.PI * SHINE_R;
 </script>
 
 {#if store.cueActive}
@@ -233,15 +230,6 @@
 						r={R}
 						stroke-dasharray={C}
 						stroke-dashoffset={C * (1 - progress)}
-					/>
-					<!-- a thin light line along the arc, the shine of a glossy button -->
-					<circle
-						class="shine"
-						cx="100"
-						cy="100"
-						r={SHINE_R}
-						stroke-dasharray={SHINE_C}
-						stroke-dashoffset={SHINE_C * (1 - progress)}
 					/>
 				</svg>
 				<div class="inside">
@@ -765,13 +753,6 @@
 	}
 	.prog {
 		stroke: url(#ring-fill);
-		stroke-linecap: round;
-		transition: stroke-dashoffset 0.25s linear;
-	}
-	.shine {
-		fill: none;
-		stroke: rgba(255, 255, 255, 0.5);
-		stroke-width: 2.4;
 		stroke-linecap: round;
 		transition: stroke-dashoffset 0.25s linear;
 	}

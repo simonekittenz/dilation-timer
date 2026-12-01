@@ -7,13 +7,13 @@ describe('the timer dial and its backdrop', () => {
 	const timer = read('src/lib/Timer.svelte');
 	const css = read('src/app.css');
 
-	it('has a lit, shaded arc and a sunken face, like the glossy buttons', () => {
+	it('has a lit arc and a sunken face, like the glossy buttons', () => {
 		expect(timer).toContain('id="ring-fill"');
 		expect(timer).toContain('stroke: url(#ring-fill)');
 		expect(timer).toContain('.ring::before');
 		expect(timer).toContain('inset 0 6px 12px var(--shade)');
-		// the shine line is on a bigger circle, so it gets its own length (or it would have a notch at the top)
-		expect(timer).toContain('stroke-dasharray={SHINE_C}');
+		// no white line along the arc (it did not look good where the ring fills in)
+		expect(timer).not.toContain('shine');
 	});
 
 	it('does not animate anything on the dial that loops (a page that keeps animating can lose taps on Android)', () => {
