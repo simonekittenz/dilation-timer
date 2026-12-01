@@ -15,9 +15,12 @@ import {
 	buildChain,
 	chimeScore,
 	fanfareScore,
+	goScore,
 	nudgeScore,
 	pingScore,
 	playScore,
+	startScore,
+	switchedScore,
 	type Note,
 	type SoundName
 } from './sounds';
@@ -162,6 +165,24 @@ export function celebrate(times = CELEBRATE_TIMES) {
 	// the bundled fanfare file is the standard three plays
 	if (times === CELEBRATE_TIMES) sound('fanfare', web);
 	else web();
+}
+
+/** Pressing "Start session": a little rising sparkle. */
+export function cueStart() {
+	navigator.vibrate?.(20);
+	sound('start', () => webPlay(startScore()));
+}
+
+/** Pressing "Go!": the timer starts, with a happy little trill. */
+export function cueGo() {
+	navigator.vibrate?.([20, 40, 20]);
+	sound('go', () => webPlay(goScore()));
+}
+
+/** Pressing "I switched": a soft bloop-bip. */
+export function cueSwitched() {
+	navigator.vibrate?.(20);
+	sound('switched', () => webPlay(switchedScore()));
 }
 
 /** One ping, so moving the volume slider lets you hear the new level. */

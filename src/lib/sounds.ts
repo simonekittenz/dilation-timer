@@ -31,7 +31,16 @@ export interface Note {
 	gain: number;
 }
 
-export const SOUND_NAMES = ['ping', 'ping-single', 'chime', 'nudge', 'fanfare'] as const;
+export const SOUND_NAMES = [
+	'ping',
+	'ping-single',
+	'chime',
+	'nudge',
+	'fanfare',
+	'start',
+	'go',
+	'switched'
+] as const;
 export type SoundName = (typeof SOUND_NAMES)[number];
 
 /** Single clear note, e.g. "10 seconds left". */
@@ -76,6 +85,48 @@ export function fanfareScore(times = CELEBRATE_TIMES): Note[] {
 	return notes;
 }
 
+/**
+ * The small happy sounds for pressing the big buttons. They are short and soft (triangle waves that fade away),
+ * nothing like the alarms: you should smile, not jump.
+ */
+
+/** "Start session": a little rising sparkle. */
+export function startScore(): Note[] {
+	return [NOTES.C5, NOTES.E5, NOTES.G5, NOTES.C6].map((freq, k) => ({
+		freq,
+		at: k * 0.075,
+		length: k === 3 ? 0.5 : 0.2,
+		gain: 0.9,
+		wave: 'triangle' as const,
+		decay: true
+	}));
+}
+
+/** "Go!": a quick purring trill (prrt!) that pops up into a bright note. */
+export function goScore(): Note[] {
+	const notes: Note[] = [];
+	for (let k = 0; k < 6; k++) {
+		notes.push({
+			freq: k % 2 === 0 ? NOTES.E5 : NOTES.G5,
+			at: k * 0.045,
+			length: 0.06,
+			gain: 0.85,
+			wave: 'triangle',
+			decay: true
+		});
+	}
+	notes.push({ freq: NOTES.C6, at: 0.3, length: 0.45, gain: 0.95, wave: 'triangle', decay: true });
+	return notes;
+}
+
+/** "I switched": a soft two-note bloop-bip. */
+export function switchedScore(): Note[] {
+	return [
+		{ freq: NOTES.C5, at: 0, length: 0.14, gain: 0.95, wave: 'triangle', decay: true },
+		{ freq: NOTES.G5, at: 0.1, length: 0.3, gain: 0.95, wave: 'triangle', decay: true }
+	];
+}
+
 export function scoreFor(name: SoundName): Note[] {
 	switch (name) {
 		case 'ping':
@@ -88,6 +139,12 @@ export function scoreFor(name: SoundName): Note[] {
 			return nudgeScore();
 		case 'fanfare':
 			return fanfareScore();
+		case 'start':
+			return startScore();
+		case 'go':
+			return goScore();
+		case 'switched':
+			return switchedScore();
 	}
 }
 

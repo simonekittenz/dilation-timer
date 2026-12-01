@@ -1,6 +1,9 @@
 import {
 	celebrate,
 	chime,
+	cueGo,
+	cueStart,
+	cueSwitched,
 	keepAwake,
 	ping,
 	setAppActive,
@@ -637,6 +640,13 @@ class Store {
 		);
 		void keepAwake(true);
 		this.save();
+		this.cueBegin();
+	}
+
+	/** A happy sound for starting: a sparkle for the start screen, or the "Go!" trill when the timer runs at once. */
+	private cueBegin() {
+		if (this.active?.phase === 'start') cueStart();
+		else cueGo();
 	}
 
 	/**
@@ -666,6 +676,7 @@ class Store {
 		};
 		void keepAwake(true);
 		this.save();
+		this.cueBegin();
 		return true;
 	}
 
@@ -673,13 +684,17 @@ class Store {
 		if (!this.active) return;
 		unlock();
 		const now = Date.now();
-		if (this.active.phase === 'start') {
+		const was = this.active.phase;
+		if (was === 'start') {
 			this.active = ready(this.active, now);
-		} else if (this.active.phase === 'switch') {
+		} else if (was === 'switch') {
 			this.active = confirmSwitch(this.active, now, this.switchWindowMs);
 		}
 		this.save();
 		this.step();
+		// after step(), which silences a ringing alarm, so the cue is not cut off by it
+		if (was === 'start') cueGo();
+		else if (was === 'switch') cueSwitched();
 	}
 
 	private change(fn: (s: ActiveSession, now: number) => ActiveSession) {

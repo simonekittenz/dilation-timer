@@ -7,6 +7,7 @@
 	import NewDilatorCard from '#lib/NewDilatorCard.svelte';
 	import PushBackNote from '#lib/PushBackNote.svelte';
 	import ReminderPrompt from '#lib/ReminderPrompt.svelte';
+	import SparkleBurst from '#lib/SparkleBurst.svelte';
 	import Schedule from '#lib/Schedule.svelte';
 	import Setup from '#lib/Setup.svelte';
 	import StreakCard from '#lib/StreakCard.svelte';
@@ -39,6 +40,9 @@
 	// the "pushed back" note belongs to this visit: leave Today and it is gone, so Undo can't clash
 	onDestroy(() => store.dismissPushBackNote());
 	const steps = $derived(phase ? resolveSteps(store.settings.dilators, phase.steps) : []);
+	/** A session that has only just begun: it comes in softly, with a burst of sparkles. */
+	const FRESH_MS = 2000;
+	const fresh = $derived(!!store.active && store.now - store.active.startedAt < FRESH_MS);
 	const late = $derived(store.lateNight);
 	const lateSteps = $derived(late ? resolveSteps(store.settings.dilators, late.phase.steps) : []);
 </script>
@@ -100,7 +104,8 @@
 {#if settingUp}
 	<Setup />
 {:else if store.active}
-	<Timer />
+	<div class="come-in"><Timer /></div>
+	{#if fresh}<SparkleBurst />{/if}
 {:else if phase && isRestPhase(phase)}
 	<section class="rest card">
 		<Mascot size={96} />
@@ -157,6 +162,21 @@
 <style>
 	header {
 		margin-bottom: 1.2rem;
+	}
+	/* the session screen eases in (a soft rise and fade) instead of being just there */
+	.come-in {
+		animation: come-in 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+	}
+	@keyframes come-in {
+		from {
+			opacity: 0;
+			transform: translateY(18px) scale(0.97);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.come-in {
+			animation: none;
+		}
 	}
 	.reminder-note {
 		margin-bottom: 1rem;
