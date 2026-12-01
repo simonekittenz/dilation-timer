@@ -4,6 +4,7 @@
 	import DayBars from '#lib/DayBars.svelte';
 	import DilatorName from '#lib/DilatorName.svelte';
 	import Spark from '#lib/Spark.svelte';
+	import { stickyHead } from '#lib/stickyHead.ts';
 	import {
 		consistency,
 		dayCells,
@@ -49,7 +50,7 @@
 
 <svelte:head><title>Statistics · Dilation timer</title></svelte:head>
 
-<div class="head">
+<div class="head sticky-head" use:stickyHead>
 	<a class="back-btn" href="/history" aria-label="Back to History">‹</a>
 	<h1>Statistics</h1>
 </div>

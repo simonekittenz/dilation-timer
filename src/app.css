@@ -159,3 +159,25 @@ select {
 input:focus {
 	border-color: var(--accent);
 }
+
+/* A page header (back button and title) that stays at the top while you scroll, so going back never means
+   scrolling up first. It sits where it always did; the extra padding at the top covers the phone's status bar once
+   it is pinned, and the soft background only shows then (see stickyHead.ts). */
+.sticky-head {
+	position: sticky;
+	top: 0;
+	z-index: 5;
+	margin-top: calc(-0.5rem - env(safe-area-inset-top));
+	margin-left: -1rem;
+	margin-right: -1rem;
+	padding: calc(0.5rem + env(safe-area-inset-top)) 1rem 0.6rem;
+	transition:
+		background-color 0.15s ease,
+		box-shadow 0.15s ease;
+}
+.sticky-head.stuck {
+	background: color-mix(in srgb, var(--bg) 92%, transparent);
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+	box-shadow: 0 2px 0 var(--line);
+}

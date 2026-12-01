@@ -12,6 +12,7 @@
 	import { dayNumber } from '#lib/dates.ts';
 	import DilatorName from '#lib/DilatorName.svelte';
 	import Mascot from '#lib/Mascot.svelte';
+	import { stickyHead } from '#lib/stickyHead.ts';
 	import { SLOT_EMOJI, isOpen } from '#lib/schedule.ts';
 	import StepsEditor from '#lib/StepsEditor.svelte';
 	import { store } from '#lib/store.svelte.ts';
@@ -66,7 +67,7 @@
 	}
 </script>
 
-<header class="head">
+<header class="head sticky-head" use:stickyHead>
 	{#if stage === 'review' && !store.active}
 		<button
 			type="button"

@@ -2,6 +2,7 @@
 	import './settings.css';
 	import { page } from '$app/state';
 	import { routePath } from '#lib/route.ts';
+	import { stickyHead } from '#lib/stickyHead.ts';
 	import { provideSettingsForm } from '#lib/settingsForm.svelte.ts';
 
 	let { children } = $props();
@@ -20,7 +21,7 @@
 </script>
 
 <div class="settings">
-	<div class="head">
+	<div class="head sticky-head" use:stickyHead>
 		{#if section}
 			<a class="back-btn" href="/settings" aria-label="Back to Settings">‹</a>
 		{/if}
