@@ -10,10 +10,12 @@ import {
 	phaseForDate,
 	phaseProgress,
 	sessionsChoice,
+	sharedPair,
 	slotsForChoice,
-	slotsForDate
+	slotsForDate,
+	withPair
 } from './schedule';
-import type { LogEntry } from './types';
+import type { LogEntry, Phase } from './types';
 
 const settings = defaultSettings(new Date(2026, 0, 1));
 const total = (id: string) =>
@@ -233,5 +235,56 @@ describe('choosing which parts of the day get a session', () => {
 		expect(lateNightSession(withEvening, '2026-01-21', '01:00', [])?.date).toBe(day);
 		const noEvening = withSlots(['morning', 'afternoon']);
 		expect(lateNightSession(noEvening, '2026-01-21', '01:00', [])).toBeNull();
+	});
+});
+
+describe('one choice for the whole schedule', () => {
+	const mk = (
+		id: string,
+		slots: ('morning' | 'afternoon' | 'evening' | 'daily')[],
+		toDay: number | null
+	): Phase => ({
+		id,
+		label: id,
+		fromDay: 1,
+		toDay,
+		slots,
+		steps: [{ dilatorId: 'x', minutes: 5 }]
+	});
+	const phases = [
+		mk('rest', [], 7),
+		mk('past', ['morning', 'evening'], 14),
+		mk('now', ['morning', 'evening'], 28),
+		mk('once', ['daily'], 40),
+		mk('later', ['morning', 'evening'], null)
+	];
+	const notPast = (p: Phase) => p.id !== 'past';
+
+	it('says which pair the phases share, or that they differ, or that there is nothing to choose', () => {
+		expect(sharedPair(phases, notPast)).toBe('morning-evening');
+		const mixed = withPair(phases, 'afternoon-evening', (p) => p.id === 'now');
+		expect(sharedPair(mixed, notPast)).toBe('mixed');
+		expect(sharedPair([mk('a', [], 3), mk('b', ['daily'], null)], () => true)).toBeNull();
+	});
+
+	it('moves every included phase with two sessions, and leaves rest, once-a-day and finished phases alone', () => {
+		const out = withPair(phases, 'afternoon-evening', notPast);
+		expect(out.map((p) => p.slots)).toEqual([
+			[],
+			['morning', 'evening'],
+			['afternoon', 'evening'],
+			['daily'],
+			['afternoon', 'evening']
+		]);
+		expect(sharedPair(out, notPast)).toBe('afternoon-evening');
+		// nothing else about a phase changes, and the original is not touched
+		expect(out[2]).toMatchObject({ id: 'now', fromDay: 1, toDay: 28, steps: phases[2].steps });
+		expect(phases[2].slots).toEqual(['morning', 'evening']);
+	});
+
+	it('works for morning & afternoon too', () => {
+		const out = withPair(phases, 'morning-afternoon', () => true);
+		expect(out[1].slots).toEqual(['morning', 'afternoon']);
+		expect(sharedPair(out, () => true)).toBe('morning-afternoon');
 	});
 });

@@ -12,7 +12,14 @@
 		pushBackPhase,
 		resizePhase
 	} from '#lib/phases.ts';
-	import { phaseProgress, sessionsChoice, slotsForChoice } from '#lib/schedule.ts';
+	import {
+		phaseProgress,
+		sessionsChoice,
+		sharedPair,
+		slotsForChoice,
+		withPair,
+		type TwoSessions
+	} from '#lib/schedule.ts';
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
 	import StepsEditor from '#lib/StepsEditor.svelte';
 	import Stepper from '#lib/Stepper.svelte';
@@ -94,6 +101,15 @@
 	const isPast = (phase: Phase) => hasDate && phaseProgress(draft.phases, phase, day) === 'past';
 	const pastCount = $derived(draft.phases.filter(isPast).length);
 
+	/**
+	 * "Your sessions" for the whole schedule: the phases from now on (finished ones keep the times they were
+	 * done at, or your past days would look unfinished) that have two sessions a day.
+	 */
+	const fromNow = (phase: Phase) => !isPast(phase);
+	const pair = $derived(sharedPair(draft.phases, fromNow));
+	function setPair(value: string) {
+		draft.phases = withPair($state.snapshot(draft.phases), value as TwoSessions, fromNow);
+	}
 	/** Which phase's name is being edited. The name is not shown as a field until you ask to rename. */
 	let renaming = $state<string | null>(null);
 	function focusAndSelect(node: HTMLInputElement) {
@@ -301,6 +317,23 @@
 				in. Your dilators are set up under About you.
 			</p>
 		</div>
+		{#if pair !== null}
+			<div class="block" data-testid="whole-schedule-sessions">
+				<label class="field-row">
+					<span class="label small">Your two sessions a day</span>
+					<select value={pair} onchange={(e) => setPair(e.currentTarget.value)}>
+						{#if pair === 'mixed'}<option value="mixed" disabled>Different per phase</option>{/if}
+						<option value="morning-evening">Morning &amp; evening</option>
+						<option value="morning-afternoon">Morning &amp; afternoon</option>
+						<option value="afternoon-evening">Afternoon &amp; evening</option>
+					</select>
+				</label>
+				<p class="hint">
+					For every phase from now on that has two sessions a day. Rest weeks and once-a-day phases
+					stay as they are, and you can still change a single phase below.
+				</p>
+			</div>
+		{/if}
 
 		{#if pastCount > 0}
 			<details class="past">

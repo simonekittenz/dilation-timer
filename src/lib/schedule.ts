@@ -54,6 +54,37 @@ export function slotsForChoice(choice: string): SlotId[] {
 	return [...PAIRS['morning-evening']];
 }
 
+export type TwoSessions = Exclude<SessionsChoice, 'none' | 'one'>;
+
+/**
+ * Which two parts of the day the schedule uses, for the phases that have two sessions a day and are `included`:
+ * the one they all share, 'mixed' when they differ, or null when none has two sessions (nothing to choose).
+ */
+export function sharedPair(
+	phases: Phase[],
+	included: (p: Phase) => boolean
+): TwoSessions | 'mixed' | null {
+	const choices = new Set(
+		phases.filter((p) => included(p) && p.slots.length === 2).map((p) => sessionsChoice(p.slots))
+	);
+	if (choices.size === 0) return null;
+	return choices.size === 1 ? ([...choices][0] as TwoSessions) : 'mixed';
+}
+
+/**
+ * The same phases with every `included` phase that has two sessions a day moved to this pair. Rest phases and
+ * once-a-day phases stay as they are, and so does everything else about a phase.
+ */
+export function withPair(
+	phases: Phase[],
+	pair: TwoSessions,
+	included: (p: Phase) => boolean
+): Phase[] {
+	return phases.map((p) =>
+		included(p) && p.slots.length === 2 ? { ...p, slots: slotsForChoice(pair) } : p
+	);
+}
+
 export function phaseForDay(phases: Phase[], day: number): Phase | undefined {
 	return phases.find((p) => day >= p.fromDay && (p.toDay === null || day <= p.toDay));
 }

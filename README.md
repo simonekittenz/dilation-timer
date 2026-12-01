@@ -63,7 +63,8 @@ to switch to the next one.
   the phone is on vibrate. The lock screen timer shows your bunny or kitty and changes to "Time to switch ♡"
   when a timer ends, like the iPhone's Live Activity, and can show in Samsung's Now Bar on One UI 8.
 - **Your own sessions per day.** Each phase of the schedule can have no sessions (rest days), one a day, or two:
-  morning & evening (the usual one), morning & afternoon, or afternoon & evening. Settings → Schedule.
+  morning & evening (the usual one), morning & afternoon, or afternoon & evening. Settings → Schedule, where one
+  choice at the top also sets it for every phase from now on that has two sessions a day.
 - **Daily reminders (apps only).** Pick a time for each session (morning, afternoon, evening or once a day) and
   the phone reminds you on the days that have one. The reminder has buttons to start the session, be
   reminded again in 30 minutes, or turn that one off. Set up from a small button on Today, or in Settings.
