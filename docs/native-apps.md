@@ -1,9 +1,13 @@
 # The iPhone and Android apps
 
 The apps are the same web app, wrapped with [Capacitor](https://capacitorjs.com). The web app is
-bundled inside, so there is one codebase for web, iOS and Android. The only native code is one tiny
-plugin that plays the alarm sounds so that other apps' audio (Spotify...) is **ducked** (lowered
-and restored) instead of paused.
+bundled inside, so there is one codebase for web, iOS and Android. The native code is a handful of small
+plugins. The first one plays the alarm sounds so that other apps' audio (Spotify...) is **ducked** (lowered
+and restored) instead of paused (it also plays the small happy cue sounds, without ducking). The others are the
+lock screen timer (`SessionNoticePlugin`: a Live Activity on iPhone, a notification on Android), the alerts that
+ring like an alarm (`AlarmAlertsPlugin` and `AlarmChannels`, Android), help with battery limits (`DeviceHelpPlugin`,
+Android), and the iPhone's `SessionWidget` extension that draws the Live Activity. The sections below say more about
+each. The iPhone app is on the App Store; the Android app is distributed from the website and GitHub.
 
 ## What lives where
 
@@ -218,12 +222,12 @@ still carries `from`, when the countdown began, unused.
 The extension needs its own App ID and profile. They are made on the first signed export by
 `-allowProvisioningUpdates`, like the app's own. The Settings switch "Timer on the lock screen" turns it off,
 and so can the person in iOS Settings. Checked in the simulator: the activity starts, the extension is
-loaded and draws it without a crash. **Not seen on a real iPhone yet** (the lock screen and Dynamic Island
-look).
+loaded and draws it without a crash. The lock screen and Dynamic Island have been seen on real iPhones, through
+testers' screenshots (that is how the 1.17 problem above was found), and the simulator cannot show them.
 
 Verified on an Android 15 virtual phone with the screen off and Doze forced on: the alert arrived within
 2 seconds of the timer ending, the reminder followed, the right sound was on each channel, and opening
-the app cleared them. **Not yet tried on a real phone or on a real iPhone** (the iPhone app has only run in the simulator). Some makers (Samsung, Xiaomi,
+the app cleared them. This was first checked on an emulator; testers have used it on real Android phones and iPhones since (Samsung phones in particular, see below). Some makers (Samsung, Xiaomi,
 Oppo) kill background apps harder than stock Android; if alerts are late there, turn off battery
 optimisation for the app. The app now says so itself (feedback from a Samsung S25 Ultra and A17, where the
 alarm didn't ring and alerts didn't arrive in the background): `DeviceHelpPlugin.java` reads the maker and

@@ -6,11 +6,13 @@ to switch to the next one.
 
 > This is a personal tool, not medical advice. Always follow the instructions of your own clinic.
 
-**Use it:** <https://dilation-timer.vercel.app> (in the browser, or added to your home screen)
-**Android app:** download it from the start page at the same address.
+**Use it:** <https://dilation-timer.vercel.app/welcome> (in the browser, or added to your home screen)
 
 **iPhone app:** [get it on the App Store](https://apps.apple.com/app/id6828830828).
-**iPhone app:** not in the App Store yet. It builds and starts in the iOS simulator, and the steps to put it on TestFlight and the App Store are in [`docs/app-store.md`](docs/app-store.md). Until then it can be built from this repo with Xcode (see [`docs/native-apps.md`](docs/native-apps.md)).
+
+**Android app:** download it from the start page at <https://dilation-timer.vercel.app/welcome>, or from the
+[GitHub releases](https://github.com/simonekittenz/dilation-timer/releases). It installs over the previous
+version and keeps your data, and installed apps offer each new version themselves. (It is not on Google Play.)
 
 ## What it does
 
@@ -55,7 +57,6 @@ to switch to the next one.
 - **Locked-screen alerts (apps only).** When the app is in the background or the phone is locked, the
   phone's own alarm clock shows a notification when a timer ends, then gentle reminders. Settings has a
   "Send a test". A web page can't do this, so the browser version needs the screen on during a session.
-  (Tried on Android; the iPhone app uses the same code but hasn't been tried.)
 - **When you finish.** History shows each session as start – finish (like 08:05 – 08:52), and Statistics has a
   **When you finish** card: the time you usually finish for each part of the day, how early and late it gets, and a
   little chart of the latest ones.
@@ -94,29 +95,34 @@ npm install
 npm run dev      # http://localhost:5273
 ```
 
-| Command                                   | What it does                                                       |
-| ----------------------------------------- | ------------------------------------------------------------------ |
-| `npm test`                                | Unit tests (Vitest)                                                |
-| `npm run check`                           | Type and Svelte checks                                             |
-| `npm run format` / `npm run format:check` | Prettier                                                           |
-| `npm run build`                           | Production build of the website into `build/`                      |
-| `npm run sounds:render`                   | Re-make the alarm WAV files after changing `src/lib/sounds.ts`     |
-| `npm run icons`                           | Re-make the app icons and launch screens                           |
-| `npm run android` / `npm run ios`         | Build for the app and open Android Studio / Xcode                  |
-| `npm run ios:check`                       | Build the iPhone app for the simulator and look inside it          |
-| `npm run ios:testflight`                  | Sign the iPhone app and upload it to TestFlight (needs an account) |
-| `npm run apk`                             | Build, sign and publish the Android app (see below)                |
-| `npm run aab`                             | The Google Play version of the app (see below)                     |
-| `npm run store:assets`                    | Pictures for the Play listing (icon, banner, screenshots)          |
-| `npm run store:assets:ios`                | Screenshots for the App Store listing                              |
-| `npm run apk:debug`                       | A debuggable test build of the Android app, for emulators          |
+| Command                                   | What it does                                                      |
+| ----------------------------------------- | ----------------------------------------------------------------- |
+| `npm test`                                | Unit tests (Vitest)                                               |
+| `npm run check`                           | Type and Svelte checks                                            |
+| `npm run format` / `npm run format:check` | Prettier                                                          |
+| `npm run build`                           | Production build of the website into `build/`                     |
+| `npm run sounds:render`                   | Re-make the alarm WAV files after changing `src/lib/sounds.ts`    |
+| `npm run icons`                           | Re-make the app icons and launch screens                          |
+| `npm run android` / `npm run ios`         | Build for the app and open Android Studio / Xcode                 |
+| `npm run cap:sync`                        | Build and copy the web app into both phone projects               |
+| `npm run ios:check`                       | Build the iPhone app for the simulator and look inside it         |
+| `npm run ios:archive`                     | Sign the iPhone app and write the file, without uploading it      |
+| `npm run ios:testflight`                  | Sign the iPhone app and upload it to App Store Connect            |
+| `npm run apk`                             | Build and sign the Android app, and raise its version (see below) |
+| `npm run apk:publish`                     | Put the built Android app on GitHub Releases (see below)          |
+| `npm run aab`                             | The Google Play version of the app (see below)                    |
+| `npm run store:assets`                    | Pictures for the Play listing (icon, banner, screenshots)         |
+| `npm run store:assets:ios`                | Screenshots for the App Store listing                             |
+| `npm run apk:debug`                       | A debuggable test build of the Android app, for emulators         |
 
 ## How it's built
 
 [SvelteKit](https://svelte.dev/docs/kit) with Svelte 5, built as a static site and wrapped for iOS and
 Android with [Capacitor](https://capacitorjs.com). One codebase serves the website, the installable web
-app and both phone apps. The only native code is a tiny plugin that plays the alarm and lowers other
-apps' audio.
+app and both phone apps. The native code is a handful of small plugins: one plays the alarm and lowers other
+apps' audio, one keeps the lock screen timer (a Live Activity on iPhone, a notification on Android), one
+schedules the alerts that ring like an alarm on Android, and one helps with battery limits on Android. The
+iPhone app also has a small widget extension that draws the Live Activity.
 
 ```
 src/
@@ -129,11 +135,14 @@ src/
     store.svelte.ts  app state, saved to local storage
     sounds.ts        the alarm notes (one source for the web and the app sound files)
     notifications.ts locked-screen alerts and reminders; backgroundAlerts.ts and reminders.ts plan them
+    sessionNotice.ts what the lock screen timer says (the Live Activity and the Android notification)
+    switchHistory.ts the smart timer: how long you usually take to swap
+    stats.ts         the numbers on the Statistics page
     update.ts        "is there a newer Android app?"
-static/              icons, alarm sounds, the Android app download
-android/  ios/       the Capacitor projects, plus the native audio plugin
-scripts/             sound, icon and Android build scripts
-docs/                notes on the apps
+static/              icons and the alarm sounds
+android/  ios/       the Capacitor projects, plus the native plugins (and the iPhone widget extension)
+scripts/             sound, icon, and Android and iPhone build scripts
+docs/                notes on the apps, the store listings, and the notes for each release
 ```
 
 Timers are worked out from saved start times, not by counting seconds, so they stay right when the
@@ -148,7 +157,14 @@ page sleeps or the app is closed and reopened.
   then `npm run apk:publish` creates the release with the app file attached. The version goes up once
   per release (the script works out whether the current one is already published). Installed apps then
   offer the update themselves once the website has deployed.
-- **Google Play:** `npm run aab` builds the bundle to upload, signed with a separate upload key. The
+- **iPhone app:** `npm run apk` first (it raises the version for both apps), then `npm run ios:testflight`
+  signs the app and uploads it to App Store Connect. In App Store Connect, add the new version, pick the build,
+  paste the "What's new" text and press **Add for Review**; the App Store does the updating. The account steps
+  and the listing text are in [`docs/app-store.md`](docs/app-store.md).
+- **Release notes:** write `docs/release-notes/<version>.md` before building: a short list of what a person
+  would notice, grouped by feature, not one line per commit. `npm run apk:publish` uses it for the GitHub release,
+  and it is the start of the App Store's "What's new".
+- **Google Play (not published yet):** `npm run aab` builds the bundle to upload, signed with a separate upload key. The
   account steps, form answers and listing text are in [`docs/play-store.md`](docs/play-store.md). The
   privacy policy the listing needs is the app's own `/privacy` page.
 - **Signing key:** the release key lives **outside** this folder, in `~/.dilation-timer-signing`. Keep a
@@ -160,5 +176,7 @@ screen-off findings) is in [`docs/native-apps.md`](docs/native-apps.md).
 
 ## Good to know
 
-- The iPhone app builds and starts in the iOS simulator (`npm run ios:check`), but it has never been run on a real iPhone. Checklist in [`docs/app-store.md`](docs/app-store.md#what-to-try-on-a-real-iphone).
+- `npm run ios:check` builds the iPhone app for the simulator without any account, and is the quick way to see
+  that it still builds. The simulator cannot show a Live Activity on the lock screen, so that part is checked on
+  a real iPhone (TestFlight).
 - No licence has been chosen for this project yet.

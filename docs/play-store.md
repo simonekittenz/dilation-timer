@@ -1,5 +1,8 @@
 # Putting the app on Google Play
 
+**The app is not on Google Play (yet).** The Android app is distributed from the website and GitHub releases, which is
+what the README and `docs/native-apps.md` describe. This is the prepared checklist, for if it ever goes there.
+
 Everything that can be prepared in the project is ready. What is left needs **your** Google account, so
 it is a checklist. The order matters in a few places (marked **before**).
 

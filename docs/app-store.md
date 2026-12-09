@@ -1,7 +1,8 @@
 # Putting the iPhone app on TestFlight and the App Store
 
-Everything that can be prepared in the project is ready. What is left needs **your** Apple account, so it
-is a checklist. TestFlight comes first: it puts the real app on real iPhones (yours and friends') before
+**The app is live on the App Store** (<https://apps.apple.com/app/id6828830828>). This file is how it was set up, and
+the steps for every new version (section 7 at the end). The rest reads like a first-time checklist, because that is
+what it was: TestFlight comes first, because it puts the real app on real iPhones (yours and friends') before
 anyone at Apple reviews the store listing.
 
 Apple's pages change often, so where a button below looks different, trust App Store Connect.
@@ -97,7 +98,8 @@ Android: `npm run apk` raises it (see [`native-apps.md`](native-apps.md#versions
 
 ### What to try on a real iPhone
 
-The iPhone app uses the same code as Android, but it has **never been on a real iPhone**. Please check:
+The iPhone app uses the same code as Android. This is what to look at on a real iPhone (TestFlight build) before
+sending a new version to review:
 
 1. Setup: choose a program, a date, answer the streak question. Start a session, let a timer run out.
 2. **Allow notifications** when asked. Lock the phone during a timer: the alert must arrive on time, then
@@ -253,5 +255,6 @@ description.
 1. Later releases: `npm run apk` raises the version (and builds Android), then `npm run ios:testflight`,
    and pick the new build on the next version page. The App Store does the updating; the app never checks
    for updates on iPhone.
-2. Link it from the website: the start page can get an App Store button like the "Get it on Google Play"
-   one (`playUrl` in `appRelease.json`). That is not wired up for iPhone yet.
+2. The website's start page already has the App Store button (`APP_STORE_URL` in `src/lib/welcome.ts`).
+3. Each new version: write `docs/release-notes/<version>.md`, run `npm run apk` and then `npm run ios:testflight`,
+   and in App Store Connect add the version, pick the build, paste the "What's new" text and press **Add for Review**.
