@@ -46,7 +46,7 @@ const SETTINGS = {
 const WEEK5 = [
 	{ label: 'Dilator 0', color: '#d6c9f5', diameterMm: 20, minutes: 10 },
 	{ label: 'Dilator 1', color: '#5a4b9c', diameterMm: 23, minutes: 10 },
-	{ label: 'Dilator 2', nickname: 'Sunny', color: '#f2c94c', diameterMm: 26, minutes: 30 },
+	{ label: 'Dilator 2', nickname: 'big boi', color: '#f2c94c', diameterMm: 26, minutes: 30 },
 	{ label: 'Dilator 3', color: '#ef7f8a', diameterMm: 29, minutes: 25 }
 ];
 
