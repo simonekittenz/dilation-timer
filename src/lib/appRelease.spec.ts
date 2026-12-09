@@ -219,16 +219,13 @@ describe('the Android download', () => {
 		expect(read('src/routes/+layout.svelte').toString()).toContain('<ConfirmDialog />');
 	});
 
-	it('has a Ko-fi support note on the website start page only, with a safe link', () => {
-		const welcome = read('src/routes/welcome/+page.svelte').toString();
-		expect(welcome).toContain('href="https://ko-fi.com/zephyralux"');
-		expect(welcome).toContain('rel="noopener noreferrer"');
-		// the apps never show the start page, so no donation link ends up in the Play version
+	it('has no donation link on the start page or in the apps', () => {
 		for (const file of [
+			'src/routes/welcome/+page.svelte',
 			'src/routes/+layout.svelte',
 			'src/routes/+page.svelte',
 			'src/lib/Timer.svelte'
 		])
-			expect(read(file).toString()).not.toContain('ko-fi');
+			expect(read(file).toString().toLowerCase()).not.toContain('ko-fi');
 	});
 });

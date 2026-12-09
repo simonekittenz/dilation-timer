@@ -207,29 +207,15 @@
 		<h2>A project for the trans community 🌸</h2>
 	</header>
 	<p class="story">
-		Hi there! I'm Simone, or Zephyra, a trans girl like you! I had my PPV surgery at WIH in
-		September 2025. I started Dilation timer, for us. I use the app myself, and it warms my heart to
-		know it helps others. I keep it free, and try to make it just nice to use, free and simple,
-		because we deserve that.
+		Hi there! I'm Simone, a trans girl like you! I had my PPV surgery at WIH in September 2025. I
+		started Dilation timer, for us. I use the app myself, and it warms my heart to know it helps
+		others. I keep it free, and try to make it just nice to use, free and simple, because we deserve
+		that.
 	</p>
 	<p class="disclaimer">
 		Disclaimer: AI has been used to write the code for the app, but never in the app itself.
 		Everything is carefully reviewed, tested and used by me and some other girls.
 	</p>
-	<div class="support">
-		<p>
-			If it helps you and you'd like to show some support, you can buy me a coffee. It can help pay
-			for some of the costs of maintaining the apps and the stores involved. But feel no pressure at
-			all!
-		</p>
-		<a
-			class="btn ghost kofi"
-			href="https://ko-fi.com/zephyralux"
-			target="_blank"
-			rel="noopener noreferrer"
-			data-testid="kofi">☕ Buy me a coffee on Ko-fi</a
-		>
-	</div>
 </section>
 
 <p class="muted small moving"><a href="/privacy">How your information is handled</a></p>
@@ -395,20 +381,5 @@
 		border-left: 4px solid var(--accent);
 		color: var(--muted);
 		font-size: 0.88rem;
-	}
-	.community .support {
-		display: grid;
-		gap: 0.7rem;
-		padding-top: 0.8rem;
-		border-top: 2px dashed var(--line);
-	}
-	.community .support p {
-		color: var(--muted);
-		font-size: 0.92rem;
-	}
-	.community .kofi {
-		display: block;
-		text-align: center;
-		padding: 0.85rem 1rem;
 	}
 </style>
