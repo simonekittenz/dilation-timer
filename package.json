@@ -26,7 +26,8 @@
 		"apk:debug": "node scripts/build-apk.mjs --debug",
 		"aab": "node scripts/build-apk.mjs --aab",
 		"store:assets": "node scripts/render-store-assets.mjs",
-		"store:assets:ios": "STORE_PLATFORM=ios node scripts/render-store-assets.mjs"
+		"store:assets:ios": "STORE_PLATFORM=ios node scripts/render-store-assets.mjs",
+		"promo:assets": "node scripts/render-promo-assets.mjs"
 	},
 	"devDependencies": {
 		"@capacitor/cli": "^8.5.3",
