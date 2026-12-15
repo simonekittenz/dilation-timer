@@ -1,6 +1,7 @@
 package com.simonekittenz.dilationtimer;
 
 import android.os.Bundle;
+import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -13,6 +14,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AlarmAlertsPlugin.class);
         registerPlugin(DeviceHelpPlugin.class);
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
         AlarmChannels.create(this);
     }
 }

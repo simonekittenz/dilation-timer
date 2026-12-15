@@ -58,10 +58,12 @@ describe('the plugin is registered in the app shells', () => {
 		expect(read('ios/App/App/MyViewController.swift')).toContain(
 			'registerPluginInstance(AudioDuckingPlugin())'
 		);
-		expect(read('ios/App/App/SceneDelegate.swift')).toContain('MyViewController()');
-		expect(read('ios/App/App/Base.lproj/Main.storyboard')).toContain(
-			'customClass="MyViewController"'
-		);
+		// Capacitor 9 starts the app from SwiftUI: the App struct shows CapacitorView, which makes the
+		// view controller. A plain CAPBridgeViewController there would silently lose our plugins.
+		expect(read('ios/App/App/CapacitorView.swift')).toContain('MyViewController()');
+		expect(read('ios/App/App/CapacitorView.swift')).not.toContain('CAPBridgeViewController()');
+		expect(read('ios/App/App/App.swift')).toContain('CapacitorView()');
+		expect(existsSync(new URL('ios/App/App/Base.lproj/Main.storyboard', root))).toBe(false);
 	});
 
 	it('iOS: the Xcode project compiles both new Swift files', () => {
