@@ -46,8 +46,10 @@
 		class="step"
 		aria-label="Less {label}"
 		onclick={() => bump(-1)}
-		disabled={Number(value) <= min}>−</button
+		disabled={Number(value) <= min}
 	>
+		−
+	</button>
 	{#if display !== undefined}
 		<span class="val shown" aria-label={label}>{display}</span>
 	{:else}
@@ -69,8 +71,10 @@
 		class="step"
 		aria-label="More {label}"
 		onclick={() => bump(1)}
-		disabled={Number(value) >= max}>+</button
+		disabled={Number(value) >= max}
 	>
+		+
+	</button>
 </div>
 
 <style>

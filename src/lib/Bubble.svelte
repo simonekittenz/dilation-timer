@@ -15,8 +15,10 @@
 			<span
 				class="line"
 				in:fade|global={{ duration: 700, delay: 350 }}
-				out:fade|global={{ duration: 450 }}>{text}</span
+				out:fade|global={{ duration: 450 }}
 			>
+				{text}
+			</span>
 		{/key}
 	</p>
 </div>

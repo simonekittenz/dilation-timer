@@ -305,28 +305,28 @@
 							}}
 						>
 							<span class="disc">
-								<svg viewBox="0 0 24 24" aria-hidden="true"
-									><path
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<path
 										class="fill"
 										d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5z"
-									/></svg
-								>
+									/>
+								</svg>
 							</span>
 							<span class="cap">Continue</span>
 						</button>
 					{:else}
 						<button class="round main" onclick={() => store.pause()}>
 							<span class="disc">
-								<svg viewBox="0 0 24 24" aria-hidden="true"
-									><rect class="fill" x="6" y="5" width="4" height="14" rx="1.5" /><rect
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<rect class="fill" x="6" y="5" width="4" height="14" rx="1.5" /><rect
 										class="fill"
 										x="14"
 										y="5"
 										width="4"
 										height="14"
 										rx="1.5"
-									/></svg
-								>
+									/>
+								</svg>
 							</span>
 							<span class="cap">Pause</span>
 						</button>
@@ -342,9 +342,9 @@
 						aria-label="Add one minute. Hold to add five at a time"
 					>
 						<span class="disc">
-							<svg viewBox="0 0 24 24" aria-hidden="true"
-								><path class="line" d="M6 12h12M12 6v12" /></svg
-							>
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path class="line" d="M6 12h12M12 6v12" />
+							</svg>
 						</span>
 						<span class="cap">{holdingPlus ? `+ ${BIG_STEP} min` : '+ 1 min'}</span>
 					</button>
@@ -354,12 +354,12 @@
 				<div class="row second">
 					<button class="round small" onclick={() => store.skipStep()}>
 						<span class="disc">
-							<svg viewBox="0 0 24 24" aria-hidden="true"
-								><path
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path
 									class="fill"
 									d="M5 5.5v13a1 1 0 0 0 1.5.9l8-6.5a1 1 0 0 0 0-1.8l-8-6.5A1 1 0 0 0 5 5.5z"
-								/><rect class="fill" x="16.5" y="5" width="3" height="14" rx="1.2" /></svg
-							>
+								/><rect class="fill" x="16.5" y="5" width="3" height="14" rx="1.2" />
+							</svg>
 						</span>
 						<span class="cap">{next ? 'Next dilator' : 'Finish now'}</span>
 					</button>
@@ -375,9 +375,9 @@
 							})) && store.cancel()}
 					>
 						<span class="disc">
-							<svg viewBox="0 0 24 24" aria-hidden="true"
-								><path class="line" d="M7 7l10 10M17 7L7 17" /></svg
-							>
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path class="line" d="M7 7l10 10M17 7L7 17" />
+							</svg>
 						</span>
 						<span class="cap">Cancel</span>
 					</button>
@@ -411,40 +411,40 @@
 				<div class="row second waitrow">
 					<button class="round small" onclick={() => store.restartWait()} data-testid="wait-reset">
 						<span class="disc">
-							<svg viewBox="0 0 24 24" aria-hidden="true"
-								><path class="line" d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4" /><path
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path class="line" d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4" /><path
 									class="line"
 									d="M4 4.5v4.2h4.2"
-								/></svg
-							>
+								/>
+							</svg>
 						</span>
 						<span class="cap">Reset</span>
 					</button>
 					{#if isWaitPaused(s)}
 						<button class="round small" onclick={() => store.resume()} data-testid="wait-resume">
 							<span class="disc">
-								<svg viewBox="0 0 24 24" aria-hidden="true"
-									><path
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<path
 										class="fill"
 										d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5z"
-									/></svg
-								>
+									/>
+								</svg>
 							</span>
 							<span class="cap">Continue</span>
 						</button>
 					{:else}
 						<button class="round small" onclick={() => store.pause()} data-testid="wait-pause">
 							<span class="disc">
-								<svg viewBox="0 0 24 24" aria-hidden="true"
-									><rect class="fill" x="6" y="5" width="4" height="14" rx="1.5" /><rect
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<rect class="fill" x="6" y="5" width="4" height="14" rx="1.5" /><rect
 										class="fill"
 										x="14"
 										y="5"
 										width="4"
 										height="14"
 										rx="1.5"
-									/></svg
-								>
+									/>
+								</svg>
 							</span>
 							<span class="cap">Pause</span>
 						</button>

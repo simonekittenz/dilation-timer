@@ -266,8 +266,10 @@
 								draft.phases.findIndex((p) => p.id === phase.id),
 								1
 							)}
-						disabled={draft.phases.length === 1}>Remove</button
+						disabled={draft.phases.length === 1}
 					>
+						Remove
+					</button>
 				{/if}
 			</div>
 		</div>
@@ -300,11 +302,9 @@
 	{/if}
 	{#if pushNote}
 		<div class="notice" role="status">
-			<span
-				>Pushed back {pushNote.label} by {pushNote.days === 7
-					? '1 week'
-					: `${pushNote.days} day`}.</span
-			>
+			<span>
+				Pushed back {pushNote.label} by {pushNote.days === 7 ? '1 week' : `${pushNote.days} day`}.
+			</span>
 			<button class="pill strong" onclick={undoPushBack}>Undo</button>
 		</div>
 	{/if}

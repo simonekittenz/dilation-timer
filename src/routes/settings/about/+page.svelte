@@ -46,8 +46,10 @@
 					onclick={() => draft.dilators.splice(di, 1)}
 					disabled={inUse.has(d.id)}
 					title={inUse.has(d.id) ? 'Used in a phase' : 'Remove'}
-					aria-label="Remove {d.name}">✕</button
+					aria-label="Remove {d.name}"
 				>
+					✕
+				</button>
 			</div>
 			<div class="row">
 				<input

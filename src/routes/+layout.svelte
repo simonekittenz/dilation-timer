@@ -91,8 +91,11 @@
 					href={t.href}
 					aria-current={path === t.href || (t.href !== '/' && path.startsWith(`${t.href}/`))
 						? 'page'
-						: undefined}><span aria-hidden="true">{t.icon}</span> {t.label}</a
+						: undefined}
 				>
+					<span aria-hidden="true">{t.icon}</span>
+					{t.label}
+				</a>
 			{/each}
 		</nav>
 	{/if}

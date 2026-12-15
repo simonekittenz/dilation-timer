@@ -22,9 +22,9 @@
 			<p class="title">{milestoneTitle(m)}</p>
 			<p class="line">{milestoneLine(m)}</p>
 		</div>
-		<button class="close" onclick={() => store.dismissMilestone(m.id)} aria-label="Dismiss"
-			>✕</button
-		>
+		<button class="close" onclick={() => store.dismissMilestone(m.id)} aria-label="Dismiss">
+			✕
+		</button>
 	</aside>
 {/if}
 

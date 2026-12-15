@@ -82,9 +82,9 @@
 			<summary>How do I install it?</summary>
 			<ol>
 				<li>
-					Tap <strong
-						>{playUrl ? 'Or download the app file directly' : 'Download for Android'}</strong
-					>. If your browser warns that this kind of file can be harmful, choose
+					Tap <strong>
+						{playUrl ? 'Or download the app file directly' : 'Download for Android'}
+					</strong>. If your browser warns that this kind of file can be harmful, choose
 					<strong>Download anyway</strong>.{playUrl
 						? ' (Installing from Google Play skips all of this.)'
 						: " The app isn't on the Play Store yet, which is why Android asks for a few extra taps."}

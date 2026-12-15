@@ -124,9 +124,9 @@
 				<label class="pick" class:on={selected.includes(d.id)}>
 					<input type="checkbox" bind:group={selected} value={d.id} />
 					<Swatch color={d.color} size={22} />
-					<span class="grow" title={d.diameterMm ? `${d.diameterMm} mm` : undefined}
-						><DilatorName label={d.name} nickname={d.nickname} /></span
-					>
+					<span class="grow" title={d.diameterMm ? `${d.diameterMm} mm` : undefined}>
+						<DilatorName label={d.name} nickname={d.nickname} />
+					</span>
 				</label>
 			{/each}
 		</div>

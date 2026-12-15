@@ -93,9 +93,9 @@
 	<h2>Questions</h2>
 	<p>
 		If you have a question about this page, you can ask it at
-		<a href="https://github.com/simonekittenz/dilation-timer/issues" rel="noopener noreferrer"
-			>github.com/simonekittenz/dilation-timer/issues</a
-		>. If this page ever changes in a way that matters, the date at the top changes too.
+		<a href="https://github.com/simonekittenz/dilation-timer/issues" rel="noopener noreferrer">
+			github.com/simonekittenz/dilation-timer/issues
+		</a>. If this page ever changes in a way that matters, the date at the top changes too.
 	</p>
 </section>
 

@@ -44,8 +44,10 @@
 				class="btn ghost small"
 				onclick={() => steps.splice(si, 1)}
 				disabled={keepOne && steps.length === 1}
-				aria-label="Remove dilator">✕</button
+				aria-label="Remove dilator"
 			>
+				✕
+			</button>
 		</div>
 	{/each}
 	<button

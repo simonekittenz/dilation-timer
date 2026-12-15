@@ -47,32 +47,29 @@
 					<strong>{e.slot ? SLOT_LABELS[e.slot] : 'Session'} skipped</strong>
 					<p class="muted">Marked as skipped at {time(e.startedAt)}</p>
 				{:else}
-					<strong data-testid="entry-time"
-						>{time(e.startedAt)}{e.finishedAt > e.startedAt
-							? ` – ${time(e.finishedAt)}`
-							: ''}</strong
-					>
+					<strong data-testid="entry-time">
+						{time(e.startedAt)}{e.finishedAt > e.startedAt ? ` – ${time(e.finishedAt)}` : ''}
+					</strong>
 					{#if e.custom}
 						<span class="muted">
-							(custom session{e.slot
-								? `, counted as ${SLOT_LABELS[e.slot].toLowerCase()}`
-								: ''})</span
-						>
+							(custom session{e.slot ? `, counted as ${SLOT_LABELS[e.slot].toLowerCase()}` : ''})
+						</span>
 					{:else if e.slot}<span class="muted">
-							({SLOT_LABELS[e.slot].toLowerCase()} session)</span
-						>{/if}
+							({SLOT_LABELS[e.slot].toLowerCase()} session)
+						</span>{/if}
 					<p class="muted chips">
 						{#each e.steps as st, i (i)}
-							<span class="step"
-								><Swatch color={st.color ?? '#ff9ccb'} size={14} />
+							<span class="step">
+								<Swatch color={st.color ?? '#ff9ccb'} size={14} />
 								<DilatorName label={st.label} nickname={st.nickname} />
 								{mins(holdSeconds(e.steps, i))}
 								{#if i > 0 && st.switchSeconds !== undefined}<em
 										class="swap"
 										data-testid="swap-time"
-										>(Swap time: {describeSwitch(st.switchSeconds * 1000)})</em
-									>{/if}</span
-							>
+									>
+										(Swap time: {describeSwitch(st.switchSeconds * 1000)})
+									</em>{/if}
+							</span>
 						{/each}
 					</p>
 					{#if e.steps[0]?.readySeconds !== undefined}

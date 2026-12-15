@@ -16,10 +16,9 @@
 </script>
 
 <div class="grid" role="img" aria-label="Your sessions week by week, compared with your schedule">
-	<span class="side" aria-hidden="true"
-		><span>M</span><span></span><span>W</span><span></span><span>F</span><span></span><span
-		></span></span
-	>
+	<span class="side" aria-hidden="true">
+		<span>M</span><span></span><span>W</span><span></span><span>F</span><span></span><span></span>
+	</span>
 	{#each weeks as week, w (w)}
 		<div class="week">
 			{#each week as c (c.date)}

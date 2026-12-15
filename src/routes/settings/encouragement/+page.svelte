@@ -68,8 +68,9 @@
 				<textarea rows="5" bind:value={messageText.done}></textarea>
 			</label>
 			<div class="actions-row">
-				<button class="pill" onclick={() => form.resetMessages()}>Reset messages to defaults</button
-				>
+				<button class="pill" onclick={() => form.resetMessages()}>
+					Reset messages to defaults
+				</button>
 			</div>
 		</div>
 	</details>

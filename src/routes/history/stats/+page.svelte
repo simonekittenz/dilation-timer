@@ -205,9 +205,9 @@
 			</dl>
 			<div class="trend">
 				<Spark values={swaps.all.values} />
-				<span class="muted"
-					>{swaps.all.values.length} swaps timed, the latest ones on the right</span
-				>
+				<span class="muted">
+					{swaps.all.values.length} swaps timed, the latest ones on the right
+				</span>
 			</div>
 			{#if swaps.byLabel.length > 1}
 				<h3>Per dilator</h3>
