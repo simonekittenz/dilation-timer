@@ -1,0 +1,21 @@
+---
+name: Release
+description: Prepare or publish a Dilation timer release for the website, Android on GitHub, or iPhone on TestFlight and the App Store.
+---
+
+## Before a release
+
+Work from the repository root. Read the **Releasing** section of `README.md` for the current workflow. Commit each logical change separately. A request to commit, draft notes, or prepare a release is local work: stop before pushing, tagging, publishing, or uploading. A push to `main` deploys the website.
+
+1. Check the branch, working tree, and outgoing commits. Confirm the intended channels if unclear, especially if publishing Android would also deploy unreviewed web changes.
+2. For a native release, compare the latest published GitHub release with `src/lib/appRelease.json`. Review the changes since that tag. Write `docs/release-notes/<version>.md` for the intended version before building, grouping changes by what people will notice. Commit the notes.
+3. Run `npm run check`, `npm test`, and `npm run build`. Resolve failures before shipping.
+
+## Ship the requested channels
+
+- **Website only:** push the intended commits to `main` and verify the production site. No native version bump is needed.
+- **New native version:** run `npm run apk` first, including for a new iPhone version. It signs and checks the APK and sets the shared version. Verify the resulting version matches the release notes. Review and commit `android/app/build.gradle` and `src/lib/appRelease.json` together. Keep the APK and signing material out of Git.
+- **Android:** push the release commit to `main`, then run `npm run apk:publish` from that commit. The script creates the GitHub release and attaches `Dilation-timer.apk`. Verify the tag, attachment, and the website’s `/downloads/Dilation-timer.apk` link. Google Play is a separate workflow (`docs/play-store.md`), only when requested.
+- **iPhone:** run `npm run ios:testflight` to upload the build. Verify the version and build in App Store Connect. For an App Store submission, follow section 7 of `docs/app-store.md`: select the processed build, use the release notes for “What’s New”, and submit for review. A TestFlight-only request stops before submission.
+
+Report the version, release commit, and verified status of each requested channel. If a step fails or an upload is still processing, identify the pending step and check what already exists before retrying.
