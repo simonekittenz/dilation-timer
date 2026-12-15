@@ -120,10 +120,10 @@ export function finishStats(log: LogEntry[]): FinishStats[] {
 	const groups = new Map<string, number[]>();
 	for (const e of doneSessions(log)) {
 		if (!isNumber(e.finishedAt) || e.finishedAt < e.startedAt) continue;
-		const at = new Date(e.finishedAt);
+		const finished = new Date(e.finishedAt);
 		// a late-night session is logged on the evening before: its finish time carries on past 24:00
-		const daysLater = Math.max(0, dayNumber(e.date, toDateString(at)) - 1);
-		const minutes = daysLater * 1440 + at.getHours() * 60 + at.getMinutes();
+		const daysLater = Math.max(0, dayNumber(e.date, toDateString(finished)) - 1);
+		const minutes = daysLater * 1440 + finished.getHours() * 60 + finished.getMinutes();
 		const key = e.slot ?? 'other';
 		groups.set(key, [...(groups.get(key) ?? []), minutes]);
 	}
