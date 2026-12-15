@@ -27,6 +27,54 @@ const EFFECT_OWNERS = [
 	'src/routes/custom/+page.svelte'
 ];
 
+// Files that read the clock themselves (`Date.now()`, `new Date()`). Everything else is handed `now`, which is
+// why the schedule, session and stats logic can be tested without faking time.
+const CLOCK_READERS = [
+	'src/lib/backup.ts',
+	'src/lib/dates.ts',
+	'src/lib/defaults.ts',
+	'src/lib/notifications.ts',
+	'src/lib/stats.ts',
+	'src/lib/store.svelte.ts',
+	'src/lib/update.ts',
+	'src/lib/updates.svelte.ts',
+	'src/routes/settings/alerts/+page.svelte'
+];
+
+const NO_EFFECT = {
+	selector: "CallExpression[callee.name='$effect']",
+	message:
+		'Prefer `$derived` or an event handler. Add this file to EFFECT_OWNERS in eslint.config.js only if it really is a side effect.'
+};
+const NO_CLOCK = [
+	"CallExpression[callee.object.name='Date'][callee.property.name='now']",
+	"NewExpression[callee.name='Date'][arguments.length=0]"
+].map((selector) => ({
+	selector,
+	message:
+		'Pass `now` in instead of reading the clock, so this can be tested without faking time. Add this file to CLOCK_READERS in eslint.config.js only if it really owns the clock.'
+}));
+
+// `no-restricted-syntax` can only be set as a whole, so each group of files gets the rules that apply to it
+const both = EFFECT_OWNERS.filter((f) => CLOCK_READERS.includes(f));
+const onlyEffects = EFFECT_OWNERS.filter((f) => !both.includes(f));
+const onlyClock = CLOCK_READERS.filter((f) => !both.includes(f));
+
+/**
+ * @param {string[]} files
+ * @param {{ selector: string; message: string }[]} selectors
+ * @returns {import('eslint').Linter.Config}
+ */
+const restrict = (files, selectors) => ({
+	files,
+	rules: { 'no-restricted-syntax': selectors.length ? ['error', ...selectors] : 'off' }
+});
+const restrictedSyntaxGroups = [
+	restrict(onlyEffects, NO_CLOCK),
+	restrict(onlyClock, [NO_EFFECT]),
+	restrict(both, [])
+].filter((group) => group.files?.length);
+
 export default defineConfig(
 	{ ignores: ['android/', 'assets/', 'build/', 'ios/', '.svelte-kit/', 'static/'] },
 	js.configs.recommended,
@@ -64,14 +112,16 @@ export default defineConfig(
 						'Raw timers leak and stack up when they are copied. Use the file that already owns this kind of timer, or add this file to TIMER_OWNERS in eslint.config.js on purpose.'
 				}
 			],
-			'no-restricted-syntax': [
-				'error',
-				{
-					selector: "CallExpression[callee.name='$effect']",
-					message:
-						'Prefer `$derived` or an event handler. Add this file to EFFECT_OWNERS in eslint.config.js only if it really is a side effect.'
-				}
-			]
+			'no-restricted-syntax': ['error', NO_EFFECT, ...NO_CLOCK],
+			'no-empty': 'error',
+			eqeqeq: ['error', 'always', { null: 'ignore' }],
+			'no-console': ['error', { allow: ['warn'] }],
+			'no-var': 'error',
+			'no-param-reassign': 'error',
+			'max-depth': ['error', 4],
+			'max-lines-per-function': ['error', { max: 80, skipBlankLines: true, skipComments: true }],
+			'no-shadow': 'off',
+			'@typescript-eslint/no-shadow': ['error', { allow: ['_'] }]
 		}
 	},
 	{
@@ -79,9 +129,37 @@ export default defineConfig(
 		languageOptions: { parserOptions: { parser: ts.parser } }
 	},
 	{ files: TIMER_OWNERS, rules: { 'no-restricted-globals': 'off' } },
-	{ files: EFFECT_OWNERS, rules: { 'no-restricted-syntax': 'off' } },
+	...restrictedSyntaxGroups,
+	{
+		// these need type information, so they only run on the app's own code (the service worker has its own tsconfig)
+		files: ['src/**/*.{ts,svelte}'],
+		ignores: ['src/service-worker/**'],
+		languageOptions: { parserOptions: { projectService: true } },
+		rules: {
+			// a promise nobody waits for or catches is how an alarm or a save silently never happens
+			'@typescript-eslint/no-floating-promises': 'error',
+			'@typescript-eslint/no-misused-promises': 'error',
+			'@typescript-eslint/await-thenable': 'error',
+			'@typescript-eslint/require-await': 'error',
+			'@typescript-eslint/only-throw-error': 'error',
+			'@typescript-eslint/switch-exhaustiveness-check': [
+				'error',
+				{ considerDefaultExhaustiveForUnions: true }
+			]
+		}
+	},
 	{
 		files: ['**/*.spec.ts', 'scripts/**'],
 		rules: { 'no-restricted-globals': 'off', 'no-restricted-syntax': 'off' }
+	},
+	{
+		// command-line tools: printing is their job
+		files: ['scripts/**'],
+		rules: { 'no-console': 'off', '@typescript-eslint/no-shadow': 'off' }
+	},
+	{
+		// a `describe` is long by nature, and a mocked async call has nothing to await
+		files: ['**/*.spec.ts'],
+		rules: { 'max-lines-per-function': 'off', '@typescript-eslint/require-await': 'off' }
 	}
 );
