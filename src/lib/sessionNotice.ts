@@ -10,7 +10,7 @@ import {
 	stepDurationMs,
 	waitedMs
 } from './session';
-import type { ActiveSession, MascotKind } from './types';
+import type { ActiveSession, MascotKind, SessionStep } from './types';
 
 /**
  * The running session's timer on the lock screen. Android: an ongoing notification (on Android 16 a Live
@@ -60,32 +60,42 @@ function plan(s: ActiveSession | null, now: number): SessionNotice | null {
 	if (!s || s.phase === 'finished') return null;
 	const current = s.steps[s.stepIndex];
 	if (!current) return null;
-	const next = isLastStep(s) ? null : s.steps[s.stepIndex + 1];
+	const next = isLastStep(s) ? null : (s.steps[s.stepIndex + 1] ?? null);
+	if (s.phase === 'start') return waitingNotice(s, now, current);
+	if (s.phase === 'switch') return next ? switchNotice(s, next) : null;
+	return runningNotice(s, now, current, next);
+}
 
-	if (s.phase === 'start') {
-		const paused = isWaitPaused(s);
-		return {
-			title: "Let's get started ♡",
-			text: paused ? `Bring in ${who(current)} · paused` : `Bring in ${who(current)}`,
-			clock: paused ? 'none' : 'up',
-			at: now - waitedMs(s, now),
-			expiresInMs: NOTICE_LINGER_MS,
-			mood: 'happy'
-		};
-	}
+/** Before "Ready": bring in the first dilator. */
+function waitingNotice(s: ActiveSession, now: number, current: SessionStep): SessionNotice {
+	const paused = isWaitPaused(s);
+	return {
+		title: "Let's get started ♡",
+		text: paused ? `Bring in ${who(current)} · paused` : `Bring in ${who(current)}`,
+		clock: paused ? 'none' : 'up',
+		at: now - waitedMs(s, now),
+		expiresInMs: NOTICE_LINGER_MS,
+		mood: 'happy'
+	};
+}
 
-	if (s.phase === 'switch') {
-		if (!next) return null;
-		return {
-			title: 'Time to switch ♡',
-			text: `Swap to ${who(next)}`,
-			clock: 'up',
-			at: alertStart(s),
-			expiresInMs: NOTICE_LINGER_MS,
-			mood: 'alert'
-		};
-	}
+function switchNotice(s: ActiveSession, next: SessionStep): SessionNotice {
+	return {
+		title: 'Time to switch ♡',
+		text: `Swap to ${who(next)}`,
+		clock: 'up',
+		at: alertStart(s),
+		expiresInMs: NOTICE_LINGER_MS,
+		mood: 'alert'
+	};
+}
 
+function runningNotice(
+	s: ActiveSession,
+	now: number,
+	current: SessionStep,
+	next: SessionStep | null
+): SessionNotice | null {
 	const place = `${s.stepIndex + 1} of ${s.steps.length}`;
 	if (s.pausedAt != null) {
 		return {
@@ -97,22 +107,53 @@ function plan(s: ActiveSession | null, now: number): SessionNotice | null {
 			mood: 'happy'
 		};
 	}
-
 	const end = plannedEnd(s);
-	if (end <= now) {
-		if (!next && s.keepGoing) {
-			// the planned time is up, and the clock runs on as extra time until you press Finish
-			return {
-				title: `${who(current)} · extra time`,
-				text: 'Press Finish when you are done',
-				clock: 'up',
-				at: end,
-				expiresInMs: NOTICE_LINGER_MS,
-				mood: 'happy'
-			};
-		}
-		return null; // the app is about to move on by itself
+	if (end > now) return countdownNotice(s, now, current, next, place, end);
+	if (!next && s.keepGoing) {
+		// the planned time is up, and the clock runs on as extra time until you press Finish
+		return {
+			title: `${who(current)} · extra time`,
+			text: 'Press Finish when you are done',
+			clock: 'up',
+			at: end,
+			expiresInMs: NOTICE_LINGER_MS,
+			mood: 'happy'
+		};
 	}
+	return null; // the app is about to move on by itself
+}
+
+/** What the iPhone shows once a countdown has run out, since nothing can update it by then. */
+function afterCountdown(
+	s: ActiveSession,
+	next: SessionStep | null
+): Required<Pick<SessionNotice, 'afterTitle' | 'afterText' | 'afterMood'>> {
+	if (next) {
+		return {
+			afterTitle: 'Time to switch ♡',
+			afterText: `Swap to ${who(next)}`,
+			// the friend perks up when it is time to switch, and celebrates at the very end
+			afterMood: 'alert'
+		};
+	}
+	if (s.keepGoing) {
+		return {
+			afterTitle: 'Planned time is up ♡',
+			afterText: 'Finish whenever you are ready',
+			afterMood: 'happy'
+		};
+	}
+	return { afterTitle: 'All done! 🎉', afterText: 'Take the last one out', afterMood: 'done' };
+}
+
+function countdownNotice(
+	s: ActiveSession,
+	now: number,
+	current: SessionStep,
+	next: SessionStep | null,
+	place: string,
+	end: number
+): SessionNotice {
 	return {
 		title: `${who(current)} · ${place}`,
 		text: next ? `Then ${who(next)}` : 'The last one',
@@ -121,15 +162,8 @@ function plan(s: ActiveSession | null, now: number): SessionNotice | null {
 		from: end - stepDurationMs(s),
 		// when the timer ends the alert for it takes over, so this one goes
 		expiresInMs: end - now + PAST_END_MS,
-		afterTitle: next ? 'Time to switch ♡' : s.keepGoing ? 'Planned time is up ♡' : 'All done! 🎉',
-		afterText: next
-			? `Swap to ${who(next)}`
-			: s.keepGoing
-				? 'Finish whenever you are ready'
-				: 'Take the last one out',
-		mood: 'happy',
-		// the friend perks up when it is time to switch, and celebrates at the very end
-		afterMood: next ? 'alert' : s.keepGoing ? 'happy' : 'done'
+		...afterCountdown(s, next),
+		mood: 'happy'
 	};
 }
 
