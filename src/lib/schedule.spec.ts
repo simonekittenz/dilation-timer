@@ -40,9 +40,9 @@ describe('schedule', () => {
 
 	it('starts with a rest week where nothing is scheduled', () => {
 		const rest = WIH_PHASES[0];
-		expect(rest.fromDay).toBe(1);
-		expect(rest.toDay).toBe(7);
-		expect(isRestPhase(rest)).toBe(true);
+		expect(rest!.fromDay).toBe(1);
+		expect(rest!.toDay).toBe(7);
+		expect(isRestPhase(rest!)).toBe(true);
 		expect(slotsForDate(settings, '2026-01-03', '10:00', [])).toEqual([]);
 		expect(WIH_PHASES.filter(isRestPhase).map((p) => p.id)).toEqual(['wih-week-0']);
 	});
@@ -71,7 +71,7 @@ describe('schedule', () => {
 
 	it('transcribes the WIH program without gaps or overlaps', () => {
 		WIH_PHASES.slice(1).forEach((p, i) => {
-			expect(p.fromDay).toBe((WIH_PHASES[i].toDay ?? 0) + 1);
+			expect(p.fromDay).toBe((WIH_PHASES[i]!.toDay ?? 0) + 1);
 		});
 		expect(WIH_PHASES.at(-1)?.toDay).toBeNull();
 	});
@@ -278,13 +278,13 @@ describe('one choice for the whole schedule', () => {
 		]);
 		expect(sharedPair(out, notPast)).toBe('afternoon-evening');
 		// nothing else about a phase changes, and the original is not touched
-		expect(out[2]).toMatchObject({ id: 'now', fromDay: 1, toDay: 28, steps: phases[2].steps });
-		expect(phases[2].slots).toEqual(['morning', 'evening']);
+		expect(out[2]).toMatchObject({ id: 'now', fromDay: 1, toDay: 28, steps: phases[2]!.steps });
+		expect(phases[2]!.slots).toEqual(['morning', 'evening']);
 	});
 
 	it('works for morning & afternoon too', () => {
 		const out = withPair(phases, 'morning-afternoon', () => true);
-		expect(out[1].slots).toEqual(['morning', 'afternoon']);
+		expect(out[1]!.slots).toEqual(['morning', 'afternoon']);
 		expect(sharedPair(out, () => true)).toBe('morning-afternoon');
 	});
 });

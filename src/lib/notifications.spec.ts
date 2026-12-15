@@ -82,9 +82,9 @@ describe('locked-screen alerts', () => {
 		const { api } = fake();
 		setNotificationsForTests(api);
 		await armAlerts(alerts, false);
-		const sent = api.schedule.mock.calls[0][0].notifications;
+		const sent = api.schedule.mock.calls[0]![0].notifications;
 		expect(sent.map((n) => n.id)).toEqual([ALERT_ID, ALERT_ID + 1]);
-		expect(sent[0].schedule.at.getTime()).toBe(100_000);
+		expect(sent[0]!.schedule.at.getTime()).toBe(100_000);
 		expect(sent.every((n) => n.schedule.allowWhileIdle)).toBe(true);
 		expect(sent.map((n) => n.channelId)).toEqual([CHANNELS.switch, CHANNELS.nudge]);
 	});
@@ -100,7 +100,7 @@ describe('locked-screen alerts', () => {
 		const { api } = fake();
 		setNotificationsForTests(api);
 		await armAlerts(alerts, true);
-		const sent = api.schedule.mock.calls[0][0].notifications;
+		const sent = api.schedule.mock.calls[0]![0].notifications;
 		expect(sent.every((n) => n.channelId === CHANNELS.quiet)).toBe(true);
 	});
 
@@ -112,7 +112,7 @@ describe('locked-screen alerts', () => {
 			{ id: ALERT_ID + 2, at: 200_000, kind: 'done', title: 'All done', body: 'b' }
 		];
 		await armAlerts(withDone, false, true);
-		const sent = api.schedule.mock.calls[0][0].notifications;
+		const sent = api.schedule.mock.calls[0]![0].notifications;
 		expect(sent.map((n) => n.channelId)).toEqual([
 			ALARM_CHANNELS.switch,
 			ALARM_CHANNELS.nudge,
@@ -131,7 +131,7 @@ describe('locked-screen alerts', () => {
 		setAlarmAlertsForTests(alarm);
 		await armAlerts(alerts, false, true);
 		expect(api.schedule).not.toHaveBeenCalled();
-		const sent = alarm.arm.mock.calls[0][0].alerts;
+		const sent = alarm.arm.mock.calls[0]![0].alerts;
 		expect(sent.map((a) => [a.id, a.at, a.channelId])).toEqual([
 			[ALERT_ID, 100_000, ALARM_CHANNELS.switch],
 			[ALERT_ID + 1, 160_000, ALARM_CHANNELS.nudge]
@@ -147,7 +147,7 @@ describe('locked-screen alerts', () => {
 		await armAlerts(alerts, false, true);
 		expect(alarm.disarm).toHaveBeenCalledWith({ ids: [...PLAN_IDS], alsoClear: [TEST_ALERT_ID] });
 		expect(alarm.disarm.mock.invocationCallOrder[0]).toBeLessThan(
-			alarm.arm.mock.invocationCallOrder[0]
+			alarm.arm.mock.invocationCallOrder[0]!
 		);
 		alarm.disarm.mockClear();
 		await disarmAlerts();
@@ -161,7 +161,7 @@ describe('locked-screen alerts', () => {
 		setNotificationsForTests(api);
 		setAlarmAlertsForTests(alarm);
 		await armAlerts(alerts, false, true);
-		expect(api.schedule.mock.calls[0][0].notifications.map((n) => n.channelId)).toEqual([
+		expect(api.schedule.mock.calls[0]![0].notifications.map((n) => n.channelId)).toEqual([
 			ALARM_CHANNELS.switch,
 			ALARM_CHANNELS.nudge
 		]);
@@ -184,7 +184,7 @@ describe('locked-screen alerts', () => {
 		setAlarmAlertsForTests(alarm);
 		expect(await sendTestAlert(false, 10, true)).toBe(true);
 		expect(api.schedule).not.toHaveBeenCalled();
-		expect(alarm.arm.mock.calls[0][0].alerts[0]).toMatchObject({
+		expect(alarm.arm.mock.calls[0]![0].alerts[0]).toMatchObject({
 			id: TEST_ALERT_ID,
 			channelId: ALARM_CHANNELS.switch
 		});
@@ -194,7 +194,7 @@ describe('locked-screen alerts', () => {
 		const { api } = fake();
 		setNotificationsForTests(api);
 		await armAlerts(alerts, true, true);
-		const sent = api.schedule.mock.calls[0][0].notifications;
+		const sent = api.schedule.mock.calls[0]![0].notifications;
 		expect(sent.every((n) => n.channelId === CHANNELS.quiet)).toBe(true);
 	});
 
@@ -202,9 +202,9 @@ describe('locked-screen alerts', () => {
 		const { api } = fake();
 		setNotificationsForTests(api);
 		await sendTestAlert(false, 10, true);
-		expect(api.schedule.mock.calls[0][0].notifications[0].channelId).toBe(ALARM_CHANNELS.switch);
+		expect(api.schedule.mock.calls[0]![0].notifications[0]!.channelId).toBe(ALARM_CHANNELS.switch);
 		await sendTestAlert(false, 10, false);
-		expect(api.schedule.mock.calls[1][0].notifications[0].channelId).toBe(CHANNELS.switch);
+		expect(api.schedule.mock.calls[1]![0].notifications[0]!.channelId).toBe(CHANNELS.switch);
 	});
 
 	it('schedules nothing without permission', async () => {
@@ -255,7 +255,7 @@ describe('locked-screen alerts', () => {
 		setNotificationsForTests(api);
 		const now = Date.now();
 		expect(await sendTestAlert(false)).toBe(true);
-		const at = api.schedule.mock.calls[0][0].notifications[0].schedule.at.getTime();
+		const at = api.schedule.mock.calls[0]![0].notifications[0]!.schedule.at.getTime();
 		expect(at - now).toBeGreaterThanOrEqual(9_000);
 		expect(at - now).toBeLessThanOrEqual(11_000);
 	});
@@ -278,7 +278,7 @@ describe('locked-screen alerts', () => {
 		);
 		expect(cancelled.length).toBeGreaterThan(0);
 		expect(cancelled).not.toContain(TEST_ALERT_ID); // cancelling would stop it from ever firing
-		expect(api.schedule.mock.calls[0][0].notifications[0].id).toBe(TEST_ALERT_ID);
+		expect(api.schedule.mock.calls[0]![0].notifications[0]!.id).toBe(TEST_ALERT_ID);
 	});
 
 	it('coming back to the app takes a test alert that already went off off the screen (no dot left on the icon)', async () => {
@@ -296,7 +296,7 @@ describe('locked-screen alerts', () => {
 		const { api } = fake();
 		setNotificationsForTests(api);
 		await disarmAlerts();
-		const cancelled = api.cancel.mock.calls[0][0].notifications.map((n: { id: number }) => n.id);
+		const cancelled = api.cancel.mock.calls[0]![0].notifications.map((n: { id: number }) => n.id);
 		for (const id of PLAN_IDS) expect(cancelled).toContain(id);
 	});
 
@@ -339,7 +339,7 @@ describe('locked-screen alerts', () => {
 describe('daily reminders', () => {
 	const planned: PlannedReminder[] = [
 		{
-			id: REMINDER_IDS[0],
+			id: REMINDER_IDS[0]!,
 			at: 1_000_000,
 			slot: 'morning',
 			date: '2026-01-15',
@@ -347,7 +347,7 @@ describe('daily reminders', () => {
 			body: 'Dilator 0 · 25 min'
 		},
 		{
-			id: REMINDER_IDS[1],
+			id: REMINDER_IDS[1]!,
 			at: 2_000_000,
 			slot: 'evening',
 			date: '2026-01-15',
@@ -369,22 +369,22 @@ describe('daily reminders', () => {
 		const { api } = fake();
 		setNotificationsForTests(api);
 		await syncReminders(planned, false);
-		const sent = api.schedule.mock.calls[0][0].notifications as unknown as Array<
+		const sent = api.schedule.mock.calls[0]![0].notifications as unknown as Array<
 			Sent & { actionTypeId: string; extra: Record<string, string>; title: string }
 		>;
 		expect(sent.map((n) => n.id)).toEqual([REMINDER_IDS[0], REMINDER_IDS[1]]);
-		expect(sent[0].schedule.at.getTime()).toBe(1_000_000);
+		expect(sent[0]!.schedule.at.getTime()).toBe(1_000_000);
 		expect(sent.every((n) => n.schedule.allowWhileIdle)).toBe(true);
 		expect(sent.every((n) => n.channelId === CHANNELS.reminder)).toBe(true);
 		expect(sent.every((n) => n.actionTypeId === REMINDER_ACTION_TYPE)).toBe(true);
-		expect(sent[1].extra).toEqual({ slot: 'evening', date: '2026-01-15' });
+		expect(sent[1]!.extra).toEqual({ slot: 'evening', date: '2026-01-15' });
 		const types = (
-			api.registerActionTypes.mock.calls[0][0] as {
+			api.registerActionTypes.mock.calls[0]![0] as {
 				types: { actions: { id: string; title: string }[] }[];
 			}
 		).types;
-		expect(types[0].actions.map((a) => a.id)).toEqual(['start', 'snooze', 'off']);
-		expect(types[0].actions.map((a) => a.title)).toEqual([
+		expect(types[0]!.actions.map((a) => a.id)).toEqual(['start', 'snooze', 'off']);
+		expect(types[0]!.actions.map((a) => a.title)).toEqual([
 			'Start session',
 			'Remind me in 30 min',
 			'Turn off'
@@ -405,7 +405,7 @@ describe('daily reminders', () => {
 		const { api } = fake();
 		setNotificationsForTests(api);
 		await syncReminders(planned, true);
-		const sent = api.schedule.mock.calls[0][0].notifications;
+		const sent = api.schedule.mock.calls[0]![0].notifications;
 		expect(sent.every((n) => n.channelId === CHANNELS.quiet)).toBe(true);
 	});
 
@@ -427,14 +427,14 @@ describe('daily reminders', () => {
 		setNotificationsForTests(api);
 		const now = 5_000_000;
 		expect(await snoozeReminder('evening', '2026-01-15', 'Time ♡', 'Soon', false, now)).toBe(true);
-		const sent = api.schedule.mock.calls[0][0].notifications as unknown as Array<
+		const sent = api.schedule.mock.calls[0]![0].notifications as unknown as Array<
 			Sent & { actionTypeId: string; extra: Record<string, string> }
 		>;
 		expect(sent).toHaveLength(1);
-		expect(sent[0].id).toBe(SNOOZE_ID);
-		expect(sent[0].schedule.at.getTime()).toBe(now + SNOOZE_MINUTES * 60_000);
-		expect(sent[0].actionTypeId).toBe(REMINDER_ACTION_TYPE);
-		expect(sent[0].extra).toEqual({ slot: 'evening', date: '2026-01-15' });
+		expect(sent[0]!.id).toBe(SNOOZE_ID);
+		expect(sent[0]!.schedule.at.getTime()).toBe(now + SNOOZE_MINUTES * 60_000);
+		expect(sent[0]!.actionTypeId).toBe(REMINDER_ACTION_TYPE);
+		expect(sent[0]!.extra).toEqual({ slot: 'evening', date: '2026-01-15' });
 	});
 
 	it('cannot snooze without permission', async () => {
@@ -460,7 +460,7 @@ describe('daily reminders', () => {
 		setNotificationsForTests(api);
 		const seen: unknown[] = [];
 		await watchReminderActions((action, extra) => seen.push([action, extra]));
-		const listener = api.addListener.mock.calls[0][1] as (a: unknown) => void;
+		const listener = api.addListener.mock.calls[0]![1] as (a: unknown) => void;
 		const tap = (actionId: string, extra?: object) =>
 			listener({ actionId, notification: { id: 1, extra } });
 		tap('start', { slot: 'morning', date: '2026-01-15' });
@@ -480,7 +480,7 @@ describe('daily reminders', () => {
 
 describe('sound on an iPhone', () => {
 	const reminder: PlannedReminder = {
-		id: REMINDER_IDS[0],
+		id: REMINDER_IDS[0]!,
 		at: 100_000,
 		slot: 'morning',
 		date: '2026-01-01',
@@ -495,7 +495,7 @@ describe('sound on an iPhone', () => {
 			[...alerts, { id: ALERT_ID + 2, at: 200_000, kind: 'done', title: 'Done', body: 'b' }],
 			false
 		);
-		const sent = api.schedule.mock.calls[0][0].notifications;
+		const sent = api.schedule.mock.calls[0]![0].notifications;
 		expect(sent.map((n) => n.sound)).toEqual([
 			IOS_SOUNDS.switch,
 			IOS_SOUNDS.nudge,
@@ -507,18 +507,18 @@ describe('sound on an iPhone', () => {
 		const { api } = fake();
 		setNotificationsForTests(api, 'ios');
 		await sendTestAlert(false);
-		expect(api.schedule.mock.calls[0][0].notifications[0].sound).toBe(IOS_SOUNDS.switch);
+		expect(api.schedule.mock.calls[0]![0].notifications[0]!.sound).toBe(IOS_SOUNDS.switch);
 		await syncReminders([reminder], false);
-		expect(api.schedule.mock.calls[1][0].notifications[0].sound).toBe(IOS_SOUNDS.reminder);
+		expect(api.schedule.mock.calls[1]![0].notifications[0]!.sound).toBe(IOS_SOUNDS.reminder);
 		await snoozeReminder('morning', '2026-01-01', 'T', 'b', false);
-		expect(api.schedule.mock.calls[2][0].notifications[0].sound).toBe(IOS_SOUNDS.reminder);
+		expect(api.schedule.mock.calls[2]![0].notifications[0]!.sound).toBe(IOS_SOUNDS.reminder);
 	});
 
 	it('is silent when the alarm volume is off', async () => {
 		const { api } = fake();
 		setNotificationsForTests(api, 'ios');
 		await armAlerts(alerts, true);
-		expect(api.schedule.mock.calls[0][0].notifications.map((n) => n.sound)).toEqual([
+		expect(api.schedule.mock.calls[0]![0].notifications.map((n) => n.sound)).toEqual([
 			undefined,
 			undefined
 		]);
@@ -528,7 +528,7 @@ describe('sound on an iPhone', () => {
 		const { api } = fake();
 		setNotificationsForTests(api, 'android');
 		await armAlerts(alerts, false);
-		expect(api.schedule.mock.calls[0][0].notifications.map((n) => n.sound)).toEqual([
+		expect(api.schedule.mock.calls[0]![0].notifications.map((n) => n.sound)).toEqual([
 			undefined,
 			undefined
 		]);

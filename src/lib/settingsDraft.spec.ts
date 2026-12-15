@@ -70,8 +70,8 @@ describe('buildSettings', () => {
 	it('drops zero-minute steps and steps pointing at deleted dilators', () => {
 		const { draft, text } = fresh();
 		const week2 = draft.phases.find((p) => p.id === 'wih-week-2')!;
-		week2.steps[0].minutes = 0;
-		week2.steps[1].dilatorId = 'gone';
+		week2.steps[0]!.minutes = 0;
+		week2.steps[1]!.dilatorId = 'gone';
 		expect(buildSettings(draft, text)!.phases.find((p) => p.id === 'wih-week-2')!.steps).toEqual(
 			[]
 		);
@@ -79,15 +79,15 @@ describe('buildSettings', () => {
 
 	it('cleans up names, nicknames, switch window and messages', () => {
 		const { draft, text } = fresh();
-		draft.dilators[0].name = '  ';
-		draft.dilators[1].nickname = '  Pip  ';
-		draft.dilators[2].nickname = '   ';
+		draft.dilators[0]!.name = '  ';
+		draft.dilators[1]!.nickname = '  Pip  ';
+		draft.dilators[2]!.nickname = '   ';
 		(draft as { switchWindowMinutes: number | null }).switchWindowMinutes = null;
 		text.done = 'yay\n\n  woo  \n';
 		const out = buildSettings(draft, text)!;
-		expect(out.dilators[0].name).toBe('Dilator');
-		expect(out.dilators[1].nickname).toBe('Pip');
-		expect(out.dilators[2].nickname).toBeUndefined();
+		expect(out.dilators[0]!.name).toBe('Dilator');
+		expect(out.dilators[1]!.nickname).toBe('Pip');
+		expect(out.dilators[2]!.nickname).toBeUndefined();
 		expect(out.switchWindowMinutes).toBe(0);
 		expect(out.messages.done).toEqual(['yay', 'woo']);
 	});
@@ -95,7 +95,7 @@ describe('buildSettings', () => {
 	it('treats a blank "to day" as open-ended', () => {
 		const { draft, text } = fresh();
 		(draft.phases[1] as { toDay: number | null | string }).toDay = '';
-		expect(buildSettings(draft, text)!.phases[1].toDay).toBeNull();
+		expect(buildSettings(draft, text)!.phases[1]!.toDay).toBeNull();
 	});
 
 	it('keeps the volume between 0 and 100, and full when blank', () => {

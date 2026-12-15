@@ -63,10 +63,10 @@ describe('switch ping', () => {
 		const highs = starts.filter((s) => s.freq === NOTES.C6).map((s) => s.t);
 		expect(lows).toHaveLength(3);
 		expect(highs).toHaveLength(3);
-		expect(lows[1] - lows[0]).toBeCloseTo(PING_GAP);
-		expect(lows[2] - lows[1]).toBeCloseTo(PING_GAP);
+		expect(lows[1]! - lows[0]!).toBeCloseTo(PING_GAP);
+		expect(lows[2]! - lows[1]!).toBeCloseTo(PING_GAP);
 		// the whole thing fits inside the 3.5s ears cue
-		expect(highs[2] - lows[0] + 0.3).toBeLessThan(3.5);
+		expect(highs[2]! - lows[0]! + 0.3).toBeLessThan(3.5);
 	});
 
 	it('can still be played once', async () => {
@@ -93,8 +93,8 @@ describe('finish celebration', () => {
 		celebrate();
 		const firstNote = starts.filter((s) => s.freq === NOTES.C5).map((s) => s.t);
 		expect(firstNote).toHaveLength(3);
-		expect(firstNote[1] - firstNote[0]).toBeCloseTo(FANFARE_GAP);
-		expect(firstNote[2] - firstNote[1]).toBeCloseTo(FANFARE_GAP);
+		expect(firstNote[1]! - firstNote[0]!).toBeCloseTo(FANFARE_GAP);
+		expect(firstNote[2]! - firstNote[1]!).toBeCloseTo(FANFARE_GAP);
 		expect(starts).toHaveLength(3 * 7); // 7 notes per fanfare
 	});
 
@@ -122,20 +122,20 @@ describe('volume', () => {
 		const { unlock, setVolume } = await import('./alarm');
 		unlock();
 		const master = gains[0]; // the first gain node is the master volume
-		expect(master.gain.value).toBe(1);
+		expect(master!.gain.value).toBe(1);
 		setVolume(0.4);
-		expect(master.gain.value).toBeCloseTo(0.4);
+		expect(master!.gain.value).toBeCloseTo(0.4);
 		setVolume(5);
-		expect(master.gain.value).toBe(1);
+		expect(master!.gain.value).toBe(1);
 		setVolume(-1);
-		expect(master.gain.value).toBe(0);
+		expect(master!.gain.value).toBe(0);
 	});
 
 	it('remembers a volume chosen before the first tap unlocked sound', async () => {
 		const { unlock, setVolume } = await import('./alarm');
 		setVolume(0.5);
 		unlock();
-		expect(gains[0].gain.value).toBe(0.5);
+		expect(gains[0]!.gain.value).toBe(0.5);
 	});
 
 	it('stays out of the shrill range', async () => {

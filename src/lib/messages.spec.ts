@@ -37,7 +37,7 @@ describe('messages', () => {
 
 	it('carries nicknames into session steps', () => {
 		const s = defaultSettings();
-		s.dilators[2].nickname = 'Sunny';
+		s.dilators[2]!.nickname = 'Sunny';
 		const steps = resolveSteps(s.dilators, [{ dilatorId: 'd2', minutes: 5 }]);
 		expect(steps[0]).toMatchObject({ label: 'Dilator 2', nickname: 'Sunny' });
 	});

@@ -46,8 +46,8 @@ describe('sessionOverview', () => {
 		// A ran until its timer ended; the two minutes of swapping belong to B
 		expect(o.rows[0]).toMatchObject({ status: 'done', startAt: T0, endAt: T0 + 10 * MIN });
 		expect(o.rows[1]).toMatchObject({ status: 'now', startAt: T0 + 12 * MIN, swapSeconds: 120 });
-		expect(o.rows[1].endAt).toBe(T0 + 32 * MIN);
-		expect(o.rows[2].startAt).toBe(T0 + 33 * MIN);
+		expect(o.rows[1]!.endAt).toBe(T0 + 32 * MIN);
+		expect(o.rows[2]!.startAt).toBe(T0 + 33 * MIN);
 	});
 
 	it('notes how long you took to be Ready and each swap', () => {
@@ -56,10 +56,10 @@ describe('sessionOverview', () => {
 		s = confirmSwitch(s, T0 + 75_000 + 10 * MIN + 150_000);
 		const o = sessionOverview(s, T0 + 20 * MIN, WINDOW);
 		expect(o.rows[0]).toMatchObject({ status: 'done', readySeconds: 75, startAt: T0 + 75_000 });
-		expect(o.rows[0].swapSeconds).toBeUndefined();
+		expect(o.rows[0]!.swapSeconds).toBeUndefined();
 		expect(o.rows[1]).toMatchObject({ status: 'now', swapSeconds: 150 });
-		expect(o.rows[1].readySeconds).toBeUndefined();
-		expect(o.rows[2].swapSeconds).toBeUndefined(); // not swapped to yet
+		expect(o.rows[1]!.readySeconds).toBeUndefined();
+		expect(o.rows[2]!.swapSeconds).toBeUndefined(); // not swapped to yet
 	});
 
 	it('while waiting to switch, the next dilator starts when the switch window ends', () => {
@@ -67,19 +67,19 @@ describe('sessionOverview', () => {
 		s = tick(s, T0 + 10 * MIN);
 		const o = sessionOverview(s, T0 + 10 * MIN + 20_000, WINDOW);
 		expect(o.rows.map((r) => r.status)).toEqual(['done', 'later', 'later']);
-		expect(o.rows[1].startAt).toBe(T0 + 11 * MIN); // 40 seconds of the window left
+		expect(o.rows[1]!.startAt).toBe(T0 + 11 * MIN); // 40 seconds of the window left
 		expect(o.finishAt).toBe(estimatedFinish(s, T0 + 10 * MIN + 20_000, WINDOW));
 	});
 
 	it('counts minutes added to the dilator being timed', () => {
 		const s = { ...startSession(steps, 'morning', '2026-01-01', T0), adjustMs: 3 * MIN };
 		const o = sessionOverview(s, T0, WINDOW);
-		expect(o.rows[0].minutes).toBe(13);
+		expect(o.rows[0]!.minutes).toBe(13);
 		expect(o.plannedMinutes).toBe(63);
 	});
 
 	it('has no finish time once everything is done', () => {
-		let s = startSession([steps[0]], 'morning', '2026-01-01', T0);
+		let s = startSession([steps[0]!], 'morning', '2026-01-01', T0);
 		s = tick(s, T0 + 10 * MIN);
 		const o = sessionOverview(s, T0 + 11 * MIN, WINDOW);
 		expect(o.finishAt).toBeNull();

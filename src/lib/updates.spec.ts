@@ -27,7 +27,7 @@ describe('the self-update check', () => {
 		updates.start();
 		await Promise.resolve();
 		expect(fetchSpy).toHaveBeenCalledTimes(1);
-		expect(String(fetchSpy.mock.calls[0][0])).toContain('api.github.com/repos/simonekittenz');
+		expect(String(fetchSpy.mock.calls[0]![0])).toContain('api.github.com/repos/simonekittenz');
 	});
 
 	it('never asks, and never shows a notice, in the Google Play build', async () => {

@@ -16,7 +16,7 @@ const entry = (over: Partial<LogEntry> = {}): LogEntry => ({
 describe('backup', () => {
 	it('round-trips settings and history exactly', () => {
 		const settings = defaultSettings(new Date(2026, 9, 1));
-		settings.dilators[1].nickname = 'Pip';
+		settings.dilators[1]!.nickname = 'Pip';
 		settings.mascot = 'kitty';
 		settings.volume = 60;
 		const log = [entry(), entry({ skipped: true, steps: [] })];
@@ -75,9 +75,9 @@ describe('backup', () => {
 		expect(r.ok).toBe(true);
 		if (!r.ok) return;
 		expect(r.settings.switchWindowMinutes).toBe(4);
-		expect(r.settings.phases[0].slots).toEqual(['morning', 'evening']);
+		expect(r.settings.phases[0]!.slots).toEqual(['morning', 'evening']);
 		expect(r.settings.mascot).toBe('bunny');
-		expect(r.log[0].slot).toBe('morning');
+		expect(r.log[0]!.slot).toBe('morning');
 	});
 
 	it('names the file by date and describes it for the confirm prompt', () => {

@@ -63,8 +63,8 @@ describe('recording how long a swap took', () => {
 		let s = startSession(steps, 'morning', '2026-01-01', 0);
 		s = tick(s, 10 * MIN);
 		s = confirmSwitch(s, 10 * MIN + 95_000);
-		expect(s.records[1].switchedAfterMs).toBe(95_000);
-		expect(s.records[0].switchedAfterMs).toBeUndefined(); // the first dilator had no swap before it
+		expect(s.records[1]!.switchedAfterMs).toBe(95_000);
+		expect(s.records[0]!.switchedAfterMs).toBeUndefined(); // the first dilator had no swap before it
 		const log = finish(s, 40 * MIN);
 		expect(log.steps.map((x) => x.switchSeconds)).toEqual([undefined, 95]);
 	});
@@ -73,25 +73,25 @@ describe('recording how long a swap took', () => {
 		let s = startSession(steps, 'morning', '2026-01-01', 0);
 		s = { ...s, phase: 'switch', alertSince: 10 * MIN }; // skipped ahead
 		s = confirmSwitch(s, 10 * MIN - 5_000);
-		expect(s.records[1].switchedAfterMs).toBe(0);
+		expect(s.records[1]!.switchedAfterMs).toBe(0);
 	});
 
 	it('notes nothing extra for a swap done inside the window without asking for time', () => {
 		let s = startSession(steps, 'morning', '2026-01-01', 0);
 		s = tick(s, 10 * MIN);
 		s = confirmSwitch(s, 10 * MIN + WINDOW - 1, WINDOW);
-		expect(s.records[1].switchedAfterMs).toBe(WINDOW - 1);
-		expect(s.records[1].switchNudged).toBeUndefined();
-		expect(s.records[1].switchAskedMore).toBeUndefined();
+		expect(s.records[1]!.switchedAfterMs).toBe(WINDOW - 1);
+		expect(s.records[1]!.switchNudged).toBeUndefined();
+		expect(s.records[1]!.switchAskedMore).toBeUndefined();
 	});
 
 	it('notes that a swap only happened after the nudge, and still records how long it took', () => {
 		let s = startSession(steps, 'morning', '2026-01-01', 0);
 		s = tick(s, 10 * MIN);
 		s = confirmSwitch(s, 10 * MIN + WINDOW, WINDOW);
-		expect(s.records[1].switchedAfterMs).toBe(WINDOW);
-		expect(s.records[1].switchNudged).toBe(true);
-		expect(s.records[1].switchAskedMore).toBeUndefined();
+		expect(s.records[1]!.switchedAfterMs).toBe(WINDOW);
+		expect(s.records[1]!.switchNudged).toBe(true);
+		expect(s.records[1]!.switchAskedMore).toBeUndefined();
 		const step = finish(s, 40 * MIN).steps[1];
 		expect(step).toMatchObject({ switchSeconds: 90, switchNudged: true });
 	});
@@ -101,9 +101,9 @@ describe('recording how long a swap took', () => {
 		s = tick(s, 10 * MIN);
 		s = { ...s, windowExtraMs: 60_000 };
 		s = confirmSwitch(s, 10 * MIN + WINDOW + 30_000, WINDOW);
-		expect(s.records[1].switchNudged).toBeUndefined();
-		expect(s.records[1].switchAskedMore).toBe(true);
-		expect(finish(s, 40 * MIN).steps[1].switchAskedMore).toBe(true);
+		expect(s.records[1]!.switchNudged).toBeUndefined();
+		expect(s.records[1]!.switchAskedMore).toBe(true);
+		expect(finish(s, 40 * MIN).steps[1]!.switchAskedMore).toBe(true);
 	});
 
 	it('notes "Chill out" as both nudged and asking for time', () => {
@@ -451,22 +451,22 @@ describe('what the smart timer shows for each dilator', () => {
 
 	it('is learned from enough swaps, with the latest ones to look at', () => {
 		const [b] = smartRows(learnSwitches(log([100, 200, 300, 400, 500, 600, 700])), ['B'], 60_000);
-		expect(b.state).toBe('learned');
-		expect(b.recent).toEqual([300_000, 400_000, 500_000, 600_000, 700_000]);
-		expect(b.nudgeMs).toBeGreaterThan(300_000);
+		expect(b!.state).toBe('learned');
+		expect(b!.recent).toEqual([300_000, 400_000, 500_000, 600_000, 700_000]);
+		expect(b!.nudgeMs).toBeGreaterThan(300_000);
 	});
 
 	it('is set by you, then learned again once enough swaps came after it', () => {
 		const overrides = { B: { ms: 240_000, since: 3 * DAY } };
 		const [set] = smartRows(learnSwitches(log([100, 100, 100]), overrides), ['B'], 60_000);
 		expect(set).toMatchObject({ state: 'set', samples: 2, usualMs: 240_000, nudgeMs: 240_000 }); // days 3 and 4
-		expect(set.override).toEqual(overrides.B);
+		expect(set!.override).toEqual(overrides.B);
 		const [learned] = smartRows(
 			learnSwitches(log([100, 100, 100, 100, 100]), overrides),
 			['B'],
 			60_000
 		);
-		expect(learned.state).toBe('set-learned');
+		expect(learned!.state).toBe('set-learned');
 	});
 
 	it('does nothing smart when switched off: the window alone, plus the extra for a new dilator', () => {

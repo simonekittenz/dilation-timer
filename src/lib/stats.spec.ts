@@ -256,12 +256,12 @@ describe('day by day', () => {
 		]);
 		expect(cells.map((c) => c.kind)).toEqual(['missed', 'partial', 'skipped', 'done', 'partial']);
 		expect(cells[3]).toMatchObject({ sessions: 2, planned: 2, seconds: 1200 });
-		expect(cells[4].isToday).toBe(true);
+		expect(cells[4]!.isToday).toBe(true);
 	});
 
 	it('knows about days before Day 1, rest days, and a today with nothing done yet', () => {
 		const cells = dayCells(settings, [], '2026-01-16', 20);
-		expect(cells[0].kind).toBe('before'); // 28 Dec
+		expect(cells[0]!.kind).toBe('before'); // 28 Dec
 		expect(cells.find((c) => c.date === '2026-01-03')!.kind).toBe('rest'); // week 0 is rest
 		expect(cells.at(-1)!.kind).toBe('pending');
 		expect(cells.at(-2)!.kind).toBe('missed');
@@ -304,17 +304,17 @@ describe('day by day', () => {
 		expect(dayFill(full)).toBe(100);
 		// two planned, one done: half
 		const half = dayCells(settings, [session('2026-01-19', 'morning', 60)], '2026-01-20', 2)[0];
-		expect(half.planned).toBe(2);
-		expect(dayFill(half)).toBe(50);
+		expect(half!.planned).toBe(2);
+		expect(dayFill(half!)).toBe(50);
 		// none done: empty; more than planned: still just full
-		expect(dayFill(dayCells(settings, [], '2026-01-20', 2)[0])).toBe(0);
+		expect(dayFill(dayCells(settings, [], '2026-01-20', 2)[0]!)).toBe(0);
 		const extra = dayCells(
 			settings,
 			[...both('2026-01-19'), session('2026-01-19', 'morning')],
 			'2026-01-20',
 			2
 		)[0];
-		expect(dayFill(extra)).toBe(100);
+		expect(dayFill(extra!)).toBe(100);
 	});
 
 	it('does not count rest days as missed, nor before the schedule started', () => {
@@ -363,7 +363,7 @@ describe('finishStats: when you finish', () => {
 		skipped = false
 	): LogEntry => {
 		const [y, mo, d] = date.split('-').map(Number);
-		const finishedAt = new Date(y, mo - 1, d, h, m).getTime();
+		const finishedAt = new Date(y!, mo! - 1, d, h, m).getTime();
 		return {
 			id: `${date}-${h}-${m}-${slot}`,
 			date,
@@ -388,11 +388,11 @@ describe('finishStats: when you finish', () => {
 		const out = finishStats(log);
 		expect(out.map((g) => g.label)).toEqual(['Morning', 'Evening', 'Other sessions']);
 		const morning = out[0];
-		expect(morning.values).toEqual([8 * 60 + 30, 9 * 60 + 10, 8 * 60 + 50]); // oldest first
-		expect(morning.typical).toBe(8 * 60 + 50);
-		expect(morning.earliest).toBe(8 * 60 + 30);
-		expect(morning.latest).toBe(9 * 60 + 10);
-		expect(out[1].typical).toBe(21 * 60);
+		expect(morning!.values).toEqual([8 * 60 + 30, 9 * 60 + 10, 8 * 60 + 50]); // oldest first
+		expect(morning!.typical).toBe(8 * 60 + 50);
+		expect(morning!.earliest).toBe(8 * 60 + 30);
+		expect(morning!.latest).toBe(9 * 60 + 10);
+		expect(out[1]!.typical).toBe(21 * 60);
 	});
 
 	it('leaves out skipped sessions, and has nothing without sessions', () => {
@@ -405,8 +405,8 @@ describe('finishStats: when you finish', () => {
 		late.date = '2026-02-02';
 		const lateNextDay = { ...late, finishedAt: new Date(2026, 1, 3, 0, 20).getTime() };
 		const out = finishStats([lateNextDay, at('2026-02-01', 21, 0, 'evening')]);
-		expect(out[0].values).toEqual([21 * 60, 24 * 60 + 20]);
-		expect(out[0].latest).toBe(24 * 60 + 20);
+		expect(out[0]!.values).toEqual([21 * 60, 24 * 60 + 20]);
+		expect(out[0]!.latest).toBe(24 * 60 + 20);
 		expect(formatMinutesOfDay(24 * 60 + 20)).toBe(formatMinutesOfDay(20));
 	});
 

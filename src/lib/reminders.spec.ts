@@ -47,11 +47,11 @@ describe('planReminders', () => {
 	it('plans one reminder per session at the chosen time, with the routine in it', () => {
 		const plan = planReminders(settings(), [], early(15), 1); // week 2: morning and evening
 		expect(plan.map((p) => p.slot)).toEqual(['morning', 'evening']);
-		expect(plan[0].at).toBe(atLocalTime(onDay(15), '08:00'));
-		expect(plan[1].at).toBe(atLocalTime(onDay(15), '20:00'));
-		expect(plan[0].title).toBe('Time for your morning session ♡');
-		expect(plan[1].title).toBe('Time for your evening session ♡');
-		expect(plan[0].body).toBe('Dilator 0 · 25 min, Dilator 1 · 50 min');
+		expect(plan[0]!.at).toBe(atLocalTime(onDay(15), '08:00'));
+		expect(plan[1]!.at).toBe(atLocalTime(onDay(15), '20:00'));
+		expect(plan[0]!.title).toBe('Time for your morning session ♡');
+		expect(plan[1]!.title).toBe('Time for your evening session ♡');
+		expect(plan[0]!.body).toBe('Dilator 0 · 25 min, Dilator 1 · 50 min');
 		expect(plan.every((p) => p.date === onDay(15))).toBe(true);
 	});
 
@@ -71,7 +71,7 @@ describe('planReminders', () => {
 		const plan = planReminders(settings(), [], early(9), 1); // week 1, day 2
 		expect(plan).toHaveLength(1);
 		expect(plan[0]).toMatchObject({ slot: 'daily', title: 'Time for your session ♡' });
-		expect(plan[0].at).toBe(atLocalTime(onDay(9), '10:00'));
+		expect(plan[0]!.at).toBe(atLocalTime(onDay(9), '10:00'));
 	});
 
 	it('plans nothing for rest days, or when switched off, or while setting up', () => {
@@ -183,7 +183,7 @@ describe('reminders with an afternoon session', () => {
 			['afternoon', 'Time for your afternoon session ♡'],
 			['evening', 'Time for your evening session ♡']
 		]);
-		expect(day20[0].at).toBe(atLocalTime(onDay(20), '14:30'));
+		expect(day20[0]!.at).toBe(atLocalTime(onDay(20), '14:30'));
 		expect(new Set(plan.map((r) => r.id)).size).toBe(plan.length);
 		expect(plan.every((r) => REMINDER_IDS.includes(r.id))).toBe(true);
 	});

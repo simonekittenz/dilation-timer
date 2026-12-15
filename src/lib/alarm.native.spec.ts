@@ -157,7 +157,7 @@ describe('alarm inside the iOS/Android app (native plugin)', () => {
 		alarm.startAlarm('Switch to Dilator 2');
 		await settle();
 		expect(plugin.loop).toHaveBeenCalledTimes(1);
-		expect(plugin.loop.mock.calls[0][0]).toMatchObject({ sound: 'nudge', intervalMs: 8000 });
+		expect(plugin.loop.mock.calls[0]![0]).toMatchObject({ sound: 'nudge', intervalMs: 8000 });
 		alarm.stopAlarm();
 		await settle();
 		expect(plugin.stop).toHaveBeenCalledTimes(1);

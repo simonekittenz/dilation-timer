@@ -54,7 +54,7 @@ describe('what the lock screen timer says', () => {
 	});
 
 	it('with keep timing the last dilator: says the planned time is up, then shows extra time until Finish', () => {
-		const last = { ...startSession([steps[0]], 'morning', '2026-01-01', 0), keepGoing: true };
+		const last = { ...startSession([steps[0]!], 'morning', '2026-01-01', 0), keepGoing: true };
 		expect(planSessionNotice(last, MIN)).toMatchObject({
 			afterTitle: 'Planned time is up ♡',
 			afterText: 'Finish whenever you are ready'
@@ -125,7 +125,7 @@ describe('what the lock screen timer says', () => {
 
 	it('is nothing when there is no session, it is over, or the timer already ended', () => {
 		expect(planSessionNotice(null, 0)).toBeNull();
-		const last = startSession([steps[0]], 'morning', '2026-01-01', 0);
+		const last = startSession([steps[0]!], 'morning', '2026-01-01', 0);
 		expect(planSessionNotice(tick(last, 10 * MIN), 11 * MIN)).toBeNull(); // finished
 		expect(planSessionNotice(begin(), 10 * MIN + 1)).toBeNull(); // about to move on
 	});
