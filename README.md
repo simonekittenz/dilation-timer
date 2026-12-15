@@ -99,6 +99,7 @@ npm run dev      # http://localhost:5273
 | ----------------------------------------- | ----------------------------------------------------------------- |
 | `npm test`                                | Unit tests (Vitest)                                               |
 | `npm run check`                           | Type and Svelte checks                                            |
+| `npm run lint`                            | ESLint, with banned patterns (see `eslint.config.js`)             |
 | `npm run format` / `npm run format:check` | Prettier                                                          |
 | `npm run build`                           | Production build of the website into `build/`                     |
 | `npm run sounds:render`                   | Re-make the alarm WAV files after changing `src/lib/sounds.ts`    |
