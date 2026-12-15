@@ -1,12 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import {
-		addDays,
-		formatDateRange,
-		formatLongDate,
-		formatScheduleDate,
-		formatShortDate
-	} from './dates';
+	import { formatDateRange, formatLongDate, formatScheduleDate, formatShortDate } from './dates';
 	import { PROGRAMS } from './defaults';
 	import Mascot from './Mascot.svelte';
 	import { summarizeWeek } from './setup';

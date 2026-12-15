@@ -130,7 +130,7 @@
 	}
 </script>
 
-{#snippet phaseRow(phase: Phase, pi: number)}
+{#snippet phaseRow(phase: Phase)}
 	{@const progress = hasDate ? phaseProgress(draft.phases, phase, day) : 'upcoming'}
 	<details
 		class="phase {progress}"
@@ -341,14 +341,14 @@
 					</span>
 				</summary>
 				<div class="nested">
-					{#each draft.phases as phase, pi (phase.id)}
-						{#if isPast(phase)}{@render phaseRow(phase, pi)}{/if}
+					{#each draft.phases as phase (phase.id)}
+						{#if isPast(phase)}{@render phaseRow(phase)}{/if}
 					{/each}
 				</div>
 			</details>
 		{/if}
-		{#each draft.phases as phase, pi (phase.id)}
-			{#if !isPast(phase)}{@render phaseRow(phase, pi)}{/if}
+		{#each draft.phases as phase (phase.id)}
+			{#if !isPast(phase)}{@render phaseRow(phase)}{/if}
 		{/each}
 
 		<div class="block actions-row">

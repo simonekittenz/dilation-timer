@@ -341,14 +341,6 @@ describe('your own swap time for a dilator', () => {
 		...entry({ B: seconds }),
 		startedAt: n * DAY
 	});
-	const history = (swaps: (number | Swap)[], overrides = {}, firstDay = 1) =>
-		learnSwitches(
-			[
-				...swaps.map((x, i) => day(firstDay + swaps.length - i, x)),
-				{ ...before('B'), startedAt: 0 }
-			],
-			overrides
-		);
 	// oldest swap first: 100 s ... in the order the arguments are written
 	const learn = (swaps: (number | Swap)[], overrides = {}) =>
 		learnSwitches(
