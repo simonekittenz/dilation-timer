@@ -100,6 +100,7 @@ npm run dev      # http://localhost:5273
 | `npm test`                                | Unit tests (Vitest)                                               |
 | `npm run check`                           | Type and Svelte checks                                            |
 | `npm run lint`                            | ESLint, with banned patterns (see `eslint.config.js`)             |
+| `npm run deps:check`                      | Outdated packages, security findings, open update pull requests   |
 | `npm run format` / `npm run format:check` | Prettier                                                          |
 | `npm run build`                           | Production build of the website into `build/`                     |
 | `npm run sounds:render`                   | Re-make the alarm WAV files after changing `src/lib/sounds.ts`    |
@@ -162,6 +163,8 @@ page sleeps or the app is closed and reopened.
   signs the app and uploads it to App Store Connect. In App Store Connect, add the new version, pick the build,
   paste the "What's new" text and press **Add for Review**; the App Store does the updating. The account steps
   and the listing text are in [`docs/app-store.md`](docs/app-store.md).
+- **Dependencies:** Dependabot opens a pull request a week for npm (minor and patch together, a major on its own) and one a
+  month for GitHub Actions and Android. Run `npm run deps:check` before every release and deal with what it lists.
 - **Release notes:** write `docs/release-notes/<version>.md` before building: a short list of what a person
   would notice, grouped by feature, not one line per commit. `npm run apk:publish` uses it for the GitHub release,
   and it is the start of the App Store's "What's new".
