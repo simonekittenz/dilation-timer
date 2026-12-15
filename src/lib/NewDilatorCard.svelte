@@ -55,18 +55,14 @@
 			</ul>
 			<div class="buttons">
 				<button class="btn" onclick={() => store.acknowledgeIntro()}>Okay, here we go ♡</button>
-				<button class="btn ghost" onclick={() => (pushing = true)}>I'm not ready</button>
+				<button class="btn ghost" onclick={() => (pushing = true)}>I'm unsure — show my options</button>
 			</div>
 		{:else}
-			<h2>Want to push this phase back?</h2>
-			<p class="muted">
-				That's completely okay, there's no rush. But you've already handled every step so far, and I
-				believe in you.
-			</p>
-			<p class="cheer">You can do it! ♡</p>
+			<h2>Try it today or take more time?</h2>
+			<p class="muted">It's okay to feel unsure. ♡</p>
 			<div class="buttons">
 				<button class="btn" onclick={() => store.acknowledgeIntro()}>
-					Never mind, let's try it anyway
+					I'm nervous, but let's try it
 				</button>
 			</div>
 			<p class="muted hint">
@@ -144,11 +140,6 @@
 	dd {
 		margin: 0;
 		font-weight: 600;
-	}
-	.cheer {
-		font-size: 1.5rem;
-		font-weight: 900;
-		color: var(--accent-strong);
 	}
 	.hint {
 		font-size: 0.88rem;
