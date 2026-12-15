@@ -11,6 +11,10 @@ Work from the repository root. Read the **Releasing** section of `README.md` for
 2. For a native release, compare the latest published GitHub release with `src/lib/appRelease.json`. Review the changes since that tag. Write `docs/release-notes/<version>.md` for the intended version before building, grouping changes by what people will notice. Commit the notes.
 3. Run `npm run format:check`, `npm run lint`, `npm run check`, `npm test`, and `npm run build` (the same steps as CI). Resolve failures before shipping.
 
+## After every push
+
+A push to `main` starts CI, and also deploys the website. Don't trust it blindly: find the run with `gh run list --limit 3`, then `gh run watch <id> --exit-status`. Wait for it to pass before `npm run apk:publish`, an iPhone upload, or telling the user it shipped. If it fails, read it with `gh run view <id> --log-failed` and fix it before going on.
+
 ## Ship the requested channels
 
 - **Website only:** push the intended commits to `main` and verify the production site. No native version bump is needed.
