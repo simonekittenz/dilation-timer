@@ -84,9 +84,9 @@ describe('the Live Activity on the lock screen', () => {
 		expect(project).toContain('name = "Embed Foundation Extensions"');
 		expect(project).toContain('SessionWidget.appex in Embed Foundation Extensions');
 		expect(project).toContain('PBXTargetDependency');
-		// Live Activities need iOS 16.2; the app itself still runs on iOS 15
+		// Live Activities need iOS 16.2; the app itself runs on iOS 16 (Capacitor 9's minimum)
 		expect(project).toContain('IPHONEOS_DEPLOYMENT_TARGET = 16.2;');
-		expect(project).toContain('IPHONEOS_DEPLOYMENT_TARGET = 15.0;');
+		expect(project).toContain('IPHONEOS_DEPLOYMENT_TARGET = 16.0;');
 	});
 
 	it('shares one description of the activity between the app and the extension', () => {

@@ -78,7 +78,7 @@ function javaMajor(home) {
 	return match ? Number(match[1]) : null;
 }
 
-/** Gradle 8.14 (what this project pins) is happiest on Java 21, which is also what the code targets. */
+/** Gradle (the version this project pins) is happiest on Java 21, which is also what the code targets. */
 function findJdk21() {
 	const candidates = [process.env.JAVA_HOME];
 	const lookup = spawnSync('/usr/libexec/java_home', ['-v', '21'], { encoding: 'utf8' });

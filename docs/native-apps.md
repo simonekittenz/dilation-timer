@@ -73,11 +73,11 @@ Things that tripped us up, so they don't again:
 - **The Android SDK is a separate download** that Android Studio's first-run setup installs. If you
   are asked to "Select SDKs" with just a path box, the SDK is missing: use
   **Android Studio → Settings → Languages & Frameworks → Android SDK** and install
-  _Android 16 (API 36)_, or point it at `~/Library/Android/sdk` once it exists.
-- **Use Java 21 for Gradle.** The project compiles for Java 21 and Gradle 8.14 is not certified for
-  newer Java than 24, but newer Android Studios bundle Java 25. In Android Studio:
+  _Android 17 (API 37)_, or point it at `~/Library/Android/sdk` once it exists.
+- **Use Java 21 for Gradle.** The project compiles for Java 21 and Gradle 9.8 (Capacitor 9's version). Newer
+  Android Studios bundle a newer Java. In Android Studio:
   **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK**, pick a 21 (use
-  _Download JDK…_ if none is listed).
+  _Download JDK…_ if none is listed). Android Studio 2026.1.4 or newer is needed for Capacitor 9.
 - **Building without Android Studio** (needs a JDK 21 and the SDK at `~/Library/Android/sdk`):
 
   ```bash

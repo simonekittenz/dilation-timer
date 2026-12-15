@@ -29,6 +29,8 @@ updates:
       interval: monthly
     labels: [dependencies]
     ignore:
-      # Gradle 8.14 is the version the Java 21 setup was checked with (see docs/native-apps.md)
+      # Capacitor decides these two (`npx cap migrate` moves them with its major version)
       - dependency-name: gradle-wrapper
+        update-types: ['version-update:semver-major']
+      - dependency-name: com.android.tools.build:gradle
         update-types: ['version-update:semver-major']
