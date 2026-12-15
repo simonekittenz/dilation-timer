@@ -33,7 +33,7 @@
 		"promo:assets": "node scripts/render-promo-assets.mjs"
 	},
 	"devDependencies": {
-		"@capacitor/cli": "^8.5.3",
+		"@capacitor/cli": "^9.2.0",
 		"@eslint/js": "^10.0.1",
 		"@sveltejs/adapter-static": "^4.0.0",
 		"@sveltejs/kit": "^3.1.0",
