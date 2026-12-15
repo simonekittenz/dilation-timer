@@ -6,7 +6,10 @@ updates:
       interval: weekly
     labels: [dependencies]
     groups:
-      # one pull request a week for everything that is safe to take; a major version gets its own
+      # the Capacitor packages have to move together, and each version needs a native sync and a device test
+      capacitor:
+        patterns: ['@capacitor/*']
+      # one pull request a week for everything else that is safe to take; a major version gets its own
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
@@ -25,3 +28,7 @@ updates:
     schedule:
       interval: monthly
     labels: [dependencies]
+    ignore:
+      # Gradle 8.14 is the version the Java 21 setup was checked with (see docs/native-apps.md)
+      - dependency-name: gradle-wrapper
+        update-types: ['version-update:semver-major']
