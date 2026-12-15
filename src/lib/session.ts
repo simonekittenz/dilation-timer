@@ -389,6 +389,82 @@ export interface Overview {
 	plannedMinutes: number;
 }
 
+/** What the row for step `i` shows: finished, being timed right now, or still to come. */
+function rowStatus(s: ActiveSession, i: number): OverviewRow['status'] {
+	const timing = s.phase === 'running' || s.phase === 'start';
+	if (i < s.stepIndex || (!timing && i === s.stepIndex)) return 'done';
+	return timing && i === s.stepIndex ? 'now' : 'later';
+}
+
+function rowBase(s: ActiveSession, step: SessionStep, i: number) {
+	const record = s.records[i];
+	const swapMs = record?.switchedAfterMs;
+	return {
+		label: step.label,
+		nickname: step.nickname,
+		color: step.color,
+		...(i > 0 && swapMs !== undefined ? { swapSeconds: Math.round(swapMs / 1000) } : {}),
+		...(i === 0 && record?.readyAfterMs !== undefined
+			? { readySeconds: Math.round(record.readyAfterMs / 1000) }
+			: {})
+	};
+}
+
+/** A dilator that is done: when it really ran (the last one ended when its timer did). */
+function doneRow(s: ActiveSession, now: number, step: SessionStep, i: number): OverviewRow {
+	const record = s.records[i];
+	const startAt = record?.startedAt ?? now;
+	// it ended when its timer did: the swap to the next one is shown on that one, not here
+	const swapAfter = s.records[i + 1]?.switchedAfterMs ?? 0;
+	const ended = record?.endedAt ?? (i === s.stepIndex ? alertStart(s) : startAt);
+	return {
+		...rowBase(s, step, i),
+		minutes: step.minutes + (i === s.stepIndex ? (s.adjustMs ?? 0) / 60_000 : 0),
+		status: 'done',
+		startAt,
+		endAt: Math.max(startAt, ended - swapAfter),
+		estimated: false
+	};
+}
+
+/** The dilator being timed; before "Ready" its timer has not started, so it will run from now. */
+function nowRow(s: ActiveSession, now: number, step: SessionStep, i: number): OverviewRow {
+	const waiting = s.phase === 'start';
+	return {
+		...rowBase(s, step, i),
+		minutes: stepDurationMs(s) / 60_000,
+		status: 'now',
+		startAt: waiting ? now : (s.records[i]?.startedAt ?? s.stepStartedAt),
+		endAt: now + (waiting ? stepDurationMs(s) : Math.max(0, remainingMs(s, now))),
+		estimated: true
+	};
+}
+
+/** Where the next planned dilator starts: when this row ends, plus the gentle window before it. */
+function cursorAfter(
+	s: ActiveSession,
+	now: number,
+	windows: SwitchWindows,
+	i: number,
+	row: OverviewRow
+): number {
+	if (row.status !== 'done') return row.endAt + windowBefore(windows, i + 1);
+	if (s.phase === 'finished') return row.endAt;
+	return now + Math.max(0, switchWindowLeftMs(s, now, windowBefore(windows, s.stepIndex + 1)));
+}
+
+/** A dilator that has not started yet: planned back to back from `startAt`. */
+function laterRow(s: ActiveSession, step: SessionStep, i: number, startAt: number): OverviewRow {
+	return {
+		...rowBase(s, step, i),
+		minutes: step.minutes,
+		status: 'later',
+		startAt,
+		endAt: startAt + step.minutes * 60_000,
+		estimated: true
+	};
+}
+
 /**
  * The whole session at a glance: every dilator with its length and its start and end time. Dilators that
  * are done show when they really ran; the one being timed ends when its timer does; the ones after it are
@@ -402,58 +478,13 @@ export function sessionOverview(
 	const rows: OverviewRow[] = [];
 	let cursor = now;
 	s.steps.forEach((step, i) => {
-		const record = s.records[i];
-		const swapMs = record?.switchedAfterMs;
-		const base = {
-			label: step.label,
-			nickname: step.nickname,
-			color: step.color,
-			...(i > 0 && swapMs !== undefined ? { swapSeconds: Math.round(swapMs / 1000) } : {}),
-			...(i === 0 && record?.readyAfterMs !== undefined
-				? { readySeconds: Math.round(record.readyAfterMs / 1000) }
-				: {})
-		};
-		if (i < s.stepIndex || (s.phase !== 'running' && s.phase !== 'start')) {
-			if (i <= s.stepIndex) {
-				// finished dilators: when they really ran (the last one ended when its timer did)
-				const startAt = record?.startedAt ?? now;
-				// it ended when its timer did: the swap to the next one is shown on that one, not here
-				const swapAfter = s.records[i + 1]?.switchedAfterMs ?? 0;
-				const ended = record?.endedAt ?? (i === s.stepIndex ? alertStart(s) : startAt);
-				const endAt = Math.max(startAt, ended - swapAfter);
-				rows.push({
-					...base,
-					minutes: step.minutes + (i === s.stepIndex ? (s.adjustMs ?? 0) / 60_000 : 0),
-					status: 'done',
-					startAt,
-					endAt,
-					estimated: false
-				});
-				cursor =
-					s.phase === 'finished'
-						? endAt
-						: now + Math.max(0, switchWindowLeftMs(s, now, windowBefore(windows, s.stepIndex + 1)));
-				return;
-			}
-		} else if (i === s.stepIndex) {
-			// before "Ready" the first timer has not started: it will run from now
-			const waiting = s.phase === 'start';
-			const endAt = now + (waiting ? stepDurationMs(s) : Math.max(0, remainingMs(s, now)));
-			rows.push({
-				...base,
-				minutes: stepDurationMs(s) / 60_000,
-				status: 'now',
-				startAt: waiting ? now : (record?.startedAt ?? s.stepStartedAt),
-				endAt,
-				estimated: true
-			});
-			cursor = endAt + windowBefore(windows, i + 1);
-			return;
-		}
-		const startAt = cursor;
-		const endAt = startAt + step.minutes * 60_000;
-		rows.push({ ...base, minutes: step.minutes, status: 'later', startAt, endAt, estimated: true });
-		cursor = endAt + windowBefore(windows, i + 1);
+		const status = rowStatus(s, i);
+		let row: OverviewRow;
+		if (status === 'done') row = doneRow(s, now, step, i);
+		else if (status === 'now') row = nowRow(s, now, step, i);
+		else row = laterRow(s, step, i, cursor);
+		rows.push(row);
+		cursor = cursorAfter(s, now, windows, i, row);
 	});
 	const plannedMinutes = Math.round(rows.reduce((sum, r) => sum + r.minutes, 0) * 10) / 10;
 	return {
