@@ -567,25 +567,7 @@ class Store {
 		}
 		const next = tick(s, this.now);
 		if (next !== s) {
-			if (next.phase !== s.phase) {
-				// nothing left to time: the screen may go to sleep while the summary is on show
-				if (next.phase === 'finished') void keepAwake(false);
-				// Only cue if it just happened, not when catching up after the app was asleep.
-				if (overtimeMs(next, this.now) < 10_000) {
-					if (next.phase === 'finished') {
-						celebrate();
-					} else {
-						this.cueUntil = this.now + CUE_MS;
-						ping();
-					}
-				}
-			} else if (next.warned && !s.warned) {
-				chime();
-			} else if (next.overrun && !s.overrun && overtimeMs(next, this.now) < 10_000) {
-				// the last dilator's planned time is up but the session carries on: a soft ping, no fanfare
-				this.cueUntil = this.now + CUE_MS;
-				ping();
-			}
+			this.cueChange(s, next);
 			this.active = next;
 			this.save();
 		}
@@ -598,6 +580,28 @@ class Store {
 		const nextStep = cur.steps[cur.stepIndex + 1];
 		if (cur.phase !== 'switch' || !this.escalated || !nextStep) stopAlarm();
 		else startAlarm(`Switch to ${nextStep.label}`);
+	}
+
+	/** The sound for what just changed: a new phase, the 10 seconds warning, or the last planned time ending. */
+	private cueChange(was: ActiveSession, now: ActiveSession) {
+		// Only cue if it just happened, not when catching up after the app was asleep.
+		const justHappened = overtimeMs(now, this.now) < 10_000;
+		if (now.phase !== was.phase) {
+			// nothing left to time: the screen may go to sleep while the summary is on show
+			if (now.phase === 'finished') void keepAwake(false);
+			if (justHappened && now.phase === 'finished') celebrate();
+			else if (justHappened) this.softCue();
+		} else if (now.warned && !was.warned) {
+			chime();
+		} else if (now.overrun && !was.overrun && justHappened) {
+			// the last dilator's planned time is up but the session carries on: a soft ping, no fanfare
+			this.softCue();
+		}
+	}
+
+	private softCue() {
+		this.cueUntil = this.now + CUE_MS;
+		ping();
 	}
 
 	/** On the end screen: the dilators this session got you through for the first time. */
