@@ -47,11 +47,8 @@ function migrateSteps(steps: LegacyStep[], dilators: Dilator[]) {
 	});
 }
 
-export function migrateSettings(saved: Partial<Settings> | undefined): Settings {
-	const base = defaultSettings();
-	if (!saved) return base;
-	const dilators = structuredClone(saved.dilators ?? base.dilators);
-	const phases = (saved.phases ?? base.phases).map((p) => {
+function migratePhases(saved: Partial<Settings>, base: Settings, dilators: Dilator[]): Phase[] {
+	return (saved.phases ?? base.phases).map((p) => {
 		const legacy = p as unknown as { times?: unknown; slots?: SlotId[]; steps: LegacyStep[] };
 		const { times, ...rest } = legacy;
 		return {
@@ -60,28 +57,42 @@ export function migrateSettings(saved: Partial<Settings> | undefined): Settings 
 			steps: migrateSteps(legacy.steps ?? [], dilators)
 		} as Phase;
 	});
+}
+
+function migrateMessages(saved: Partial<Settings>, base: Settings): Settings['messages'] {
 	const lastDone = must(base.messages.done.at(-1), 'the last default "done" message');
-	const messages = {
+	return {
 		running: saved.messages?.running ?? base.messages.running,
 		// the old default named the bunny; it now follows whichever friend you pick
 		done: (saved.messages?.done ?? base.messages.done).map((m) =>
 			m === OLD_BUNNY_MESSAGE ? lastDone : m
 		)
 	};
+}
+
+/** "leeway" was the old name for the switch window; an untouched old default of 2 becomes 1. */
+function migrateSwitchWindow(saved: Partial<Settings>, base: Settings, leeway?: number): number {
+	const legacy = leeway === 2 ? base.switchWindowMinutes : leeway;
+	return saved.switchWindowMinutes ?? legacy ?? base.switchWindowMinutes;
+}
+
+/** Anything saved before first-run setup existed is an established user: never ask them. */
+function migrateSetup(setup: Settings['setup'] | undefined): Settings['setup'] {
+	const asking = ['ask-program', 'ask-date', 'ask-streak', 'confirm'];
+	return setup && asking.includes(setup) ? setup : 'done';
+}
+
+export function migrateSettings(saved: Partial<Settings> | undefined): Settings {
+	const base = defaultSettings();
+	if (!saved) return base;
+	const dilators = structuredClone(saved.dilators ?? base.dilators);
+	const phases = migratePhases(saved, base, dilators);
+	const messages = migrateMessages(saved, base);
 	const mascot = saved.mascot === 'kitty' ? 'kitty' : 'bunny';
 	const celebrations = saved.celebrations !== false;
 	const { leewayMinutes, ...rest } = saved as Partial<Settings> & { leewayMinutes?: number };
-	// "leeway" was the old name for the switch window; an untouched old default of 2 becomes 1.
-	const legacyWindow = leewayMinutes === 2 ? base.switchWindowMinutes : leewayMinutes;
-	const switchWindowMinutes = saved.switchWindowMinutes ?? legacyWindow ?? base.switchWindowMinutes;
-	// anything saved before first-run setup existed is an established user: never ask them
-	const setup =
-		saved.setup === 'ask-program' ||
-		saved.setup === 'ask-date' ||
-		saved.setup === 'ask-streak' ||
-		saved.setup === 'confirm'
-			? saved.setup
-			: 'done';
+	const switchWindowMinutes = migrateSwitchWindow(saved, base, leewayMinutes);
+	const setup = migrateSetup(saved.setup);
 	return {
 		...base,
 		...rest,
