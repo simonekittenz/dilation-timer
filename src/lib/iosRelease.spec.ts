@@ -168,10 +168,8 @@ describe('the Live Activity on the lock screen', () => {
 		// on the card and in the Dynamic Island
 		expect((card.match(/SessionMascot\(/g) ?? []).length).toBeGreaterThanOrEqual(4);
 		// a Live Activity started by an older build has no such fields: they must be optional to decode
-		const shared = read('ios/App/Shared/SessionActivityAttributes.swift');
 		for (const field of ['mascot', 'mood', 'afterMood'])
 			expect(shared).toContain(`var ${field}: String?`);
-		const plugin = read('ios/App/App/SessionNoticePlugin.swift');
 		for (const field of ['mascot', 'mood', 'afterMood'])
 			expect(plugin).toContain(`call.getString("${field}")`);
 		expect([
