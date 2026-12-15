@@ -120,6 +120,8 @@ export default defineConfig(
 			'no-console': ['error', { allow: ['warn'] }],
 			'no-var': 'error',
 			'no-param-reassign': 'error',
+			// a function with more than 15 branches is several functions that should have their own names
+			complexity: ['error', 15],
 			'max-depth': ['error', 4],
 			'max-lines-per-function': ['error', { max: 80, skipBlankLines: true, skipComments: true }],
 			'no-shadow': 'off',
