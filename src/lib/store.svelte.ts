@@ -33,7 +33,7 @@ import {
 	type AlertsPermission,
 	type ReminderAction
 } from './notifications';
-import { planReminders, SNOOZE_MINUTES } from './reminders';
+import { planReminders, SLOT_ORDER, SNOOZE_MINUTES } from './reminders';
 import { defaultSettings, wihPhases } from './defaults';
 import { migrateLog, migrateSettings, normalizeSlot } from './migrate';
 import {
@@ -263,13 +263,7 @@ class Store {
 
 	/** A button on a reminder was tapped. All of them open the app first. */
 	private async onReminderAction(action: ReminderAction, extra: { slot?: string; date?: string }) {
-		const slot =
-			extra.slot === 'morning' ||
-			extra.slot === 'afternoon' ||
-			extra.slot === 'evening' ||
-			extra.slot === 'daily'
-				? extra.slot
-				: null;
+		const slot = SLOT_ORDER.find((id) => id === extra.slot) ?? null;
 		const date = extra.date;
 		const current = slot !== null && date === this.today;
 		void clearReminderNotifications({ pendingSnooze: action !== 'open' });
@@ -278,28 +272,32 @@ class Store {
 			if (current && view && isOpen(view) && !this.active) this.start(slot);
 			this.reminderOpened++;
 		} else if (action === 'snooze') {
-			if (!current) return;
-			const ok = await snoozeReminder(
-				slot,
-				date,
-				slot === 'daily'
-					? 'Time for your session ♡'
-					: `Time for your ${SLOT_LABELS[slot].toLowerCase()} session ♡`,
-				'Ready when you are.',
-				this.settings.volume === 0
-			);
-			this.tellAboutReminder(
-				ok
-					? `Okay, I'll remind you again in ${SNOOZE_MINUTES} minutes ♡`
-					: "Couldn't set that reminder. Check that notifications are allowed for this app."
-			);
-			void sendAppToBackground();
+			if (current) await this.snoozeReminderFor(slot, date);
 		} else if (action === 'off') {
 			this.tellAboutReminder('Okay, no more reminders for this session ♡');
 			void sendAppToBackground();
 		} else {
 			this.reminderOpened++;
 		}
+	}
+
+	/** "Remind me again": the same reminder, a few minutes from now. */
+	private async snoozeReminderFor(slot: SlotId, date: string) {
+		const ok = await snoozeReminder(
+			slot,
+			date,
+			slot === 'daily'
+				? 'Time for your session ♡'
+				: `Time for your ${SLOT_LABELS[slot].toLowerCase()} session ♡`,
+			'Ready when you are.',
+			this.settings.volume === 0
+		);
+		this.tellAboutReminder(
+			ok
+				? `Okay, I'll remind you again in ${SNOOZE_MINUTES} minutes ♡`
+				: "Couldn't set that reminder. Check that notifications are allowed for this app."
+		);
+		void sendAppToBackground();
 	}
 
 	/** The swaps in your history, for your usual swap time per dilator. */
