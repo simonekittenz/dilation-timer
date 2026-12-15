@@ -55,7 +55,9 @@
 			</ul>
 			<div class="buttons">
 				<button class="btn" onclick={() => store.acknowledgeIntro()}>Okay, here we go ♡</button>
-				<button class="btn ghost" onclick={() => (pushing = true)}>I'm unsure — show my options</button>
+				<button class="btn ghost" onclick={() => (pushing = true)}
+					>I'm unsure — show my options</button
+				>
 			</div>
 		{:else}
 			<h2>Try it today or take more time?</h2>
