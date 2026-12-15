@@ -106,6 +106,16 @@ interface Persisted {
 	active: ActiveSession | null;
 }
 
+/** A saved list of strings, or null when there is none or it cannot be read ("nothing remembered"). */
+function readStrings(key: string): string[] | null {
+	try {
+		const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
+		return Array.isArray(saved) ? saved.filter((x) => typeof x === 'string') : null;
+	} catch {
+		return null;
+	}
+}
+
 class Store {
 	settings = $state<Settings>(defaultSettings());
 	log = $state<LogEntry[]>([]);
@@ -385,37 +395,9 @@ class Store {
 
 	boot() {
 		if (this.timer) return;
-		try {
-			const raw = localStorage.getItem(KEY);
-			this.hasSavedData = raw !== null;
-			if (raw) {
-				const saved: Persisted = JSON.parse(raw);
-				this.settings = migrateSettings(saved.settings);
-				setVolume(this.settings.volume / 100);
-				this.log = migrateLog(saved.log ?? []);
-				this.active = saved.active
-					? {
-							...saved.active,
-							slot: normalizeSlot(saved.active.slot),
-							steps: saved.active.steps.map((st) => ({ ...st, color: st.color ?? FALLBACK_COLOR }))
-						}
-					: null;
-			}
-		} catch {
-			// corrupt storage: fall back to defaults
-		}
-		try {
-			const seen = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]');
-			if (Array.isArray(seen)) this.seenMilestones = seen.filter((x) => typeof x === 'string');
-		} catch {
-			// nothing remembered
-		}
-		try {
-			const intros = JSON.parse(localStorage.getItem(INTROS_KEY) ?? '[]');
-			if (Array.isArray(intros)) this.seenIntros = intros.filter((x) => typeof x === 'string');
-		} catch {
-			// nothing remembered
-		}
+		this.loadSaved();
+		this.seenMilestones = readStrings(SEEN_KEY) ?? this.seenMilestones;
+		this.seenIntros = readStrings(INTROS_KEY) ?? this.seenIntros;
 		this.timer = setInterval(() => this.step(), 250);
 		this.step();
 		// iOS only counts real taps (not pointerdown) as permission to play sound.
@@ -426,13 +408,40 @@ class Store {
 		if (nativeAudioAvailable()) void stopNative();
 		void this.startLockedScreenAlerts();
 		void this.startReminders();
-		if (this.active && this.active.phase !== 'finished') void keepAwake(true);
+		if (this.sessionInProgress) void keepAwake(true);
 		this.syncLiveNotice(); // also clears a Live Activity left over from before the app was last closed
 		document.addEventListener('visibilitychange', () => {
-			if (document.visibilityState === 'visible') this.step();
-			if (this.active && this.active.phase !== 'finished' && document.visibilityState === 'visible')
-				void keepAwake(true);
+			if (document.visibilityState !== 'visible') return;
+			this.step();
+			if (this.sessionInProgress) void keepAwake(true);
 		});
+	}
+
+	/** A session that has not finished yet, so the screen should stay on. */
+	private get sessionInProgress() {
+		return this.active !== null && this.active.phase !== 'finished';
+	}
+
+	/** What the last visit saved: settings, history and a session that was still running. */
+	private loadSaved() {
+		try {
+			const raw = localStorage.getItem(KEY);
+			this.hasSavedData = raw !== null;
+			if (!raw) return;
+			const saved: Persisted = JSON.parse(raw);
+			this.settings = migrateSettings(saved.settings);
+			setVolume(this.settings.volume / 100);
+			this.log = migrateLog(saved.log ?? []);
+			this.active = saved.active
+				? {
+						...saved.active,
+						slot: normalizeSlot(saved.active.slot),
+						steps: saved.active.steps.map((st) => ({ ...st, color: st.color ?? FALLBACK_COLOR }))
+					}
+				: null;
+		} catch {
+			// corrupt storage: fall back to defaults
+		}
 	}
 
 	/**
