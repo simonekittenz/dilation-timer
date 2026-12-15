@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs before every `git push` (a push to main deploys the website). Same checks as CI, minus the build.
+# Skip it once, on purpose, with `git push --no-verify`.
+set -e
+npm run --silent format:check
+npm run --silent lint
+npm run --silent check
+npm test --silent

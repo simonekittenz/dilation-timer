@@ -177,6 +177,8 @@ screen-off findings) is in [`docs/native-apps.md`](docs/native-apps.md).
 
 ## Good to know
 
+- `npm install` points git at `.githooks/`, so every `git push` first runs the same checks as CI (formatting, lint,
+  types, tests). Skip it once with `git push --no-verify`.
 - `npm run ios:check` builds the iPhone app for the simulator without any account, and is the quick way to see
   that it still builds. The simulator cannot show a Live Activity on the lock screen, so that part is checked on
   a real iPhone (TestFlight).
