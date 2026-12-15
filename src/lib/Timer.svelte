@@ -12,6 +12,7 @@
 	import { displayName } from './dilators';
 	import { createHoldRepeat } from './holdRepeat';
 	import { pickMessage } from './messages';
+	import { must } from './must';
 	import {
 		ADJUST_MS,
 		currentStep,
@@ -28,7 +29,7 @@
 	import { describeSeconds, praise, summarizeSession } from './stats';
 	import { store } from './store.svelte';
 
-	const s = $derived(store.active!);
+	const s = $derived(must(store.active, 'an active session'));
 	const left = $derived(remainingMs(s, store.now));
 
 	/**

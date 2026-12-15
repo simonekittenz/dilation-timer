@@ -60,6 +60,7 @@ import { hideSessionNotice, planSessionNotice, showSessionNotice } from './sessi
 import { currentMilestone, type Milestone } from './milestones';
 import { isFirstTime, learnSwitches, smartRows, switchWindowFor } from './switchHistory';
 import { conqueredDilators, introKey, pendingIntro, type DilatorIntro } from './newDilators';
+import { must } from './must';
 import { pushBackPhase } from './phases';
 import {
 	isOpen,
@@ -178,7 +179,10 @@ class Store {
 		const before = $state.snapshot(this.settings.phases);
 		const phases = pushBackPhase(before, intro.phase.id, days);
 		if (phases === before) return;
-		const moved = phases.find((p) => p.id === intro.phase.id)!;
+		const moved = must(
+			phases.find((p) => p.id === intro.phase.id),
+			'the phase that was pushed back'
+		);
 		this.updateSettings({ ...$state.snapshot(this.settings), phases });
 		this.pushBackNote = {
 			phaseLabel: intro.phase.label,
@@ -266,7 +270,8 @@ class Store {
 			extra.slot === 'daily'
 				? extra.slot
 				: null;
-		const current = slot !== null && extra.date === this.today;
+		const date = extra.date;
+		const current = slot !== null && date === this.today;
 		void clearReminderNotifications({ pendingSnooze: action !== 'open' });
 		if (action === 'start') {
 			const view = this.todaySlots.find((s) => s.slot === slot);
@@ -276,7 +281,7 @@ class Store {
 			if (!current) return;
 			const ok = await snoozeReminder(
 				slot,
-				extra.date!,
+				date,
 				slot === 'daily'
 					? 'Time for your session ♡'
 					: `Time for your ${SLOT_LABELS[slot].toLowerCase()} session ♡`,
@@ -577,7 +582,7 @@ class Store {
 			this.active = next;
 			this.save();
 		}
-		const cur = this.active!;
+		const cur = next;
 		// the end screen has the session's numbers on it, so it waits to be tapped away
 		if (cur.phase === 'finished' && this.now - alertStart(cur) >= FINISH_SCREEN_MS) {
 			this.complete();

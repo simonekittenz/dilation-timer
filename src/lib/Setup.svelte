@@ -3,6 +3,7 @@
 	import { formatDateRange, formatLongDate, formatScheduleDate, formatShortDate } from './dates';
 	import { PROGRAMS } from './defaults';
 	import Mascot from './Mascot.svelte';
+	import { must } from './must';
 	import { summarizeWeek } from './setup';
 	import { store } from './store.svelte';
 
@@ -94,7 +95,9 @@
 
 		<div class="here">
 			{#if week.state === 'before-surgery'}
-				<p class="big">Your surgery is {inDays(week.daysUntilSurgery!)}</p>
+				<p class="big">
+					Your surgery is {inDays(must(week.daysUntilSurgery, 'the days until surgery'))}
+				</p>
 				<p class="muted">Day 1 will be that day, and I'll start counting then.</p>
 			{:else if week.state === 'beyond'}
 				<p class="big">Day {week.day}</p>
@@ -110,7 +113,7 @@
 						No dilation yet.
 						{#if week.daysUntilDilation != null}
 							Your first session is {inDays(week.daysUntilDilation)}, on
-							{formatShortDate(week.firstDilationDate!)}.
+							{formatShortDate(must(week.firstDilationDate, 'the first session date'))}.
 						{/if}
 					</p>
 				{:else}

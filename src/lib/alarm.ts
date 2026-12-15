@@ -141,7 +141,8 @@ function cue(name: SoundName, web: () => void) {
 }
 
 function webPlay(notes: Note[]) {
-	if (ready()) schedule(notes, ctx!.currentTime);
+	const context = ctx;
+	if (context && ready()) schedule(notes, context.currentTime);
 }
 
 /** Single clear note, e.g. "10 seconds left". */

@@ -1,5 +1,6 @@
 import { at } from './arrays';
 import { addDays, dateParts, dayNumber, formatClockTime, toDateString } from './dates';
+import { must } from './must';
 import { SLOT_LABELS, isRestPhase, phaseForDate } from './schedule';
 import { alertStart } from './session';
 import type { ActiveSession, LogEntry, Settings } from './types';
@@ -54,7 +55,7 @@ export function describeSeconds(seconds: number): string {
 const isNumber = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x) && x >= 0;
 
 /** A swap where the nudge had started and you did not ask for time is most likely a forgotten one. */
-const realSwap = (st: Step) =>
+const realSwap = (st: Step): st is Step & { switchSeconds: number } =>
 	isNumber(st.switchSeconds) && !(st.switchNudged && !st.switchAskedMore);
 
 /** Done sessions, oldest first (the log itself is newest first). */
@@ -157,15 +158,15 @@ export function swapStats(log: LogEntry[]): SwapStats {
 	for (const entry of doneSessions(log)) {
 		for (const st of entry.steps) {
 			if (!realSwap(st)) continue;
-			all.push(st.switchSeconds!);
-			perLabel.set(st.label, [...(perLabel.get(st.label) ?? []), st.switchSeconds!]);
+			all.push(st.switchSeconds);
+			perLabel.set(st.label, [...(perLabel.get(st.label) ?? []), st.switchSeconds]);
 		}
 	}
 	return {
 		all: seriesOf(all),
 		byLabel: [...perLabel].map(([label, values]) => ({
 			label,
-			series: seriesOf(values)!
+			series: must(seriesOf(values), `the swap times for ${label}`)
 		}))
 	};
 }

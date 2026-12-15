@@ -1,3 +1,4 @@
+import { must } from './must';
 import type { Phase } from './types';
 
 /** Number of days a phase covers, or null if it has no end ("from day N onwards"). */
@@ -100,5 +101,5 @@ export function chainPhases(phases: Phase[]): Phase[] {
 		if (length === null) next += 1;
 		else next += length;
 	}
-	return phases.map((p) => chained.get(p.id)!);
+	return phases.map((p) => must(chained.get(p.id), `the chained phase ${p.id}`));
 }

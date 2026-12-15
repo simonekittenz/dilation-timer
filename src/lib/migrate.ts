@@ -1,5 +1,6 @@
 import { defaultSettings } from './defaults';
 import { paletteColor } from './dilators';
+import { must } from './must';
 import { normalizeReminders } from './reminders';
 import { cleanOverrides } from './switchHistory';
 import type { Dilator, LogEntry, Phase, Settings, SlotId } from './types';
@@ -59,11 +60,12 @@ export function migrateSettings(saved: Partial<Settings> | undefined): Settings 
 			steps: migrateSteps(legacy.steps ?? [], dilators)
 		} as Phase;
 	});
+	const lastDone = must(base.messages.done.at(-1), 'the last default "done" message');
 	const messages = {
 		running: saved.messages?.running ?? base.messages.running,
 		// the old default named the bunny; it now follows whichever friend you pick
 		done: (saved.messages?.done ?? base.messages.done).map((m) =>
-			m === OLD_BUNNY_MESSAGE ? base.messages.done.at(-1)! : m
+			m === OLD_BUNNY_MESSAGE ? lastDone : m
 		)
 	};
 	const mascot = saved.mascot === 'kitty' ? 'kitty' : 'bunny';

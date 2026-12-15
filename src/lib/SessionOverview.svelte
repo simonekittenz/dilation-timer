@@ -2,6 +2,7 @@
 	import { formatDuration } from './customSession';
 	import { formatClock, formatClockTime } from './dates';
 	import DilatorName from './DilatorName.svelte';
+	import { must } from './must';
 	import { remainingMs, sessionOverview } from './session';
 	import { describeSeconds } from './stats';
 	import { store } from './store.svelte';
@@ -9,7 +10,7 @@
 
 	let { onclose }: { onclose: () => void } = $props();
 
-	const s = $derived(store.active!);
+	const s = $derived(must(store.active, 'an active session'));
 	const overview = $derived(sessionOverview(s, store.now, store.switchWindowFor));
 	const left = $derived(remainingMs(s, store.now));
 	const swaps = $derived(

@@ -180,6 +180,7 @@
 			</div>
 
 			{#if phase.toDay !== null}
+				{@const end = phase.toDay}
 				<div class="sect">
 					<div class="field-row">
 						<span class="label small">Ends on</span>
@@ -199,14 +200,12 @@
 					<div class="row">
 						<button
 							class="pill"
-							onclick={() => setEnd(phase.id, phase.toDay! - 7)}
+							onclick={() => setEnd(phase.id, end - 7)}
 							disabled={(phaseLength(phase) ?? 0) <= 7}
 						>
 							− 1 week
 						</button>
-						<button class="pill" onclick={() => setEnd(phase.id, phase.toDay! + 7)}>
-							+ 1 week
-						</button>
+						<button class="pill" onclick={() => setEnd(phase.id, end + 7)}> + 1 week </button>
 					</div>
 				</div>
 			{:else}
