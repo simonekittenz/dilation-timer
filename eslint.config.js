@@ -91,6 +91,8 @@ export default defineConfig(
 		rules: {
 			'@typescript-eslint/ban-ts-comment': 'error',
 			'@typescript-eslint/no-explicit-any': 'error',
+			// `must(value, 'what')` says what was missing; a bare `!` just hopes it is there
+			'@typescript-eslint/no-non-null-assertion': 'error',
 			'@typescript-eslint/no-unused-vars': [
 				'error',
 				{ argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' }
@@ -160,6 +162,10 @@ export default defineConfig(
 	{
 		// a `describe` is long by nature, and a mocked async call has nothing to await
 		files: ['**/*.spec.ts'],
-		rules: { 'max-lines-per-function': 'off', '@typescript-eslint/require-await': 'off' }
+		rules: {
+			'max-lines-per-function': 'off',
+			'@typescript-eslint/require-await': 'off',
+			'@typescript-eslint/no-non-null-assertion': 'off'
+		}
 	}
 );
