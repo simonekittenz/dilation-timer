@@ -12,6 +12,7 @@ import {
 import { resolveSteps, wihDilators } from './dilators';
 import { startSession } from './session';
 import type { ActiveSession, LogEntry, Settings } from './types';
+import { at } from './arrays';
 
 const START = '2026-01-01';
 
@@ -107,8 +108,8 @@ describe('pendingIntro', () => {
 		expect(intro.phase.id).toBe('wih-week-2');
 		expect(intro.sessionsPerDay).toBe(2);
 		expect(intro.dilators).toHaveLength(1);
-		expect(intro.dilators[0]!.dilator).toMatchObject({ id: 'd1', diameterMm: 23 });
-		expect(intro.dilators[0]!.minutes).toBe(50);
+		expect(at(intro.dilators, 0).dilator).toMatchObject({ id: 'd1', diameterMm: 23 });
+		expect(at(intro.dilators, 0).minutes).toBe(50);
 	});
 
 	it('is quiet on a phase change that brings in no new dilator', () => {
@@ -149,7 +150,7 @@ describe('pendingIntro', () => {
 				fromDay: 1,
 				toDay: 4,
 				slots: ['daily'],
-				steps: s.phases[1]!.steps
+				steps: at(s.phases, 1).steps
 			},
 			{
 				id: 'b',
@@ -177,7 +178,7 @@ describe('pendingIntro', () => {
 	it('shows dilator 5 in the program that has it', () => {
 		const s = settings(WIH_SIZE5_PHASES);
 		const start = byId('wih-week-25-52').fromDay;
-		expect(pendingIntro(s, onDay(start))?.dilators[0]!.dilator.id).toBe('d5');
+		expect(at(pendingIntro(s, onDay(start))?.dilators ?? [], 0).dilator.id).toBe('d5');
 		expect(pendingIntro(settings(WIH_PHASES), onDay(start))).toBeNull();
 	});
 });

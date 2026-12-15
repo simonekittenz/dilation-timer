@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { backupFileName, createBackup, describeBackup, parseBackup } from './backup';
 import { defaultSettings } from './defaults';
 import type { LogEntry } from './types';
+import { at } from './arrays';
 
 const entry = (over: Partial<LogEntry> = {}): LogEntry => ({
 	id: crypto.randomUUID(),
@@ -16,7 +17,7 @@ const entry = (over: Partial<LogEntry> = {}): LogEntry => ({
 describe('backup', () => {
 	it('round-trips settings and history exactly', () => {
 		const settings = defaultSettings(new Date(2026, 9, 1));
-		settings.dilators[1]!.nickname = 'Pip';
+		at(settings.dilators, 1).nickname = 'Pip';
 		settings.mascot = 'kitty';
 		settings.volume = 60;
 		const log = [entry(), entry({ skipped: true, steps: [] })];
@@ -75,9 +76,9 @@ describe('backup', () => {
 		expect(r.ok).toBe(true);
 		if (!r.ok) return;
 		expect(r.settings.switchWindowMinutes).toBe(4);
-		expect(r.settings.phases[0]!.slots).toEqual(['morning', 'evening']);
+		expect(at(r.settings.phases, 0).slots).toEqual(['morning', 'evening']);
 		expect(r.settings.mascot).toBe('bunny');
-		expect(r.log[0]!.slot).toBe('morning');
+		expect(at(r.log, 0).slot).toBe('morning');
 	});
 
 	it('names the file by date and describes it for the confirm prompt', () => {

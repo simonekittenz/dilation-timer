@@ -16,6 +16,7 @@ import {
 	withPair
 } from './schedule';
 import type { LogEntry, Phase } from './types';
+import { at } from './arrays';
 
 const settings = defaultSettings(new Date(2026, 0, 1));
 const total = (id: string) =>
@@ -71,7 +72,7 @@ describe('schedule', () => {
 
 	it('transcribes the WIH program without gaps or overlaps', () => {
 		WIH_PHASES.slice(1).forEach((p, i) => {
-			expect(p.fromDay).toBe((WIH_PHASES[i]!.toDay ?? 0) + 1);
+			expect(p.fromDay).toBe((at(WIH_PHASES, i).toDay ?? 0) + 1);
 		});
 		expect(WIH_PHASES.at(-1)?.toDay).toBeNull();
 	});
@@ -100,11 +101,12 @@ describe('schedule', () => {
 	});
 
 	it('only calls the morning overdue once the morning is over', () => {
-		const at = (t: string) => slotsForDate(settings, '2026-01-15', t, []).map((x) => x.status);
-		expect(at('09:00')).toEqual(['due', 'upcoming']);
-		expect(at('13:00')).toEqual(['overdue', 'upcoming']);
-		expect(at('18:00')).toEqual(['overdue', 'due']);
-		expect(at('23:59')).toEqual(['overdue', 'due']);
+		const statusesAt = (t: string) =>
+			slotsForDate(settings, '2026-01-15', t, []).map((x) => x.status);
+		expect(statusesAt('09:00')).toEqual(['due', 'upcoming']);
+		expect(statusesAt('13:00')).toEqual(['overdue', 'upcoming']);
+		expect(statusesAt('18:00')).toEqual(['overdue', 'due']);
+		expect(statusesAt('23:59')).toEqual(['overdue', 'due']);
 	});
 
 	it('never marks the evening or a daily session overdue', () => {
@@ -278,13 +280,13 @@ describe('one choice for the whole schedule', () => {
 		]);
 		expect(sharedPair(out, notPast)).toBe('afternoon-evening');
 		// nothing else about a phase changes, and the original is not touched
-		expect(out[2]).toMatchObject({ id: 'now', fromDay: 1, toDay: 28, steps: phases[2]!.steps });
-		expect(phases[2]!.slots).toEqual(['morning', 'evening']);
+		expect(out[2]).toMatchObject({ id: 'now', fromDay: 1, toDay: 28, steps: at(phases, 2).steps });
+		expect(at(phases, 2).slots).toEqual(['morning', 'evening']);
 	});
 
 	it('works for morning & afternoon too', () => {
 		const out = withPair(phases, 'morning-afternoon', () => true);
-		expect(out[1]!.slots).toEqual(['morning', 'afternoon']);
+		expect(at(out, 1).slots).toEqual(['morning', 'afternoon']);
 		expect(sharedPair(out, () => true)).toBe('morning-afternoon');
 	});
 });

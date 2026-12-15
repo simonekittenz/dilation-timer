@@ -11,6 +11,7 @@ import {
 	startSession,
 	tick
 } from './session';
+import { at } from './arrays';
 
 const steps = [
 	{ label: 'Dilator 1', minutes: 5, color: '#fff' },
@@ -24,11 +25,11 @@ describe('planBackgroundAlerts', () => {
 		const s = startSession(steps, null, '2026-01-01', 0, 'x');
 		const plan = planBackgroundAlerts(s, 60_000, W);
 		expect(plan[0]).toMatchObject({ id: ALERT_ID, kind: 'switch', at: 5 * MIN });
-		expect(plan[0]!.body).toContain('#2 Sunny');
+		expect(at(plan, 0).body).toContain('#2 Sunny');
 		const nudges = plan.slice(1);
 		expect(nudges).toHaveLength(MAX_NUDGES);
-		expect(nudges[0]!.at).toBe(5 * MIN + W);
-		expect(nudges.map((n) => n.at - nudges[0]!.at)).toEqual(
+		expect(at(nudges, 0).at).toBe(5 * MIN + W);
+		expect(nudges.map((n) => n.at - at(nudges, 0).at)).toEqual(
 			Array.from({ length: MAX_NUDGES }, (_, k) => k * NUDGE_EVERY_MS)
 		);
 		expect(new Set(plan.map((a) => a.id)).size).toBe(plan.length); // every alert has its own id
@@ -46,7 +47,7 @@ describe('planBackgroundAlerts', () => {
 	it('follows pauses, added minutes and the real start time', () => {
 		let s = startSession(steps, null, '2026-01-01', 0, 'x');
 		s = adjust(s, MIN, MIN); // +1 minute
-		expect(planBackgroundAlerts(s, MIN, W)[0]!.at).toBe(6 * MIN);
+		expect(at(planBackgroundAlerts(s, MIN, W), 0).at).toBe(6 * MIN);
 		// resumed later: the end moves back by the time spent paused
 		const paused = pause(s, 2 * MIN);
 		expect(planBackgroundAlerts(paused, 3 * MIN, W)).toEqual([]); // paused: nothing is coming
@@ -57,7 +58,7 @@ describe('planBackgroundAlerts', () => {
 		s = tick(s, 5 * MIN + 1000); // ended at 5:00
 		const plan = planBackgroundAlerts(s, 5 * MIN + 30_000, W);
 		expect(plan.every((a) => a.kind === 'nudge')).toBe(true);
-		expect(plan[0]!.at).toBe(5 * MIN + W); // 7:00
+		expect(at(plan, 0).at).toBe(5 * MIN + W); // 7:00
 		expect(plan).toHaveLength(MAX_NUDGES);
 	});
 
@@ -66,14 +67,14 @@ describe('planBackgroundAlerts', () => {
 		s = tick(s, 5 * MIN + 1000);
 		const now = 20 * MIN;
 		const plan = planBackgroundAlerts(s, now, W);
-		expect(plan[0]!.at).toBe(now + 2000);
-		expect(plan[1]!.at - plan[0]!.at).toBe(NUDGE_EVERY_MS);
+		expect(at(plan, 0).at).toBe(now + 2000);
+		expect(at(plan, 1).at - at(plan, 0).at).toBe(NUDGE_EVERY_MS);
 	});
 
 	it('skipping to the next dilator starts the reminders from the skip', () => {
 		let s = startSession(steps, null, '2026-01-01', 0, 'x');
 		s = skipStep(s, 3 * MIN);
-		expect(planBackgroundAlerts(s, 3 * MIN + 1000, W)[0]!.at).toBe(3 * MIN + W);
+		expect(at(planBackgroundAlerts(s, 3 * MIN + 1000, W), 0).at).toBe(3 * MIN + W);
 	});
 
 	it('plans nothing when there is nothing to alert about', () => {
@@ -98,7 +99,7 @@ describe('planBackgroundAlerts', () => {
 		let s = tick(startSession(steps, null, '2026-01-01', 0, 'x'), 5 * MIN + 1000);
 		s = extendSwitchWindow(s, 5 * MIN + 2000, W);
 		const plan = planBackgroundAlerts(s, 5 * MIN + 3000, W);
-		expect(plan[0]!.at).toBe(5 * MIN + W + MIN);
+		expect(at(plan, 0).at).toBe(5 * MIN + W + MIN);
 	});
 
 	it('follows "Chill out": the next reminder is a whole new window away', () => {
@@ -106,7 +107,7 @@ describe('planBackgroundAlerts', () => {
 		const now = 20 * MIN;
 		s = chillOut(s, now, W);
 		const plan = planBackgroundAlerts(s, now + 1000, W);
-		expect(plan[0]!.at).toBe(now + W);
+		expect(at(plan, 0).at).toBe(now + W);
 		expect(plan).toHaveLength(MAX_NUDGES);
 	});
 });
@@ -118,6 +119,6 @@ describe('planBackgroundAlerts with keep timing the last dilator', () => {
 		const plan = planBackgroundAlerts(s, MIN, W);
 		expect(plan).toHaveLength(1);
 		expect(plan[0]).toMatchObject({ kind: 'switch', at: 5 * MIN, title: 'Planned time is up ♡' });
-		expect(plan[0]!.body).toContain('Finish');
+		expect(at(plan, 0).body).toContain('Finish');
 	});
 });

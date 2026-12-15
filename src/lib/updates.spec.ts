@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { at } from './arrays';
 
 // updates.svelte.ts is the Android app asking GitHub whether a newer version exists. The
 // Google Play build of the app must never do that: Play updates it, and the notice would point
@@ -27,7 +28,7 @@ describe('the self-update check', () => {
 		updates.start();
 		await Promise.resolve();
 		expect(fetchSpy).toHaveBeenCalledTimes(1);
-		expect(String(fetchSpy.mock.calls[0]![0])).toContain('api.github.com/repos/simonekittenz');
+		expect(String(at(fetchSpy.mock.calls, 0)[0])).toContain('api.github.com/repos/simonekittenz');
 	});
 
 	it('never asks, and never shows a notice, in the Google Play build', async () => {

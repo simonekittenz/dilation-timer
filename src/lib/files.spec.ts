@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { at } from './arrays';
 
 const writeFile = vi.fn();
 const share = vi.fn();
@@ -28,7 +29,7 @@ describe('saveTextFile in the app', () => {
 			directory: 'CACHE',
 			encoding: 'utf8'
 		});
-		expect(share.mock.calls[0]![0].files).toEqual(['file:///cache/backup.json']);
+		expect(at(share.mock.calls, 0)[0].files).toEqual(['file:///cache/backup.json']);
 	});
 
 	it('treats closing the share sheet as cancelling, not as an error', async () => {

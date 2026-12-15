@@ -4,6 +4,7 @@ import { WIH_DILATORS } from './dilators';
 import { summarizeWeek } from './setup';
 import { phaseForDay } from './schedule';
 import type { Phase } from './types';
+import { at } from './arrays';
 
 const minutes = (p: Phase) => p.steps.reduce((sum, s) => sum + s.minutes, 0);
 const byId = (phases: Phase[], id: string) => phases.find((p) => p.id === id)!;
@@ -79,8 +80,8 @@ describe('the two WIH programs', () => {
 		['standard', WIH_PHASES],
 		['size5', WIH_SIZE5_PHASES]
 	])('%s: days follow on without gaps or overlaps, and the last phase never ends', (_n, phases) => {
-		expect(phases[0]!.fromDay).toBe(1);
-		phases.slice(1).forEach((p, i) => expect(p.fromDay).toBe((phases[i]!.toDay ?? 0) + 1));
+		expect(at(phases, 0).fromDay).toBe(1);
+		phases.slice(1).forEach((p, i) => expect(p.fromDay).toBe((at(phases, i).toDay ?? 0) + 1));
 		expect(phases.at(-1)?.toDay).toBeNull();
 		expect(new Set(phases.map((p) => p.id)).size).toBe(phases.length);
 	});
@@ -99,8 +100,8 @@ describe('the two WIH programs', () => {
 		expect(wihPhases()).toEqual(WIH_PHASES);
 		expect(wihPhases('size5')).toEqual(WIH_SIZE5_PHASES);
 		const a = wihPhases('size5');
-		a[0]!.label = 'changed';
-		expect(wihPhases('size5')[0]!.label).not.toBe('changed');
+		at(a, 0).label = 'changed';
+		expect(at(wihPhases('size5'), 0).label).not.toBe('changed');
 	});
 
 	it('a new install starts from the standard schedule until a program is chosen', () => {

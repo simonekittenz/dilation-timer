@@ -23,6 +23,7 @@ import {
 import { planSessionNotice } from './sessionNotice';
 import { learnSwitches, usualSwitchMs } from './switchHistory';
 import type { SessionStep } from './types';
+import { at } from './arrays';
 
 const MIN = 60_000;
 const steps: SessionStep[] = [
@@ -44,15 +45,15 @@ describe('the start screen: the first timer waits for "Ready"', () => {
 		const s = ready(begin(0), 90_000);
 		expect(s.phase).toBe('running');
 		expect(plannedEnd(s)).toBe(90_000 + 10 * MIN);
-		expect(s.records[0]!.startedAt).toBe(90_000);
+		expect(at(s.records, 0).startedAt).toBe(90_000);
 		expect(s.startedAt).toBe(0); // the session itself began when it was started
 	});
 
 	it('notes how long it took to press Ready', () => {
 		const s = ready(begin(0), 130_000);
-		expect(s.records[0]!.readyAfterMs).toBe(130_000);
+		expect(at(s.records, 0).readyAfterMs).toBe(130_000);
 		const log = finish(s, 40 * MIN);
-		expect(log.steps[0]!.readySeconds).toBe(130);
+		expect(at(log.steps, 0).readySeconds).toBe(130);
 		expect(log.steps[1]?.readySeconds).toBeUndefined();
 	});
 
@@ -71,7 +72,7 @@ describe('the start screen: the first timer waits for "Ready"', () => {
 	it('does not count towards the swap times the nudge learns from', () => {
 		const s = ready(begin(0), 400_000);
 		const log = finish(s, 40 * MIN);
-		expect(log.steps[0]!.switchSeconds).toBeUndefined();
+		expect(at(log.steps, 0).switchSeconds).toBeUndefined();
 		const history = learnSwitches([log, log, log, log]);
 		expect(usualSwitchMs(history, 'A')).toBe(0);
 	});
@@ -87,9 +88,9 @@ describe('the start screen: the first timer waits for "Ready"', () => {
 		expect(estimatedFinish(s, 5 * MIN, () => MIN)).toBe(5 * MIN + 30 * MIN + MIN);
 		const o = sessionOverview(s, 5 * MIN);
 		expect(o.rows.map((r) => r.status)).toEqual(['now', 'later']);
-		expect(o.rows[0]!.startAt).toBe(5 * MIN);
-		expect(o.rows[0]!.endAt).toBe(15 * MIN);
-		expect(o.rows[1]!.endAt).toBe(35 * MIN);
+		expect(at(o.rows, 0).startAt).toBe(5 * MIN);
+		expect(at(o.rows, 0).endAt).toBe(15 * MIN);
+		expect(at(o.rows, 1).endAt).toBe(35 * MIN);
 	});
 
 	describe('the clock on the start screen', () => {
@@ -125,12 +126,12 @@ describe('the start screen: the first timer waits for "Ready"', () => {
 			s = resume(s, 10 * MIN);
 			s = restartWait(s, 10 * MIN + 5_000); // start over
 			s = ready(s, 10 * MIN + 65_000);
-			expect(s.records[0]!.readyAfterMs).toBe(60_000);
+			expect(at(s.records, 0).readyAfterMs).toBe(60_000);
 		});
 
 		it('uses the frozen value when Ready is pressed while paused', () => {
 			const s = pause(begin(0), 45_000);
-			expect(ready(s, 20 * MIN).records[0]!.readyAfterMs).toBe(45_000);
+			expect(at(ready(s, 20 * MIN).records, 0).readyAfterMs).toBe(45_000);
 			expect(ready(s, 20 * MIN).pausedAt).toBeNull();
 		});
 
@@ -221,9 +222,9 @@ describe('starting a session with or without the start screen', () => {
 		const s = newSession(steps, 'morning', '2026-01-01', 1_000, false);
 		expect(s.phase).toBe('running');
 		expect(plannedEnd(s)).toBe(1_000 + 10 * MIN);
-		expect(s.records[0]!.startedAt).toBe(1_000);
+		expect(at(s.records, 0).startedAt).toBe(1_000);
 		// and no wait is noted for that session
-		expect(finish(s, 40 * MIN).steps[0]!.readySeconds).toBeUndefined();
+		expect(at(finish(s, 40 * MIN).steps, 0).readySeconds).toBeUndefined();
 		expect(planBackgroundAlerts(s, 2_000, 60_000)).not.toEqual([]); // alerts as before
 	});
 

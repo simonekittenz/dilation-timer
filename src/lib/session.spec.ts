@@ -24,6 +24,7 @@ import {
 	startSession,
 	tick
 } from './session';
+import { at } from './arrays';
 
 const steps = [
 	{ label: 'A', minutes: 1, color: '#fff' },
@@ -93,7 +94,7 @@ describe('session', () => {
 		s = tick(s, 360_000 + 120_000);
 		const entry = finish(s, 360_000 + 120_000);
 		// first dilator: 60s of timer, 300s paused (not counted)
-		expect(entry.steps[0]!.actualSeconds).toBe(60);
+		expect(at(entry.steps, 0).actualSeconds).toBe(60);
 	});
 
 	it('adds and removes minutes, but never cuts the timer to nothing', () => {
@@ -157,7 +158,7 @@ describe('session', () => {
 		expect(s.phase).toBe('finished');
 		expect(isEscalated(s, 60_000 + 120_000 + 3_600_000, 60_000)).toBe(false);
 		// ...and it is logged as ending when the timer ended, however late the app noticed
-		expect(finish(s, alertStart(s)).steps[1]!.actualSeconds).toBe(120);
+		expect(at(finish(s, alertStart(s)).steps, 1).actualSeconds).toBe(120);
 	});
 });
 
@@ -375,7 +376,7 @@ describe('keep timing the last dilator (extra time until Finish)', () => {
 		expect(remainingMs(s, 10 * MIN)).toBe(-9 * MIN);
 		s = skipStep(s, 12 * MIN);
 		expect(s.phase).toBe('finished');
-		expect(finish(s, alertStart(s)).steps[0]!.actualSeconds).toBe(12 * 60);
+		expect(at(finish(s, alertStart(s)).steps, 0).actualSeconds).toBe(12 * 60);
 	});
 
 	it('only the last dilator keeps going; the others still hand over to the next', () => {
@@ -389,6 +390,6 @@ describe('keep timing the last dilator (extra time until Finish)', () => {
 		expect(adjust(s, MIN, 2 * MIN)).toBe(s);
 		s = pause(s, 5 * MIN);
 		s = skipStep(s, 9 * MIN);
-		expect(finish(s, alertStart(s)).steps[0]!.actualSeconds).toBe(5 * 60);
+		expect(at(finish(s, alertStart(s)).steps, 0).actualSeconds).toBe(5 * 60);
 	});
 });

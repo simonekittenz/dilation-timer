@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { migrateLog, migrateSettings, normalizeSlot } from './migrate';
 import type { LogEntry, Settings } from './types';
+import { at } from './arrays';
 
 describe('migrate', () => {
 	it('maps clock times to parts of the day', () => {
@@ -30,9 +31,9 @@ describe('migrate', () => {
 		} as unknown as Settings;
 		const out = migrateSettings(legacy);
 		expect(out.phases.map((p) => p.slots)).toEqual([['daily'], ['morning', 'evening']]);
-		expect('times' in out.phases[0]!).toBe(false);
+		expect('times' in at(out.phases, 0)).toBe(false);
 		expect(out.switchWindowMinutes).toBe(1);
-		const [known, custom] = out.phases[1]!.steps;
+		const [known, custom] = at(out.phases, 1).steps;
 		expect(known!.dilatorId).toBe('d2');
 		const created = out.dilators.find((d) => d.id === custom!.dilatorId);
 		expect(created?.name).toBe('My special one');
@@ -96,7 +97,7 @@ describe('migrate', () => {
 
 	it('converts old log slots', () => {
 		const log = [{ id: '1', slot: '08:00' }] as unknown as LogEntry[];
-		expect(migrateLog(log)[0]!.slot).toBe('morning');
+		expect(at(migrateLog(log), 0).slot).toBe('morning');
 	});
 
 	it('keeps reminders that were set up, tidies them, and leaves them unset otherwise', () => {

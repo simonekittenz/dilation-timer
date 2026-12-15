@@ -20,6 +20,7 @@ import {
 	weekdayIndex
 } from './stats';
 import type { LogEntry, SessionStep } from './types';
+import { at } from './arrays';
 
 const MIN = 60_000;
 const DAY = 86_400_000;
@@ -256,12 +257,12 @@ describe('day by day', () => {
 		]);
 		expect(cells.map((c) => c.kind)).toEqual(['missed', 'partial', 'skipped', 'done', 'partial']);
 		expect(cells[3]).toMatchObject({ sessions: 2, planned: 2, seconds: 1200 });
-		expect(cells[4]!.isToday).toBe(true);
+		expect(at(cells, 4).isToday).toBe(true);
 	});
 
 	it('knows about days before Day 1, rest days, and a today with nothing done yet', () => {
 		const cells = dayCells(settings, [], '2026-01-16', 20);
-		expect(cells[0]!.kind).toBe('before'); // 28 Dec
+		expect(at(cells, 0).kind).toBe('before'); // 28 Dec
 		expect(cells.find((c) => c.date === '2026-01-03')!.kind).toBe('rest'); // week 0 is rest
 		expect(cells.at(-1)!.kind).toBe('pending');
 		expect(cells.at(-2)!.kind).toBe('missed');
@@ -307,7 +308,7 @@ describe('day by day', () => {
 		expect(half!.planned).toBe(2);
 		expect(dayFill(half!)).toBe(50);
 		// none done: empty; more than planned: still just full
-		expect(dayFill(dayCells(settings, [], '2026-01-20', 2)[0]!)).toBe(0);
+		expect(dayFill(at(dayCells(settings, [], '2026-01-20', 2), 0))).toBe(0);
 		const extra = dayCells(
 			settings,
 			[...both('2026-01-19'), session('2026-01-19', 'morning')],
@@ -355,7 +356,7 @@ describe('day by day', () => {
 });
 
 describe('finishStats: when you finish', () => {
-	const at = (
+	const entryAt = (
 		date: string,
 		h: number,
 		m: number,
@@ -377,13 +378,13 @@ describe('finishStats: when you finish', () => {
 
 	it('groups by part of the day, in the order of the day, with the middle time as the usual one', () => {
 		const log = [
-			at('2026-02-03', 21, 30, 'evening'),
-			at('2026-02-03', 8, 50, 'morning'),
-			at('2026-02-02', 21, 0, 'evening'),
-			at('2026-02-02', 9, 10, 'morning'),
-			at('2026-02-01', 20, 40, 'evening'),
-			at('2026-02-01', 8, 30, 'morning'),
-			at('2026-02-01', 15, 0, null)
+			entryAt('2026-02-03', 21, 30, 'evening'),
+			entryAt('2026-02-03', 8, 50, 'morning'),
+			entryAt('2026-02-02', 21, 0, 'evening'),
+			entryAt('2026-02-02', 9, 10, 'morning'),
+			entryAt('2026-02-01', 20, 40, 'evening'),
+			entryAt('2026-02-01', 8, 30, 'morning'),
+			entryAt('2026-02-01', 15, 0, null)
 		];
 		const out = finishStats(log);
 		expect(out.map((g) => g.label)).toEqual(['Morning', 'Evening', 'Other sessions']);
@@ -392,28 +393,28 @@ describe('finishStats: when you finish', () => {
 		expect(morning!.typical).toBe(8 * 60 + 50);
 		expect(morning!.earliest).toBe(8 * 60 + 30);
 		expect(morning!.latest).toBe(9 * 60 + 10);
-		expect(out[1]!.typical).toBe(21 * 60);
+		expect(at(out, 1).typical).toBe(21 * 60);
 	});
 
 	it('leaves out skipped sessions, and has nothing without sessions', () => {
-		expect(finishStats([at('2026-02-01', 8, 0, 'morning', true)])).toEqual([]);
+		expect(finishStats([entryAt('2026-02-01', 8, 0, 'morning', true)])).toEqual([]);
 		expect(finishStats([])).toEqual([]);
 	});
 
 	it('counts a late-night session that ended after midnight as later than the evening, not as the morning', () => {
-		const late = at('2026-02-02', 0, 20, 'evening'); // logged on the 2nd, finished at 00:20 on the 3rd
+		const late = entryAt('2026-02-02', 0, 20, 'evening'); // logged on the 2nd, finished at 00:20 on the 3rd
 		late.date = '2026-02-02';
 		const lateNextDay = { ...late, finishedAt: new Date(2026, 1, 3, 0, 20).getTime() };
-		const out = finishStats([lateNextDay, at('2026-02-01', 21, 0, 'evening')]);
-		expect(out[0]!.values).toEqual([21 * 60, 24 * 60 + 20]);
-		expect(out[0]!.latest).toBe(24 * 60 + 20);
+		const out = finishStats([lateNextDay, entryAt('2026-02-01', 21, 0, 'evening')]);
+		expect(at(out, 0).values).toEqual([21 * 60, 24 * 60 + 20]);
+		expect(at(out, 0).latest).toBe(24 * 60 + 20);
 		expect(formatMinutesOfDay(24 * 60 + 20)).toBe(formatMinutesOfDay(20));
 	});
 
 	it('names a daily session and the afternoon', () => {
 		const out = finishStats([
-			at('2026-02-01', 15, 0, 'afternoon'),
-			at('2026-02-01', 11, 0, 'daily')
+			entryAt('2026-02-01', 15, 0, 'afternoon'),
+			entryAt('2026-02-01', 11, 0, 'daily')
 		]);
 		expect(out.map((g) => g.label)).toEqual(['Afternoon', 'Daily']);
 	});

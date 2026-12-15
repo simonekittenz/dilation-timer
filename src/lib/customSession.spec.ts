@@ -10,6 +10,7 @@ import {
 } from './customSession';
 import { WIH_PHASES, WIH_SIZE5_PHASES } from './defaults';
 import type { Step } from './types';
+import { at } from './arrays';
 
 const steps = (...pairs: [number, number][]): Step[] =>
 	pairs.map(([size, minutes]) => ({ dilatorId: `d${size}`, minutes }));
@@ -33,9 +34,9 @@ describe('scaleSteps: stretching and squeezing a routine in blocks of 5 minutes'
 	it('mixed routines: the 5-minute ones stay, the rest scale', () => {
 		const r = steps([0, 5], [1, 10], [2, 10], [3, 50]); // week 6: 75
 		const out = scaleSteps(r, 120).steps;
-		expect(out[0]!.minutes).toBe(5);
+		expect(at(out, 0).minutes).toBe(5);
 		expect(totalMinutes(out)).toBe(120);
-		expect(out[3]!.minutes).toBeGreaterThan(out[1]!.minutes);
+		expect(at(out, 3).minutes).toBeGreaterThan(at(out, 1).minutes);
 	});
 
 	it('always adds up to exactly the target and uses only multiples of 5', () => {
