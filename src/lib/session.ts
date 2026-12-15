@@ -1,3 +1,4 @@
+import { at } from './arrays';
 import type { ActiveSession, LogEntry, SessionStep, SlotId } from './types';
 
 export const WARN_MS = 10_000;
@@ -18,6 +19,7 @@ export function startSession(
 	now: number,
 	id: string = crypto.randomUUID()
 ): ActiveSession {
+	const first = at(steps, 0);
 	return {
 		id,
 		date,
@@ -33,10 +35,10 @@ export function startSession(
 		alertSince: null,
 		records: [
 			{
-				label: steps[0].label,
-				nickname: steps[0].nickname,
-				color: steps[0].color,
-				plannedMinutes: steps[0].minutes,
+				label: first.label,
+				nickname: first.nickname,
+				color: first.color,
+				plannedMinutes: first.minutes,
 				startedAt: now,
 				endedAt: null
 			}
@@ -110,9 +112,14 @@ export function ready(s: ActiveSession, now: number): ActiveSession {
 	};
 }
 
+/** The step being worked on: a session always has one at `stepIndex`. */
+export function currentStep(s: ActiveSession): SessionStep {
+	return at(s.steps, s.stepIndex);
+}
+
 /** Length of the current step, including any +/- minute adjustments. */
 export function stepDurationMs(s: ActiveSession): number {
-	return s.steps[s.stepIndex].minutes * 60_000 + (s.adjustMs ?? 0);
+	return currentStep(s).minutes * 60_000 + (s.adjustMs ?? 0);
 }
 
 export function plannedEnd(s: ActiveSession): number {
@@ -295,6 +302,7 @@ export function confirmSwitch(
 ): ActiveSession {
 	if (s.phase !== 'switch') return s;
 	const next = s.steps[s.stepIndex + 1];
+	if (!next) return s;
 	const switchedAfterMs = Math.max(0, now - alertStart(s));
 	// "Chill out" only exists once the nudge has happened, so it counts as nudged even though it moves the time
 	const nudged =

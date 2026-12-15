@@ -35,6 +35,7 @@ export function pushBackPhase(phases: Phase[], id: string, days: number): Phase[
 	const at = ordered.findIndex((p) => p.id === id);
 	if (at < 0 || !Number.isFinite(shift) || shift < 1) return phases;
 	const target = ordered[at];
+	if (!target) return phases;
 	const moving = new Set(ordered.slice(at).map((p) => p.id));
 	const lastFreedDay = target.fromDay + shift - 1;
 	const before = ordered[at - 1];
@@ -78,6 +79,7 @@ export function findPhaseProblems(phases: Phase[]): PhaseProblem[] {
 	for (let i = 1; i < ordered.length; i++) {
 		const prev = ordered[i - 1];
 		const cur = ordered[i];
+		if (!prev || !cur) continue;
 		if (prev.toDay === null || cur.fromDay <= prev.toDay) {
 			problems.push({ id: cur.id, kind: 'overlap', after: prev.id });
 		} else if (cur.fromDay > prev.toDay + 1) {

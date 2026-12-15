@@ -1,4 +1,4 @@
-import { addDays, toDateString } from './dates';
+import { addDays, dateParts, timeParts, toDateString } from './dates';
 import { resolveSteps } from './dilators';
 import { isRestPhase, phaseForDate, slotsForDate } from './schedule';
 import type { LogEntry, Reminders, Settings, SlotId } from './types';
@@ -55,8 +55,8 @@ export function slotsInSchedule(settings: Settings): SlotId[] {
 
 /** The moment a local date (YYYY-MM-DD) and time (HH:MM) fall on. */
 export function atLocalTime(date: string, time: string): number {
-	const [y, m, d] = date.split('-').map(Number);
-	const [hh, mm] = time.split(':').map(Number);
+	const [y, m, d] = dateParts(date);
+	const [hh, mm] = timeParts(time);
 	return new Date(y, m - 1, d, hh, mm).getTime();
 }
 

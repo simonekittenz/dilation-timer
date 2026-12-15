@@ -33,7 +33,7 @@ export function pageOnly(url: string): string {
 		const origin = /^[a-z][a-z0-9+.-]*:\/\//i.test(url) ? u.origin : '';
 		return `${origin}${u.pathname}`;
 	} catch {
-		return url.split(/[?#]/)[0];
+		return url.split(/[?#]/)[0] ?? url;
 	}
 }
 

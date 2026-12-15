@@ -1,3 +1,4 @@
+import { at } from './arrays';
 import type { Messages } from './types';
 
 export const DEFAULT_MESSAGES: Messages = {
@@ -39,7 +40,9 @@ export function pickMessage(
 ): string | null {
 	const options = list.map((m) => m.trim()).filter(Boolean);
 	if (options.length === 0) return null;
-	return options[hash(seed) % options.length].replaceAll('{name}', name).replaceAll('{pet}', pet);
+	return at(options, hash(seed) % options.length)
+		.replaceAll('{name}', name)
+		.replaceAll('{pet}', pet);
 }
 
 /** One message per line; blank lines are dropped. */

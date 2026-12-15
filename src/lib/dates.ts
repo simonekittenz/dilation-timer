@@ -1,5 +1,17 @@
 const pad = (n: number) => String(n).padStart(2, '0');
 
+/** [year, month, day] of a YYYY-MM-DD string. A malformed one gives NaN parts, as it always did. */
+export function dateParts(date: string): [number, number, number] {
+	const [y, m, d] = date.split('-');
+	return [Number(y), Number(m), Number(d)];
+}
+
+/** [hours, minutes] of an HH:MM string. */
+export function timeParts(time: string): [number, number] {
+	const [h, m] = time.split(':');
+	return [Number(h), Number(m)];
+}
+
 export function toDateString(d: Date): string {
 	return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
@@ -11,7 +23,7 @@ export function toTimeString(d: Date): string {
 /** Whole days from `startDate` to `date` (both YYYY-MM-DD), +1 so the start date is day 1. */
 export function dayNumber(startDate: string, date: string): number {
 	const parse = (s: string) => {
-		const [y, m, d] = s.split('-').map(Number);
+		const [y, m, d] = dateParts(s);
 		return Date.UTC(y, m - 1, d);
 	};
 	return Math.round((parse(date) - parse(startDate)) / 86_400_000) + 1;
@@ -24,7 +36,7 @@ export function formatClock(ms: number): string {
 
 /** Calendar date `n` days after `date` (YYYY-MM-DD). Works in UTC so DST can't skew it. */
 export function addDays(date: string, n: number): string {
-	const [y, m, d] = date.split('-').map(Number);
+	const [y, m, d] = dateParts(date);
 	const t = new Date(Date.UTC(y, m - 1, d + n));
 	return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
 }
@@ -34,7 +46,7 @@ export function addDays(date: string, n: number): string {
  * a 30-day month, 29 February in a normal year) becomes the month's last day.
  */
 export function addMonths(date: string, n: number): string {
-	const [y, m, d] = date.split('-').map(Number);
+	const [y, m, d] = dateParts(date);
 	const index = y * 12 + (m - 1) + n;
 	const year = Math.floor(index / 12);
 	const month = index % 12; // 0-based
@@ -44,7 +56,7 @@ export function addMonths(date: string, n: number): string {
 
 /** "Oct 9" style label for a YYYY-MM-DD string, in the user's locale. */
 export function formatShortDate(date: string, withYear = false): string {
-	const [y, m, d] = date.split('-').map(Number);
+	const [y, m, d] = dateParts(date);
 	return new Date(y, m - 1, d).toLocaleDateString(undefined, {
 		month: 'short',
 		day: 'numeric',
@@ -89,7 +101,7 @@ export function formatCompactDate(timestamp: number, locale?: string): string {
 
 /** "Monday, 12 October 2026" for a YYYY-MM-DD string, in the user's locale. */
 export function formatLongDate(date: string): string {
-	const [y, m, d] = date.split('-').map(Number);
+	const [y, m, d] = dateParts(date);
 	return new Date(y, m - 1, d).toLocaleDateString(undefined, {
 		weekday: 'long',
 		day: 'numeric',

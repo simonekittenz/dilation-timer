@@ -14,6 +14,7 @@
 	import { pickMessage } from './messages';
 	import {
 		ADJUST_MS,
+		currentStep,
 		isWaitPaused,
 		waitedMs,
 		estimatedFinish,
@@ -45,7 +46,7 @@
 	const progress = $derived(
 		s.phase === 'running' ? Math.min(1, Math.max(0, 1 - left / stepDurationMs(s))) : 1
 	);
-	const current = $derived(s.steps[s.stepIndex]);
+	const current = $derived(currentStep(s));
 	const next = $derived(isLastStep(s) ? null : s.steps[s.stepIndex + 1]);
 	const overtime = $derived(overtimeMs(s, store.now));
 	const escalated = $derived(store.escalated);
@@ -385,7 +386,7 @@
 			{/if}
 		</div>
 	{:else if s.phase === 'start'}
-		{@const first = s.steps[s.stepIndex]}
+		{@const first = currentStep(s)}
 		<div class="stage startstage">
 			<span class="startmascot">
 				<Mascot mood="happy" size={110} />

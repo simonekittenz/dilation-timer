@@ -1,4 +1,5 @@
-import { addMonths, dayNumber } from './dates';
+import { at } from './arrays';
+import { addMonths, dateParts, dayNumber } from './dates';
 
 export type MilestoneKind = 'month' | 'year';
 
@@ -50,8 +51,8 @@ export function currentMilestone(
 	dismissed: readonly string[] = []
 ): Milestone | null {
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || dayNumber(startDate, today) < 2) return null;
-	const [sy, sm] = startDate.split('-').map(Number);
-	const [ty, tm] = today.split('-').map(Number);
+	const [sy, sm] = dateParts(startDate);
+	const [ty, tm] = dateParts(today);
 	const monthsSoFar = (ty - sy) * 12 + (tm - sm);
 	for (let n = monthsSoFar + 1; n >= 1; n--) {
 		const m = milestoneFor(startDate, n);
@@ -112,5 +113,5 @@ export function milestoneLine(m: Pick<Milestone, 'id' | 'kind'>): string {
 	const pool = m.kind === 'year' ? YEAR_LINES : MONTH_LINES;
 	let h = 0;
 	for (const ch of m.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-	return pool[h % pool.length];
+	return at(pool, h % pool.length);
 }

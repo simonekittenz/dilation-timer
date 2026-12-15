@@ -59,6 +59,7 @@ export function planSessionNotice(
 function plan(s: ActiveSession | null, now: number): SessionNotice | null {
 	if (!s || s.phase === 'finished') return null;
 	const current = s.steps[s.stepIndex];
+	if (!current) return null;
 	const next = isLastStep(s) ? null : s.steps[s.stepIndex + 1];
 
 	if (s.phase === 'start') {

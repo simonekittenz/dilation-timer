@@ -1,3 +1,4 @@
+import { addAt, at } from './arrays';
 import { phaseForDay } from './schedule';
 import type { Phase, Step } from './types';
 
@@ -34,17 +35,24 @@ function apportion(units: number, weights: number[]): number[] {
 	let diff = units - shares.reduce((a, b) => a + b, 0);
 	// ties go to the bigger weight, then the later item
 	const ranked = (cmp: (i: number, j: number) => number) =>
-		[...shares.keys()].sort((i, j) => cmp(i, j) || w[j] - w[i] || j - i);
+		[...shares.keys()].sort((i, j) => cmp(i, j) || at(w, j) - at(w, i) || j - i);
+	// how far an item is below its ideal share
+	const gap = (i: number) => at(ideal, i) - at(shares, i);
 	while (diff > 0) {
-		shares[ranked((i, j) => ideal[j] - shares[j] - (ideal[i] - shares[i]))[0]]++;
+		addAt(
+			shares,
+			at(
+				ranked((i, j) => gap(j) - gap(i)),
+				0
+			),
+			1
+		);
 		diff--;
 	}
 	while (diff < 0) {
-		const pick = ranked((i, j) => shares[j] - ideal[j] - (shares[i] - ideal[i])).find(
-			(i) => shares[i] > 1
-		);
+		const pick = ranked((i, j) => gap(i) - gap(j)).find((i) => at(shares, i) > 1);
 		if (pick === undefined) break;
-		shares[pick]--;
+		addAt(shares, pick, -1);
 		diff++;
 	}
 	return shares;
@@ -80,16 +88,16 @@ export function scaleSteps(steps: Step[], targetMinutes: number): Scaled {
 	const flex = steps.map((_, i) => i).filter((i) => !pinned[i]);
 	const shares = steps.map(() => 1);
 	if (flex.length === 0) {
-		shares[n - 1] += units - n;
+		addAt(shares, n - 1, units - n);
 	} else {
 		const pinnedCount = n - flex.length;
 		const split = apportion(
 			units - pinnedCount,
-			flex.map((i) => steps[i].minutes)
+			flex.map((i) => at(steps, i).minutes)
 		);
-		flex.forEach((stepIndex, k) => (shares[stepIndex] = split[k]));
+		flex.forEach((stepIndex, k) => (shares[stepIndex] = at(split, k)));
 	}
-	return { steps: steps.map((s, i) => ({ ...s, minutes: shares[i] * BLOCK })), dropped: [] };
+	return { steps: steps.map((s, i) => ({ ...s, minutes: at(shares, i) * BLOCK })), dropped: [] };
 }
 
 /**

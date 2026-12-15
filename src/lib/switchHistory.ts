@@ -1,3 +1,4 @@
+import { at } from './arrays';
 import type { LogEntry } from './types';
 
 /** Only the most recent swaps count, so the typical time follows how you do it now. */
@@ -70,10 +71,10 @@ export interface SwitchHistory {
 
 /** Linear spot between the neighbours; `sorted` is not empty. */
 function percentile(sorted: number[], p: number): number {
-	const at = (sorted.length - 1) * p;
-	const below = Math.floor(at);
-	const above = Math.ceil(at);
-	return sorted[below] + (sorted[above] - sorted[below]) * (at - below);
+	const position = (sorted.length - 1) * p;
+	const below = Math.floor(position);
+	const above = Math.ceil(position);
+	return at(sorted, below) + (at(sorted, above) - at(sorted, below)) * (position - below);
 }
 
 /** Leaves out the flyers, then takes the swap that three out of four were quicker than. */
@@ -113,8 +114,7 @@ export function learnSwitches(log: LogEntry[], overrides: SwapOverrides = {}): S
 	const forgotten = new Map<string, number>();
 	const seen = new Set<string>();
 	// oldest first, so the first time with a dilator is found before the later ones
-	for (let i = log.length - 1; i >= 0; i--) {
-		const entry = log[i];
+	for (const entry of [...log].reverse()) {
 		if (entry.skipped) continue;
 		for (const step of entry.steps) {
 			const first = !seen.has(step.label);

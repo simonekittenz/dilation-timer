@@ -583,8 +583,9 @@ class Store {
 			this.complete();
 			return;
 		}
-		if (cur.phase !== 'switch' || !this.escalated) stopAlarm();
-		else startAlarm(`Switch to ${cur.steps[cur.stepIndex + 1].label}`);
+		const nextStep = cur.steps[cur.stepIndex + 1];
+		if (cur.phase !== 'switch' || !this.escalated || !nextStep) stopAlarm();
+		else startAlarm(`Switch to ${nextStep.label}`);
 	}
 
 	/** On the end screen: the dilators this session got you through for the first time. */

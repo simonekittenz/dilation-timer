@@ -1,4 +1,5 @@
-import { addDays, dayNumber, formatClockTime, toDateString } from './dates';
+import { at } from './arrays';
+import { addDays, dateParts, dayNumber, formatClockTime, toDateString } from './dates';
 import { SLOT_LABELS, isRestPhase, phaseForDate } from './schedule';
 import { alertStart } from './session';
 import type { ActiveSession, LogEntry, Settings } from './types';
@@ -22,7 +23,7 @@ export const RECENT = 12;
 function middle(xs: number[]): number {
 	const sorted = [...xs].sort((a, b) => a - b);
 	const mid = Math.floor(sorted.length / 2);
-	return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+	return sorted.length % 2 ? at(sorted, mid) : (at(sorted, mid - 1) + at(sorted, mid)) / 2;
 }
 
 export function seriesOf(values: number[]): Series | null {
@@ -33,7 +34,7 @@ export function seriesOf(values: number[]): Series | null {
 		average: Math.round(values.reduce((a, b) => a + b, 0) / values.length),
 		shortest: Math.min(...values),
 		longest: Math.max(...values),
-		latest: values[values.length - 1]
+		latest: at(values, values.length - 1)
 	};
 }
 
@@ -63,7 +64,7 @@ const doneSessions = (log: LogEntry[]) => log.filter((e) => !e.skipped).reverse(
 export function holdSeconds(steps: Step[], i: number): number {
 	const swapAfter = steps[i + 1]?.switchSeconds;
 	const swap = isNumber(swapAfter) ? swapAfter : 0;
-	return Math.max(0, steps[i].actualSeconds - swap);
+	return Math.max(0, at(steps, i).actualSeconds - swap);
 }
 
 export interface Totals {
@@ -328,7 +329,7 @@ export function dayCells(
 
 /** 0 for Monday .. 6 for Sunday. */
 export function weekdayIndex(date: string): number {
-	const [y, m, d] = date.split('-').map(Number);
+	const [y, m, d] = dateParts(date);
 	return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7;
 }
 

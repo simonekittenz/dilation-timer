@@ -1,5 +1,5 @@
 import { defaultSettings } from './defaults';
-import { PALETTE } from './dilators';
+import { paletteColor } from './dilators';
 import { normalizeReminders } from './reminders';
 import { cleanOverrides } from './switchHistory';
 import type { Dilator, LogEntry, Phase, Settings, SlotId } from './types';
@@ -38,7 +38,7 @@ function migrateSteps(steps: LegacyStep[], dilators: Dilator[]) {
 			d = {
 				id: `d-${crypto.randomUUID().slice(0, 8)}`,
 				name,
-				color: PALETTE[dilators.length % PALETTE.length]
+				color: paletteColor(dilators.length)
 			};
 			dilators.push(d);
 		}

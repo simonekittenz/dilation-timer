@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { PALETTE } from '#lib/dilators.ts';
+	import { paletteColor } from '#lib/dilators.ts';
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
 
 	const form = useSettingsForm();
@@ -11,7 +11,7 @@
 		draft.dilators.push({
 			id: `d-${crypto.randomUUID().slice(0, 8)}`,
 			name: `Dilator ${draft.dilators.length}`,
-			color: PALETTE[draft.dilators.length % PALETTE.length]
+			color: paletteColor(draft.dilators.length)
 		});
 	}
 </script>
