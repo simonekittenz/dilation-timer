@@ -9,7 +9,7 @@ Work from the repository root. Read the **Releasing** section of `README.md` for
 
 1. Check the branch, working tree, and outgoing commits. Confirm the intended channels if unclear, especially if publishing Android would also deploy unreviewed web changes.
 2. For a native release, compare the latest published GitHub release with `src/lib/appRelease.json`. Review the changes since that tag. Write `docs/release-notes/<version>.md` for the intended version before building, grouping changes by what people will notice. Commit the notes.
-3. Run `npm run check`, `npm test`, and `npm run build`. Resolve failures before shipping.
+3. Run `npm run format:check`, `npm run lint`, `npm run check`, `npm test`, and `npm run build` (the same steps as CI). Resolve failures before shipping.
 
 ## Ship the requested channels
 
