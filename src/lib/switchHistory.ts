@@ -109,32 +109,7 @@ function replay(samples: number[], seed: number | null = null): number | null {
  * - for a dilator where you set your own value: everything from before you set it.
  */
 export function learnSwitches(log: LogEntry[], overrides: SwapOverrides = {}): SwitchHistory {
-	const all: number[] = [];
-	const perLabel = new Map<string, number[]>();
-	const forgotten = new Map<string, number>();
-	const seen = new Set<string>();
-	// oldest first, so the first time with a dilator is found before the later ones
-	for (const entry of [...log].reverse()) {
-		if (entry.skipped) continue;
-		for (const step of entry.steps) {
-			const first = !seen.has(step.label);
-			seen.add(step.label);
-			const seconds = step.switchSeconds;
-			if (first || typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0)
-				continue;
-			const own = overrides[step.label];
-			if (own && entry.startedAt < own.since) continue;
-			if (step.switchNudged && !step.switchAskedMore) {
-				forgotten.set(step.label, (forgotten.get(step.label) ?? 0) + 1);
-				continue;
-			}
-			const ms = Math.min(seconds * 1000, MAX_SAMPLE_MS);
-			all.push(ms);
-			const mine = perLabel.get(step.label) ?? [];
-			mine.push(ms);
-			perLabel.set(step.label, mine);
-		}
-	}
+	const { all, perLabel, forgotten, seen } = collectSwaps(log, overrides);
 	const typical = new Map<string, number>();
 	const details = new Map<string, LabelDetail>();
 	const labels = new Set([...perLabel.keys(), ...forgotten.keys(), ...Object.keys(overrides)]);
@@ -151,6 +126,36 @@ export function learnSwitches(log: LogEntry[], overrides: SwapOverrides = {}): S
 		});
 	}
 	return { typical, typicalAll: replay(all), seen, details };
+}
+
+const isSwapTime = (seconds: number | undefined): seconds is number =>
+	typeof seconds === 'number' && Number.isFinite(seconds) && seconds >= 0;
+
+/** The swaps that count, in ms: all together, per dilator, and how many were left out as forgotten. */
+function collectSwaps(log: LogEntry[], overrides: SwapOverrides) {
+	const all: number[] = [];
+	const perLabel = new Map<string, number[]>();
+	const forgotten = new Map<string, number>();
+	const seen = new Set<string>();
+	// oldest first, so the first time with a dilator is found before the later ones
+	for (const entry of [...log].reverse()) {
+		if (entry.skipped) continue;
+		for (const step of entry.steps) {
+			const first = !seen.has(step.label);
+			seen.add(step.label);
+			if (first || !isSwapTime(step.switchSeconds)) continue;
+			const own = overrides[step.label];
+			if (own && entry.startedAt < own.since) continue;
+			if (step.switchNudged && !step.switchAskedMore) {
+				forgotten.set(step.label, (forgotten.get(step.label) ?? 0) + 1);
+				continue;
+			}
+			const ms = Math.min(step.switchSeconds * 1000, MAX_SAMPLE_MS);
+			all.push(ms);
+			perLabel.set(step.label, [...(perLabel.get(step.label) ?? []), ms]);
+		}
+	}
+	return { all, perLabel, forgotten, seen };
 }
 
 /**
@@ -216,18 +221,18 @@ export interface SmartRow {
 	override?: SwapOverride;
 }
 
+function swapState(detail: LabelDetail | undefined, own: number | undefined): SwapState {
+	const enough = (detail?.samples ?? 0) >= MIN_SAMPLES;
+	if (detail?.override) return enough ? 'set-learned' : 'set';
+	return enough && own !== undefined ? 'learned' : 'waiting';
+}
+
 export function smartRows(history: SwitchHistory, labels: string[], windowMs: number): SmartRow[] {
 	return labels.map((label) => {
 		const d = history.details.get(label);
 		const samples = d?.samples ?? 0;
 		const own = history.typical.get(label);
-		const state: SwapState = d?.override
-			? samples >= MIN_SAMPLES
-				? 'set-learned'
-				: 'set'
-			: samples >= MIN_SAMPLES && own !== undefined
-				? 'learned'
-				: 'waiting';
+		const state = swapState(d, own);
 		const usualMs = own ?? history.typicalAll;
 		return {
 			label,
