@@ -198,8 +198,8 @@ export const SCENARIOS: readonly Scenario[] = [
 		fresh: true
 	}),
 	scenario('first-run', {
-		shows: 'Which program do you follow?',
-		title: 'First run: which program?',
+		shows: 'Which schedule would you like?',
+		title: 'First run: which schedule?',
 		setup: 'ask-program',
 		day: 1
 	}),

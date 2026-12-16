@@ -1,5 +1,5 @@
 import { addDays, dayNumber } from './dates';
-import { wihPhases } from './defaults';
+import { programPhases } from './defaults';
 import { setOf, withSet, type DilatorSet } from './dilatorSets';
 import { dilatorsUsed, matchBySize, swapDilators, type Swap } from './dilatorSwap';
 import { daysUntilDilation, isRestPhase, phaseForDay } from './schedule';
@@ -80,7 +80,7 @@ export const isSettingUp = (settings: Pick<Settings, 'setup'>): boolean =>
 /** Which ready-made schedule to start from. Next comes which dilators they have. */
 export function chooseProgram(settings: Settings, program: ProgramId): Settings | null {
 	if (settings.setup !== 'ask-program') return null;
-	return { ...settings, phases: wihPhases(program), setup: 'ask-dilators' };
+	return { ...settings, phases: programPhases(program), setup: 'ask-dilators' };
 }
 
 /** What to swap to, for the dilators the schedule uses that are not in the sets they have (found by id). */

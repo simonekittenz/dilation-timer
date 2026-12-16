@@ -57,8 +57,8 @@ export type MascotKind = 'bunny' | 'kitty';
 export type SetupStage =
 	'ask-program' | 'ask-dilators' | 'ask-date' | 'ask-streak' | 'confirm' | 'done';
 
-/** The ready-made WIH schedules. Everything in a schedule can still be edited afterwards. */
-export type ProgramId = 'standard' | 'size5';
+/** The ready-made schedules (two WIH programs, and a simple one to build your own from). Everything can still be edited afterwards. */
+export type ProgramId = 'standard' | 'size5' | 'own';
 
 /** Daily reminders to start a session (the phone app only). */
 export interface Reminders {

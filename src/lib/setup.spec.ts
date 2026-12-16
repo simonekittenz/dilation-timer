@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSettings, wihPhases } from './defaults';
+import { defaultSettings, programPhases } from './defaults';
 import { migrateSettings } from './migrate';
 import { buildSettings, messagesToText } from './settingsDraft';
 import { DILATOR_SETS } from './dilatorSets';
@@ -130,7 +130,7 @@ const set = (id: string) => {
 const wih = set('wih');
 const dilatorQuestion = (): Settings => ({
 	...defaultSettings(),
-	phases: wihPhases('size5'),
+	phases: programPhases('size5'),
 	setup: 'ask-dilators'
 });
 const names = (settings: Settings, ids: Iterable<string>) =>
@@ -232,6 +232,24 @@ describe('the first-run question about dilators', () => {
 		expect(names(out, ['d0', 'ss-p1', 'barm-0'])).toEqual(['Dilator 0', 'SS P1', 'B-Arm 0']);
 	});
 
+	it('a schedule of your own only has to be moved to the one dilator it starts on', () => {
+		const own = chooseProgram({ ...defaultSettings(), setup: 'ask-program' }, 'own');
+		expect(own).toMatchObject({ setup: 'ask-dilators' });
+		if (!own) throw new Error('not allowed');
+		const plan = planDilators(own, [set('soul-source')]);
+		expect(plan.leaving.map((d) => d.name)).toEqual(['Dilator 0']);
+		const out = chooseDilators(own, [set('soul-source')], plan.swap);
+		expect(out?.phases[0]?.steps).toEqual([{ dilatorId: 'ss-p1', minutes: 10 }]);
+		expect(out?.dilators.map((d) => d.name)).toEqual([
+			'SS P1',
+			'SS P2',
+			'SS 1',
+			'SS 2',
+			'SS 3',
+			'SS 4'
+		]);
+	});
+
 	it('does nothing at the wrong moment, or with no set ticked', () => {
 		expect(chooseDilators({ ...dilatorQuestion(), setup: 'ask-date' }, [wih], {})).toBeNull();
 		expect(chooseDilators({ ...dilatorQuestion(), setup: 'done' }, [wih], {})).toBeNull();
@@ -252,7 +270,7 @@ describe('the first-run questions', () => {
 	it('goes program, then surgery date, then streak, then "does this look right?"', () => {
 		const program = chooseProgram(asking('ask-program'), 'size5');
 		expect(program?.setup).toBe('ask-dilators');
-		expect(program?.phases).toEqual(wihPhases('size5'));
+		expect(program?.phases).toEqual(programPhases('size5'));
 		expect(chooseDilators(asking('ask-dilators'), [wih], {})?.setup).toBe('ask-date');
 		const date = chooseSurgeryDate(asking('ask-date'), '2026-11-04');
 		expect(date).toMatchObject({ setup: 'ask-streak', startDate: '2026-11-04' });

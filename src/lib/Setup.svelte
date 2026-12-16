@@ -63,10 +63,10 @@
 {#if stage === 'ask-program'}
 	<section class="card setup" data-testid="ask-program">
 		<Mascot size={96} />
-		<h2>Which program do you follow? 🌸</h2>
+		<h2>Which schedule would you like? 🌸</h2>
 		<p class="muted">
-			Pick the schedule your clinic gave you. Not sure? Choose the standard one: you can switch any
-			time in Settings, and every part of it can be edited.
+			Pick the one you follow, or the one your clinic gave you. Not sure? Choose the standard one.
+			You can switch any time in Settings, and every part of it can be edited.
 		</p>
 		<div class="programs">
 			{#each PROGRAMS as program (program.id)}
@@ -111,8 +111,8 @@
 		{:else if plan.leaving.length > 0}
 			<div class="swaps" data-testid="dilator-swaps">
 				<p class="muted">
-					Your schedule is written with WIH dilators. Here's what to use instead. You can change any
-					of them.
+					Your schedule uses some dilators you didn't tick. Here's what to use instead. You can
+					change any of them.
 				</p>
 				{#each plan.leaving as d (d.id)}
 					<div class="swap">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PROGRAMS, WIH_PHASES, WIH_SIZE5_PHASES, defaultSettings, wihPhases } from './defaults';
+import { PROGRAMS, WIH_PHASES, WIH_SIZE5_PHASES, defaultSettings, programPhases } from './defaults';
 import { WIH_DILATORS } from './dilators';
 import { summarizeWeek } from './setup';
 import { phaseForDay } from './schedule';
@@ -12,9 +12,13 @@ const sizes = (p: Phase) => p.steps.map((s) => s.dilatorId.replace('d', '')).joi
 const WEEK_24_END = 7 + 7 * 24;
 
 describe('the two WIH programs', () => {
-	it('offers exactly the standard program and the one with size 5', () => {
-		expect(PROGRAMS.map((p) => p.id)).toEqual(['standard', 'size5']);
-		expect(PROGRAMS.map((p) => p.label)).toEqual(['WIH standard', 'WIH with size 5']);
+	it('offers the standard program, the one with size 5, and a simple one to build your own from', () => {
+		expect(PROGRAMS.map((p) => p.id)).toEqual(['standard', 'size5', 'own']);
+		expect(PROGRAMS.map((p) => p.label)).toEqual([
+			'Standard program',
+			'Standard with size 5',
+			'Something else'
+		]);
 	});
 
 	it('are identical from the surgery until the end of week 24', () => {
@@ -96,12 +100,12 @@ describe('the two WIH programs', () => {
 			expect(phaseForDay(phases, day)).toBeTruthy();
 	});
 
-	it('wihPhases hands out fresh copies, standard by default', () => {
-		expect(wihPhases()).toEqual(WIH_PHASES);
-		expect(wihPhases('size5')).toEqual(WIH_SIZE5_PHASES);
-		const a = wihPhases('size5');
+	it('programPhases hands out fresh copies, standard by default', () => {
+		expect(programPhases()).toEqual(WIH_PHASES);
+		expect(programPhases('size5')).toEqual(WIH_SIZE5_PHASES);
+		const a = programPhases('size5');
 		at(a, 0).label = 'changed';
-		expect(at(wihPhases('size5'), 0).label).not.toBe('changed');
+		expect(at(programPhases('size5'), 0).label).not.toBe('changed');
 	});
 
 	it('a new install starts from the standard schedule until a program is chosen', () => {
@@ -111,12 +115,51 @@ describe('the two WIH programs', () => {
 	});
 
 	it('"does this look right?" follows the chosen program', () => {
-		const settings = { ...defaultSettings(), phases: wihPhases('size5'), startDate: '2026-01-01' };
+		const settings = {
+			...defaultSettings(),
+			phases: programPhases('size5'),
+			startDate: '2026-01-01'
+		};
 		// day 200 is in the size 5 only phase
 		const week = summarizeWeek(settings, '2026-07-19');
 		expect(week.day).toBe(200);
 		expect(week.phase?.id).toBe('wih-week-25-52');
 		expect(week.sessionsPerDay).toBe(2);
 		expect(week.minutesPerSession).toBe(75);
+	});
+});
+
+describe('the schedule you build yourself', () => {
+	it('is one open-ended session a day on the smallest dilator, from Day 1', () => {
+		const phases = programPhases('own');
+		expect(phases).toEqual([
+			{
+				id: 'my-schedule',
+				label: 'My schedule',
+				fromDay: 1,
+				toDay: null,
+				slots: ['daily'],
+				steps: [{ dilatorId: 'd0', minutes: 10 }]
+			}
+		]);
+	});
+
+	it('uses a dilator that is in the default list, and hands out fresh copies', () => {
+		const ids = WIH_DILATORS.map((d) => d.id);
+		expect(ids).toContain(at(at(programPhases('own'), 0).steps, 0).dilatorId);
+		at(programPhases('own'), 0).label = 'changed';
+		expect(at(programPhases('own'), 0).label).toBe('My schedule');
+	});
+
+	it('covers every day, so "does this look right?" always has a day to show', () => {
+		const settings = {
+			...defaultSettings(),
+			phases: programPhases('own'),
+			startDate: '2026-01-01'
+		};
+		const week = summarizeWeek(settings, '2026-03-01');
+		expect(week.state).toBe('dilation');
+		expect(week.sessionsPerDay).toBe(1);
+		expect(week.minutesPerSession).toBe(10);
 	});
 });

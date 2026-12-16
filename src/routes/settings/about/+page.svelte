@@ -53,8 +53,8 @@
 		<span class="text">
 			<span class="label">Day 1 (your surgery date)</span>
 			<span class="hint">
-				The WIH program starts with 7 packing days, so dilation typically begins on day 8. You can
-				change that under Your schedule.
+				The standard program starts with 7 packing days, so dilation typically begins on day 8. You
+				can change that under Your schedule.
 			</span>
 		</span>
 		<input

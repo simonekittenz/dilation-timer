@@ -110,19 +110,31 @@ export const WIH_SIZE5_PHASES: Phase[] = [
 export const PROGRAMS: { id: ProgramId; label: string; blurb: string }[] = [
 	{
 		id: 'standard',
-		label: 'WIH standard',
+		label: 'Standard program',
 		blurb: 'The usual program with dilators 0 to 4.'
 	},
 	{
 		id: 'size5',
-		label: 'WIH with size 5',
+		label: 'Standard with size 5',
 		blurb:
 			'The same until week 24. From week 25 dilator 5 joins in, and in years 2 and 3 it takes over the long session.'
+	},
+	{
+		id: 'own',
+		label: 'Something else',
+		blurb:
+			"A schedule that isn't listed. You start with one short session a day and build the rest yourself in Settings."
 	}
 ];
 
-export function wihPhases(program: ProgramId = 'standard'): Phase[] {
-	return structuredClone(program === 'size5' ? WIH_SIZE5_PHASES : WIH_PHASES);
+/** For a schedule that is not one of the ready-made ones: one short session a day, to change as you like. */
+export const OWN_PHASES: Phase[] = [
+	phase('my-schedule', 'My schedule', 1, null, ONCE_DAILY, [d(0, 10)])
+];
+
+export function programPhases(program: ProgramId = 'standard'): Phase[] {
+	const phases = { standard: WIH_PHASES, size5: WIH_SIZE5_PHASES, own: OWN_PHASES }[program];
+	return structuredClone(phases);
 }
 
 /**
@@ -149,6 +161,6 @@ export function defaultSettings(today = new Date()): Settings {
 		showStartTimer: true,
 		dilators: wihDilators(),
 		messages: defaultMessages(),
-		phases: wihPhases()
+		phases: programPhases()
 	};
 }

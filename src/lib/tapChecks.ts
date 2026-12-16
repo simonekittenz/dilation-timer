@@ -127,7 +127,13 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	{
 		name: 'pick a program',
 		scenario: 'first-run',
-		taps: ['WIH standard'],
+		taps: ['Standard program'],
+		shows: 'Which dilators do you have?'
+	},
+	{
+		name: 'pick a schedule that is not listed',
+		scenario: 'first-run',
+		taps: ['Something else'],
 		shows: 'Which dilators do you have?'
 	},
 	{

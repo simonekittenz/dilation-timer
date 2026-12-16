@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { formatDuration, totalMinutes } from '#lib/customSession.ts';
 	import { addDays, formatDateRange, formatScheduleDate } from '#lib/dates.ts';
-	import { PROGRAMS, wihPhases } from '#lib/defaults.ts';
+	import { PROGRAMS, programPhases } from '#lib/defaults.ts';
 	import { ask } from '#lib/dialog.svelte.ts';
 	import { wihDilators } from '#lib/dilators.ts';
 	import {
@@ -132,10 +132,10 @@
 
 	let choosingProgram = $state(false);
 
-	/** Replaces the whole schedule (and dilators and messages) with a ready-made WIH program. */
+	/** Replaces the whole schedule (and dilators and messages) with a ready-made program. */
 	function loadProgram(program: ProgramId) {
 		draft.dilators = wihDilators();
-		draft.phases = wihPhases(program);
+		draft.phases = programPhases(program);
 		form.resetMessages();
 		choosingProgram = false;
 	}
@@ -370,7 +370,7 @@
 		<div class="block actions-row">
 			<button class="pill strong" onclick={addPhase}>+ Add phase</button>
 			<button class="pill" onclick={() => (choosingProgram = !choosingProgram)}>
-				Load a WIH program…
+				Load a program…
 			</button>
 		</div>
 	</div>
