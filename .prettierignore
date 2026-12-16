@@ -5,3 +5,6 @@ build/
 .svelte-kit/
 assets/
 static/sounds/
+
+# notes left on the flow map (written by the dev server, see flowNotesPlugin.ts)
+flows/notes/

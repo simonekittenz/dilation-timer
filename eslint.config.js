@@ -38,6 +38,7 @@ const CLOCK_READERS = [
 	'src/lib/store.svelte.ts',
 	'src/lib/update.ts',
 	'src/lib/updates.svelte.ts',
+	'flowNotesPlugin.ts',
 	'src/routes/settings/alerts/+page.svelte'
 ];
 

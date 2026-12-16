@@ -11,3 +11,6 @@ password.txt
 
 # iOS build output
 ios/build
+
+# pictures made from the notes: `npm run notes -- --shots` makes them again
+flows/notes/*.png
