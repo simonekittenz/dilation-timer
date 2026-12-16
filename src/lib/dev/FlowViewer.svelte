@@ -18,12 +18,13 @@
 	import { getScenario } from '#lib/scenarios.ts';
 	import FlowNode from './FlowNode.svelte';
 	import LaneLabel from './LaneLabel.svelte';
+	import RoutedEdge from './RoutedEdge.svelte';
+	import { COL, ROW, route } from './routing';
 
-	const COL = 290;
-	const ROW = 520;
 	const PHONE = { width: 440, height: 880 };
 
 	const nodeTypes = { screen: FlowNode, lane: LaneLabel };
+	const edgeTypes = { routed: RoutedEdge };
 	const place = new Map<string, FlowNodePlace>(NODES.map((n) => [n.scenario, n]));
 	const titleOf = (id: string) => getScenario(id)?.title ?? id;
 	const srcOf = (id: string) => {
@@ -59,6 +60,15 @@
 		draggable: false,
 		selectable: false
 	}));
+	/**
+	 * Two arrows that are each other's reverse share a path. Each writes its words a third of the way from
+	 * where it starts, so the two labels end up at opposite ends of it.
+	 */
+	function labelPosition(edge: FlowEdge): number {
+		const hasReverse = EDGES.some((o) => o.from === edge.to && o.to === edge.from);
+		return hasReverse ? 0.3 : 0.5;
+	}
+
 	const arrows: Edge[] = EDGES.map((e) => {
 		const [sourceHandle, targetHandle] = sides(e);
 		return {
@@ -67,9 +77,17 @@
 			target: e.to,
 			sourceHandle,
 			targetHandle,
-			type: 'smoothstep',
+			type: 'routed',
 			markerEnd: { type: MarkerType.ArrowClosed },
-			data: { label: e.label, passes: e.passes === true }
+			data: {
+				label: e.label,
+				passes: e.passes === true,
+				labelAt: labelPosition(e),
+				points: route(
+					place.get(e.from) ?? { col: 0, row: 0 },
+					place.get(e.to) ?? { col: 0, row: 0 }
+				)
+			}
 		};
 	});
 
@@ -116,6 +134,7 @@
 			bind:nodes
 			edges={shownEdges}
 			{nodeTypes}
+			{edgeTypes}
 			nodesDraggable={false}
 			nodesConnectable={false}
 			onlyRenderVisibleElements

@@ -26,8 +26,11 @@
 {/each}
 
 <style>
+	/* the size is fixed because the arrows are routed around it (routing.ts) */
 	.card {
+		box-sizing: border-box;
 		width: 200px;
+		height: 420px;
 		padding: 0.5rem 12px 12px;
 		background: var(--surface, #fff);
 		border: 2px solid var(--line, #ffd1e6);
