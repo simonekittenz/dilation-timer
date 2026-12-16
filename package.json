@@ -13,6 +13,7 @@
 		"test": "vitest run",
 		"deps:check": "node scripts/check-deps.mjs",
 		"scenarios:check": "node scripts/check-scenarios.mjs",
+		"notes": "node scripts/notes.mjs",
 		"prepare": "git config core.hooksPath .githooks || true",
 		"lint": "eslint . --max-warnings 0",
 		"format": "prettier --write .",

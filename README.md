@@ -193,6 +193,14 @@ to open it at full size, where you can tap through it; its arrows are drawn stro
 added or changed, `flows.ts` is where its place on the map and its arrows go (`npm test` checks that every scenario
 is on the map).
 
+**Notes on the map.** In the full-size phone, "Point at something" outlines whatever the mouse is over (nothing you
+click gets pressed) and picks it; write what should change and save. "Note on the whole screen" does the same
+without an element. A note is a small file in `flows/notes/` (kept in git): the words, which scenario, a selector that
+finds the element again, and the Svelte file and line it is written at. Screens with notes waiting show a 📝 badge on
+the map. `npm run notes` lists what is waiting, and `npm run notes -- --shots` also makes a picture of each with its
+element outlined (`flows/notes/<id>.png`, not kept in git) and says when an element is no longer on its screen. The
+server that writes the notes only exists while developing, and only answers this computer.
+
 `npm run scenarios:check` opens all of them in Chrome, fails on any error on the page, and checks the page shows the
 words the scenario says it shows (add `-- --shots` to also write a picture of each to `~/Desktop/scenarios`). A
 new page needs a scenario, or `npm test` fails.
