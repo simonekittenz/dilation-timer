@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { WIH_PHASES } from './defaults';
-import { SOUL_SOURCE } from './dilatorSets';
+import { SOUL_SOURCE, placeBySize } from './dilatorSets';
 import { WIH_DILATORS } from './dilators';
 import { addDilator, dilatorsUsed, matchBySize, swapDilators } from './dilatorSwap';
 import type { Dilator, Phase } from './types';
@@ -26,7 +26,7 @@ const phaseById = (phases: Phase[], id: string) => {
 };
 const minutesOf = (p: Phase) => p.steps.reduce((sum, s) => sum + s.minutes, 0);
 const mid: Dilator = { id: 'mid', name: 'Mine 28', color: '#fff', diameterMm: 28 };
-const dilators = [...WIH_DILATORS, mid];
+const dilators = placeBySize(WIH_DILATORS, mid);
 
 describe('which dilators a schedule uses', () => {
 	it('counts the phases each one is in, only among the ones that count', () => {
@@ -291,16 +291,35 @@ describe('adding a dilator in between', () => {
 		expect(skipped.phases[0]).toBe(none);
 	});
 
-	it('needs a size to know where it goes', () => {
+	it('goes by where it is in the list, not by its size, so a tapered one can be put anywhere', () => {
+		const wide: Dilator = { id: 'wide', name: 'Wide', color: '', diameterMm: 40 };
+		const list = [...WIH_DILATORS.slice(0, 3), wide, ...WIH_DILATORS.slice(3)];
+		const out = addDilator([week6()], list, 'wide', { minutes: 5, keepLength: true }, all);
+		expect(phaseById(out.phases, 'wih-week-6').steps.map((s) => s.dilatorId)).toEqual([
+			'd0',
+			'd1',
+			'd2',
+			'wide',
+			'd3'
+		]);
+	});
+
+	it('works for a dilator with no size, and ignores a dilator that is not in the list', () => {
 		const unsized: Dilator = { id: 'x', name: 'X', color: '' };
-		const out = addDilator(
-			[week6()],
-			[...dilators, unsized],
-			'x',
-			{ minutes: 5, keepLength: true },
-			all
-		);
-		expect(out.added).toBe(0);
+		const list = [...WIH_DILATORS.slice(0, 3), unsized, ...WIH_DILATORS.slice(3)];
+		expect(addDilator([week6()], list, 'x', { minutes: 5, keepLength: true }, all).added).toBe(1);
+		const stray = phase('stray', [
+			['gone', 5],
+			['d2', 10],
+			['d3', 20]
+		]);
+		const out = addDilator([stray], dilators, 'mid', { minutes: 5, keepLength: true }, all);
+		expect(phaseById(out.phases, 'stray').steps.map((s) => s.dilatorId)).toEqual([
+			'gone',
+			'd2',
+			'mid',
+			'd3'
+		]);
 		expect(
 			addDilator([week6()], dilators, 'nope', { minutes: 5, keepLength: true }, all).added
 		).toBe(0);

@@ -1,5 +1,4 @@
 import { defaultSettings } from './defaults';
-import { sortBySize } from './dilatorSets';
 import { paletteColor } from './dilators';
 import { must } from './must';
 import { normalizeReminders } from './reminders';
@@ -99,7 +98,7 @@ export function migrateSettings(saved: Partial<Settings> | undefined): Settings 
 		...rest,
 		switchWindowMinutes,
 		newDilatorExtraMinutes: Math.max(0, Number(saved.newDilatorExtraMinutes ?? 2) || 0),
-		dilators: sortBySize(dilators),
+		dilators,
 		messages,
 		mascot,
 		celebrations,

@@ -114,20 +114,21 @@ export interface AddResult {
 }
 
 /**
- * Adds a dilator into a phase between the ones just smaller and just bigger than it, or null when it does not
- * belong there: it needs both a smaller and a bigger dilator in the phase, and is not in it already.
+ * Adds a dilator into a phase between the ones before and after it in the list of dilators (the list is in order,
+ * smallest first, however the person sees that), or null when it does not belong there: it needs both an earlier and
+ * a later dilator in the phase, and is not in it already.
  */
-function insertBySize(
+function insertInOrder(
 	phase: Phase,
-	dilator: Dilator,
-	sizes: Map<string, number | undefined>,
+	dilators: Dilator[],
+	id: string,
+	place: number,
 	options: AddOptions
 ): Phase | 'no-room' | null {
-	const size = dilator.diameterMm;
-	if (size === undefined || phase.steps.some((s) => s.dilatorId === dilator.id)) return null;
-	const sizeOf = (s: Step) => sizes.get(s.dilatorId);
-	const biggerAt = phase.steps.findIndex((s) => (sizeOf(s) ?? -Infinity) > size);
-	const hasSmaller = phase.steps.some((s) => (sizeOf(s) ?? Infinity) < size);
+	const placeOf = (s: Step) => dilators.findIndex((d) => d.id === s.dilatorId);
+	if (phase.steps.some((s) => placeOf(s) === place)) return null;
+	const biggerAt = phase.steps.findIndex((s) => placeOf(s) > place);
+	const hasSmaller = phase.steps.some((s) => placeOf(s) !== -1 && placeOf(s) < place);
 	const bigger = phase.steps[biggerAt];
 	if (!bigger || !hasSmaller) return null;
 	const minutes = options.keepLength
@@ -137,13 +138,13 @@ function insertBySize(
 	const steps = phase.steps.map((s, i) =>
 		options.keepLength && i === biggerAt ? { ...s, minutes: s.minutes - minutes } : { ...s }
 	);
-	steps.splice(biggerAt, 0, { dilatorId: dilator.id, minutes });
+	steps.splice(biggerAt, 0, { dilatorId: id, minutes });
 	return { ...phase, steps };
 }
 
 /**
- * Puts a dilator into every included phase that has a smaller and a bigger one, just before the first bigger one.
- * It needs a size to know where it goes; without one nothing changes.
+ * Puts a dilator into every included phase that has an earlier and a later one in the list, just before the first
+ * later one.
  */
 export function addDilator(
 	phases: Phase[],
@@ -152,13 +153,12 @@ export function addDilator(
 	options: AddOptions,
 	included: (p: Phase) => boolean
 ): AddResult {
-	const dilator = dilators.find((d) => d.id === id);
-	const sizes = new Map(dilators.map((d) => [d.id, d.diameterMm] as const));
+	const place = dilators.findIndex((d) => d.id === id);
 	let added = 0;
 	let skipped = 0;
 	const out = phases.map((phase) => {
-		if (!dilator || !included(phase)) return phase;
-		const result = insertBySize(phase, dilator, sizes, options);
+		if (place === -1 || !included(phase)) return phase;
+		const result = insertInOrder(phase, dilators, id, place, options);
 		if (result === 'no-room') skipped++;
 		if (result === null || result === 'no-room') return phase;
 		added++;

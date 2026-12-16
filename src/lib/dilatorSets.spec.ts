@@ -4,7 +4,8 @@ import {
 	SOUL_SOURCE,
 	missingFrom,
 	setInList,
-	sortBySize,
+	setOf,
+	placeBySize,
 	withSet
 } from './dilatorSets';
 import { wihDilators } from './dilators';
@@ -45,26 +46,30 @@ describe('the Soul Source set', () => {
 	});
 });
 
-describe('sorting by size', () => {
-	it('puts the smallest first, and leaves the list it was given alone', () => {
-		const list = [d('a', 'A', 32), d('b', 'B', 20), d('c', 'C', 26)];
-		expect(sortBySize(list).map((x) => x.id)).toEqual(['b', 'c', 'a']);
-		expect(list.map((x) => x.id)).toEqual(['a', 'b', 'c']);
+describe('placing a dilator by size', () => {
+	const ids = (list: Dilator[]) => list.map((e) => e.id);
+
+	it('puts it before the first bigger one, and gives a new list', () => {
+		const list = [d('a', 'A', 20), d('b', 'B', 30)];
+		expect(ids(placeBySize(list, d('m', 'M', 25)))).toEqual(['a', 'm', 'b']);
+		expect(ids(list)).toEqual(['a', 'b']);
 	});
 
-	it('puts the ones with no size last, in the order they had', () => {
-		const list = [d('x', 'X'), d('a', 'A', 30), d('y', 'Y'), d('b', 'B', 10)];
-		expect(sortBySize(list).map((e) => e.id)).toEqual(['b', 'a', 'x', 'y']);
+	it('puts a 28 mm dilator between the 26 and the 29', () => {
+		const out = placeBySize(wihDilators(), d('mine', 'Mine', 28));
+		expect(out.map((e) => e.diameterMm)).toEqual([20, 23, 26, 28, 29, 32, 36]);
 	});
 
-	it('keeps the order of ones that are the same size', () => {
-		const list = [d('a', 'A', 25), d('b', 'B', 25), d('c', 'C', 25)];
-		expect(sortBySize(list).map((e) => e.id)).toEqual(['a', 'b', 'c']);
+	it('puts it last when nothing is bigger, or when it has no size', () => {
+		const list = [d('a', 'A', 20), d('b', 'B', 30)];
+		expect(ids(placeBySize(list, d('m', 'M', 40)))).toEqual(['a', 'b', 'm']);
+		expect(ids(placeBySize(list, d('m', 'M')))).toEqual(['a', 'b', 'm']);
 	});
 
-	it('puts a 28 mm dilator between the 26 and the 29, wherever it was added', () => {
-		const list = [...wihDilators(), d('mine', 'Mine', 28)];
-		expect(sortBySize(list).map((e) => e.diameterMm)).toEqual([20, 23, 26, 28, 29, 32, 36]);
+	it('never moves what is there, and ones with no size are not counted as bigger', () => {
+		const list = [d('a', 'A', 20), d('none', 'None'), d('b', 'B', 30), d('c', 'C', 10)];
+		expect(ids(placeBySize(list, d('m', 'M', 25)))).toEqual(['a', 'none', 'm', 'b', 'c']);
+		expect(ids(list)).toEqual(['a', 'none', 'b', 'c']);
 	});
 });
 
@@ -73,6 +78,12 @@ describe('adding a set', () => {
 		const out = withSet(wihDilators(), set('soul-source'));
 		expect(out.map((e) => e.diameterMm)).toEqual([20, 22, 23, 25, 26, 29, 29, 32, 32, 35, 36, 38]);
 		expect(out.filter((e) => e.id.startsWith('d'))).toEqual(wihDilators());
+	});
+
+	it('keeps the order you gave the list, and puts the new ones in around it', () => {
+		const yours = [...wihDilators()].reverse();
+		const out = withSet(yours, set('soul-source'));
+		expect(out.filter((e) => e.id.startsWith('d'))).toEqual(yours);
 	});
 
 	it('adds only what is missing, so doing it twice changes nothing', () => {
@@ -100,6 +111,17 @@ describe('adding a set', () => {
 		if (!first) throw new Error('empty');
 		first.name = 'Changed';
 		expect(SOUL_SOURCE[0]?.name).toBe('SS P1');
+	});
+});
+
+describe('which set a dilator came from', () => {
+	it('names the set by id, even when the dilator has been renamed', () => {
+		expect(setOf(d('ss-2', 'My favourite', 32))?.label).toBe('Soul Source');
+		expect(setOf(d('d4', 'Four', 32))?.label).toBe('WIH');
+	});
+
+	it('gives nothing for a dilator of your own', () => {
+		expect(setOf(d('d-1a2b3c4d', 'Mine', 28))).toBeUndefined();
 	});
 });
 

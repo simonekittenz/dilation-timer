@@ -123,17 +123,17 @@ describe('buildSettings', () => {
 	});
 });
 
-describe('the dilators are kept in order of size', () => {
-	it('puts a dilator you added later where its size says, not at the end', () => {
+describe('the dilators stay in the order you put them', () => {
+	it('does not sort them, whatever their sizes', () => {
 		const { draft, text } = fresh();
 		draft.dilators.push({ id: 'mine', name: 'SS 28', color: '#fff', diameterMm: 28 });
+		draft.dilators.reverse();
 		const out = buildSettings(draft, text)!;
-		expect(out.dilators.map((d) => d.diameterMm)).toEqual([20, 23, 26, 28, 29, 32, 36]);
+		expect(out.dilators.map((d) => d.id)).toEqual(draft.dilators.map((d) => d.id));
 	});
 
-	it('reads a size typed into the box (which arrives as a string) and puts a dilator with no size last', () => {
+	it('reads a size typed into the box, which arrives as a string', () => {
 		const { draft, text } = fresh();
-		draft.dilators.push({ id: 'a', name: 'No size', color: '#fff' });
 		draft.dilators.push({
 			id: 'b',
 			name: 'Typed',
@@ -141,7 +141,6 @@ describe('the dilators are kept in order of size', () => {
 			diameterMm: '24' as unknown as number
 		});
 		const out = buildSettings(draft, text)!;
-		expect(out.dilators.map((d) => d.name).slice(-1)).toEqual(['No size']);
-		expect(out.dilators.map((d) => d.diameterMm).slice(0, 4)).toEqual([20, 23, 24, 26]);
+		expect(out.dilators.at(-1)?.diameterMm).toBe(24);
 	});
 });

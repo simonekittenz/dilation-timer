@@ -13,3 +13,12 @@ export function at<T>(items: readonly T[], i: number): T {
 export function addAt(items: number[], i: number, by: number): void {
 	items[i] = at(items, i) + by;
 }
+
+/** A copy of the list with the item at `i` moved `by` places (negative is earlier). Stays put if that would leave the list. */
+export function moved<T>(items: readonly T[], i: number, by: number): T[] {
+	const out = [...items];
+	const to = i + by;
+	if (to < 0 || to >= out.length || by === 0) return out;
+	out.splice(to, 0, ...out.splice(i, 1));
+	return out;
+}

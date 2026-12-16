@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { DILATOR_SETS, missingFrom, withSet, type DilatorSet } from '#lib/dilatorSets.ts';
+	import { moved } from '#lib/arrays.ts';
+	import { DILATOR_SETS, missingFrom, setOf, withSet, type DilatorSet } from '#lib/dilatorSets.ts';
 	import { paletteColor } from '#lib/dilators.ts';
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
 
@@ -14,6 +15,10 @@
 			name: `Dilator ${draft.dilators.length}`,
 			color: paletteColor(draft.dilators.length)
 		});
+	}
+
+	function move(i: number, by: number) {
+		draft.dilators = moved($state.snapshot(draft.dilators), i, by);
 	}
 
 	/** Adds a set's dilators (the ones not in the list yet) among the others, by size. */
@@ -41,8 +46,8 @@
 	<div class="block" data-testid="dilator-sets">
 		<span class="label">Add a set</span>
 		<p class="hint">
-			Fills in the names and sizes for you. Dilators you already have stay as they are, and the list
-			is kept in order of size, so you can mix sets in one schedule.
+			Fills in the names and sizes for you. Dilators you already have stay as they are. The new ones
+			go in by size, and you can move them with the ▲ ▼ buttons below.
 		</p>
 		{#each DILATOR_SETS as set (set.id)}
 			{@const missing = missingFrom(draft.dilators, set)}
@@ -63,13 +68,34 @@
 	</div>
 	<div class="block">
 		<span class="label">Your dilators</span>
-		<p class="hint">Set these up once. Phases in your schedule just pick a dilator and a time.</p>
+		<p class="hint">
+			Set these up once. Phases in your schedule just pick a dilator and a time. Keep them in order,
+			smallest first, however you see that (tapered ones can feel smaller than their width). The ▲ ▼
+			buttons move one.
+		</p>
 	</div>
 	{#each draft.dilators as d, di (d.id)}
+		{@const set = setOf(d)}
 		<div class="block dilator">
 			<div class="row">
 				<input type="color" class="color" bind:value={d.color} aria-label="{d.name} color" />
 				<input class="grow" bind:value={d.name} aria-label="Dilator name" />
+				<button
+					class="pill"
+					onclick={() => move(di, -1)}
+					disabled={di === 0}
+					aria-label="Move {d.name} earlier"
+				>
+					▲
+				</button>
+				<button
+					class="pill"
+					onclick={() => move(di, 1)}
+					disabled={di === draft.dilators.length - 1}
+					aria-label="Move {d.name} later"
+				>
+					▼
+				</button>
 				<button
 					class="pill"
 					onclick={() => draft.dilators.splice(di, 1)}
@@ -80,6 +106,7 @@
 					✕
 				</button>
 			</div>
+			{#if set}<span class="hint">{set.label} set</span>{/if}
 			<div class="row">
 				<input
 					class="grow"

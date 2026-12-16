@@ -1,4 +1,3 @@
-import { sortBySize } from './dilatorSets';
 import { parseMessages } from './messages';
 import { cleanOverrides } from './switchHistory';
 import type { Phase, Settings } from './types';
@@ -33,14 +32,12 @@ export function buildSettings(draft: Settings, text: MessageText): Settings | nu
 		return null;
 	}
 
-	const dilators = sortBySize(
-		draft.dilators.map((d) => ({
-			...d,
-			name: d.name.trim() || 'Dilator',
-			nickname: d.nickname?.trim() || undefined,
-			diameterMm: d.diameterMm ? Number(d.diameterMm) : undefined
-		}))
-	);
+	const dilators = draft.dilators.map((d) => ({
+		...d,
+		name: d.name.trim() || 'Dilator',
+		nickname: d.nickname?.trim() || undefined,
+		diameterMm: d.diameterMm ? Number(d.diameterMm) : undefined
+	}));
 
 	const phases: Phase[] = draft.phases.map((p) => ({
 		...p,

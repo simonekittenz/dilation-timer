@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { DILATOR_SETS, setInList, sortBySize, withSet, type DilatorSet } from './dilatorSets';
+	import { DILATOR_SETS, setInList, withSet, type DilatorSet } from './dilatorSets';
 	import { dilatorLabel } from './dilators';
 	import { addDilator, dilatorsUsed, matchBySize, swapDilators } from './dilatorSwap';
 	import Swatch from './Swatch.svelte';
@@ -17,9 +17,8 @@
 	}
 	let { phases, dilators, include, onapply, onaddset }: Props = $props();
 
-	const sorted = $derived(sortBySize(dilators));
 	const used = $derived(dilatorsUsed($state.snapshot(phases), include));
-	const usedDilators = $derived(sorted.filter((d) => used.has(d.id)));
+	const usedDilators = $derived(dilators.filter((d) => used.has(d.id)));
 	const label = (id: string) => {
 		const found = dilators.find((d) => d.id === id);
 		return found ? dilatorLabel(found) : 'a dilator';
@@ -42,7 +41,7 @@
 		const list = withSet($state.snapshot(dilators), set);
 		onaddset(list);
 		chosen = matchBySize(
-			sortBySize(list).filter((d) => used.has(d.id)),
+			list.filter((d) => used.has(d.id)),
 			setInList(list, set)
 		);
 	}
@@ -62,7 +61,6 @@
 	let addId = $state('');
 	let addMinutes = $state(5);
 	let keepLength = $state(true);
-	const addable = $derived(sorted.filter((d) => d.diameterMm !== undefined));
 	const added = $derived(
 		addId
 			? addDilator(
@@ -125,7 +123,7 @@
 						onchange={(e) => (chosen[d.id] = e.currentTarget.value)}
 					>
 						<option value="">keep</option>
-						{#each sorted.filter((o) => o.id !== d.id) as option (option.id)}
+						{#each dilators.filter((o) => o.id !== d.id) as option (option.id)}
 							<option value={option.id}>{withSize(option)}</option>
 						{/each}
 					</select>
@@ -147,13 +145,13 @@
 		<div class="part">
 			<span class="label small">Add one in between</span>
 			<p class="hint">
-				Goes between the dilators just smaller and just bigger than it, in every phase that has
-				both.
+				Goes in where it sits in your list of dilators (Settings → About you): between the one
+				before it and the one after it, in every phase that has both.
 			</p>
 			<div class="add-row">
 				<select aria-label="Dilator to add" data-testid="add-dilator-select" bind:value={addId}>
 					<option value="">Choose a dilator</option>
-					{#each addable as d (d.id)}
+					{#each dilators as d (d.id)}
 						<option value={d.id}>{withSize(d)}</option>
 					{/each}
 				</select>

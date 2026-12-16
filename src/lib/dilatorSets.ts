@@ -33,10 +33,17 @@ export const DILATOR_SETS: readonly DilatorSet[] = [
 	}
 ];
 
-/** By size, smallest first. Ones without a size go last, and ones of the same size stay as they were. */
-export function sortBySize(dilators: readonly Dilator[]): Dilator[] {
-	const size = (d: Dilator) => d.diameterMm ?? Number.POSITIVE_INFINITY;
-	return [...dilators].sort((a, b) => (size(a) === size(b) ? 0 : size(a) < size(b) ? -1 : 1));
+/**
+ * The list with `dilator` put in before the first one that is bigger, or last when none is (or it has no size). It is
+ * only a first guess: nothing already in the list moves, and the person can move it wherever they like.
+ */
+export function placeBySize(dilators: readonly Dilator[], dilator: Dilator): Dilator[] {
+	const size = dilator.diameterMm;
+	const at =
+		size === undefined ? -1 : dilators.findIndex((d) => (d.diameterMm ?? -Infinity) > size);
+	const out = [...dilators];
+	out.splice(at === -1 ? out.length : at, 0, dilator);
+	return out;
 }
 
 const sameName = (a: Dilator, b: Dilator) =>
@@ -49,6 +56,11 @@ export function missingFrom(dilators: readonly Dilator[], set: DilatorSet): Dila
 	);
 }
 
+/** The set a dilator came from, if it is one of a set's own (found by id, as names can be changed). */
+export function setOf(dilator: Dilator): DilatorSet | undefined {
+	return DILATOR_SETS.find((s) => s.dilators.some((d) => d.id === dilator.id));
+}
+
 /** The set's dilators as they are in your list (found by id, or by name for one you typed in yourself). */
 export function setInList(dilators: readonly Dilator[], set: DilatorSet): Dilator[] {
 	return set.dilators.flatMap((d) => {
@@ -57,7 +69,7 @@ export function setInList(dilators: readonly Dilator[], set: DilatorSet): Dilato
 	});
 }
 
-/** The list with the set's missing dilators in, by size among the others. Nothing already there is changed. */
+/** The list with the set's missing dilators in, each by size among the others. Nothing already there is changed or moved. */
 export function withSet(dilators: readonly Dilator[], set: DilatorSet): Dilator[] {
-	return sortBySize([...dilators, ...structuredClone(missingFrom(dilators, set))]);
+	return structuredClone(missingFrom(dilators, set)).reduce(placeBySize, [...dilators]);
 }
