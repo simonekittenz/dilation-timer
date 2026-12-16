@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { defaultSettings } from './defaults';
 import { migrateLog, migrateSettings, normalizeSlot } from './migrate';
 import type { LogEntry, Settings } from './types';
 import { at } from './arrays';
@@ -109,5 +110,23 @@ describe('migrate', () => {
 			enabled: true,
 			times: { morning: '07:00', afternoon: '14:00', evening: '20:00', daily: '09:30' }
 		});
+	});
+});
+
+describe('settings saved before the dilators were kept in order of size', () => {
+	it('come back with a 28 mm dilator between the 26 and the 29, not at the end', () => {
+		const saved = defaultSettings(new Date(2026, 0, 1));
+		saved.dilators.push({ id: 'mine', name: 'SS 28', color: '#fff', diameterMm: 28 });
+		const out = migrateSettings(saved);
+		expect(out.dilators.map((d) => d.diameterMm)).toEqual([20, 23, 26, 28, 29, 32, 36]);
+	});
+
+	it('keep every dilator the phases use', () => {
+		const saved = defaultSettings(new Date(2026, 0, 1));
+		saved.dilators.reverse();
+		const out = migrateSettings(saved);
+		const ids = new Set(out.dilators.map((d) => d.id));
+		for (const phase of out.phases)
+			for (const step of phase.steps) expect(ids).toContain(step.dilatorId);
 	});
 });

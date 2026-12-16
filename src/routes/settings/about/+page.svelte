@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { DILATOR_SETS, missingFrom, withSet, type DilatorSet } from '#lib/dilatorSets.ts';
 	import { paletteColor } from '#lib/dilators.ts';
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
 
@@ -13,6 +14,11 @@
 			name: `Dilator ${draft.dilators.length}`,
 			color: paletteColor(draft.dilators.length)
 		});
+	}
+
+	/** Adds a set's dilators (the ones not in the list yet) among the others, by size. */
+	function addSet(set: DilatorSet) {
+		draft.dilators = withSet($state.snapshot(draft.dilators), set);
 	}
 </script>
 
@@ -32,6 +38,29 @@
 			aria-label="Surgery date (Day 1)"
 		/>
 	</label>
+	<div class="block" data-testid="dilator-sets">
+		<span class="label">Add a set</span>
+		<p class="hint">
+			Fills in the names and sizes for you. Dilators you already have stay as they are, and the list
+			is kept in order of size, so you can mix sets in one schedule.
+		</p>
+		{#each DILATOR_SETS as set (set.id)}
+			{@const missing = missingFrom(draft.dilators, set)}
+			<div class="row">
+				<span class="grow">
+					<strong>{set.label}</strong>
+					<span class="hint">{set.blurb}</span>
+				</span>
+				{#if missing.length > 0}
+					<button class="pill strong" onclick={() => addSet(set)}>
+						Add {missing.length === set.dilators.length ? 'all' : missing.length}
+					</button>
+				{:else}
+					<span class="hint">✓ in your list</span>
+				{/if}
+			</div>
+		{/each}
+	</div>
 	<div class="block">
 		<span class="label">Your dilators</span>
 		<p class="hint">Set these up once. Phases in your schedule just pick a dilator and a time.</p>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { sortBySize } from './dilatorSets';
 	import { dilatorLabel } from './dilators';
 	import Stepper from './Stepper.svelte';
 	import Swatch from './Swatch.svelte';
@@ -21,6 +22,8 @@
 	} = $props();
 
 	const colorOf = (id: string) => dilators.find((d) => d.id === id)?.color ?? '#ff9ccb';
+	/** In the dropdown the dilators go by size, so one you added later is not stuck at the bottom. */
+	const bySize = $derived(sortBySize(dilators));
 </script>
 
 <div class="stack">
@@ -28,7 +31,7 @@
 		<div class="row">
 			<Swatch color={colorOf(step.dilatorId)} size={26} />
 			<select class="grow" bind:value={step.dilatorId} aria-label="Dilator">
-				{#each dilators as d (d.id)}
+				{#each bySize as d (d.id)}
 					<option value={d.id}>{dilatorLabel(d)}</option>
 				{/each}
 			</select>

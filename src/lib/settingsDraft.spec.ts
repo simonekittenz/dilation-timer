@@ -122,3 +122,26 @@ describe('buildSettings', () => {
 		expect(buildSettings(draft, text)!.mascot).toBe('bunny');
 	});
 });
+
+describe('the dilators are kept in order of size', () => {
+	it('puts a dilator you added later where its size says, not at the end', () => {
+		const { draft, text } = fresh();
+		draft.dilators.push({ id: 'mine', name: 'SS 28', color: '#fff', diameterMm: 28 });
+		const out = buildSettings(draft, text)!;
+		expect(out.dilators.map((d) => d.diameterMm)).toEqual([20, 23, 26, 28, 29, 32, 36]);
+	});
+
+	it('reads a size typed into the box (which arrives as a string) and puts a dilator with no size last', () => {
+		const { draft, text } = fresh();
+		draft.dilators.push({ id: 'a', name: 'No size', color: '#fff' });
+		draft.dilators.push({
+			id: 'b',
+			name: 'Typed',
+			color: '#fff',
+			diameterMm: '24' as unknown as number
+		});
+		const out = buildSettings(draft, text)!;
+		expect(out.dilators.map((d) => d.name).slice(-1)).toEqual(['No size']);
+		expect(out.dilators.map((d) => d.diameterMm).slice(0, 4)).toEqual([20, 23, 24, 26]);
+	});
+});
