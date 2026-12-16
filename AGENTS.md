@@ -1,0 +1,26 @@
+# Dilation timer
+
+SvelteKit + Capacitor (web, Android, iPhone). README has the map of the code. Skills: `release`, `notes`.
+
+## Rules
+
+- Commit each logical change on its own, with a plain message. **Never push, merge, tag or release unless asked**: a push to `main` deploys the site.
+- The user edits wording in the UI live. Leave their uncommitted edits alone, and `git add` paths by name.
+- Ask before taking a major dependency or anything from `@capacitor/*`.
+
+## Code
+
+- No `!` in source (lint): use `must(value, 'what')` or `at(list, i)`. Specs may.
+- Logic lives in plain `.ts` modules that do not import the store. The store only orchestrates.
+- Dev tools (flow map, scenarios, notes) reach the app only through dynamic imports (`npm run boundaries`).
+- New screen: a scenario, a place on the flow map, and a tap check. A new shared control uses the existing look (e.g. the round ‹ back button).
+- Copy is warm and short, in the app's pink, cute voice.
+
+## Before committing
+
+`npm run` each of `format:check`, `lint`, `knip`, `boundaries`, `check`, `coverage`, `scenarios:check`, then `build` and `size`. The size budget is almost full (97%). The pre-push hook and CI run the same.
+
+## Gotchas
+
+- macOS: `sed -i ''`. Tool calls in one block run at the same time, so never read a file in the block that makes it.
+- The user's dev server runs on 5273. `scenarios:check` starts its own on 5299.
