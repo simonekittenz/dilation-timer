@@ -128,7 +128,29 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		name: 'pick a program',
 		scenario: 'first-run',
 		taps: ['WIH standard'],
+		shows: 'Which dilators do you have?'
+	},
+	{
+		name: 'keep the WIH dilators',
+		scenario: 'setup-dilators',
+		taps: ['Continue'],
 		shows: 'When was your surgery?'
+	},
+	{
+		name: 'have only Soul Source: see what takes the place of the WIH dilators, and carry on',
+		scenario: 'setup-dilators',
+		taps: [
+			{ css: 'input[aria-label="Soul Source"]' },
+			{ css: 'input[aria-label="WIH"]' },
+			'Continue'
+		],
+		shows: 'When was your surgery?'
+	},
+	{
+		name: 'unticking the last set stops you carrying on',
+		scenario: 'setup-dilators',
+		taps: [{ css: 'input[aria-label="WIH"]' }],
+		shows: 'Tick at least one set'
 	},
 	{
 		name: 'give the surgery date',
@@ -192,9 +214,22 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	{
 		name: 'add the Soul Source set to your dilators',
 		scenario: 'settings-about',
-		taps: ['Add all'],
-		shows: 'Add a set',
-		gone: 'Add all'
+		taps: ['Add Soul Source'],
+		shows: 'Soul Source set',
+		gone: 'Add Soul Source'
+	},
+	{
+		name: 'removing a set the schedule still uses keeps those dilators and says why',
+		scenario: 'settings-about',
+		taps: ['Remove WIH'],
+		shows: 'still in your schedule'
+	},
+	{
+		name: 'remove a set you do not use',
+		scenario: 'settings-about',
+		taps: ['Add B-Arm', 'Remove B-Arm'],
+		shows: 'Removed B-Arm.',
+		gone: 'B-Arm set'
 	},
 	{
 		name: 'swap the dilators for the nearest Soul Source ones, and see them on Today',

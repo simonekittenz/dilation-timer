@@ -1,6 +1,13 @@
 <script lang="ts">
 	import { moved } from '#lib/arrays.ts';
-	import { DILATOR_SETS, missingFrom, setOf, withSet, type DilatorSet } from '#lib/dilatorSets.ts';
+	import {
+		DILATOR_SETS,
+		missingFrom,
+		removeSet,
+		setOf,
+		withSet,
+		type DilatorSet
+	} from '#lib/dilatorSets.ts';
 	import { paletteColor } from '#lib/dilators.ts';
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
 
@@ -21,9 +28,23 @@
 		draft.dilators = moved($state.snapshot(draft.dilators), i, by);
 	}
 
+	let setNote = $state('');
+
 	/** Adds a set's dilators (the ones not in the list yet) among the others, by size. */
 	function addSet(set: DilatorSet) {
 		draft.dilators = withSet($state.snapshot(draft.dilators), set);
+		setNote = '';
+	}
+
+	/** Takes out the set's dilators that no phase uses. The ones a phase uses stay, and the note says so. */
+	function dropSet(set: DilatorSet) {
+		const result = removeSet($state.snapshot(draft.dilators), set, inUse);
+		draft.dilators = result.dilators;
+		const names = (list: { name: string }[]) => list.map((d) => d.name).join(', ');
+		setNote =
+			result.kept.length === 0
+				? `Removed ${set.label}.`
+				: `${result.removed.length === 0 ? 'Nothing was removed' : `Removed ${names(result.removed)}`}. ${names(result.kept)} ${result.kept.length === 1 ? 'is' : 'are'} still in your schedule, so ${result.kept.length === 1 ? 'it stays' : 'they stay'}. Swap ${result.kept.length === 1 ? 'it' : 'them'} for another dilator first (Your schedule, Mix dilators from different sets), then remove ${set.label} again.`;
 	}
 </script>
 
@@ -44,27 +65,35 @@
 		/>
 	</label>
 	<div class="block" data-testid="dilator-sets">
-		<span class="label">Add a set</span>
+		<span class="label">Sets of dilators</span>
 		<p class="hint">
-			Fills in the names and sizes for you. Dilators you already have stay as they are. The new ones
-			go in by size, and you can move them with the ▲ ▼ buttons below.
+			Add a set to fill in its names and sizes, or remove one you don't use. Dilators you already
+			have stay as they are. The new ones go in by size, and you can move them with the ▲ ▼ buttons
+			below.
 		</p>
 		{#each DILATOR_SETS as set (set.id)}
 			{@const missing = missingFrom(draft.dilators, set)}
+			{@const have = draft.dilators.some((d) => set.dilators.some((s) => s.id === d.id))}
 			<div class="row">
 				<span class="grow">
 					<strong>{set.label}</strong>
 					<span class="hint">{set.blurb}</span>
 				</span>
 				{#if missing.length > 0}
-					<button class="pill strong" onclick={() => addSet(set)}>
+					<button class="pill strong" onclick={() => addSet(set)} aria-label="Add {set.label}">
 						Add {missing.length === set.dilators.length ? 'all' : missing.length}
 					</button>
 				{:else}
 					<span class="hint">✓ in your list</span>
 				{/if}
+				{#if have}
+					<button class="pill" onclick={() => dropSet(set)} aria-label="Remove {set.label}">
+						Remove
+					</button>
+				{/if}
 			</div>
 		{/each}
+		{#if setNote}<p class="hint" role="status">{setNote}</p>{/if}
 	</div>
 	<div class="block">
 		<span class="label">Your dilators</span>

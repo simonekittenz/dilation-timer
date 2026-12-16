@@ -14,6 +14,9 @@ import type { Settings } from './types';
 /** How long "Saved ✓" stays on screen after a change. */
 export const SAVED_SHOWN_MS = 3000;
 
+/** The first-run questions that come before the surgery date is known. */
+const ASKING_FOR_DATE: ReadonlySet<string> = new Set(['ask-program', 'ask-dilators', 'ask-date']);
+
 export class SettingsForm {
 	draft = $state<Settings>($state.snapshot(store.settings));
 	messageText = $state<MessageText>(messagesToText(store.settings.messages));
@@ -27,7 +30,7 @@ export class SettingsForm {
 
 	inUse = $derived(stepsInUse(this.draft));
 	/** Until the surgery date has been chosen, startDate is only a placeholder that must not be shown. */
-	hasDate = $derived(this.draft.setup !== 'ask-date' && this.draft.setup !== 'ask-program');
+	hasDate = $derived(!ASKING_FOR_DATE.has(this.draft.setup ?? 'done'));
 	day = $derived(this.hasDate ? dayNumber(this.draft.startDate, store.today) : 0);
 	currentPhase = $derived(phaseForDay(this.draft.phases, this.day));
 
@@ -53,7 +56,7 @@ export class SettingsForm {
 
 	/** Picking the first surgery date here counts as answering the Today screen's question. */
 	setStartDate(value: string) {
-		if (this.draft.setup === 'ask-date' || this.draft.setup === 'ask-program') {
+		if (ASKING_FOR_DATE.has(this.draft.setup ?? 'done')) {
 			if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
 			this.draft.setup = 'confirm';
 		}

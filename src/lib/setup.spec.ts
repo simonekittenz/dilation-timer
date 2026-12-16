@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { defaultSettings, wihPhases } from './defaults';
 import { migrateSettings } from './migrate';
 import { buildSettings, messagesToText } from './settingsDraft';
+import { DILATOR_SETS } from './dilatorSets';
+import { dilatorsUsed } from './dilatorSwap';
 import {
+	chooseDilators,
 	chooseProgram,
 	chooseStreak,
 	chooseSurgeryDate,
 	finishSetup,
 	isSettingUp,
+	planDilators,
 	summarizeWeek
 } from './setup';
 import type { Settings, SetupStage } from './types';
@@ -118,6 +122,123 @@ describe('the extra time for a new dilator', () => {
 	});
 });
 
+const set = (id: string) => {
+	const found = DILATOR_SETS.find((s) => s.id === id);
+	if (!found) throw new Error(`no set ${id}`);
+	return found;
+};
+const wih = set('wih');
+const dilatorQuestion = (): Settings => ({
+	...defaultSettings(),
+	phases: wihPhases('size5'),
+	setup: 'ask-dilators'
+});
+const names = (settings: Settings, ids: Iterable<string>) =>
+	[...ids].map((id) => settings.dilators.find((d) => d.id === id)?.name ?? id);
+
+describe('the first-run question about dilators', () => {
+	it('has nothing to change for someone with the WIH dilators', () => {
+		const plan = planDilators(dilatorQuestion(), [wih]);
+		expect(plan.leaving).toEqual([]);
+		expect(plan.swap).toEqual({});
+		const out = chooseDilators(dilatorQuestion(), [wih], {});
+		expect(out?.dilators).toEqual(dilatorQuestion().dilators);
+		expect(out?.phases).toEqual(dilatorQuestion().phases);
+	});
+
+	it('proposes the nearest Soul Source dilator for each WIH one, and their smallest for the one with no near size', () => {
+		const plan = planDilators(dilatorQuestion(), [set('soul-source')]);
+		const named = Object.fromEntries(
+			Object.entries(plan.swap).map(([from, to]) => [
+				names(dilatorQuestion(), [from])[0],
+				plan.options.find((o) => o.id === to)?.name
+			])
+		);
+		expect(named).toEqual({
+			'Dilator 0': 'SS P1',
+			'Dilator 1': 'SS P1',
+			'Dilator 2': 'SS P2',
+			'Dilator 3': 'SS 1',
+			'Dilator 4': 'SS 2',
+			'Dilator 5': 'SS 3'
+		});
+		expect(plan.leaving.map((d) => d.name)).toEqual([
+			'Dilator 0',
+			'Dilator 1',
+			'Dilator 2',
+			'Dilator 3',
+			'Dilator 4',
+			'Dilator 5'
+		]);
+		expect(plan.options.map((d) => d.name)).toEqual([
+			'SS P1',
+			'SS P2',
+			'SS 1',
+			'SS 2',
+			'SS 3',
+			'SS 4'
+		]);
+	});
+
+	it('lines B-Arm up with WIH too, 17 mm being the one left for the smallest', () => {
+		const plan = planDilators(dilatorQuestion(), [set('b-arm')]);
+		const to = (name: string) => {
+			const from = dilatorQuestion().dilators.find((d) => d.name === name);
+			return plan.options.find((o) => o.id === plan.swap[from?.id ?? ''])?.name;
+		};
+		expect([to('Dilator 0'), to('Dilator 1'), to('Dilator 2'), to('Dilator 3')]).toEqual([
+			'B-Arm 1',
+			'B-Arm 0',
+			'B-Arm 2',
+			'B-Arm 3'
+		]);
+	});
+
+	it('gives them only their own dilators: the schedule uses none of WIH, and WIH is dropped from the list', () => {
+		const start = dilatorQuestion();
+		const plan = planDilators(start, [set('soul-source')]);
+		const out = chooseDilators(start, [set('soul-source')], plan.swap);
+		if (!out) throw new Error('not allowed');
+		expect(out.setup).toBe('ask-date');
+		expect(out.dilators.map((d) => d.name)).toEqual([
+			'SS P1',
+			'SS P2',
+			'SS 1',
+			'SS 2',
+			'SS 3',
+			'SS 4'
+		]);
+		const ids = new Set(out.dilators.map((d) => d.id));
+		for (const id of dilatorsUsed(out.phases, () => true).keys()) expect(ids).toContain(id);
+	});
+
+	it('keeps a WIH dilator they chose to keep, in the list and the schedule', () => {
+		const start = dilatorQuestion();
+		const { swap } = planDilators(start, [set('soul-source')]);
+		const kept = Object.fromEntries(Object.entries(swap).filter(([from]) => from !== 'd0'));
+		const out = chooseDilators(start, [set('soul-source')], kept);
+		if (!out) throw new Error('not allowed');
+		expect(out.dilators.map((d) => d.name)).toContain('Dilator 0');
+		expect(out.dilators.map((d) => d.name)).not.toContain('Dilator 1');
+		expect(dilatorsUsed(out.phases, () => true).has('d0')).toBe(true);
+	});
+
+	it('adds the other sets they have to the list, ready to mix in, and leaves the schedule alone', () => {
+		const start = dilatorQuestion();
+		const out = chooseDilators(start, [wih, set('soul-source'), set('b-arm')], {});
+		if (!out) throw new Error('not allowed');
+		expect(out.dilators).toHaveLength(18);
+		expect(out.phases).toEqual(start.phases);
+		expect(names(out, ['d0', 'ss-p1', 'barm-0'])).toEqual(['Dilator 0', 'SS P1', 'B-Arm 0']);
+	});
+
+	it('does nothing at the wrong moment, or with no set ticked', () => {
+		expect(chooseDilators({ ...dilatorQuestion(), setup: 'ask-date' }, [wih], {})).toBeNull();
+		expect(chooseDilators({ ...dilatorQuestion(), setup: 'done' }, [wih], {})).toBeNull();
+		expect(chooseDilators(dilatorQuestion(), [], {})).toBeNull();
+	});
+});
+
 describe('the first-run questions', () => {
 	const asking = (setup: SetupStage | undefined): Settings => ({ ...defaultSettings(), setup });
 
@@ -130,8 +251,9 @@ describe('the first-run questions', () => {
 
 	it('goes program, then surgery date, then streak, then "does this look right?"', () => {
 		const program = chooseProgram(asking('ask-program'), 'size5');
-		expect(program?.setup).toBe('ask-date');
+		expect(program?.setup).toBe('ask-dilators');
 		expect(program?.phases).toEqual(wihPhases('size5'));
+		expect(chooseDilators(asking('ask-dilators'), [wih], {})?.setup).toBe('ask-date');
 		const date = chooseSurgeryDate(asking('ask-date'), '2026-11-04');
 		expect(date).toMatchObject({ setup: 'ask-streak', startDate: '2026-11-04' });
 		expect(chooseStreak(asking('ask-streak'), false)).toMatchObject({

@@ -1,4 +1,4 @@
-import { PALETTE, WIH_DILATORS } from './dilators';
+import { WIH_DILATORS } from './dilators';
 import type { Dilator } from './types';
 
 /**
@@ -13,14 +13,28 @@ export interface DilatorSet {
 	dilators: Dilator[];
 }
 
-/** Soul Source: P1 and P2, then 1 to 4. Named "SS ..." so they are told apart from the same numbers in another set. */
+/**
+ * Soul Source: P1 and P2, then 1 to 4. Named "SS ..." so they are told apart from the same numbers in another set.
+ * The colours are the ones the dilators come in (P1 and 1 are lavender, P2 and 4 orange, 2 blue, 3 green), in two
+ * shades where a colour comes twice.
+ */
 export const SOUL_SOURCE: Dilator[] = [
-	{ id: 'ss-p1', name: 'SS P1', color: PALETTE[0] ?? '#ff9ccb', diameterMm: 22 },
-	{ id: 'ss-p2', name: 'SS P2', color: PALETTE[1] ?? '#7fd6c2', diameterMm: 25 },
-	{ id: 'ss-1', name: 'SS 1', color: PALETTE[2] ?? '#8ec5ff', diameterMm: 29 },
-	{ id: 'ss-2', name: 'SS 2', color: PALETTE[3] ?? '#ffb870', diameterMm: 32 },
-	{ id: 'ss-3', name: 'SS 3', color: PALETTE[4] ?? '#c3e88d', diameterMm: 35 },
-	{ id: 'ss-4', name: 'SS 4', color: PALETTE[5] ?? '#d7a8ff', diameterMm: 38 }
+	{ id: 'ss-p1', name: 'SS P1', color: '#c3a8f0', diameterMm: 22 },
+	{ id: 'ss-p2', name: 'SS P2', color: '#ffb870', diameterMm: 25 },
+	{ id: 'ss-1', name: 'SS 1', color: '#9b7fe0', diameterMm: 29 },
+	{ id: 'ss-2', name: 'SS 2', color: '#6fb3f2', diameterMm: 32 },
+	{ id: 'ss-3', name: 'SS 3', color: '#7ccf8a', diameterMm: 35 },
+	{ id: 'ss-4', name: 'SS 4', color: '#f08a2c', diameterMm: 38 }
+];
+
+/** B-Arm: 0 to 5. They are all orange, so here they go from light to dark with the size to tell them apart. */
+export const B_ARM: Dilator[] = [
+	{ id: 'barm-0', name: 'B-Arm 0', color: '#ffe0c2', diameterMm: 17 },
+	{ id: 'barm-1', name: 'B-Arm 1', color: '#ffcb9a', diameterMm: 21 },
+	{ id: 'barm-2', name: 'B-Arm 2', color: '#ffb36e', diameterMm: 25 },
+	{ id: 'barm-3', name: 'B-Arm 3', color: '#f99a47', diameterMm: 29 },
+	{ id: 'barm-4', name: 'B-Arm 4', color: '#e77d28', diameterMm: 33 },
+	{ id: 'barm-5', name: 'B-Arm 5', color: '#c75f12', diameterMm: 37 }
 ];
 
 export const DILATOR_SETS: readonly DilatorSet[] = [
@@ -30,7 +44,8 @@ export const DILATOR_SETS: readonly DilatorSet[] = [
 		label: 'Soul Source',
 		blurb: 'P1, P2 and 1 to 4, 22 to 38 mm',
 		dilators: SOUL_SOURCE
-	}
+	},
+	{ id: 'b-arm', label: 'B-Arm', blurb: '0 to 5, 17 to 37 mm', dilators: B_ARM }
 ];
 
 /**
@@ -72,4 +87,33 @@ export function setInList(dilators: readonly Dilator[], set: DilatorSet): Dilato
 /** The list with the set's missing dilators in, each by size among the others. Nothing already there is changed or moved. */
 export function withSet(dilators: readonly Dilator[], set: DilatorSet): Dilator[] {
 	return structuredClone(missingFrom(dilators, set)).reduce(placeBySize, [...dilators]);
+}
+
+export interface RemoveResult {
+	dilators: Dilator[];
+	/** Which of the set's dilators went. */
+	removed: Dilator[];
+	/** Which stayed because a phase uses them. */
+	kept: Dilator[];
+}
+
+/**
+ * The list without the set's dilators that no phase uses (`inUse` is their ids). The ones that are used stay, so no
+ * phase is left pointing at a dilator that is gone. Only the set's own dilators go, found by id, so one you typed in
+ * yourself under the same name is never removed.
+ */
+export function removeSet(
+	dilators: readonly Dilator[],
+	set: DilatorSet,
+	inUse: ReadonlySet<string>
+): RemoveResult {
+	const own = new Set(set.dilators.map((d) => d.id));
+	const inSet = dilators.filter((d) => own.has(d.id));
+	const kept = inSet.filter((d) => inUse.has(d.id));
+	const removed = inSet.filter((d) => !inUse.has(d.id));
+	return {
+		dilators: dilators.filter((d) => !removed.includes(d)),
+		removed,
+		kept
+	};
 }

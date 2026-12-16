@@ -2,9 +2,14 @@
 	import { goto } from '$app/navigation';
 	import { formatDateRange, formatLongDate, formatScheduleDate, formatShortDate } from './dates';
 	import { PROGRAMS } from './defaults';
+	import { DILATOR_SETS } from './dilatorSets';
+	import { dilatorLabel } from './dilators';
+	import { swapDilators } from './dilatorSwap';
+	import Swatch from './Swatch.svelte';
 	import Mascot from './Mascot.svelte';
 	import { must } from './must';
-	import { summarizeWeek } from './setup';
+	import { planDilators, summarizeWeek } from './setup';
+	import type { Dilator } from './types';
 	import { store } from './store.svelte';
 
 	let picked = $state('');
@@ -20,6 +25,30 @@
 			: formatDateRange(week.phaseStart, week.phaseEnd, ref);
 	});
 	const inDays = (n: number) => (n === 1 ? 'tomorrow' : `in ${n} days`);
+
+	// which dilators they have: the sets ticked, and what takes the place of the schedule's other dilators
+	let ticked = $state<string[]>(['wih']);
+	let chosen = $state<Record<string, string>>({});
+	const owned = $derived(DILATOR_SETS.filter((s) => ticked.includes(s.id)));
+	const plan = $derived(planDilators(store.settings, owned));
+	const swap = $derived(
+		Object.fromEntries(
+			plan.leaving.flatMap((d) => {
+				const to = d.id in chosen ? chosen[d.id] : plan.swap[d.id];
+				return to ? [[d.id, to]] : [];
+			})
+		)
+	);
+	const merged = $derived(
+		swapDilators($state.snapshot(store.settings.phases), swap, () => true).merged
+	);
+	const withSize = (d: Dilator) =>
+		d.diameterMm ? `${dilatorLabel(d)} · ${d.diameterMm} mm` : dilatorLabel(d);
+
+	function toggle(id: string) {
+		ticked = ticked.includes(id) ? ticked.filter((t) => t !== id) : [...ticked, id];
+		chosen = {};
+	}
 
 	function yes() {
 		store.finishSetup();
@@ -51,6 +80,72 @@
 				</button>
 			{/each}
 		</div>
+	</section>
+{:else if stage === 'ask-dilators'}
+	<section class="card setup" data-testid="ask-dilators">
+		<Mascot size={96} />
+		<h2>Which dilators do you have? 🌸</h2>
+		<p class="muted">
+			Tick every set you have. You can add or remove sets any time in Settings, and mix dilators
+			from different sets in one schedule.
+		</p>
+		<div class="programs">
+			{#each DILATOR_SETS as set (set.id)}
+				<label class="program set" class:on={ticked.includes(set.id)}>
+					<input
+						type="checkbox"
+						checked={ticked.includes(set.id)}
+						onchange={() => toggle(set.id)}
+						aria-label={set.label}
+					/>
+					<span class="words">
+						<strong>{set.label}</strong>
+						<span class="muted">{set.blurb}</span>
+					</span>
+				</label>
+			{/each}
+		</div>
+
+		{#if owned.length === 0}
+			<p class="muted">Tick at least one set to carry on.</p>
+		{:else if plan.leaving.length > 0}
+			<div class="swaps" data-testid="dilator-swaps">
+				<p class="muted">
+					Your schedule is written with WIH dilators. Here's what to use instead. You can change any
+					of them.
+				</p>
+				{#each plan.leaving as d (d.id)}
+					<div class="swap">
+						<span class="from"><Swatch color={d.color} size={20} />{withSize(d)}</span>
+						<select
+							aria-label="What takes the place of {d.name}"
+							value={swap[d.id] ?? ''}
+							onchange={(e) => (chosen[d.id] = e.currentTarget.value)}
+						>
+							<option value="">keep {d.name}</option>
+							{#each plan.options as o (o.id)}
+								<option value={o.id}>{withSize(o)}</option>
+							{/each}
+						</select>
+					</div>
+				{/each}
+				{#if merged > 0}
+					<p class="muted">
+						In {merged}
+						{merged === 1 ? 'phase' : 'phases'} two of these become the same dilator, so their minutes
+						are added together and the session is as long as it was.
+					</p>
+				{/if}
+			</div>
+		{/if}
+
+		<button
+			class="btn"
+			disabled={owned.length === 0}
+			onclick={() => store.chooseDilators(owned, swap)}
+		>
+			Continue →
+		</button>
 	</section>
 {:else if stage === 'ask-date'}
 	<section class="card setup">
@@ -169,6 +264,34 @@
 	.program:active {
 		transform: translateY(2px);
 		box-shadow: 0 1px 0 var(--line);
+	}
+	.set {
+		grid-template-columns: auto 1fr;
+		align-items: center;
+		gap: 0.8rem;
+	}
+	.set.on {
+		border-color: var(--accent);
+	}
+	.words {
+		display: grid;
+		gap: 0.2rem;
+	}
+	.swaps {
+		display: grid;
+		gap: 0.6rem;
+		width: 100%;
+		text-align: left;
+	}
+	.swap {
+		display: grid;
+		gap: 0.3rem;
+	}
+	.from {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-weight: 700;
 	}
 	.field {
 		display: grid;

@@ -1,7 +1,9 @@
 import { addDays, dayNumber } from './dates';
 import { wihPhases } from './defaults';
+import { setOf, withSet, type DilatorSet } from './dilatorSets';
+import { dilatorsUsed, matchBySize, swapDilators, type Swap } from './dilatorSwap';
 import { daysUntilDilation, isRestPhase, phaseForDay } from './schedule';
-import type { Phase, ProgramId, Settings } from './types';
+import type { Dilator, Phase, ProgramId, Settings } from './types';
 
 export type WeekState =
 	/** Surgery hasn't happened yet. */
@@ -75,10 +77,60 @@ export const isSettingUp = (settings: Pick<Settings, 'setup'>): boolean =>
  * moment for that answer (so a stray tap does nothing).
  */
 
-/** Which ready-made schedule to start from. Next comes the surgery date. */
+/** Which ready-made schedule to start from. Next comes which dilators they have. */
 export function chooseProgram(settings: Settings, program: ProgramId): Settings | null {
 	if (settings.setup !== 'ask-program') return null;
-	return { ...settings, phases: wihPhases(program), setup: 'ask-date' };
+	return { ...settings, phases: wihPhases(program), setup: 'ask-dilators' };
+}
+
+/** What to swap to, for the dilators the schedule uses that are not in the sets they have (found by id). */
+export interface DilatorPlan {
+	/** Their dilators, smallest first: what a swapped one can become. */
+	options: Dilator[];
+	/** The dilators of the schedule that are not theirs, in the order the schedule uses them. */
+	leaving: Dilator[];
+	/** For each one in `leaving`, the dilator of theirs it becomes. */
+	swap: Swap;
+}
+
+/**
+ * For someone who has these sets: each dilator the schedule uses that is not in them, and the one of theirs to use
+ * instead. That is the nearest size, and for one with no near size (the smallest, mostly) their smallest dilator,
+ * so no one is left with a dilator they do not have. Everything is as it is when the schedule already uses only
+ * dilators they have.
+ */
+export function planDilators(settings: Settings, owned: readonly DilatorSet[]): DilatorPlan {
+	const options = owned.reduce<Dilator[]>((list, set) => withSet(list, set), []);
+	const mine = new Set(options.map((d) => d.id));
+	const used = dilatorsUsed(settings.phases, () => true);
+	const leaving = settings.dilators.filter((d) => used.has(d.id) && !mine.has(d.id));
+	const matched = matchBySize(leaving, options);
+	const smallest = options[0];
+	const swap: Swap = {};
+	for (const d of leaving) {
+		const to = matched[d.id] ?? smallest?.id;
+		if (to) swap[d.id] = to;
+	}
+	return { options, leaving, swap };
+}
+
+/**
+ * They said which sets they have, and what takes the place of each dilator of the schedule that is not theirs.
+ * Their sets are put in the list, the schedule is swapped, and a set's dilators that no phase uses any more are
+ * dropped, so the list is theirs. Next comes the surgery date.
+ */
+export function chooseDilators(
+	settings: Settings,
+	owned: readonly DilatorSet[],
+	swap: Swap
+): Settings | null {
+	if (settings.setup !== 'ask-dilators' || owned.length === 0) return null;
+	const list = owned.reduce((all, set) => withSet(all, set), settings.dilators);
+	const phases = swapDilators(settings.phases, swap, () => true).phases;
+	const used = dilatorsUsed(phases, () => true);
+	const theirs = new Set(owned.flatMap((set) => set.dilators.map((d) => d.id)));
+	const dilators = list.filter((d) => theirs.has(d.id) || used.has(d.id) || !setOf(d));
+	return { ...settings, dilators, phases, setup: 'ask-date' };
 }
 
 /** The surgery date, as YYYY-MM-DD. Next comes the question about the streak. */

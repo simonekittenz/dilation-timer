@@ -203,6 +203,12 @@ export const SCENARIOS: readonly Scenario[] = [
 		setup: 'ask-program',
 		day: 1
 	}),
+	scenario('setup-dilators', {
+		shows: 'Which dilators do you have?',
+		title: 'First run: which dilators?',
+		setup: 'ask-dilators',
+		day: 1
+	}),
 	scenario('setup-date', {
 		shows: 'When was your surgery?',
 		title: 'First run: surgery date',

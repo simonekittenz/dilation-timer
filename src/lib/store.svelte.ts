@@ -41,6 +41,7 @@ import {
 	snoozeSaid
 } from './reminders';
 import {
+	chooseDilators as withDilators,
 	chooseProgram as withProgram,
 	chooseStreak as withStreak,
 	chooseSurgeryDate as withSurgeryDate,
@@ -48,6 +49,8 @@ import {
 	isSettingUp
 } from './setup';
 import { defaultSettings } from './defaults';
+import type { DilatorSet } from './dilatorSets';
+import type { Swap } from './dilatorSwap';
 import {
 	ADJUST_MS,
 	adjust,
@@ -699,6 +702,11 @@ class Store {
 	/** First run: which ready-made WIH schedule to start from. Next comes the surgery date. */
 	chooseProgram(program: ProgramId) {
 		this.answerSetup(withProgram($state.snapshot(this.settings), program));
+	}
+
+	/** First run: which sets of dilators they have, and what takes the place of the ones in the schedule they don't. */
+	chooseDilators(owned: readonly DilatorSet[], swap: Swap) {
+		this.answerSetup(withDilators($state.snapshot(this.settings), owned, swap));
 	}
 
 	/** First run: the surgery date the user just told us. Next comes the streak question. */

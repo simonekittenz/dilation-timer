@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+	B_ARM,
 	DILATOR_SETS,
 	SOUL_SOURCE,
 	missingFrom,
+	removeSet,
 	setInList,
 	setOf,
 	placeBySize,
@@ -136,5 +138,62 @@ describe('finding a set in your list', () => {
 
 	it('leaves out what is not in the list', () => {
 		expect(setInList(wihDilators(), set('soul-source'))).toEqual([]);
+	});
+});
+
+describe('the B-Arm set', () => {
+	it('has 0 to 5, at the sizes in the chart', () => {
+		expect(B_ARM.map((x) => [x.name, x.diameterMm])).toEqual([
+			['B-Arm 0', 17],
+			['B-Arm 1', 21],
+			['B-Arm 2', 25],
+			['B-Arm 3', 29],
+			['B-Arm 4', 33],
+			['B-Arm 5', 37]
+		]);
+	});
+
+	it('is one of the sets you can add, with a different colour for each dilator', () => {
+		expect(set('b-arm').dilators).toBe(B_ARM);
+		expect(new Set(B_ARM.map((x) => x.color)).size).toBe(B_ARM.length);
+	});
+});
+
+describe('removing a set', () => {
+	const ss = () => withSet(wihDilators(), set('soul-source'));
+	const idsOf = (list: Dilator[]) => list.map((x) => x.id);
+
+	it('takes out all of the set when no phase uses it, and leaves the others as they were', () => {
+		const out = removeSet(ss(), set('soul-source'), new Set(['d1']));
+		expect(out.dilators).toEqual(wihDilators());
+		expect(idsOf(out.removed)).toEqual(['ss-p1', 'ss-p2', 'ss-1', 'ss-2', 'ss-3', 'ss-4']);
+		expect(out.kept).toEqual([]);
+	});
+
+	it('keeps the ones a phase uses, and says which', () => {
+		const out = removeSet(ss(), set('soul-source'), new Set(['ss-1', 'd1']));
+		expect(idsOf(out.kept)).toEqual(['ss-1']);
+		expect(idsOf(out.removed)).toEqual(['ss-p1', 'ss-p2', 'ss-2', 'ss-3', 'ss-4']);
+		expect(out.dilators.some((x) => x.id === 'ss-1')).toBe(true);
+		expect(out.dilators).toHaveLength(7);
+	});
+
+	it('leaves the order you put the rest in, and the list it was given', () => {
+		const list = ss().reverse();
+		const out = removeSet(list, set('soul-source'), new Set());
+		expect(idsOf(out.dilators)).toEqual(idsOf(wihDilators().reverse()));
+		expect(list).toHaveLength(12);
+	});
+
+	it('never takes one you typed in yourself, even with the name of one in the set', () => {
+		const mine = d('my-ss1', 'SS 1', 28);
+		const out = removeSet([mine, ...wihDilators()], set('soul-source'), new Set());
+		expect(out.dilators).toContain(mine);
+		expect(out.removed).toEqual([]);
+	});
+
+	it('does nothing when none of the set is in the list', () => {
+		const out = removeSet(wihDilators(), set('soul-source'), new Set());
+		expect(out).toEqual({ dilators: wihDilators(), removed: [], kept: [] });
 	});
 });

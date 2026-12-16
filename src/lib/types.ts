@@ -49,11 +49,13 @@ export type MascotKind = 'bunny' | 'kitty';
 /**
  * First-run setup, shown on the Today screen. Saves from before this existed count as `done`.
  *  - ask-program: which ready-made schedule to start from
+ *  - ask-dilators: a program was chosen; which dilators they have is still to be answered
  *  - ask-date: we don't know the surgery date yet
  *  - ask-streak: a date was chosen; the day streak on/off question is still to be answered
  *  - confirm: the streak question was answered; "does this look right?" is still to be answered
  */
-export type SetupStage = 'ask-program' | 'ask-date' | 'ask-streak' | 'confirm' | 'done';
+export type SetupStage =
+	'ask-program' | 'ask-dilators' | 'ask-date' | 'ask-streak' | 'confirm' | 'done';
 
 /** The ready-made WIH schedules. Everything in a schedule can still be edited afterwards. */
 export type ProgramId = 'standard' | 'size5';
