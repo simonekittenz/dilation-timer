@@ -111,14 +111,14 @@
 	}
 
 	/** Phases already behind you are tucked into one folded group, so the list starts at where you are. */
-	const isPast = (phase: Phase) => hasDate && phaseProgress(draft.phases, phase, day) === 'past';
+	const isPast = form.isPast;
 	const pastCount = $derived(draft.phases.filter(isPast).length);
 
 	/**
 	 * "Your sessions" for the whole schedule: the phases from now on (finished ones keep the times they were
 	 * done at, or your past days would look unfinished) that have two sessions a day.
 	 */
-	const fromNow = (phase: Phase) => !isPast(phase);
+	const fromNow = form.fromNow;
 	const pair = $derived(sharedPair(draft.phases, fromNow));
 	function setPair(value: string) {
 		draft.phases = withPair($state.snapshot(draft.phases), value as TwoSessions, fromNow);

@@ -69,6 +69,7 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'settings-encouragement', col: 4, row: 3 },
 	{ scenario: 'settings-about', col: 5, row: 3 },
 	{ scenario: 'settings-schedule-mixed', col: 6, row: 3 },
+	{ scenario: 'settings-about-mixed', col: 7, row: 3 },
 
 	{ scenario: 'custom', col: 0, row: 4 },
 	{ scenario: 'history', col: 1, row: 4 },
@@ -147,6 +148,11 @@ export const EDGES: readonly FlowEdge[] = [
 	{ from: 'settings', to: 'settings-encouragement', label: 'Encouragement' },
 	{ from: 'settings', to: 'settings-about', label: 'About you' },
 	{ from: 'settings', to: 'privacy', label: 'Privacy' },
+	{
+		from: 'settings-about',
+		to: 'settings-about-mixed',
+		label: 'Add some of a set, or swap and remove one'
+	},
 	{
 		from: 'settings-about',
 		to: 'settings-schedule-mixed',

@@ -250,20 +250,52 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	{
 		name: 'add the Soul Source set to your dilators',
 		scenario: 'settings-about',
-		taps: ['Add Soul Source'],
-		shows: 'Soul Source set',
-		gone: 'Add Soul Source'
+		taps: [
+			{ css: '[data-set="soul-source"] summary' },
+			{ css: 'input[aria-label="Select all of Soul Source"]' },
+			{ css: '[data-set="soul-source"] button[aria-label^="Add selected"]' }
+		],
+		shows: 'All of Soul Source is in your list',
+		gone: 'Select all'
 	},
 	{
-		name: 'removing a set the schedule still uses keeps those dilators and says why',
+		name: 'add just some of a set',
 		scenario: 'settings-about',
-		taps: ['Remove WIH'],
-		shows: 'still in your schedule'
+		taps: [
+			{ css: '[data-set="soul-source"] summary' },
+			{ css: 'input[aria-label="SS 1"]' },
+			{ css: '[data-set="soul-source"] button[aria-label^="Add selected"]' }
+		],
+		shows: 'Added 1 dilator from Soul Source.',
+		gone: 'SS 1 · 29 mm'
+	},
+	{
+		name: 'removing a set the schedule uses asks what takes the place of its dilators',
+		scenario: 'settings-about-mixed',
+		taps: [{ css: '[data-set="wih"] summary' }, 'Remove WIH'],
+		shows: 'Your schedule still uses these'
+	},
+	{
+		name: 'swap and remove a set, and the new dilators are in the schedule',
+		scenario: 'settings-about-mixed',
+		taps: [{ css: '[data-set="wih"] summary' }, 'Remove WIH', 'Swap and remove WIH'],
+		shows: 'and removed WIH.'
+	},
+	{
+		name: 'removing the only set has nothing to swap to, and says so',
+		scenario: 'settings-about',
+		taps: [{ css: '[data-set="wih"] summary' }, 'Remove WIH'],
+		shows: 'nothing else in your list'
 	},
 	{
 		name: 'remove a set you do not use',
 		scenario: 'settings-about',
-		taps: ['Add B-Arm', 'Remove B-Arm'],
+		taps: [
+			{ css: '[data-set="b-arm"] summary' },
+			{ css: 'input[aria-label="Select all of B-Arm"]' },
+			{ css: '[data-set="b-arm"] button[aria-label^="Add selected"]' },
+			'Remove B-Arm'
+		],
 		shows: 'Removed B-Arm.',
 		gone: 'B-Arm set'
 	},

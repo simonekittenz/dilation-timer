@@ -2,10 +2,10 @@ import { getContext, setContext, untrack } from 'svelte';
 import { dayNumber } from './dates';
 import { stepsInUse } from './dilators';
 import { defaultMessages } from './messages';
-import { phaseForDay } from './schedule';
+import { phaseForDay, phaseProgress } from './schedule';
 import { buildSettings, messagesToText, type MessageText } from './settingsDraft';
 import { store } from './store.svelte';
-import type { Settings } from './types';
+import type { Phase, Settings } from './types';
 
 /**
  * The Settings form, shared by all the Settings pages. It lives in the Settings layout, so moving between
@@ -33,6 +33,12 @@ export class SettingsForm {
 	hasDate = $derived(!ASKING_FOR_DATE.has(this.draft.setup ?? 'done'));
 	day = $derived(this.hasDate ? dayNumber(this.draft.startDate, store.today) : 0);
 	currentPhase = $derived(phaseForDay(this.draft.phases, this.day));
+
+	/** A phase that is behind you. */
+	isPast = (phase: Phase): boolean =>
+		this.hasDate && phaseProgress(this.draft.phases, phase, this.day) === 'past';
+	/** The phases from now on: what a change to the whole schedule should touch, so finished days stay as they were. */
+	fromNow = (phase: Phase): boolean => !this.isPast(phase);
 
 	/** Saves every change. Call it once, while the layout is being set up. */
 	autosave() {

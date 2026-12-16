@@ -84,9 +84,23 @@ export function setInList(dilators: readonly Dilator[], set: DilatorSet): Dilato
 	});
 }
 
-/** The list with the set's missing dilators in, each by size among the others. Nothing already there is changed or moved. */
+/** The list with some of the set's dilators put in (the ones of `ids` that are missing), each by size among the others. */
+export function withPicked(
+	dilators: readonly Dilator[],
+	set: DilatorSet,
+	ids: readonly string[]
+): Dilator[] {
+	const picked = missingFrom(dilators, set).filter((d) => ids.includes(d.id));
+	return structuredClone(picked).reduce(placeBySize, [...dilators]);
+}
+
+/** The list with all of the set's missing dilators in, each by size among the others. Nothing already there is changed or moved. */
 export function withSet(dilators: readonly Dilator[], set: DilatorSet): Dilator[] {
-	return structuredClone(missingFrom(dilators, set)).reduce(placeBySize, [...dilators]);
+	return withPicked(
+		dilators,
+		set,
+		set.dilators.map((d) => d.id)
+	);
 }
 
 export interface RemoveResult {

@@ -150,6 +150,16 @@ interface Options {
 	extra?: (state: ScenarioState, now: number) => void;
 }
 
+/** Soul Source added to the list, and a 28 mm dilator of your own among the others by size. */
+function withSoulSourceAndOwn(state: ScenarioState) {
+	const soulSource = DILATOR_SETS.find((s) => s.id === 'soul-source');
+	const own = { id: 'mine-28', name: 'Mine 28', color: '#a0d8ef', diameterMm: 28 };
+	state.settings.dilators = placeBySize(
+		soulSource ? withSet(state.settings.dilators, soulSource) : state.settings.dilators,
+		own
+	);
+}
+
 function scenario(id: string, o: Options): Scenario {
 	const now = clock(...(o.at ?? [10, 30]));
 	const base = settingsFor(now, o.day ?? EVERYDAY, { setup: o.setup ?? 'done' });
@@ -372,14 +382,14 @@ export const SCENARIOS: readonly Scenario[] = [
 		title: 'Settings: schedule, with Soul Source added and a 28 mm dilator of your own',
 		path: '/settings/schedule',
 		past: 5,
-		extra: (state) => {
-			const soulSource = DILATOR_SETS.find((s) => s.id === 'soul-source');
-			const own = { id: 'mine-28', name: 'Mine 28', color: '#a0d8ef', diameterMm: 28 };
-			state.settings.dilators = placeBySize(
-				soulSource ? withSet(state.settings.dilators, soulSource) : state.settings.dilators,
-				own
-			);
-		}
+		extra: withSoulSourceAndOwn
+	}),
+	scenario('settings-about-mixed', {
+		shows: 'Sets of dilators',
+		title: 'Settings: about you, with Soul Source added and a 28 mm dilator of your own',
+		path: '/settings/about',
+		past: 5,
+		extra: withSoulSourceAndOwn
 	}),
 	scenario('settings-alerts', {
 		shows: 'Gentle switch window',
