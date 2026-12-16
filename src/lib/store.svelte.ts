@@ -14,7 +14,6 @@ import {
 	unlock
 } from './alarm';
 import { addDays, toDateString, toTimeString } from './dates';
-import { resolveSteps } from './dilators';
 import { planBackgroundAlerts } from './backgroundAlerts';
 import { nativeAudioAvailable, stopNative } from './nativeAudio';
 import {
@@ -50,19 +49,12 @@ import { defaultSettings } from './defaults';
 import {
 	ADJUST_MS,
 	adjust,
-	alertStart,
 	chillOut,
-	confirmSwitch,
-	newSession,
-	ready,
 	restartWait,
 	extendSwitchWindow,
-	finish,
-	overtimeMs,
 	pause,
 	resume,
-	skipStep,
-	tick
+	skipStep
 } from './session';
 import { nativePlatform } from './platform';
 import { hideSessionNotice, planSessionNotice, showSessionNotice } from './sessionNotice';
@@ -79,6 +71,17 @@ import {
 } from './switchPolicy';
 import { conqueredDilators, introKey, pendingIntro, type DilatorIntro } from './newDilators';
 import { must } from './must';
+import {
+	beginCue,
+	beginCustomSession,
+	beginSession,
+	confirmStep,
+	fileSession,
+	restoreBlockedBy,
+	skippedEntry,
+	stepSession,
+	type StepCue
+} from './sessionFlow';
 import { readSaved, readStrings, remember, writeSaved, type Saved } from './persistence';
 import { STORAGE_KEYS } from './storageKeys';
 import { pushBackPhase } from './phases';
@@ -108,9 +111,6 @@ const SEEN_KEY = STORAGE_KEYS.milestonesSeen;
 const INTROS_KEY = STORAGE_KEYS.introsSeen;
 /** How long the "time to switch" ears cue stays up. */
 const CUE_MS = 3500;
-/** The "all done" screen stays up until it is tapped away, but not for ever: an old one is just filed away. */
-const FINISH_SCREEN_MS = 30 * 60_000;
-
 /** What "push back" just did, for the note on Today and its Undo. Not saved: it is gone on reload. */
 export interface PushBackNote {
 	phaseLabel: string;
@@ -550,43 +550,28 @@ class Store {
 			stopAlarm();
 			return;
 		}
-		const next = tick(s, this.now);
-		if (next !== s) {
-			this.cueChange(s, next);
-			this.active = next;
+		const plan = stepSession(s, this.now, currentWindowMs(this.settings, this.switchHistory, s));
+		if (plan.changed) {
+			if (plan.releaseScreen) void keepAwake(false);
+			this.playCue(plan.cue);
+			this.active = plan.next;
 			this.save();
 		}
-		const cur = next;
-		// the end screen has the session's numbers on it, so it waits to be tapped away
-		if (cur.phase === 'finished' && this.now - alertStart(cur) >= FINISH_SCREEN_MS) {
+		if (plan.file) {
 			this.complete();
 			return;
 		}
-		const nextStep = cur.steps[cur.stepIndex + 1];
-		if (cur.phase !== 'switch' || !this.escalated || !nextStep) stopAlarm();
-		else startAlarm(`Switch to ${nextStep.label}`);
+		if (plan.alarm) startAlarm(plan.alarm);
+		else stopAlarm();
 	}
 
-	/** The sound for what just changed: a new phase, the 10 seconds warning, or the last planned time ending. */
-	private cueChange(was: ActiveSession, now: ActiveSession) {
-		// Only cue if it just happened, not when catching up after the app was asleep.
-		const justHappened = overtimeMs(now, this.now) < 10_000;
-		if (now.phase !== was.phase) {
-			// nothing left to time: the screen may go to sleep while the summary is on show
-			if (now.phase === 'finished') void keepAwake(false);
-			if (justHappened && now.phase === 'finished') celebrate();
-			else if (justHappened) this.softCue();
-		} else if (now.warned && !was.warned) {
-			chime();
-		} else if (now.overrun && !was.overrun && justHappened) {
-			// the last dilator's planned time is up but the session carries on: a soft ping, no fanfare
-			this.softCue();
+	private playCue(cue: StepCue | null) {
+		if (cue === 'celebrate') celebrate();
+		else if (cue === 'chime') chime();
+		else if (cue === 'ping') {
+			this.cueUntil = this.now + CUE_MS;
+			ping();
 		}
-	}
-
-	private softCue() {
-		this.cueUntil = this.now + CUE_MS;
-		ping();
 	}
 
 	/** On the end screen: the dilators this session got you through for the first time. */
@@ -609,7 +594,7 @@ class Store {
 	private complete() {
 		const s = this.active;
 		if (!s) return;
-		this.log = [finish(s, alertStart(s)), ...this.log];
+		this.log = fileSession(this.log, s);
 		this.active = null;
 		stopAlarm();
 		void keepAwake(false);
@@ -627,27 +612,20 @@ class Store {
 	}
 
 	private begin(phase: Phase | undefined, slot: SlotId | null, date: string) {
-		if (this.active || !phase || phase.steps.length === 0) return;
+		if (this.active) return;
+		const session = beginSession(this.settings, phase, slot, date, Date.now());
+		if (session) this.launch(session);
+	}
+
+	/** A session is about to run: let the sound play, ask for alerts, hold the screen, and say hello. */
+	private launch(session: ActiveSession) {
 		unlock();
 		void this.askForAlertPermission();
 		void clearReminderNotifications({ pendingSnooze: true }); // no reminders while a session runs
-		this.active = newSession(
-			resolveSteps(this.settings.dilators, phase.steps),
-			slot,
-			date,
-			Date.now(),
-			this.settings.startScreen !== false,
-			undefined,
-			this.settings.keepGoingOnLast === true
-		);
+		this.active = session;
 		void keepAwake(true);
 		this.save();
-		this.cueBegin();
-	}
-
-	/** A happy sound for starting: a sparkle for the start screen, or the "Go!" trill when the timer runs at once. */
-	private cueBegin() {
-		if (this.active?.phase === 'start') cueStart();
+		if (beginCue(session) === 'sparkle') cueStart();
 		else cueGo();
 	}
 
@@ -657,46 +635,22 @@ class Store {
 	 */
 	startCustom(steps: Step[], slot: SlotId | null): boolean {
 		if (this.active) return false;
-		const usable = steps
-			.map((s) => ({ dilatorId: s.dilatorId, minutes: Number(s.minutes) }))
-			.filter((s) => Number.isFinite(s.minutes) && s.minutes > 0);
-		if (usable.length === 0) return false;
-		unlock();
-		void this.askForAlertPermission();
-		void clearReminderNotifications({ pendingSnooze: true });
-		this.active = {
-			...newSession(
-				resolveSteps(this.settings.dilators, usable),
-				slot,
-				this.today,
-				Date.now(),
-				this.settings.startScreen !== false,
-				undefined,
-				this.settings.keepGoingOnLast === true
-			),
-			custom: true
-		};
-		void keepAwake(true);
-		this.save();
-		this.cueBegin();
+		const session = beginCustomSession(this.settings, steps, slot, this.today, Date.now());
+		if (!session) return false;
+		this.launch(session);
 		return true;
 	}
 
 	confirm() {
 		if (!this.active) return;
 		unlock();
-		const now = Date.now();
-		const was = this.active.phase;
-		if (was === 'start') {
-			this.active = ready(this.active, now);
-		} else if (was === 'switch') {
-			this.active = confirmSwitch(this.active, now, this.switchWindowMs);
-		}
+		const { next, cue } = confirmStep(this.active, Date.now(), this.switchWindowMs);
+		this.active = next;
 		this.save();
 		this.step();
 		// after step(), which silences a ringing alarm, so the cue is not cut off by it
-		if (was === 'start') cueGo();
-		else if (was === 'switch') cueSwitched();
+		if (cue === 'go') cueGo();
+		else if (cue === 'switched') cueSwitched();
 	}
 
 	private change(fn: (s: ActiveSession, now: number) => ActiveSession) {
@@ -758,19 +712,7 @@ class Store {
 	}
 
 	skip(slot: SlotId) {
-		const now = Date.now();
-		this.log = [
-			{
-				id: crypto.randomUUID(),
-				date: this.today,
-				slot,
-				startedAt: now,
-				finishedAt: now,
-				skipped: true,
-				steps: []
-			},
-			...this.log
-		];
+		this.log = [skippedEntry(slot, this.today, Date.now(), crypto.randomUUID()), ...this.log];
 		this.save();
 	}
 
@@ -779,9 +721,8 @@ class Store {
 		settings: Settings;
 		log: LogEntry[];
 	}): { ok: true } | { ok: false; error: string } {
-		if (this.active) {
-			return { ok: false, error: 'Finish or cancel the session that is running first.' };
-		}
+		const blocked = restoreBlockedBy(this.active);
+		if (blocked) return { ok: false, error: blocked };
 		this.settings = backup.settings;
 		this.log = backup.log;
 		setVolume(backup.settings.volume / 100);
