@@ -97,7 +97,7 @@ module.exports = {
 		}
 	],
 	options: {
-		// SvelteKit's own, plus where its `$app/...` aliases point (tsconfig.depcruise.json), so they can be followed
+		// where SvelteKit's `$app/...` and `./$types` imports point, which is not written down anywhere else
 		tsConfig: { fileName: 'tsconfig.depcruise.json' },
 		// the npm packages are looked at as far as their name, which is all the rules need
 		doNotFollow: { path: 'node_modules' },

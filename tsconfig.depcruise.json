@@ -1,7 +1,11 @@
 {
-	"extends": "./.svelte-kit/tsconfig.json",
 	"compilerOptions": {
 		"baseUrl": ".",
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"allowImportingTsExtensions": true,
+		"resolveJsonModule": true,
+		"rootDirs": [".", ".svelte-kit/types"],
 		"paths": {
 			"$app/*": ["node_modules/@sveltejs/kit/src/runtime/app/*"],
 			"$lib": ["src/lib"],
