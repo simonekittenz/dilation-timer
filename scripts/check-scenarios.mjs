@@ -3,6 +3,7 @@
 //   npm run scenarios:check              checks them all
 //   npm run scenarios:check -- --shots   also writes a picture of each to ~/Desktop/scenarios
 //   npm run scenarios:check -- timer-    only the scenarios whose id starts with "timer-"
+//   npm run scenarios:check -- --taps    only the things a person does (src/lib/tapChecks.ts)
 // Needs Chrome (CHROME_PATH, default the Mac one). It starts its own development server, because the
 // scenarios only exist in development.
 import { mkdirSync } from 'node:fs';
@@ -17,6 +18,7 @@ const PORT = 5299;
 const args = process.argv.slice(2);
 const shots = args.includes('--shots');
 const only = args.find((a) => !a.startsWith('--'));
+const onlyTaps = args.includes('--taps');
 const outDir = join(homedir(), 'Desktop', 'scenarios');
 if (shots) mkdirSync(outDir, { recursive: true });
 
@@ -31,7 +33,7 @@ const browser = await puppeteer.launch({
 });
 
 const failures = [];
-for (const scenario of SCENARIOS.filter((s) => !only || s.id.startsWith(only))) {
+for (const scenario of SCENARIOS.filter((s) => !onlyTaps && (!only || s.id.startsWith(only)))) {
 	const page = await browser.newPage();
 	await page.setViewport({ width: 440, height: 880, deviceScaleFactor: 2 });
 	const problems = [];
@@ -72,8 +74,56 @@ for (const scenario of SCENARIOS.filter((s) => !only || s.id.startsWith(only))) 
 	if (problems.length) failures.push(scenario.id);
 }
 
-// the flow viewer (/dev/flows) draws the map of these scenarios: it should load and open a screen
+// the things a person does (src/lib/tapChecks.ts): tap these in order, and the page should say this afterwards
 {
+	const { TAP_CHECKS } = await server.ssrLoadModule('/src/lib/tapChecks.ts');
+	const { getScenario } = await server.ssrLoadModule('/src/lib/scenarios.ts');
+	const tap = (page, what) =>
+		page.evaluate((what) => {
+			const visible = (el) => el.offsetParent !== null;
+			const label = (el) => `${el.getAttribute('aria-label') ?? ''} ${el.textContent}`;
+			const found =
+				typeof what === 'string'
+					? [...document.querySelectorAll('button, a')].find(
+							(el) => visible(el) && label(el).includes(what)
+						)
+					: document.querySelector(what.css);
+			if (found && typeof what !== 'string' && what.value !== undefined) {
+				found.value = what.value;
+				found.dispatchEvent(new Event('input', { bubbles: true }));
+				found.dispatchEvent(new Event('change', { bubbles: true }));
+			} else found?.click();
+			return Boolean(found);
+		}, what);
+	for (const check of TAP_CHECKS.filter((c) => !only || c.name.startsWith(only))) {
+		const scenario = getScenario(check.scenario);
+		const page = await browser.newPage();
+		await page.setViewport({ width: 440, height: 880, deviceScaleFactor: 1 });
+		const problems = [];
+		page.on('pageerror', (e) => problems.push(`error on the page: ${e.message}`));
+		await page.goto(`http://localhost:${PORT}${scenario.path}?scenario=${scenario.id}`, {
+			waitUntil: 'networkidle0'
+		});
+		await new Promise((r) => setTimeout(r, 500));
+		for (const what of check.taps) {
+			if (!(await tap(page, what))) problems.push(`nothing to tap for ${JSON.stringify(what)}`);
+			await new Promise((r) => setTimeout(r, 450));
+		}
+		// screens fade into each other, and the old one is still there for a moment
+		await new Promise((r) => setTimeout(r, 900));
+		const text = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
+		if (!text.includes(check.shows))
+			problems.push(`it does not show "${check.shows}": ${text.slice(0, 200)}`);
+		if (check.gone && text.includes(check.gone)) problems.push(`"${check.gone}" is still there`);
+		await page.close();
+		console.log(`${problems.length ? '✗' : '✓'} taps: ${check.name}`);
+		for (const p of problems) console.log(`    ${p}`);
+		if (problems.length) failures.push(`taps: ${check.name}`);
+	}
+}
+
+// the flow viewer (/dev/flows) draws the map of these scenarios: it should load and open a screen
+if (!onlyTaps) {
 	const { NODES } = await server.ssrLoadModule('/src/lib/flows.ts');
 	const page = await browser.newPage();
 	await page.setViewport({ width: 1600, height: 1000 });

@@ -1,0 +1,192 @@
+/**
+ * Things a person does in the app, and what they should see afterwards: open a scenario, tap these in order,
+ * and look at the page. They run in a real browser (`npm run scenarios:check`), because the store that
+ * ties the screens together only works there. They are what makes it safe to move the store's decisions
+ * into plain functions: the same taps must keep giving the same result.
+ */
+
+/**
+ * A button or link by (part of) the words on it or its label, or by a selector for when the words change. With
+ * `value`, the thing found is a field, and that is typed into it instead of tapping.
+ */
+export type Tap = string | { css: string; value?: string };
+
+export interface TapCheck {
+	name: string;
+	/** Where to start (`scenarios.ts`). */
+	scenario: string;
+	taps: Tap[];
+	/** Words that must be on the page afterwards. */
+	shows: string;
+	/** Words that must be gone. */
+	gone?: string;
+}
+
+const INTRO_SECOND_BUTTON: Tap = {
+	css: '[data-testid="new-dilator"] .buttons button:nth-of-type(2)'
+};
+
+export const TAP_CHECKS: readonly TapCheck[] = [
+	// starting a session
+	{
+		name: "start today's session",
+		scenario: 'today-due',
+		taps: ['Start morning session'],
+		shows: "Let's get started"
+	},
+	{
+		name: 'start the late-night session',
+		scenario: 'today-late-night',
+		taps: ['Start late-night session'],
+		shows: "Let's get started"
+	},
+	{
+		name: 'start a custom session',
+		scenario: 'custom',
+		taps: ['Next →', 'Start'],
+		shows: "Let's get started"
+	},
+
+	// running it
+	{
+		name: 'Go! starts the first timer',
+		scenario: 'timer-start',
+		taps: ['Go!'],
+		shows: 'Next dilator',
+		gone: 'Go!'
+	},
+	{ name: 'pause', scenario: 'timer-running', taps: ['Pause'], shows: 'Continue' },
+	{
+		name: 'pause and continue',
+		scenario: 'timer-running',
+		taps: ['Pause', 'Continue'],
+		shows: 'Next dilator',
+		gone: 'Continue'
+	},
+	{
+		name: 'skip to the next dilator',
+		scenario: 'timer-running',
+		taps: ['Next dilator'],
+		shows: 'Time to switch'
+	},
+	{
+		name: 'I switched starts the next timer',
+		scenario: 'timer-switch',
+		taps: ['I switched'],
+		shows: 'Next dilator',
+		gone: 'Time to switch'
+	},
+	{
+		name: 'Finish now ends the session',
+		scenario: 'timer-last',
+		taps: ['Finish now'],
+		shows: 'All done, you did it!'
+	},
+	{
+		name: 'Yay files the session away',
+		scenario: 'timer-finished',
+		taps: ['Yay!'],
+		shows: 'Morning Done'
+	},
+
+	{
+		name: 'chill out gives a fresh switch window',
+		scenario: 'timer-switch-nudged',
+		taps: ['Chill out'],
+		shows: "No rush to swap, I'll nudge you louder in"
+	},
+	{
+		name: 'a minute more before the nudge',
+		scenario: 'timer-switch',
+		taps: ['Add one minute'],
+		shows: 'nudge you louder in 03:'
+	},
+	{
+		name: 'one more minute on the timer',
+		scenario: 'timer-running',
+		taps: ['Add one minute'],
+		shows: '07:'
+	},
+	{
+		name: 'cancel the session, and mean it',
+		scenario: 'timer-running',
+		taps: ['Cancel', 'Yes, stop it'],
+		shows: "Today's routine",
+		gone: 'Next dilator'
+	},
+	{
+		name: 'cancel the session, then keep going',
+		scenario: 'timer-running',
+		taps: ['Cancel', 'Keep going'],
+		shows: 'Next dilator',
+		gone: 'Stop this session?'
+	},
+
+	// the first run
+	{
+		name: 'pick a program',
+		scenario: 'first-run',
+		taps: ['WIH standard'],
+		shows: 'When was your surgery?'
+	},
+	{
+		name: 'give the surgery date',
+		scenario: 'setup-date',
+		taps: [{ css: 'input[type="date"]', value: '2026-11-04' }, 'Continue'],
+		shows: 'Would you like a streak?'
+	},
+	{
+		name: 'say yes to the streak',
+		scenario: 'setup-streak',
+		taps: ['Yes, show my streak'],
+		shows: 'Does this look right?'
+	},
+	{
+		name: 'confirm the plan',
+		scenario: 'setup-confirm',
+		taps: ['Yes, that looks right'],
+		shows: "Today's routine",
+		gone: 'Does this look right?'
+	},
+
+	// the new dilator
+	{
+		name: 'a new dilator: okay, here we go',
+		scenario: 'today-new-dilator',
+		taps: ['Okay, here we go'],
+		shows: "Today's routine",
+		gone: 'New dilator appears!'
+	},
+	{
+		name: 'a new dilator: not sure',
+		scenario: 'today-new-dilator',
+		taps: [INTRO_SECOND_BUTTON],
+		shows: 'Push back 1 day'
+	},
+	{
+		name: 'a new dilator: push the phase back a day',
+		scenario: 'today-new-dilator',
+		taps: [INTRO_SECOND_BUTTON, 'Push back 1 day'],
+		shows: 'Pushed back 1 day',
+		gone: 'New dilator appears!'
+	},
+
+	// History
+	{
+		name: 'delete a session from the history',
+		scenario: 'history',
+		taps: ['Delete', 'Yes, delete it'],
+		shows: '2026-12-15 · 1 session',
+		gone: 'Delete this entry?'
+	},
+
+	// Today
+	{ name: 'skip a session', scenario: 'today-due', taps: ['Skip'], shows: 'Morning Skipped' },
+	{
+		name: 'dismiss the milestone',
+		scenario: 'today-milestone',
+		taps: ['Dismiss'],
+		shows: "Today's routine",
+		gone: 'One month since your surgery'
+	}
+];
