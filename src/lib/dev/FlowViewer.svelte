@@ -18,6 +18,9 @@
 	import { getScenario } from '#lib/scenarios.ts';
 	import FlowNode from './FlowNode.svelte';
 	import LaneLabel from './LaneLabel.svelte';
+	import NotePanel from './NotePanel.svelte';
+	import type { Note } from './notes';
+	import { listNotes } from './notesApi';
 	import RoutedEdge from './RoutedEdge.svelte';
 	import { COL, ROW, route } from './routing';
 
@@ -91,10 +94,28 @@
 		};
 	});
 
-	let nodes = $state.raw<Node[]>([...lanes, ...screens]);
+	let notes = $state<Note[]>([]);
+	async function reloadNotes() {
+		notes = await listNotes().catch(() => []);
+	}
+	void reloadNotes();
+
+	/** How many notes still wait on each screen, shown as a badge on it. */
+	const waiting = $derived(
+		notes.reduce<Record<string, number>>(
+			(counts, n) =>
+				n.status === 'open' ? { ...counts, [n.scenario]: (counts[n.scenario] ?? 0) + 1 } : counts,
+			{}
+		)
+	);
+	const nodes = $derived<Node[]>([
+		...lanes,
+		...screens.map((s) => ({ ...s, data: { ...s.data, notes: waiting[s.id] ?? 0 } }))
+	]);
 
 	let selected = $state<string | null>(null);
 	let reloads = $state(0);
+	let frameEl = $state<HTMLIFrameElement | null>(null);
 	let windowHeight = $state(900);
 
 	const scenario = $derived(selected ? getScenario(selected) : undefined);
@@ -131,7 +152,7 @@
 <div class="viewer">
 	<div class="graph">
 		<SvelteFlow
-			bind:nodes
+			{nodes}
 			edges={shownEdges}
 			{nodeTypes}
 			{edgeTypes}
@@ -169,6 +190,7 @@
 			>
 				{#key `${scenario.id}-${reloads}`}
 					<iframe
+						bind:this={frameEl}
 						title={scenario.title}
 						src="{scenario.path}?scenario={scenario.id}"
 						style:transform="scale({scale})"
@@ -182,6 +204,15 @@
 					Open on its own
 				</a>
 			</div>
+
+			{#key `${scenario.id}-${reloads}`}
+				<NotePanel
+					{scenario}
+					frame={() => frameEl}
+					notes={notes.filter((n) => n.scenario === scenario.id)}
+					onchange={reloadNotes}
+				/>
+			{/key}
 
 			{#if leaving.length}
 				<h3>From here</h3>

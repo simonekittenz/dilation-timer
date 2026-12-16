@@ -15,6 +15,7 @@
 
 <div class="card" class:selected>
 	<p class="title">{data.title}</p>
+	{#if data.notes}<span class="badge" title="Notes waiting">📝 {data.notes}</span>{/if}
 	<div class="screen" style:width="{440 * SCALE}px" style:height="{880 * SCALE}px">
 		<iframe title={String(data.title)} src={String(data.src)} tabindex="-1" loading="lazy"></iframe>
 	</div>
@@ -28,6 +29,7 @@
 <style>
 	/* the size is fixed because the arrows are routed around it (routing.ts) */
 	.card {
+		position: relative;
 		box-sizing: border-box;
 		width: 200px;
 		height: 420px;
@@ -40,6 +42,18 @@
 	.card.selected {
 		border-color: var(--accent-strong, #ff4f9a);
 		box-shadow: 0 0 0 3px var(--accent-soft, #ffd1e6);
+	}
+	.badge {
+		position: absolute;
+		top: -10px;
+		right: -8px;
+		padding: 0.1rem 0.5rem;
+		border-radius: 999px;
+		background: var(--accent-strong, #ff4f9a);
+		color: #fff;
+		font-size: 0.8rem;
+		font-weight: 800;
+		box-shadow: 0 2px 6px #0003;
 	}
 	.title {
 		margin: 0 0 0.4rem;

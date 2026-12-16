@@ -50,6 +50,21 @@ for (const scenario of SCENARIOS.filter((s) => !only || s.id.startsWith(only))) 
 		problems.push(`it says nothing about what it shows. The page says: ${text.slice(0, 330)}`);
 	else if (!text.includes(scenario.shows))
 		problems.push(`the page does not show "${scenario.shows}"`);
+	// pointing at an element (the flow viewer's notes) must be able to find that same element again
+	const lost = await page.evaluate(async () => {
+		const { selectorFor } = await import('/src/lib/dev/annotate.ts');
+		const missed = [];
+		for (const el of document.body.querySelectorAll('*')) {
+			const selector = selectorFor(el);
+			const found = document.querySelectorAll(selector);
+			if (found.length !== 1 || found[0] !== el) missed.push(selector);
+		}
+		return missed;
+	});
+	if (lost.length)
+		problems.push(
+			`${lost.length} elements cannot be found again by their selector, such as ${lost[0]}`
+		);
 	if (shots) await page.screenshot({ path: join(outDir, `${scenario.id}.png`) });
 	await page.close();
 	console.log(`${problems.length ? '✗' : '✓'} ${scenario.id}`);
