@@ -58,18 +58,25 @@ import {
 	restartWait,
 	extendSwitchWindow,
 	finish,
-	isEscalated,
 	overtimeMs,
 	pause,
 	resume,
 	skipStep,
-	switchWindowLeftMs,
 	tick
 } from './session';
 import { nativePlatform } from './platform';
 import { hideSessionNotice, planSessionNotice, showSessionNotice } from './sessionNotice';
 import { milestoneToShow, type Milestone } from './milestones';
-import { isFirstTime, learnSwitches, smartRows, switchWindowFor } from './switchHistory';
+import { learnSwitches, smartRows } from './switchHistory';
+import {
+	configuredWindowMs,
+	currentWindowMs,
+	isNudging,
+	smartTimerOn as isSmart,
+	swappingToNewDilator as isSwappingToNew,
+	windowForStep,
+	windowLeftMs
+} from './switchPolicy';
 import { conqueredDilators, introKey, pendingIntro, type DilatorIntro } from './newDilators';
 import { must } from './must';
 import { readSaved, readStrings, remember, writeSaved, type Saved } from './persistence';
@@ -315,12 +322,7 @@ class Store {
 
 	/** The smart timer is on: nudges adapt to your usual swap times. */
 	get smartTimerOn() {
-		return this.settings.smartTimer !== false;
-	}
-
-	/** The Settings window alone. */
-	private get configuredWindowMs() {
-		return Math.max(0, this.settings.switchWindowMinutes) * 60_000;
+		return isSmart(this.settings);
 	}
 
 	/**
@@ -328,28 +330,16 @@ class Store {
 	 * usually take to switch to that dilator, but at least the gentle window from Settings.
 	 */
 	switchWindowFor = (step: number): number =>
-		switchWindowFor(
-			this.switchHistory,
-			this.active?.steps[step]?.label,
-			this.configuredWindowMs,
-			this.firstTimeExtraMs,
-			this.smartTimerOn
-		);
-
-	/** Extra time for the first swap to a dilator you have never used. */
-	private get firstTimeExtraMs() {
-		return Math.max(0, this.settings.newDilatorExtraMinutes ?? 2) * 60_000;
-	}
+		windowForStep(this.settings, this.switchHistory, this.active, step);
 
 	/** The swap in progress is to a dilator you have never used before. */
 	get swappingToNewDilator(): boolean {
-		const label = this.active?.steps[(this.active?.stepIndex ?? 0) + 1]?.label;
-		return !!label && isFirstTime(this.switchHistory, label) && this.firstTimeExtraMs > 0;
+		return isSwappingToNew(this.settings, this.switchHistory, this.active);
 	}
 
 	/** The same for the swap that is happening (or about to happen) right now. */
 	get switchWindowMs() {
-		return this.active ? this.switchWindowFor(this.active.stepIndex + 1) : this.configuredWindowMs;
+		return currentWindowMs(this.settings, this.switchHistory, this.active);
 	}
 
 	/** What the smart timer does for each dilator, for Settings. */
@@ -357,17 +347,17 @@ class Store {
 		return smartRows(
 			this.switchHistory,
 			this.settings.dilators.map((d) => d.name),
-			this.configuredWindowMs
+			configuredWindowMs(this.settings)
 		);
 	}
 
 	/** True once the switch window after a finished timer has run out. */
 	get escalated() {
-		return !!this.active && isEscalated(this.active, this.now, this.switchWindowMs);
+		return isNudging(this.settings, this.switchHistory, this.active, this.now);
 	}
 
 	get switchWindowLeft() {
-		return this.active ? switchWindowLeftMs(this.active, this.now, this.switchWindowMs) : 0;
+		return windowLeftMs(this.settings, this.switchHistory, this.active, this.now);
 	}
 
 	/** True for a few seconds after a timer ends: ping + mascot ears, no tapping needed. */

@@ -6,9 +6,10 @@ import { migrateSettings } from './migrate';
 import { pendingIntro } from './newDilators';
 import { getScenario, SCENARIOS, storageEntries, type Scenario } from './scenarios';
 import { isRestPhase, phaseForDay } from './schedule';
-import { isEscalated, isLastStep, isPaused } from './session';
+import { isLastStep, isPaused } from './session';
 import { STORAGE_KEYS } from './storageKeys';
-import { learnSwitches, switchWindowFor } from './switchHistory';
+import { learnSwitches } from './switchHistory';
+import { isNudging } from './switchPolicy';
 
 function scenario(id: string): Scenario {
 	const found = getScenario(id);
@@ -18,15 +19,10 @@ function scenario(id: string): Scenario {
 
 const dateOf = (s: Scenario) => toDateString(new Date(s.now));
 
-/** Whether the nudge has started, worked out the way the app does it (first-time extra and swap history included). */
+/** Whether the nudge has started, the way the app works it out (first-time extra and swap history included). */
 function nudgeStarted(s: Scenario): boolean {
 	const { settings, log, active } = s.state;
-	if (!active) throw new Error('no session');
-	const next = active.steps[active.stepIndex + 1];
-	const windowMs = settings.switchWindowMinutes * 60_000;
-	const extraMs = (settings.newDilatorExtraMinutes ?? 2) * 60_000;
-	const window = switchWindowFor(learnSwitches(log), next?.label, windowMs, extraMs);
-	return isEscalated(active, s.now, window);
+	return isNudging(settings, learnSwitches(log), active, s.now);
 }
 
 describe('scenarios', () => {

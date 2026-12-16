@@ -1,0 +1,76 @@
+import { isEscalated, switchWindowLeftMs } from './session';
+import { isFirstTime, switchWindowFor, type SwitchHistory } from './switchHistory';
+import type { ActiveSession, Settings } from './types';
+
+/**
+ * How long the gentle window before the louder nudging is, for a session: the Settings window, made longer for
+ * a dilator you take your time over, and by a few minutes the first time you use one.
+ */
+
+/** The window from Settings alone. */
+export const configuredWindowMs = (settings: Settings): number =>
+	Math.max(0, settings.switchWindowMinutes) * 60_000;
+
+/** Extra time for the first swap to a dilator you have never used. */
+export const firstTimeExtraMs = (settings: Settings): number =>
+	Math.max(0, settings.newDilatorExtraMinutes ?? 2) * 60_000;
+
+/** The smart timer is on: nudges adapt to how long you usually take to swap. */
+export const smartTimerOn = (settings: Settings): boolean => settings.smartTimer !== false;
+
+/** How long to wait before nudging about the swap to dilator `step` of this session. */
+export function windowForStep(
+	settings: Settings,
+	history: SwitchHistory,
+	active: ActiveSession | null,
+	step: number
+): number {
+	return switchWindowFor(
+		history,
+		active?.steps[step]?.label,
+		configuredWindowMs(settings),
+		firstTimeExtraMs(settings),
+		smartTimerOn(settings)
+	);
+}
+
+/** The window for the swap that is happening (or about to happen) right now. */
+export function currentWindowMs(
+	settings: Settings,
+	history: SwitchHistory,
+	active: ActiveSession | null
+): number {
+	return active
+		? windowForStep(settings, history, active, active.stepIndex + 1)
+		: configuredWindowMs(settings);
+}
+
+/** The swap in progress is to a dilator you have never used before. */
+export function swappingToNewDilator(
+	settings: Settings,
+	history: SwitchHistory,
+	active: ActiveSession | null
+): boolean {
+	const label = active?.steps[active.stepIndex + 1]?.label;
+	return !!label && isFirstTime(history, label) && firstTimeExtraMs(settings) > 0;
+}
+
+/** True once the window after a finished timer has run out. */
+export function isNudging(
+	settings: Settings,
+	history: SwitchHistory,
+	active: ActiveSession | null,
+	now: number
+): boolean {
+	return !!active && isEscalated(active, now, currentWindowMs(settings, history, active));
+}
+
+/** How much of the window is left, in ms. */
+export function windowLeftMs(
+	settings: Settings,
+	history: SwitchHistory,
+	active: ActiveSession | null,
+	now: number
+): number {
+	return active ? switchWindowLeftMs(active, now, currentWindowMs(settings, history, active)) : 0;
+}
