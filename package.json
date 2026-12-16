@@ -12,6 +12,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"test": "vitest run",
 		"deps:check": "node scripts/check-deps.mjs",
+		"scenarios:check": "node scripts/check-scenarios.mjs",
 		"prepare": "git config core.hooksPath .githooks || true",
 		"lint": "eslint . --max-warnings 0",
 		"format": "prettier --write .",

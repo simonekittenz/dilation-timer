@@ -101,6 +101,7 @@ npm run dev      # http://localhost:5273
 | `npm run check`                           | Type and Svelte checks                                            |
 | `npm run lint`                            | ESLint, with banned patterns (see `eslint.config.js`)             |
 | `npm run deps:check`                      | Outdated packages, security findings, open update pull requests   |
+| `npm run scenarios:check`                 | Opens every scenario in Chrome and checks it shows what it says   |
 | `npm run format` / `npm run format:check` | Prettier                                                          |
 | `npm run build`                           | Production build of the website into `build/`                     |
 | `npm run sounds:render`                   | Re-make the alarm WAV files after changing `src/lib/sounds.ts`    |
@@ -177,6 +178,18 @@ page sleeps or the app is closed and reopened.
 
 More about the phone apps (setup, testing on an emulator, how the alarm and ducking work, the
 screen-off findings) is in [`docs/native-apps.md`](docs/native-apps.md).
+
+## Looking at a state of the app
+
+`src/lib/scenarios.ts` has named states of the whole app: first run, a timer waiting for the switch, the end
+screen, every settings page, and so on. Run `npm run dev` and open for instance
+`http://localhost:5273/?scenario=timer-switch-nudged`. The app starts in that state, with the clock at that
+scenario's moment, and keeps nothing: it uses its own throwaway storage, so your own data in the same browser is
+untouched. This only exists in development; the real builds contain none of it.
+
+`npm run scenarios:check` opens all of them in Chrome, fails on any error on the page, and checks the page shows the
+words the scenario says it shows (add `-- --shots` to also write a picture of each to `~/Desktop/scenarios`). A
+new page needs a scenario, or `npm test` fails.
 
 ## Good to know
 

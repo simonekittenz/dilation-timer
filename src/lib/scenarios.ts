@@ -1,0 +1,382 @@
+import { addDays, addMonths, dateParts, dayNumber, toDateString } from './dates';
+import { defaultSettings } from './defaults';
+import { resolveSteps } from './dilators';
+import { phaseForDay } from './schedule';
+import { alertStart, confirmSwitch, finish, newSession, pause, ready, tick } from './session';
+import { STORAGE_KEYS } from './storageKeys';
+import type { ActiveSession, LogEntry, SessionStep, Settings, SetupStage, SlotId } from './types';
+
+/**
+ * Named states of the app, each one a whole saved device: settings, history, a session that is running,
+ * and the moment the app believes it is. The flow viewer, the screenshot scripts and the tests all open
+ * the app in one of these, so "what does it look like when ..." has one answer.
+ *
+ * They are built with the app's own session functions (`newSession`, `ready`, `tick`, `confirmSwitch`,
+ * `finish`), so a change to what a saved session looks like shows up here instead of going stale.
+ */
+export interface ScenarioState {
+	settings: Settings;
+	log: LogEntry[];
+	active: ActiveSession | null;
+	seenMilestones?: string[];
+	seenIntros?: string[];
+}
+
+export interface Scenario {
+	id: string;
+	title: string;
+	/** The page to open. */
+	path: string;
+	/** The moment the app believes it is when it opens (the clock carries on from there). */
+	now: number;
+	/** A brand-new visitor: nothing saved, and the start page not seen yet. */
+	fresh: boolean;
+	state: ScenarioState;
+	/** Words that must be on the page, so a scenario that stops showing what its title says fails its check. */
+	shows: string;
+}
+
+/** Wednesday 16 December 2026. Everything that is "today" in a scenario is this date, at its own time. */
+const DAY = new Date(2026, 11, 16);
+const clock = (hour: number, minute = 0) =>
+	new Date(DAY.getFullYear(), DAY.getMonth(), DAY.getDate(), hour, minute).getTime();
+
+const MIN = 60_000;
+const READY_MS = 15_000;
+/** How long a swap takes when the person switches straight away. */
+const SWAP_MS = 20_000;
+const WINDOW_MS = MIN;
+
+const today = (now: number) => toDateString(new Date(now));
+
+/** Week 6, a twice-a-day routine with four dilators: the everyday case. */
+const EVERYDAY = 43;
+/** Week 5: dilator 3 appears for the first time. */
+const NEW_DILATOR_DAY = 36;
+const REST_DAY = 3;
+
+function settingsFor(now: number, day: number, patch: Partial<Settings> = {}): Settings {
+	return {
+		...defaultSettings(new Date(now)),
+		startDate: addDays(today(now), 1 - day),
+		setup: 'done',
+		...patch
+	};
+}
+
+function stepsOn(settings: Settings, date: string): SessionStep[] {
+	const phase = phaseForDay(settings.phases, dayNumber(settings.startDate, date));
+	return resolveSteps(settings.dilators, phase?.steps ?? []);
+}
+
+/**
+ * The session as it is `until` ms after it started, going through the real transitions: wait for
+ * "Ready", time each dilator, switch after `SWAP_MS`. Past the end it is finished. With `waitAt` the
+ * person never switches after that dilator (index), so the session stays on "time to switch".
+ */
+function play(
+	steps: SessionStep[],
+	slot: SlotId,
+	date: string,
+	startAt: number,
+	until: number,
+	id: string,
+	waitAt = -1
+): ActiveSession {
+	const nowAt = startAt + until;
+	let s = newSession(steps, slot, date, startAt, true, id);
+	let t = startAt + READY_MS;
+	if (nowAt < t) return s;
+	s = ready(s, t);
+	for (const [i, step] of steps.entries()) {
+		const end = t + step.minutes * MIN;
+		if (nowAt < end) return tick(s, nowAt);
+		s = tick(s, end);
+		const swapMs = i === waitAt ? Infinity : SWAP_MS;
+		if (s.phase === 'finished' || nowAt < end + swapMs) return s;
+		t = end + swapMs;
+		s = confirmSwitch(s, t, WINDOW_MS);
+	}
+	return s;
+}
+
+/** A session that ran to the end, as it appears in the history. */
+function completed(settings: Settings, now: number, daysBack: number, slot: SlotId, hour: number) {
+	const date = addDays(today(now), -daysBack);
+	const [y, m, d] = dateParts(date);
+	const startAt = new Date(y, m - 1, d, hour, 5).getTime();
+	const s = play(stepsOn(settings, date), slot, date, startAt, Infinity, `scn-${date}-${slot}`);
+	return finish(s, alertStart(s));
+}
+
+/** Every session of the last `days` days, so the streak and the history have something to show. */
+function history(settings: Settings, now: number, days: number): LogEntry[] {
+	const log: LogEntry[] = [];
+	for (let back = 1; back <= days; back++) {
+		log.push(
+			completed(settings, now, back, 'evening', 20),
+			completed(settings, now, back, 'morning', 8)
+		);
+	}
+	return log;
+}
+
+interface Options {
+	title: string;
+	path?: string;
+	/** What time of day it is (the date is always the same). */
+	at?: [hour: number, minute?: number];
+	/** The day of the program; day 1 is the surgery date. */
+	day?: number;
+	setup?: SetupStage;
+	/** Days of finished sessions before today. */
+	past?: number;
+	fresh?: boolean;
+	shows?: string;
+	/** Builds the running session, `until` ms into the real time `now`. */
+	session?: (steps: SessionStep[], now: number, date: string) => ActiveSession;
+	extra?: (state: ScenarioState, now: number) => void;
+}
+
+function scenario(id: string, o: Options): Scenario {
+	const now = clock(...(o.at ?? [10, 30]));
+	const settings = settingsFor(now, o.day ?? EVERYDAY, { setup: o.setup ?? 'done' });
+	const date = today(now);
+	const state: ScenarioState = {
+		settings,
+		log: history(settings, now, o.past ?? 0),
+		active: o.session ? o.session(stepsOn(settings, date), now, date) : null
+	};
+	o.extra?.(state, now);
+	return {
+		id,
+		title: o.title,
+		path: o.path ?? '/',
+		now,
+		fresh: o.fresh ?? false,
+		state,
+		shows: o.shows ?? ''
+	};
+}
+
+/** The morning session, `into` ms after it started (and never switched after dilator `waitAt`). */
+const morning =
+	(into: number, waitAt = -1) =>
+	(steps: SessionStep[], now: number, date: string) =>
+		play(steps, 'morning', date, now - into, into, 'scn-session', waitAt);
+
+/** The everyday routine (day 43): 5, 10, 10 and 50 minutes. */
+const EVERYDAY_MINUTES = [5, 10, 10, 50];
+
+/** How far into the session the timer of dilator `index` runs out, when every swap was quick. */
+const endOfStep = (index: number) =>
+	READY_MS +
+	EVERYDAY_MINUTES.slice(0, index + 1).reduce((sum, minutes) => sum + minutes * MIN, 0) +
+	index * SWAP_MS;
+
+/** Three minutes into the second dilator. */
+const RUNNING_INTO = endOfStep(0) + SWAP_MS + 3 * MIN;
+
+export const SCENARIOS: readonly Scenario[] = [
+	scenario('welcome', {
+		shows: "Pick how you'd like to use it",
+		title: 'Start page for a brand-new visitor',
+		path: '/welcome',
+		fresh: true
+	}),
+	scenario('first-run', {
+		shows: 'Which program do you follow?',
+		title: 'First run: which program?',
+		setup: 'ask-program',
+		day: 1
+	}),
+	scenario('setup-date', {
+		shows: 'When was your surgery?',
+		title: 'First run: surgery date',
+		setup: 'ask-date',
+		day: 1
+	}),
+	scenario('setup-streak', {
+		shows: 'Would you like a streak?',
+		title: 'First run: day streak',
+		setup: 'ask-streak'
+	}),
+	scenario('setup-confirm-before-surgery', {
+		shows: 'Your surgery is in 10 days',
+		title: 'First run: check the plan, surgery still ahead',
+		setup: 'confirm',
+		day: -9
+	}),
+	scenario('setup-confirm', {
+		shows: 'Does this look right?',
+		title: 'First run: check the plan',
+		setup: 'confirm'
+	}),
+
+	scenario('today-before-surgery', {
+		shows: 'Starts in 10 days',
+		title: 'Today, before the surgery',
+		day: -9
+	}),
+	scenario('today-rest', {
+		shows: 'No dilation today. Dilation starts in 5 days.',
+		title: 'Today, a rest day',
+		day: REST_DAY,
+		past: 0
+	}),
+	scenario('today-due', {
+		shows: 'Morning Ready when you are',
+		title: 'Today, the morning session is due',
+		at: [9],
+		past: 5
+	}),
+	scenario('today-overdue', {
+		shows: 'Morning Overdue',
+		title: 'Today, the morning session is overdue',
+		at: [15],
+		past: 5
+	}),
+	scenario('today-done', {
+		shows: 'Morning Done',
+		title: 'Today, the morning is done',
+		at: [12, 30],
+		past: 5,
+		extra: (state, now) => {
+			state.log.unshift(completed(state.settings, now, 0, 'morning', 8));
+		}
+	}),
+	scenario('today-new-dilator', {
+		shows: 'New dilator appears!',
+		title: 'Today, a new dilator appears',
+		day: NEW_DILATOR_DAY,
+		at: [9]
+	}),
+	scenario('today-milestone', {
+		shows: 'One month since your surgery',
+		title: 'Today, one month since surgery',
+		at: [9],
+		extra: (state, now) => {
+			state.settings.startDate = addMonths(today(now), -1);
+		}
+	}),
+	scenario('today-late-night', {
+		shows: 'Still up?',
+		title: 'Today, just after midnight: last night’s evening session',
+		at: [0, 30],
+		past: 3,
+		extra: (state, now) => {
+			// last night's evening session was never done
+			const lastNight = addDays(today(now), -1);
+			state.log = state.log.filter((e) => !(e.date === lastNight && e.slot === 'evening'));
+		}
+	}),
+
+	scenario('timer-start', {
+		shows: 'The session starts when you press Go.',
+		title: 'Timer, waiting for Ready',
+		session: morning(10_000)
+	}),
+	scenario('timer-running', {
+		shows: 'Pause + 1 min',
+		title: 'Timer, the second dilator running',
+		session: morning(RUNNING_INTO)
+	}),
+	scenario('timer-paused', {
+		shows: 'Continue',
+		title: 'Timer, paused',
+		session: (steps, now, date) => pause(morning(RUNNING_INTO)(steps, now, date), now)
+	}),
+	scenario('timer-last', {
+		shows: 'Finish now',
+		title: 'Timer, the last dilator',
+		session: morning(endOfStep(2) + SWAP_MS + 20 * MIN)
+	}),
+	scenario('timer-switch', {
+		shows: 'Time to switch',
+		title: 'Timer, time to switch',
+		session: morning(endOfStep(1) + 20_000, 1)
+	}),
+	scenario('timer-switch-nudged', {
+		shows: 'Time to switch',
+		title: 'Timer, still not switched: the gentle nudge',
+		past: 5,
+		session: morning(endOfStep(1) + 100_000, 1)
+	}),
+	scenario('timer-finished', {
+		shows: 'All done, you did it!',
+		title: 'Timer, the end screen',
+		session: morning(endOfStep(3) + 30_000)
+	}),
+
+	scenario('history', {
+		shows: 'Statistics Time per dilator',
+		title: 'History',
+		path: '/history',
+		past: 12
+	}),
+	scenario('stats', {
+		shows: 'Time with each dilator',
+		title: 'Statistics',
+		path: '/history/stats',
+		past: 12
+	}),
+	scenario('custom', {
+		shows: 'Pick how long you have.',
+		title: 'Custom session',
+		path: '/custom',
+		past: 5
+	}),
+	scenario('settings', {
+		shows: 'Sessions & alerts',
+		title: 'Settings',
+		path: '/settings',
+		past: 5
+	}),
+	scenario('settings-schedule', {
+		shows: 'Each phase covers a range of days.',
+		title: 'Settings: schedule',
+		path: '/settings/schedule',
+		past: 5
+	}),
+	scenario('settings-alerts', {
+		shows: 'Gentle switch window',
+		title: 'Settings: sessions and alerts',
+		path: '/settings/alerts',
+		past: 5
+	}),
+	scenario('settings-data', {
+		shows: 'Back up your data',
+		title: 'Settings: your data',
+		path: '/settings/data',
+		past: 5
+	}),
+	scenario('settings-encouragement', {
+		shows: 'Your little friend',
+		title: 'Settings: encouragement',
+		path: '/settings/encouragement',
+		past: 5
+	}),
+	scenario('settings-about', {
+		shows: 'Day 1 (your surgery date)',
+		title: 'Settings: dilators and about',
+		path: '/settings/about',
+		past: 5
+	}),
+	scenario('privacy', { shows: 'The short version', title: 'Privacy', path: '/privacy' })
+];
+
+export function getScenario(id: string): Scenario | undefined {
+	return SCENARIOS.find((s) => s.id === id);
+}
+
+/** What the scenario puts in `localStorage`, key by key, exactly as the app itself would have saved it. */
+export function storageEntries(s: Scenario): Record<string, string> {
+	if (s.fresh) return {};
+	const { settings, log, active, seenMilestones, seenIntros } = s.state;
+	return {
+		[STORAGE_KEYS.store]: JSON.stringify({ settings, log, active }),
+		[STORAGE_KEYS.welcome]: 'web',
+		...(seenMilestones ? { [STORAGE_KEYS.milestonesSeen]: JSON.stringify(seenMilestones) } : {}),
+		...(seenIntros ? { [STORAGE_KEYS.introsSeen]: JSON.stringify(seenIntros) } : {})
+	};
+}
