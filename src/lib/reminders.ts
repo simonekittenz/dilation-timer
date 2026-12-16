@@ -1,6 +1,7 @@
 import { addDays, dateParts, timeParts, toDateString } from './dates';
 import { resolveSteps } from './dilators';
 import { isRestPhase, phaseForDate, slotsForDate } from './schedule';
+import { isSettingUp } from './setup';
 import type { LogEntry, Reminders, Settings, SlotId } from './types';
 
 /** Reminders get ids in this range, so they can all be found and cancelled again. */
@@ -89,7 +90,7 @@ export function planReminders(
 	sessionRunning = false
 ): PlannedReminder[] {
 	const reminders = settings.reminders;
-	if (!reminders?.enabled || (settings.setup ?? 'done') !== 'done') return [];
+	if (!reminders?.enabled || isSettingUp(settings)) return [];
 	// the plan is made again when the session ends, so only the reminders that were due meanwhile are lost
 	if (sessionRunning) return [];
 	const today = toDateString(new Date(now));
@@ -117,3 +118,7 @@ export function planReminders(
 	}
 	return planned;
 }
+
+/** Today's "Set up reminders" button: the phone app only, and only until they were set up or turned off. */
+export const canOfferReminders = (settings: Settings, notificationsAvailable: boolean): boolean =>
+	notificationsAvailable && settings.reminders === undefined && !isSettingUp(settings);

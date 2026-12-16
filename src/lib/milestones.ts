@@ -1,5 +1,7 @@
 import { at } from './arrays';
+import { isSettingUp } from './setup';
 import { addMonths, dateParts, dayNumber } from './dates';
+import type { Settings } from './types';
 
 export type MilestoneKind = 'month' | 'year';
 
@@ -114,4 +116,14 @@ export function milestoneLine(m: Pick<Milestone, 'id' | 'kind'>): string {
 	let h = 0;
 	for (const ch of m.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
 	return at(pool, h % pool.length);
+}
+
+/** The milestone Today shows: none while setting up, and none when celebrations are switched off. */
+export function milestoneToShow(
+	settings: Settings,
+	today: string,
+	dismissed: readonly string[]
+): Milestone | null {
+	if (settings.celebrations === false || isSettingUp(settings)) return null;
+	return currentMilestone(settings.startDate, today, dismissed);
 }

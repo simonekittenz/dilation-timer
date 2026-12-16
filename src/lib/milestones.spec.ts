@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { addMonths } from './dates';
+import { defaultSettings } from './defaults';
 import {
 	SHOW_FOR_DAYS,
 	currentMilestone,
 	milestoneLine,
 	milestoneTitle,
+	milestoneToShow,
 	milestoneWhen
 } from './milestones';
 
@@ -135,5 +137,20 @@ describe('the words', () => {
 		expect(milestoneLine(m)).toBe(milestoneLine(m));
 		expect(milestoneLine(m).length).toBeGreaterThan(10);
 		expect(milestoneLine({ id: 'x:year-1', kind: 'year' })).toMatch(/year|journey|celebrate|far/i);
+	});
+});
+
+describe('the milestone Today shows', () => {
+	const settings = { ...defaultSettings(), startDate: '2026-10-18', setup: 'done' as const };
+
+	it('is the one that is due, until it is dismissed', () => {
+		expect(milestoneToShow(settings, '2026-11-18', [])?.kind).toBe('month');
+		const id = milestoneToShow(settings, '2026-11-18', [])?.id ?? '';
+		expect(milestoneToShow(settings, '2026-11-18', [id])).toBeNull();
+	});
+
+	it('is none while the first run is going, and none when celebrations are switched off', () => {
+		expect(milestoneToShow({ ...settings, setup: 'confirm' }, '2026-11-18', [])).toBeNull();
+		expect(milestoneToShow({ ...settings, celebrations: false }, '2026-11-18', [])).toBeNull();
 	});
 });

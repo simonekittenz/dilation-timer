@@ -33,8 +33,20 @@ import {
 	type AlertsPermission,
 	type ReminderAction
 } from './notifications';
-import { planReminders, SLOT_ORDER, SNOOZE_MINUTES } from './reminders';
-import { defaultSettings, wihPhases } from './defaults';
+import {
+	canOfferReminders as offerReminders,
+	planReminders,
+	SLOT_ORDER,
+	SNOOZE_MINUTES
+} from './reminders';
+import {
+	chooseProgram as withProgram,
+	chooseStreak as withStreak,
+	chooseSurgeryDate as withSurgeryDate,
+	finishSetup as withSetupFinished,
+	isSettingUp
+} from './setup';
+import { defaultSettings } from './defaults';
 import {
 	ADJUST_MS,
 	adjust,
@@ -56,7 +68,7 @@ import {
 } from './session';
 import { nativePlatform } from './platform';
 import { hideSessionNotice, planSessionNotice, showSessionNotice } from './sessionNotice';
-import { currentMilestone, type Milestone } from './milestones';
+import { milestoneToShow, type Milestone } from './milestones';
 import { isFirstTime, learnSwitches, smartRows, switchWindowFor } from './switchHistory';
 import { conqueredDilators, introKey, pendingIntro, type DilatorIntro } from './newDilators';
 import { must } from './must';
@@ -141,9 +153,7 @@ class Store {
 
 	/** The monthly/yearly milestone to celebrate today, or null (also while setting up or switched off). */
 	get milestone(): Milestone | null {
-		if (this.settings.celebrations === false || (this.settings.setup ?? 'done') !== 'done')
-			return null;
-		return currentMilestone(this.settings.startDate, this.today, this.seenMilestones);
+		return milestoneToShow(this.settings, this.today, this.seenMilestones);
 	}
 
 	dismissMilestone(id: string) {
@@ -159,7 +169,7 @@ class Store {
 
 	/** The "new dilator appears!" message to show today, or null (also while setting up). */
 	get dilatorIntro(): DilatorIntro | null {
-		if ((this.settings.setup ?? 'done') !== 'done') return null;
+		if (isSettingUp(this.settings)) return null;
 		return pendingIntro(this.settings, this.today, this.seenIntros);
 	}
 
@@ -213,11 +223,7 @@ class Store {
 
 	/** Today's "Set up reminders" button: the phone app only, and only until they were set up or turned off. */
 	get canOfferReminders() {
-		return (
-			notificationsAvailable() &&
-			this.settings.reminders === undefined &&
-			(this.settings.setup ?? 'done') === 'done'
-		);
+		return offerReminders(this.settings, notificationsAvailable());
 	}
 
 	/** Settings' and Today's way to turn the daily reminders on or off, or change their times. */
@@ -375,7 +381,7 @@ class Store {
 
 	/** Shortly after midnight: yesterday's evening session, if it is still open. */
 	get lateNight(): LateNight | null {
-		if ((this.settings.setup ?? 'done') !== 'done') return null;
+		if (isSettingUp(this.settings)) return null;
 		return lateNightSession(this.settings, this.today, toTimeString(new Date(this.now)), this.log);
 	}
 
@@ -795,34 +801,26 @@ class Store {
 
 	/** First run: which ready-made WIH schedule to start from. Next comes the surgery date. */
 	chooseProgram(program: ProgramId) {
-		if (this.settings.setup !== 'ask-program') return;
-		this.updateSettings({
-			...$state.snapshot(this.settings),
-			phases: wihPhases(program),
-			setup: 'ask-date'
-		});
+		this.answerSetup(withProgram($state.snapshot(this.settings), program));
 	}
 
-	/** First run: the surgery date the user just told us. Next comes "does this look right?". */
+	/** First run: the surgery date the user just told us. Next comes the streak question. */
 	chooseSurgeryDate(date: string) {
-		if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
-		this.updateSettings({
-			...$state.snapshot(this.settings),
-			startDate: date,
-			setup: 'ask-streak'
-		});
+		this.answerSetup(withSurgeryDate($state.snapshot(this.settings), date));
 	}
 
 	/** First run: whether they want the day streak. Next comes "does this look right?". */
 	chooseStreak(on: boolean) {
-		if (this.settings.setup !== 'ask-streak') return;
-		this.updateSettings({ ...$state.snapshot(this.settings), streak: on, setup: 'confirm' });
+		this.answerSetup(withStreak($state.snapshot(this.settings), on));
 	}
 
 	/** First run: they've answered the question (yes, or "no, I'll go and fix it in Settings"). */
 	finishSetup() {
-		if ((this.settings.setup ?? 'done') === 'done') return;
-		this.updateSettings({ ...$state.snapshot(this.settings), setup: 'done' });
+		this.answerSetup(withSetupFinished($state.snapshot(this.settings)));
+	}
+
+	private answerSetup(next: Settings | null) {
+		if (next) this.updateSettings(next);
 	}
 
 	removeLog(id: string) {

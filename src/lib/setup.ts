@@ -1,6 +1,7 @@
 import { addDays, dayNumber } from './dates';
+import { wihPhases } from './defaults';
 import { daysUntilDilation, isRestPhase, phaseForDay } from './schedule';
-import type { Phase, Settings } from './types';
+import type { Phase, ProgramId, Settings } from './types';
 
 export type WeekState =
 	/** Surgery hasn't happened yet. */
@@ -63,4 +64,36 @@ export function summarizeWeek(settings: Settings, today: string): WeekSummary {
 		sessionsPerDay: phase.slots.length,
 		minutesPerSession: Math.round(phase.steps.reduce((sum, s) => sum + s.minutes, 0) * 10) / 10
 	};
+}
+
+/** The first run is not finished yet: Today is asking questions instead of showing the day. */
+export const isSettingUp = (settings: Pick<Settings, 'setup'>): boolean =>
+	(settings.setup ?? 'done') !== 'done';
+
+/*
+ * The questions of the first run, one at a time. Each gives the new settings, or null when this is not the
+ * moment for that answer (so a stray tap does nothing).
+ */
+
+/** Which ready-made schedule to start from. Next comes the surgery date. */
+export function chooseProgram(settings: Settings, program: ProgramId): Settings | null {
+	if (settings.setup !== 'ask-program') return null;
+	return { ...settings, phases: wihPhases(program), setup: 'ask-date' };
+}
+
+/** The surgery date, as YYYY-MM-DD. Next comes the question about the streak. */
+export function chooseSurgeryDate(settings: Settings, date: string): Settings | null {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+	return { ...settings, startDate: date, setup: 'ask-streak' };
+}
+
+/** Whether they want the day streak. Next comes "does this look right?". */
+export function chooseStreak(settings: Settings, on: boolean): Settings | null {
+	if (settings.setup !== 'ask-streak') return null;
+	return { ...settings, streak: on, setup: 'confirm' };
+}
+
+/** They answered "does this look right?" (yes, or "no, I'll fix it in Settings"). */
+export function finishSetup(settings: Settings): Settings | null {
+	return isSettingUp(settings) ? { ...settings, setup: 'done' } : null;
 }

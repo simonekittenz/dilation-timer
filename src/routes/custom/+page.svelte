@@ -12,6 +12,7 @@
 	import { dayNumber } from '#lib/dates.ts';
 	import DilatorName from '#lib/DilatorName.svelte';
 	import Mascot from '#lib/Mascot.svelte';
+	import { isSettingUp } from '#lib/setup.ts';
 	import { stickyHead } from '#lib/stickyHead.ts';
 	import { SLOT_EMOJI, isOpen } from '#lib/schedule.ts';
 	import StepsEditor from '#lib/StepsEditor.svelte';
@@ -28,7 +29,7 @@
 
 	// the first-run questions come first
 	$effect(() => {
-		if ((store.settings.setup ?? 'done') !== 'done') void goto('/', { replace: true });
+		if (isSettingUp(store.settings)) void goto('/', { replace: true });
 	});
 
 	let stage = $state<'pick' | 'review'>('pick');

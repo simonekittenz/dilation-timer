@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSettings } from './defaults';
+import { defaultSettings, wihPhases } from './defaults';
 import { migrateSettings } from './migrate';
 import { buildSettings, messagesToText } from './settingsDraft';
-import { summarizeWeek } from './setup';
+import {
+	chooseProgram,
+	chooseStreak,
+	chooseSurgeryDate,
+	finishSetup,
+	isSettingUp,
+	summarizeWeek
+} from './setup';
+import type { Settings, SetupStage } from './types';
 
 const settingsFor = (surgery: string) => ({ ...defaultSettings(), startDate: surgery });
 
@@ -107,5 +115,49 @@ describe('the extra time for a new dilator', () => {
 		expect(
 			buildSettings(structuredClone(negative), messagesToText(s.messages))!.newDilatorExtraMinutes
 		).toBe(0);
+	});
+});
+
+describe('the first-run questions', () => {
+	const asking = (setup: SetupStage | undefined): Settings => ({ ...defaultSettings(), setup });
+
+	it('knows whether setup is still going (and that saved settings from before it existed are done)', () => {
+		expect(isSettingUp(asking('ask-program'))).toBe(true);
+		expect(isSettingUp(asking('confirm'))).toBe(true);
+		expect(isSettingUp(asking('done'))).toBe(false);
+		expect(isSettingUp(asking(undefined))).toBe(false);
+	});
+
+	it('goes program, then surgery date, then streak, then "does this look right?"', () => {
+		const program = chooseProgram(asking('ask-program'), 'size5');
+		expect(program?.setup).toBe('ask-date');
+		expect(program?.phases).toEqual(wihPhases('size5'));
+		const date = chooseSurgeryDate(asking('ask-date'), '2026-11-04');
+		expect(date).toMatchObject({ setup: 'ask-streak', startDate: '2026-11-04' });
+		expect(chooseStreak(asking('ask-streak'), false)).toMatchObject({
+			setup: 'confirm',
+			streak: false
+		});
+		expect(finishSetup(asking('confirm'))?.setup).toBe('done');
+	});
+
+	it('does nothing for an answer that comes at the wrong moment', () => {
+		expect(chooseProgram(asking('ask-date'), 'standard')).toBeNull();
+		expect(chooseProgram(asking('done'), 'standard')).toBeNull();
+		expect(chooseStreak(asking('ask-program'), true)).toBeNull();
+		expect(finishSetup(asking('done'))).toBeNull();
+		expect(finishSetup(asking(undefined))).toBeNull();
+	});
+
+	it('only takes a surgery date that is a date', () => {
+		for (const bad of ['', '04/11/2026', '2026-11-4', 'tomorrow']) {
+			expect(chooseSurgeryDate(asking('ask-date'), bad), bad).toBeNull();
+		}
+	});
+
+	it('leaves the settings it was given alone', () => {
+		const before = asking('ask-program');
+		chooseProgram(before, 'size5');
+		expect(before.setup).toBe('ask-program');
 	});
 });

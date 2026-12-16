@@ -11,6 +11,7 @@
 	import Setup from '#lib/Setup.svelte';
 	import StreakCard from '#lib/StreakCard.svelte';
 	import { daysUntilDilation, isRestPhase } from '#lib/schedule.ts';
+	import { isSettingUp } from '#lib/setup.ts';
 	import { store } from '#lib/store.svelte.ts';
 	import DilatorName from '#lib/DilatorName.svelte';
 	import Swatch from '#lib/Swatch.svelte';
@@ -20,7 +21,7 @@
 
 	const phase = $derived(store.todayPhase);
 	// first run: we don't know the surgery date yet, or haven't confirmed the week
-	const settingUp = $derived((store.settings.setup ?? 'done') !== 'done');
+	const settingUp = $derived(isSettingUp(store.settings));
 	const day = $derived(dayNumber(store.settings.startDate, store.today));
 	const dateLabel = $derived(
 		new Date(store.now).toLocaleDateString(undefined, {

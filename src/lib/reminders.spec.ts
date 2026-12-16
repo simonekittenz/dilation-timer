@@ -8,6 +8,7 @@ import {
 	REMINDER_IDS,
 	SNOOZE_ID,
 	atLocalTime,
+	canOfferReminders,
 	defaultReminders,
 	normalizeReminders,
 	planReminders,
@@ -200,5 +201,16 @@ describe('reminders with an afternoon session', () => {
 		expect(
 			normalizeReminders({ enabled: true, times: { afternoon: '15:45' } })!.times.afternoon
 		).toBe('15:45');
+	});
+});
+
+describe('offering reminders on Today', () => {
+	const fresh = { ...defaultSettings(), setup: 'done' as const };
+
+	it('is only for the phone app, once, and not while setting up', () => {
+		expect(canOfferReminders(fresh, true)).toBe(true);
+		expect(canOfferReminders(fresh, false)).toBe(false);
+		expect(canOfferReminders({ ...fresh, reminders: defaultReminders() }, true)).toBe(false);
+		expect(canOfferReminders({ ...fresh, setup: 'ask-date' }, true)).toBe(false);
 	});
 });
