@@ -63,6 +63,7 @@ describe('scenarios', () => {
 		const pages = readdirSync(new URL('../routes', import.meta.url), { recursive: true })
 			.map(String)
 			.filter((file) => file.endsWith('+page.svelte'))
+			.filter((file) => !file.startsWith('dev/'))
 			.map((file) => '/' + file.replace(/\/?\+page\.svelte$/, ''));
 		const shown = new Set(SCENARIOS.map((s) => s.path));
 		for (const page of pages) expect(shown, `a scenario for ${page}`).toContain(page);

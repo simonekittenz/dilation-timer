@@ -63,5 +63,9 @@ export function enterScenario(id: string): boolean {
 	const storage = new MemoryStorage(storageEntries(scenario));
 	Object.defineProperty(window, 'localStorage', { value: storage, configurable: true });
 	startClockAt(scenario.now);
+	// "Tap anywhere to turn the alarm sound on" is the browser's autoplay rule, not part of the state being shown
+	const style = document.createElement('style');
+	style.textContent = '.soundhint { display: none; }';
+	document.head.append(style);
 	return true;
 }

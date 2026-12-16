@@ -1,0 +1,67 @@
+<script lang="ts">
+	import { Handle, Position, type NodeProps } from '@xyflow/svelte';
+
+	let { data, selected }: NodeProps = $props();
+
+	/** A phone is 440 x 880 here; the picture on the map is a small copy of it. */
+	const SCALE = 0.4;
+	const sides = [
+		{ side: 'top', position: Position.Top },
+		{ side: 'right', position: Position.Right },
+		{ side: 'bottom', position: Position.Bottom },
+		{ side: 'left', position: Position.Left }
+	];
+</script>
+
+<div class="card" class:selected>
+	<p class="title">{data.title}</p>
+	<div class="screen" style:width="{440 * SCALE}px" style:height="{880 * SCALE}px">
+		<iframe title={String(data.title)} src={String(data.src)} tabindex="-1" loading="lazy"></iframe>
+	</div>
+</div>
+
+{#each sides as { side, position } (side)}
+	<Handle id="{side}-source" type="source" {position} />
+	<Handle id="{side}-target" type="target" {position} />
+{/each}
+
+<style>
+	.card {
+		width: 200px;
+		padding: 0.5rem 12px 12px;
+		background: var(--surface, #fff);
+		border: 2px solid var(--line, #ffd1e6);
+		border-radius: 14px;
+		cursor: pointer;
+	}
+	.card.selected {
+		border-color: var(--accent-strong, #ff4f9a);
+		box-shadow: 0 0 0 3px var(--accent-soft, #ffd1e6);
+	}
+	.title {
+		margin: 0 0 0.4rem;
+		min-height: 2.4em;
+		font-size: 0.8rem;
+		font-weight: 800;
+		line-height: 1.2;
+	}
+	.screen {
+		overflow: hidden;
+		border-radius: 8px;
+		background: #fff;
+		margin: 0 auto;
+	}
+	iframe {
+		width: 440px;
+		height: 880px;
+		border: 0;
+		transform: scale(0.4);
+		transform-origin: 0 0;
+		/* a click on the picture selects the node; the full-size one is where you can tap */
+		pointer-events: none;
+	}
+	:global(.svelte-flow__handle) {
+		opacity: 0;
+		pointer-events: none;
+	}
+</style>

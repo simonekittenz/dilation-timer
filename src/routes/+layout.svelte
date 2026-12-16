@@ -80,26 +80,31 @@
 
 <ConfirmDialog />
 
-<div class="shell" class:alerting={store.escalated}>
-	<main class:focus class:wide={path === '/'}>
-		{#if !showWelcome}{@render children()}{/if}
-	</main>
-	{#if path !== '/welcome' && !focus}
-		<nav>
-			{#each tabs as t (t.href)}
-				<a
-					href={t.href}
-					aria-current={path === t.href || (t.href !== '/' && path.startsWith(`${t.href}/`))
-						? 'page'
-						: undefined}
-				>
-					<span aria-hidden="true">{t.icon}</span>
-					{t.label}
-				</a>
-			{/each}
-		</nav>
-	{/if}
-</div>
+{#if path.startsWith('/dev/')}
+	<!-- the development tools (the flow map) use the whole window, outside the phone-sized page -->
+	{@render children()}
+{:else}
+	<div class="shell" class:alerting={store.escalated}>
+		<main class:focus class:wide={path === '/'}>
+			{#if !showWelcome}{@render children()}{/if}
+		</main>
+		{#if path !== '/welcome' && !focus}
+			<nav>
+				{#each tabs as t (t.href)}
+					<a
+						href={t.href}
+						aria-current={path === t.href || (t.href !== '/' && path.startsWith(`${t.href}/`))
+							? 'page'
+							: undefined}
+					>
+						<span aria-hidden="true">{t.icon}</span>
+						{t.label}
+					</a>
+				{/each}
+			</nav>
+		{/if}
+	</div>
+{/if}
 
 <style>
 	.shell {

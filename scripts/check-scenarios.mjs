@@ -57,6 +57,38 @@ for (const scenario of SCENARIOS.filter((s) => !only || s.id.startsWith(only))) 
 	if (problems.length) failures.push(scenario.id);
 }
 
+// the flow viewer (/dev/flows) draws the map of these scenarios: it should load and open a screen
+{
+	const { NODES } = await server.ssrLoadModule('/src/lib/flows.ts');
+	const page = await browser.newPage();
+	await page.setViewport({ width: 1600, height: 1000 });
+	const problems = [];
+	page.on('pageerror', (e) => problems.push(`error on the page: ${e.message}`));
+	page.on('console', (m) => {
+		if (m.type() === 'error') problems.push(`console error: ${m.text()}`);
+	});
+	await page.goto(`http://localhost:${PORT}/dev/flows`, { waitUntil: 'networkidle0' });
+	await page.waitForSelector('.svelte-flow__node-screen', { timeout: 10_000 }).catch(() => {
+		problems.push('no screens were drawn');
+	});
+	const drawn = await page.$$eval('.svelte-flow__node-screen', (nodes) => nodes.length);
+	if (drawn === 0 || drawn > NODES.length)
+		problems.push(`${drawn} screens drawn, ${NODES.length} on the map`);
+	await page
+		.click('.svelte-flow__node-screen')
+		.catch(() => problems.push('a screen could not be clicked'));
+	await page.waitForSelector('aside iframe', { timeout: 5000 }).catch(() => {
+		problems.push('clicking a screen did not open it');
+	});
+	if (shots) await page.screenshot({ path: join(outDir, '_flow-map.png') });
+	await page.close();
+	console.log(
+		`${problems.length ? '✗' : '✓'} the flow map (${drawn} of ${NODES.length} screens drawn)`
+	);
+	for (const p of problems) console.log(`    ${p}`);
+	if (problems.length) failures.push('the flow map');
+}
+
 await browser.close();
 await server.close();
 if (failures.length) {

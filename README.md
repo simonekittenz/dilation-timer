@@ -187,6 +187,12 @@ screen, every settings page, and so on. Run `npm run dev` and open for instance
 scenario's moment, and keeps nothing: it uses its own throwaway storage, so your own data in the same browser is
 untouched. This only exists in development; the real builds contain none of it.
 
+`http://localhost:5273/dev/flows` draws all of them as a map (`src/lib/flows.ts`): a live picture of each screen, and
+arrows for what you tap to get from one to the next (dashed when nobody taps anything: time passes). Click a screen
+to open it at full size, where you can tap through it; its arrows are drawn strongly and named. When a screen is
+added or changed, `flows.ts` is where its place on the map and its arrows go (`npm test` checks that every scenario
+is on the map).
+
 `npm run scenarios:check` opens all of them in Chrome, fails on any error on the page, and checks the page shows the
 words the scenario says it shows (add `-- --shots` to also write a picture of each to `~/Desktop/scenarios`). A
 new page needs a scenario, or `npm test` fails.
