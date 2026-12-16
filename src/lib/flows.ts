@@ -1,0 +1,149 @@
+/**
+ * The map of the app: which screens (scenarios) there are, where they sit on the map, and what you tap
+ * to get from one to the next. The flow viewer (`/dev/flows`) draws it; the tests keep it honest.
+ *
+ * A node is a scenario, because a screen is only meaningful in a state ("the timer, time to switch").
+ * An edge is what the person does, in words they would use.
+ */
+export interface FlowNode {
+	/** The scenario this node shows (`scenarios.ts`). */
+	scenario: string;
+	/** Where it sits: columns go right, rows go down. */
+	col: number;
+	row: number;
+}
+
+export interface FlowEdge {
+	from: string;
+	to: string;
+	/** What the person does to get there. */
+	label: string;
+	/** Nobody taps anything: time passes, or the schedule moves on. */
+	passes?: true;
+}
+
+export interface FlowLane {
+	row: number;
+	title: string;
+}
+
+export const LANES: readonly FlowLane[] = [
+	{ row: 0, title: 'First run' },
+	{ row: 1, title: 'Today' },
+	{ row: 2, title: 'A session' },
+	{ row: 3, title: 'Everything else' }
+];
+
+export const NODES: readonly FlowNode[] = [
+	{ scenario: 'welcome', col: 0, row: 0 },
+	{ scenario: 'first-run', col: 1, row: 0 },
+	{ scenario: 'setup-date', col: 2, row: 0 },
+	{ scenario: 'setup-streak', col: 3, row: 0 },
+	{ scenario: 'setup-confirm', col: 4, row: 0 },
+	{ scenario: 'setup-confirm-before-surgery', col: 5, row: 0 },
+
+	{ scenario: 'today-before-surgery', col: 0, row: 1 },
+	{ scenario: 'today-rest', col: 1, row: 1 },
+	{ scenario: 'today-due', col: 2, row: 1 },
+	{ scenario: 'today-overdue', col: 3, row: 1 },
+	{ scenario: 'today-done', col: 4, row: 1 },
+	{ scenario: 'today-new-dilator', col: 5, row: 1 },
+	{ scenario: 'today-milestone', col: 6, row: 1 },
+	{ scenario: 'today-late-night', col: 7, row: 1 },
+
+	{ scenario: 'timer-start', col: 1, row: 2 },
+	{ scenario: 'timer-running', col: 2, row: 2 },
+	{ scenario: 'timer-paused', col: 3, row: 2 },
+	{ scenario: 'timer-switch', col: 4, row: 2 },
+	{ scenario: 'timer-switch-nudged', col: 5, row: 2 },
+	{ scenario: 'timer-last', col: 6, row: 2 },
+	{ scenario: 'timer-finished', col: 7, row: 2 },
+
+	{ scenario: 'custom', col: 0, row: 3 },
+	{ scenario: 'history', col: 1, row: 3 },
+	{ scenario: 'stats', col: 2, row: 3 },
+	{ scenario: 'settings', col: 3, row: 3 },
+	{ scenario: 'settings-schedule', col: 4, row: 3 },
+	{ scenario: 'settings-alerts', col: 5, row: 3 },
+	{ scenario: 'settings-data', col: 6, row: 3 },
+	{ scenario: 'settings-encouragement', col: 7, row: 3 },
+	{ scenario: 'settings-about', col: 8, row: 3 },
+	{ scenario: 'privacy', col: 9, row: 3 }
+];
+
+export const EDGES: readonly FlowEdge[] = [
+	// first run
+	{ from: 'welcome', to: 'first-run', label: 'Use it on the web' },
+	{ from: 'first-run', to: 'setup-date', label: 'Pick a program' },
+	{ from: 'setup-date', to: 'setup-streak', label: 'Set the surgery date' },
+	{ from: 'setup-streak', to: 'setup-confirm', label: 'Streak yes or no' },
+	{ from: 'setup-streak', to: 'setup-confirm-before-surgery', label: 'Surgery is still ahead' },
+	{ from: 'setup-confirm', to: 'today-due', label: 'Yes, that looks right ✓' },
+	{ from: 'setup-confirm', to: 'settings-schedule', label: 'No, take me to my schedule' },
+	{
+		from: 'setup-confirm-before-surgery',
+		to: 'today-before-surgery',
+		label: 'Yes, that looks right ✓'
+	},
+
+	// today
+	{ from: 'today-due', to: 'timer-start', label: 'Start morning session' },
+	{ from: 'today-overdue', to: 'timer-start', label: 'Start' },
+	{ from: 'today-done', to: 'timer-start', label: 'Start evening session' },
+	{ from: 'today-late-night', to: 'timer-start', label: 'Start late-night session' },
+	{ from: 'today-due', to: 'custom', label: 'Custom session' },
+	{ from: 'today-rest', to: 'custom', label: 'Do a custom session anyway' },
+	{ from: 'today-new-dilator', to: 'today-due', label: 'Okay, here we go ♡' },
+	{ from: 'today-milestone', to: 'today-due', label: 'Dismiss the message ✕' },
+	{ from: 'today-due', to: 'history', label: 'History tab' },
+	{ from: 'today-due', to: 'settings', label: 'Settings tab' },
+
+	// time passing on Today
+	{ from: 'today-before-surgery', to: 'today-rest', label: 'Days pass', passes: true },
+	{
+		from: 'today-rest',
+		to: 'today-new-dilator',
+		label: 'Weeks pass: a new dilator joins',
+		passes: true
+	},
+	{ from: 'today-due', to: 'today-overdue', label: 'The morning goes by', passes: true },
+	{ from: 'today-due', to: 'today-milestone', label: 'A month goes by', passes: true },
+	{
+		from: 'today-overdue',
+		to: 'today-late-night',
+		label: 'Midnight comes and the evening was missed',
+		passes: true
+	},
+
+	// a session
+	{ from: 'timer-start', to: 'timer-running', label: 'Go!' },
+	{ from: 'timer-start', to: 'today-due', label: 'Cancel' },
+	{ from: 'timer-running', to: 'timer-paused', label: 'Pause' },
+	{ from: 'timer-paused', to: 'timer-running', label: 'Continue' },
+	{ from: 'timer-running', to: 'timer-switch', label: 'A timer ends, more to come' },
+	{
+		from: 'timer-switch',
+		to: 'timer-switch-nudged',
+		label: 'Wait past the switch window',
+		passes: true
+	},
+	{ from: 'timer-switch', to: 'timer-running', label: 'I switched ✓' },
+	{ from: 'timer-switch-nudged', to: 'timer-running', label: 'I switched ✓' },
+	{ from: 'timer-running', to: 'timer-last', label: 'On to the last dilator' },
+	{ from: 'timer-last', to: 'timer-finished', label: 'The last timer ends' },
+	{ from: 'timer-finished', to: 'today-done', label: 'Yay! (tap it away)' },
+	{ from: 'timer-finished', to: 'stats', label: 'More statistics' },
+
+	// everything else
+	{ from: 'custom', to: 'timer-start', label: 'Start' },
+	{ from: 'custom', to: 'today-due', label: '‹ back' },
+	{ from: 'history', to: 'stats', label: 'Statistics' },
+	{ from: 'stats', to: 'history', label: '‹ back' },
+	{ from: 'settings', to: 'settings-schedule', label: 'Your schedule' },
+	{ from: 'settings', to: 'settings-alerts', label: 'Sessions & alerts' },
+	{ from: 'settings', to: 'settings-data', label: 'Your data' },
+	{ from: 'settings', to: 'settings-encouragement', label: 'Encouragement' },
+	{ from: 'settings', to: 'settings-about', label: 'About you' },
+	{ from: 'settings', to: 'privacy', label: 'Privacy' },
+	{ from: 'settings-data', to: 'welcome', label: 'Get the Android app' }
+];
