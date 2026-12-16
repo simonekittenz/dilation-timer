@@ -1,7 +1,7 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
-import { flowNotes } from './flowNotesPlugin';
+import { flowNotes } from './flowNotesPlugin.ts';
 
 // `npm run build:native` sets this for the iOS/Android wrapper, which bundles its own files.
 const native = process.env.VITE_NATIVE === '1';

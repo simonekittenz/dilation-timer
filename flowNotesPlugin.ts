@@ -10,7 +10,7 @@ import {
 	parseNewNote,
 	parseNote,
 	type Note
-} from './src/lib/dev/notes';
+} from './src/lib/dev/notes.ts';
 
 /**
  * The flow viewer's notes live in files, and a page cannot write files, so while developing the Vite server
