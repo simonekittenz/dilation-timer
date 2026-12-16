@@ -19,4 +19,7 @@ jobs:
       - run: npm run lint
       - run: npm run check
       - run: npm test
+      - run: npm run scenarios:check
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
       - run: npm run build
