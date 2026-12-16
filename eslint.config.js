@@ -77,7 +77,7 @@ const restrictedSyntaxGroups = [
 ].filter((group) => group.files?.length);
 
 export default defineConfig(
-	{ ignores: ['android/', 'assets/', 'build/', 'ios/', '.svelte-kit/', 'static/'] },
+	{ ignores: ['android/', 'assets/', 'build/', 'coverage/', 'ios/', '.svelte-kit/', 'static/'] },
 	js.configs.recommended,
 	ts.configs.recommended,
 	svelte.configs.recommended,

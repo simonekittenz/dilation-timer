@@ -24,5 +24,26 @@ export default defineConfig({
 	],
 	server: { port: 5273 },
 	preview: { port: 4273 },
-	test: { include: ['src/**/*.spec.ts'] }
+	test: {
+		include: ['src/**/*.spec.ts'],
+		coverage: {
+			provider: 'v8',
+			// the app's logic: everything in src/lib that is plain TypeScript, tested or not
+			include: ['src/lib/**/*.ts'],
+			exclude: ['**/*.spec.ts', '**/*.d.ts', 'src/lib/dev/**', 'src/lib/scenarioMode.ts'],
+			reporter: ['text-summary', 'json-summary'],
+			// Floors, not goals: the numbers today, rounded down. A change that leaves more of the code untested
+			// than before fails; one that tests more can raise them (`npm run coverage` prints the current ones).
+			thresholds: {
+				statements: 75,
+				branches: 76,
+				functions: 77,
+				lines: 76,
+				// The logic that needs neither a browser nor a phone is nearly all tested, and stays that way.
+				// (The store, the alarm, notifications and the other files left out here can only run in an app.)
+				'src/lib/!(store.svelte|settingsForm.svelte|dialog.svelte|stickyHead|files|analytics|welcome|updates.svelte|platform|alarm|notifications|nativeAudio|deviceHelp|sessionNotice).ts':
+					{ statements: 97, branches: 93, functions: 98, lines: 98 }
+			}
+		}
+	}
 });
