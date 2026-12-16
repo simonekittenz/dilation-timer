@@ -10,7 +10,7 @@ Work from the repository root. Read the **Releasing** section of `README.md` for
 1. Check the branch, working tree, and outgoing commits. Confirm the intended channels if unclear, especially if publishing Android would also deploy unreviewed web changes.
 2. For a native release, compare the latest published GitHub release with `src/lib/appRelease.json`. Review the changes since that tag. Write `docs/release-notes/<version>.md` for the intended version before building, grouping changes by what people will notice. Commit the notes.
 3. Dependencies: run `npm run deps:check`. Merge or review the open Dependabot pull requests (`gh pr list --label dependencies`, each one has had CI run), or update within ranges with `npm update` and commit the lockfile alone. Any security finding in what ships (`npm audit --omit=dev`) must be fixed or the user must accept it knowingly. Take a major version, and anything from `@capacitor/*`, only when the user agrees: run `npm run cap:sync`, `npm run ios:check` and `npm run apk:debug` for it and commit that separately. Report what is left outdated and why, don't leave it silently out of the release.
-4. Run `npm run format:check`, `npm run lint`, `npm run check`, `npm test`, and `npm run build` (the same steps as CI). Resolve failures before shipping.
+4. Run `npm run format:check`, `npm run lint`, `npm run knip`, `npm run boundaries`, `npm run check`, `npm test`, and `npm run build` (the same steps as CI). Resolve failures before shipping.
 
 ## After every push
 

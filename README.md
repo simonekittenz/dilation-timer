@@ -100,6 +100,8 @@ npm run dev      # http://localhost:5273
 | `npm test`                                | Unit tests (Vitest)                                               |
 | `npm run check`                           | Type and Svelte checks                                            |
 | `npm run lint`                            | ESLint, with banned patterns (see `eslint.config.js`)             |
+| `npm run knip`                            | Dead code: unused files, exports and dependencies (`knip.jsonc`)  |
+| `npm run boundaries`                      | Which files may import which, and no import cycles                |
 | `npm run deps:check`                      | Outdated packages, security findings, open update pull requests   |
 | `npm run scenarios:check`                 | Opens every scenario in Chrome and checks it shows what it says   |
 | `npm run format` / `npm run format:check` | Prettier                                                          |
