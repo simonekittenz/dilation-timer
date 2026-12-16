@@ -7,11 +7,13 @@ import {
 	isRestPhase,
 	lateNightSession,
 	nextOpenSlot,
+	PAIR_CHOICES,
 	phaseForDate,
 	phaseProgress,
 	sessionsChoice,
 	sharedPair,
 	slotsForChoice,
+	SESSION_CHOICES,
 	slotsForDate,
 	withPair
 } from './schedule';
@@ -191,9 +193,15 @@ describe('choosing which parts of the day get a session', () => {
 			'one',
 			'morning-evening',
 			'morning-afternoon',
-			'afternoon-evening'
+			'afternoon-evening',
+			'morning-afternoon-evening'
 		] as const)
 			expect(sessionsChoice(slotsForChoice(choice))).toBe(choice);
+		expect(slotsForChoice('morning-afternoon-evening')).toEqual([
+			'morning',
+			'afternoon',
+			'evening'
+		]);
 		expect(slotsForChoice('morning-afternoon')).toEqual(['morning', 'afternoon']);
 		expect(slotsForChoice('afternoon-evening')).toEqual(['afternoon', 'evening']);
 		expect(slotsForChoice('one')).toEqual(['daily']);
@@ -237,6 +245,99 @@ describe('choosing which parts of the day get a session', () => {
 		expect(lateNightSession(withEvening, '2026-01-21', '01:00', [])?.date).toBe(day);
 		const noEvening = withSlots(['morning', 'afternoon']);
 		expect(lateNightSession(noEvening, '2026-01-21', '01:00', [])).toBeNull();
+	});
+});
+
+describe('three times a day', () => {
+	const day = '2026-01-20';
+	const three = defaultSettings(new Date(2026, 0, 1));
+	three.phases = three.phases.map((p) => ({
+		...p,
+		slots: slotsForChoice('morning-afternoon-evening')
+	}));
+	const done = (slot: 'morning' | 'afternoon' | 'evening', skipped = false): LogEntry => ({
+		id: `${slot}-${skipped}`,
+		date: day,
+		slot,
+		startedAt: 0,
+		finishedAt: 1,
+		skipped,
+		steps: []
+	});
+
+	it('is a choice a person can make, and is shown with all three parts of the day', () => {
+		const choice = SESSION_CHOICES.find((c) => c.value === 'morning-afternoon-evening');
+		expect(choice?.label).toBe('Three times a day');
+		expect(choice?.icon).toBe('☀️🌤️🌙');
+	});
+
+	it('counts any three or more parts of the day as three times a day', () => {
+		expect(sessionsChoice(['evening', 'morning', 'afternoon'])).toBe('morning-afternoon-evening');
+		expect(sessionsChoice(['morning', 'afternoon', 'evening', 'daily'])).toBe(
+			'morning-afternoon-evening'
+		);
+	});
+
+	it('shows three slots through the day: each opens in turn, and is overdue when the next one begins', () => {
+		const statuses = (time: string, log: LogEntry[] = []) =>
+			slotsForDate(three, day, time, log).map((v) => v.status);
+		expect(slotsForDate(three, day, '09:00', []).map((v) => v.label)).toEqual([
+			'Morning',
+			'Afternoon',
+			'Evening'
+		]);
+		expect(statuses('09:00')).toEqual(['due', 'upcoming', 'upcoming']);
+		expect(statuses('13:00')).toEqual(['overdue', 'due', 'upcoming']);
+		expect(statuses('18:00')).toEqual(['overdue', 'overdue', 'due']);
+		expect(statuses('23:30')).toEqual(['overdue', 'overdue', 'due']);
+	});
+
+	it('matches each session in the log to its own part of the day', () => {
+		const log = [done('morning'), done('evening', true)];
+		const view = slotsForDate(three, day, '15:00', log);
+		expect(view.map((v) => v.status)).toEqual(['done', 'due', 'skipped']);
+		expect(nextOpenSlot(view)?.slot).toBe('afternoon');
+	});
+
+	it('has nothing left to do once all three are done', () => {
+		const view = slotsForDate(three, day, '21:00', [
+			done('morning'),
+			done('afternoon'),
+			done('evening')
+		]);
+		expect(view.every((v) => v.status === 'done')).toBe(true);
+		expect(nextOpenSlot(view)).toBeUndefined();
+	});
+
+	it('still has a late-night evening session', () => {
+		expect(lateNightSession(three, '2026-01-21', '01:00', [])?.date).toBe(day);
+		expect(lateNightSession(three, '2026-01-21', '01:00', [done('evening')])).toBeNull();
+	});
+
+	it('is left alone by the shortcut for choosing the two parts of the day', () => {
+		const phases: Phase[] = [
+			{ id: 'a', label: 'a', fromDay: 1, toDay: 7, slots: ['morning', 'evening'], steps: [] },
+			{
+				id: 'b',
+				label: 'b',
+				fromDay: 8,
+				toDay: null,
+				slots: ['morning', 'afternoon', 'evening'],
+				steps: []
+			}
+		];
+		expect(sharedPair(phases, () => true)).toBe('morning-evening');
+		const moved = withPair(phases, 'afternoon-evening', () => true);
+		expect(moved.map((p) => p.slots)).toEqual([
+			['afternoon', 'evening'],
+			['morning', 'afternoon', 'evening']
+		]);
+		expect(sharedPair([phases[1] as Phase], () => true)).toBeNull();
+		expect(PAIR_CHOICES.map((c) => c.value)).toEqual([
+			'morning-evening',
+			'morning-afternoon',
+			'afternoon-evening'
+		]);
 	});
 });
 

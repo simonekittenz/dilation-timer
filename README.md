@@ -69,9 +69,10 @@ version and keeps your data, and installed apps offer each new version themselve
   setting, and the motion is left out when reduced motion is on.
 - **Hold for five minutes.** On the timer screen, tap + or − for a minute; hold it down and it steps by five
   minutes, and keeps going while you hold.
-- **Your own sessions per day.** Each phase of the schedule can have no sessions (rest days), one a day, or two:
-  morning & evening (the usual one), morning & afternoon, or afternoon & evening. Settings → Schedule, where one
-  choice at the top also sets it for every phase from now on that has two sessions a day.
+- **Your own sessions per day.** Each phase of the schedule can have no sessions (rest days), one a day, two, or
+  three: two are morning & evening (the usual one), morning & afternoon, or afternoon & evening; three are morning,
+  afternoon and evening. Settings → Schedule, where one choice at the top also sets the two parts of the day for
+  every phase from now on that has two sessions a day.
 - **Daily reminders (apps only).** Pick a time for each session (morning, afternoon, evening or once a day) and
   the phone reminds you on the days that have one. The reminder has buttons to start the session, be
   reminded again in 30 minutes, or turn that one off. Set up from a small button on Today, or in Settings.

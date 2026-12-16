@@ -10,9 +10,9 @@ export const REMINDER_ID = 42_000;
 export const REMINDER_DAYS = 14;
 export const SLOT_ORDER: readonly SlotId[] = ['morning', 'afternoon', 'evening', 'daily'];
 /**
- * A day has at most two sessions, so a reminder's id depends on the day and on whether it is the first or the
- * second session of that day, not on the part of the day. That keeps the ids (and what the iPhone has to keep
- * waiting) the same however the sessions are spread over the day.
+ * A day has at most three sessions, so a reminder's id depends on the day and on whether it is the first,
+ * second or third session of that day, not on the part of the day. That keeps the ids (and what the iPhone has
+ * to keep waiting) the same however the sessions are spread over the day.
  */
 const IDS_PER_DAY = 3;
 /** Every id a plan can use. */

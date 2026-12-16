@@ -296,6 +296,27 @@ describe('day by day', () => {
 		});
 	});
 
+	it('with three sessions a day, two of them is still only part of the day', () => {
+		const three = defaultSettings(new Date(2026, 0, 1));
+		three.phases = three.phases.map((p) => ({ ...p, slots: ['morning', 'afternoon', 'evening'] }));
+		const slotted = (date: string, slot: 'morning' | 'afternoon' | 'evening') =>
+			({ ...session(date, 'morning'), slot, id: `${date}-${slot}` }) as LogEntry;
+		const log = [
+			slotted('2026-01-18', 'morning'),
+			slotted('2026-01-18', 'afternoon'),
+			slotted('2026-01-18', 'evening'),
+			slotted('2026-01-17', 'morning'),
+			slotted('2026-01-17', 'evening')
+		];
+		const cells = dayCells(three, log, '2026-01-19', 3);
+		expect(cells.map((c) => c.kind)).toEqual(['partial', 'done', 'pending']);
+		expect(cells[1]).toMatchObject({ sessions: 3, planned: 3 });
+		expect(cells[0]).toMatchObject({ sessions: 2, planned: 3 });
+		const c = consistency(cells);
+		expect(c.plannedSessions).toBe(6);
+		expect(c.doneSessions).toBe(5);
+	});
+
 	it('fills a day by how much of what was planned got done, not by minutes', () => {
 		const days = (n: number) => session(`2026-01-${10 + n}`, 'morning');
 		// one session planned (the first, "daily" week), done: a full square, however short

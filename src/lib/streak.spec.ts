@@ -17,6 +17,38 @@ const entry = (date: string, slot: SlotId | null, skipped = false): LogEntry => 
 });
 const full = (date: string) => [entry(date, 'morning'), entry(date, 'evening')];
 
+describe('three sessions a day', () => {
+	const three = defaultSettings(new Date(2026, 0, 1));
+	three.phases = three.phases.map((p) => ({ ...p, slots: ['morning', 'afternoon', 'evening'] }));
+	const all = (date: string) => [
+		entry(date, 'morning'),
+		entry(date, 'afternoon'),
+		entry(date, 'evening')
+	];
+
+	it('needs all three for a day to count', () => {
+		const partial = [
+			...all('2026-01-15'),
+			entry('2026-01-16', 'morning'),
+			entry('2026-01-16', 'evening')
+		];
+		expect(computeStreak(three, partial, '2026-01-17').current).toBe(0);
+		expect(
+			computeStreak(three, [...all('2026-01-15'), ...all('2026-01-16')], '2026-01-17').current
+		).toBe(2);
+	});
+
+	it('is ended by a skipped one, like it is with two', () => {
+		const log = [
+			...all('2026-01-14'),
+			entry('2026-01-15', 'morning'),
+			entry('2026-01-15', 'afternoon', true),
+			entry('2026-01-15', 'evening')
+		];
+		expect(computeStreak(three, log, '2026-01-16')).toMatchObject({ current: 0, best: 1 });
+	});
+});
+
 describe('computeStreak', () => {
 	it('is nothing without any sessions', () => {
 		expect(computeStreak(settings, [], '2026-01-16')).toEqual({

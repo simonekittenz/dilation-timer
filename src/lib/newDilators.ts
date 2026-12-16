@@ -66,10 +66,11 @@ export function pendingIntro(
 	return { phase, sessionsPerDay: phase.slots.length, dilators };
 }
 
-/** "once a day", "twice a day", "3 times a day". */
+/** "once a day", "twice a day", "three times a day", "4 times a day". */
 export function timesPerDay(n: number): string {
 	if (n === 1) return 'once a day';
 	if (n === 2) return 'twice a day';
+	if (n === 3) return 'three times a day';
 	return `${n} times a day`;
 }
 

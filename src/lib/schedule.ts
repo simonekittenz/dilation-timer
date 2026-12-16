@@ -27,9 +27,14 @@ const WINDOWS: Record<SlotId, { opensAt: string; overdueAt: string | null }> = {
 	daily: { opensAt: '00:00', overdueAt: null }
 };
 
-/** The ways a phase can be planned: nothing, one session, or two of the three parts of the day. */
+/** The ways a phase can be planned: nothing, one session, two of the three parts of the day, or all three. */
 export type SessionsChoice =
-	'none' | 'one' | 'morning-evening' | 'morning-afternoon' | 'afternoon-evening';
+	| 'none'
+	| 'one'
+	| 'morning-evening'
+	| 'morning-afternoon'
+	| 'afternoon-evening'
+	| 'morning-afternoon-evening';
 
 /** How each choice is shown to the person: a name, and the little pictures of its parts of the day. */
 export const SESSION_CHOICES: { value: SessionsChoice; label: string; icon: string }[] = [
@@ -49,19 +54,31 @@ export const SESSION_CHOICES: { value: SessionsChoice; label: string; icon: stri
 		value: 'afternoon-evening',
 		label: 'Afternoon & evening',
 		icon: `${SLOT_EMOJI.afternoon}${SLOT_EMOJI.evening}`
+	},
+	{
+		value: 'morning-afternoon-evening',
+		label: 'Three times a day',
+		icon: `${SLOT_EMOJI.morning}${SLOT_EMOJI.afternoon}${SLOT_EMOJI.evening}`
 	}
 ];
 
-const PAIRS: Record<Exclude<SessionsChoice, 'none' | 'one'>, SlotId[]> = {
+/** The parts of the day when a phase has all three. */
+const THREE: SlotId[] = ['morning', 'afternoon', 'evening'];
+
+const PAIRS: Record<TwoSessions, SlotId[]> = {
 	'morning-evening': ['morning', 'evening'],
 	'morning-afternoon': ['morning', 'afternoon'],
 	'afternoon-evening': ['afternoon', 'evening']
 };
 
-/** Which choice a phase's parts of the day amount to (anything unfamiliar counts as morning & evening). */
+/**
+ * Which choice a phase's parts of the day amount to. Anything unfamiliar counts as morning & evening for two
+ * parts of the day, and as three times a day for more.
+ */
 export function sessionsChoice(slots: SlotId[]): SessionsChoice {
 	if (slots.length === 0) return 'none';
 	if (slots.length === 1) return 'one';
+	if (slots.length >= 3) return 'morning-afternoon-evening';
 	for (const [choice, pair] of Object.entries(PAIRS))
 		if (pair[0] === slots[0] && pair[1] === slots[1]) return choice as SessionsChoice;
 	return 'morning-evening';
@@ -70,12 +87,17 @@ export function sessionsChoice(slots: SlotId[]): SessionsChoice {
 /** The parts of the day for a choice. Morning & evening is the usual one. */
 export function slotsForChoice(choice: string): SlotId[] {
 	if (choice === 'one') return ['daily'];
+	if (choice === 'morning-afternoon-evening') return [...THREE];
 	if (choice in PAIRS) return [...PAIRS[choice as keyof typeof PAIRS]];
 	if (choice === 'none') return [];
 	return [...PAIRS['morning-evening']];
 }
 
-export type TwoSessions = Exclude<SessionsChoice, 'none' | 'one'>;
+/** The choices that are two of the three parts of the day. */
+export type TwoSessions = Exclude<SessionsChoice, 'none' | 'one' | 'morning-afternoon-evening'>;
+
+/** Those choices as the person sees them, for picking the two parts of the day for the whole schedule. */
+export const PAIR_CHOICES = SESSION_CHOICES.filter((c) => c.value in PAIRS);
 
 /**
  * Which two parts of the day the schedule uses, for the phases that have two sessions a day and are `included`:

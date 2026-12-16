@@ -189,7 +189,8 @@ describe('timesPerDay', () => {
 	it('reads naturally', () => {
 		expect(timesPerDay(1)).toBe('once a day');
 		expect(timesPerDay(2)).toBe('twice a day');
-		expect(timesPerDay(3)).toBe('3 times a day');
+		expect(timesPerDay(3)).toBe('three times a day');
+		expect(timesPerDay(4)).toBe('4 times a day');
 	});
 });
 

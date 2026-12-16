@@ -220,6 +220,46 @@ describe('offering reminders on Today', () => {
 	});
 });
 
+describe('reminders for three sessions a day', () => {
+	const three = (): Settings => {
+		const s = settings();
+		s.phases = s.phases.map((p) => ({
+			...p,
+			slots: ['morning', 'afternoon', 'evening'] as SlotId[]
+		}));
+		return s;
+	};
+
+	it('plans a reminder for each, at the time chosen for that part of the day', () => {
+		const plan = planReminders(three(), [], early(15), 1);
+		expect(plan.map((p) => p.slot)).toEqual(['morning', 'afternoon', 'evening']);
+		expect(plan.map((p) => p.at)).toEqual(
+			['08:00', '14:00', '20:00'].map((time) => atLocalTime(onDay(15), time))
+		);
+		expect(plan.map((p) => p.title)).toEqual([
+			'Time for your morning session ♡',
+			'Time for your afternoon session ♡',
+			'Time for your evening session ♡'
+		]);
+	});
+
+	it('gives each its own id, all of them among the ones the phone can be told to cancel', () => {
+		const plan = planReminders(three(), [], early(15));
+		const ids = plan.map((p) => p.id);
+		expect(new Set(ids).size).toBe(ids.length);
+		expect(plan).toHaveLength(REMINDER_DAYS * 3);
+		for (const id of ids) expect(REMINDER_IDS).toContain(id);
+	});
+
+	it('leaves out the ones already done or skipped, and the ones whose time has passed', () => {
+		const log = [entry(onDay(15), 'morning'), entry(onDay(15), 'afternoon', true)];
+		const plan = planReminders(three(), log, early(15), 1);
+		expect(plan.map((p) => p.slot)).toEqual(['evening']);
+		const afterNoon = planReminders(three(), [], noon(15), 1);
+		expect(afterNoon.map((p) => p.slot)).toEqual(['afternoon', 'evening']);
+	});
+});
+
 describe('tapping a reminder', () => {
 	const today = '2026-12-16';
 	const view = (slot: SlotId, status: SlotView['status']): SlotView =>

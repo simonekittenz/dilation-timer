@@ -13,6 +13,7 @@
 		resizePhase
 	} from '#lib/phases.ts';
 	import {
+		PAIR_CHOICES,
 		SESSION_CHOICES,
 		phaseProgress,
 		sessionsChoice,
@@ -320,7 +321,7 @@
 				<ChoiceChips
 					label="Your two sessions a day"
 					value={pair ?? ''}
-					options={SESSION_CHOICES.filter((c) => c.value.includes('-'))}
+					options={PAIR_CHOICES}
 					onchange={setPair}
 				/>
 				{#if pair === 'mixed'}<p class="hint">Right now they differ from phase to phase.</p>{/if}
