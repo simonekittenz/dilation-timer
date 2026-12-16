@@ -16,6 +16,18 @@
 	const inUse = $derived(new Set(dilatorsUsed($state.snapshot(phases), () => true).keys()));
 	const withSize = (d: Dilator) => (d.diameterMm ? `${d.name} · ${d.diameterMm} mm` : d.name);
 	const names = (list: Dilator[]) => list.map((d) => d.name).join(', ');
+	const inList = (set: DilatorSet) =>
+		set.dilators.filter((d) => dilators.some((have) => have.id === d.id)).length;
+	/** Which sets you have, for the closed block: "WIH · Soul Source (2 of 6)". */
+	const current = $derived(
+		DILATOR_SETS.flatMap((set) => {
+			const n = inList(set);
+			if (n === 0) return [];
+			return [
+				n === set.dilators.length ? set.label : `${set.label} (${n} of ${set.dilators.length})`
+			];
+		}).join(' · ')
+	);
 	const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 	let note = $state<{ text: string; before: { dilators: Dilator[]; phases: Phase[] } } | null>(
@@ -113,8 +125,13 @@
 	}
 </script>
 
-<div class="block sets" data-testid="dilator-sets">
-	<span class="label">Sets of dilators</span>
+<details class="block sets" data-testid="dilator-sets">
+	<summary class="all">
+		<span class="who">
+			<span class="label">Sets of dilators</span>
+			<span class="hint">{current || 'None of the sets yet'}</span>
+		</span>
+	</summary>
 	<p class="hint">
 		Open a set to add some or all of its dilators, with their names and sizes filled in, or to
 		remove it. Dilators you already have stay as they are. New ones go in by size, and you can move
@@ -230,9 +247,12 @@
 			<button class="pill strong" onclick={undo}>Undo</button>
 		</div>
 	{/if}
-</div>
+</details>
 
 <style>
+	summary.all {
+		padding: 0;
+	}
 	.set {
 		border-top: 1px solid var(--line);
 	}

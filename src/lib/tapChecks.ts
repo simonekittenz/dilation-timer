@@ -251,6 +251,7 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		name: 'add the Soul Source set to your dilators',
 		scenario: 'settings-about',
 		taps: [
+			{ css: '[data-testid="dilator-sets"] > summary' },
 			{ css: '[data-set="soul-source"] summary' },
 			{ css: 'input[aria-label="Select all of Soul Source"]' },
 			{ css: '[data-set="soul-source"] button[aria-label^="Add selected"]' }
@@ -262,6 +263,7 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		name: 'add just some of a set',
 		scenario: 'settings-about',
 		taps: [
+			{ css: '[data-testid="dilator-sets"] > summary' },
 			{ css: '[data-set="soul-source"] summary' },
 			{ css: 'input[aria-label="SS 1"]' },
 			{ css: '[data-set="soul-source"] button[aria-label^="Add selected"]' }
@@ -272,25 +274,39 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	{
 		name: 'removing a set the schedule uses asks what takes the place of its dilators',
 		scenario: 'settings-about-mixed',
-		taps: [{ css: '[data-set="wih"] summary' }, 'Remove WIH'],
+		taps: [
+			{ css: '[data-testid="dilator-sets"] > summary' },
+			{ css: '[data-set="wih"] summary' },
+			'Remove WIH'
+		],
 		shows: 'Your schedule still uses these'
 	},
 	{
 		name: 'swap and remove a set, and the new dilators are in the schedule',
 		scenario: 'settings-about-mixed',
-		taps: [{ css: '[data-set="wih"] summary' }, 'Remove WIH', 'Swap and remove WIH'],
+		taps: [
+			{ css: '[data-testid="dilator-sets"] > summary' },
+			{ css: '[data-set="wih"] summary' },
+			'Remove WIH',
+			'Swap and remove WIH'
+		],
 		shows: 'and removed WIH.'
 	},
 	{
 		name: 'removing the only set has nothing to swap to, and says so',
 		scenario: 'settings-about',
-		taps: [{ css: '[data-set="wih"] summary' }, 'Remove WIH'],
+		taps: [
+			{ css: '[data-testid="dilator-sets"] > summary' },
+			{ css: '[data-set="wih"] summary' },
+			'Remove WIH'
+		],
 		shows: 'nothing else in your list'
 	},
 	{
 		name: 'remove a set you do not use',
 		scenario: 'settings-about',
 		taps: [
+			{ css: '[data-testid="dilator-sets"] > summary' },
 			{ css: '[data-set="b-arm"] summary' },
 			{ css: 'input[aria-label="Select all of B-Arm"]' },
 			{ css: '[data-set="b-arm"] button[aria-label^="Add selected"]' },
