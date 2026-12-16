@@ -31,7 +31,8 @@ export const LANES: readonly FlowLane[] = [
 	{ row: 0, title: 'First run' },
 	{ row: 1, title: 'Today' },
 	{ row: 2, title: 'A session' },
-	{ row: 3, title: 'Everything else' }
+	{ row: 3, title: 'Settings' },
+	{ row: 4, title: 'Everything else' }
 ];
 
 export const NODES: readonly FlowNode[] = [
@@ -59,16 +60,17 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'timer-last', col: 6, row: 2 },
 	{ scenario: 'timer-finished', col: 7, row: 2 },
 
-	{ scenario: 'custom', col: 0, row: 3 },
-	{ scenario: 'history', col: 1, row: 3 },
-	{ scenario: 'stats', col: 2, row: 3 },
-	{ scenario: 'settings', col: 3, row: 3 },
-	{ scenario: 'settings-schedule', col: 4, row: 3 },
-	{ scenario: 'settings-alerts', col: 5, row: 3 },
-	{ scenario: 'settings-data', col: 6, row: 3 },
-	{ scenario: 'settings-encouragement', col: 7, row: 3 },
-	{ scenario: 'settings-about', col: 8, row: 3 },
-	{ scenario: 'privacy', col: 9, row: 3 }
+	{ scenario: 'settings', col: 0, row: 3 },
+	{ scenario: 'settings-schedule', col: 1, row: 3 },
+	{ scenario: 'settings-alerts', col: 2, row: 3 },
+	{ scenario: 'settings-data', col: 3, row: 3 },
+	{ scenario: 'settings-encouragement', col: 4, row: 3 },
+	{ scenario: 'settings-about', col: 5, row: 3 },
+
+	{ scenario: 'custom', col: 0, row: 4 },
+	{ scenario: 'history', col: 1, row: 4 },
+	{ scenario: 'stats', col: 2, row: 4 },
+	{ scenario: 'privacy', col: 3, row: 4 }
 ];
 
 export const EDGES: readonly FlowEdge[] = [
@@ -134,16 +136,18 @@ export const EDGES: readonly FlowEdge[] = [
 	{ from: 'timer-finished', to: 'today-done', label: 'Yay! (tap it away)' },
 	{ from: 'timer-finished', to: 'stats', label: 'More statistics' },
 
-	// everything else
-	{ from: 'custom', to: 'timer-start', label: 'Start' },
-	{ from: 'custom', to: 'today-due', label: '‹ back' },
-	{ from: 'history', to: 'stats', label: 'Statistics' },
-	{ from: 'stats', to: 'history', label: '‹ back' },
+	// settings
 	{ from: 'settings', to: 'settings-schedule', label: 'Your schedule' },
 	{ from: 'settings', to: 'settings-alerts', label: 'Sessions & alerts' },
 	{ from: 'settings', to: 'settings-data', label: 'Your data' },
 	{ from: 'settings', to: 'settings-encouragement', label: 'Encouragement' },
 	{ from: 'settings', to: 'settings-about', label: 'About you' },
 	{ from: 'settings', to: 'privacy', label: 'Privacy' },
-	{ from: 'settings-data', to: 'welcome', label: 'Get the Android app' }
+	{ from: 'settings-data', to: 'welcome', label: 'Get the Android app' },
+
+	// everything else
+	{ from: 'custom', to: 'timer-start', label: 'Start' },
+	{ from: 'custom', to: 'today-due', label: '‹ back' },
+	{ from: 'history', to: 'stats', label: 'Statistics' },
+	{ from: 'stats', to: 'history', label: '‹ back' }
 ];
