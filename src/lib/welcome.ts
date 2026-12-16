@@ -1,3 +1,5 @@
+import { STORAGE_KEYS } from './storageKeys';
+
 export type Platform = 'android' | 'ios' | 'desktop';
 
 /** Which kind of device this is, from the browser's own description of itself. */
@@ -28,7 +30,7 @@ export function shouldShowWelcome(c: WelcomeContext): boolean {
 	return !c.native && !c.standalone && !c.hasData && !c.seen;
 }
 
-const KEY = 'dilation-timer:welcome';
+const KEY = STORAGE_KEYS.welcome;
 
 export function hasSeenWelcome(): boolean {
 	try {

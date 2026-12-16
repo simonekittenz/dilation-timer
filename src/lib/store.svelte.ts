@@ -61,6 +61,7 @@ import { currentMilestone, type Milestone } from './milestones';
 import { isFirstTime, learnSwitches, smartRows, switchWindowFor } from './switchHistory';
 import { conqueredDilators, introKey, pendingIntro, type DilatorIntro } from './newDilators';
 import { must } from './must';
+import { STORAGE_KEYS } from './storageKeys';
 import { pushBackPhase } from './phases';
 import {
 	isOpen,
@@ -83,9 +84,9 @@ import type {
 	Step
 } from './types';
 
-const KEY = 'dilation-timer:v1';
-const SEEN_KEY = 'dilation-timer:milestones-seen';
-const INTROS_KEY = 'dilation-timer:dilator-intros-seen';
+const KEY = STORAGE_KEYS.store;
+const SEEN_KEY = STORAGE_KEYS.milestonesSeen;
+const INTROS_KEY = STORAGE_KEYS.introsSeen;
 /** How long the "time to switch" ears cue stays up. */
 const CUE_MS = 3500;
 /** The "all done" screen stays up until it is tapped away, but not for ever: an old one is just filed away. */
