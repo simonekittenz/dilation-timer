@@ -56,7 +56,7 @@
 			<div class="buttons">
 				<button class="btn" onclick={() => store.acknowledgeIntro()}>Okay, here we go ♡</button>
 				<button class="btn ghost" onclick={() => (pushing = true)}>
-					I'm unsure — show my options
+					Not sure.. show more options
 				</button>
 			</div>
 		{:else}
