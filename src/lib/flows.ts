@@ -51,6 +51,7 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'today-new-dilator', col: 5, row: 1 },
 	{ scenario: 'today-milestone', col: 6, row: 1 },
 	{ scenario: 'today-late-night', col: 7, row: 1 },
+	{ scenario: 'today-three-sessions', col: 8, row: 1 },
 
 	{ scenario: 'timer-start', col: 1, row: 2 },
 	{ scenario: 'timer-running', col: 2, row: 2 },
@@ -144,6 +145,11 @@ export const EDGES: readonly FlowEdge[] = [
 	{ from: 'settings', to: 'settings-about', label: 'About you' },
 	{ from: 'settings', to: 'privacy', label: 'Privacy' },
 	{ from: 'settings-data', to: 'welcome', label: 'Get the Android app' },
+	{
+		from: 'settings-schedule',
+		to: 'today-three-sessions',
+		label: 'Choose three times a day for a phase'
+	},
 
 	// everything else
 	{ from: 'custom', to: 'timer-start', label: 'Start' },

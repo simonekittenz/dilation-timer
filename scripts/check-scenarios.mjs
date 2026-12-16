@@ -87,7 +87,9 @@ for (const scenario of SCENARIOS.filter((s) => !onlyTaps && (!only || s.id.start
 					? [...document.querySelectorAll('button, a')].find(
 							(el) => visible(el) && label(el).includes(what)
 						)
-					: document.querySelector(what.css);
+					: what.text
+						? [...document.querySelectorAll(what.css)].find((el) => label(el).includes(what.text))
+						: document.querySelector(what.css);
 			if (found && typeof what !== 'string' && what.value !== undefined) {
 				found.value = what.value;
 				found.dispatchEvent(new Event('input', { bubbles: true }));

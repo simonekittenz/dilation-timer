@@ -7,9 +7,10 @@
 
 /**
  * A button or link by (part of) the words on it or its label, or by a selector for when the words change. With
- * `value`, the thing found is a field, and that is typed into it instead of tapping.
+ * `value`, the thing found is a field, and that is typed into it instead of tapping. With `text`, it is the first
+ * thing matching the selector that has those words, which is how to aim at one section of a long page.
  */
-export type Tap = string | { css: string; value?: string };
+export type Tap = string | { css: string; value?: string; text?: string };
 
 export interface TapCheck {
 	name: string;
@@ -178,6 +179,14 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		taps: ['Delete', 'Yes, delete it'],
 		shows: '2026-12-15 · 1 session',
 		gone: 'Delete this entry?'
+	},
+
+	// the schedule
+	{
+		name: 'choose three times a day for the current phase, and see it on Today',
+		scenario: 'settings-schedule',
+		taps: [{ css: '#current-phase button', text: 'Three times a day' }, 'Today'],
+		shows: 'Afternoon'
 	},
 
 	// Today

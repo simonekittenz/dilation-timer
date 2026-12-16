@@ -109,17 +109,26 @@ function completed(settings: Settings, now: number, daysBack: number, slot: Slot
 	return finish(s, alertStart(s));
 }
 
-/** Every session of the last `days` days, so the streak and the history have something to show. */
+/** About when each part of the day's session was done, in the history. */
+const HOUR: Record<SlotId, number> = { morning: 8, afternoon: 14, evening: 20, daily: 10 };
+
+/** Every session of the last `days` days (as many a day as the schedule has), newest first. */
 function history(settings: Settings, now: number, days: number): LogEntry[] {
 	const log: LogEntry[] = [];
 	for (let back = 1; back <= days; back++) {
-		log.push(
-			completed(settings, now, back, 'evening', 20),
-			completed(settings, now, back, 'morning', 8)
-		);
+		const date = addDays(today(now), -back);
+		const slots = phaseForDay(settings.phases, dayNumber(settings.startDate, date))?.slots ?? [];
+		for (const slot of [...slots].reverse())
+			log.push(completed(settings, now, back, slot, HOUR[slot]));
 	}
 	return log;
 }
+
+/** The same settings with every phase that has sessions planned for these parts of the day. */
+const withSlots = (settings: Settings, slots: SlotId[]): Settings => ({
+	...settings,
+	phases: settings.phases.map((p) => (p.slots.length > 0 ? { ...p, slots } : p))
+});
 
 interface Options {
 	title: string;
@@ -131,6 +140,8 @@ interface Options {
 	setup?: SetupStage;
 	/** Days of finished sessions before today. */
 	past?: number;
+	/** The parts of the day every phase with sessions has (the program's own, when not given). */
+	slots?: SlotId[];
 	fresh?: boolean;
 	shows?: string;
 	/** Builds the running session, `until` ms into the real time `now`. */
@@ -140,7 +151,8 @@ interface Options {
 
 function scenario(id: string, o: Options): Scenario {
 	const now = clock(...(o.at ?? [10, 30]));
-	const settings = settingsFor(now, o.day ?? EVERYDAY, { setup: o.setup ?? 'done' });
+	const base = settingsFor(now, o.day ?? EVERYDAY, { setup: o.setup ?? 'done' });
+	const settings = o.slots ? withSlots(base, o.slots) : base;
 	const date = today(now);
 	const state: ScenarioState = {
 		settings,
@@ -241,6 +253,16 @@ export const SCENARIOS: readonly Scenario[] = [
 		title: 'Today, the morning is done',
 		at: [12, 30],
 		past: 5,
+		extra: (state, now) => {
+			state.log.unshift(completed(state.settings, now, 0, 'morning', 8));
+		}
+	}),
+	scenario('today-three-sessions', {
+		shows: 'Afternoon Ready when you are',
+		title: 'Today, three sessions a day (the morning is done)',
+		at: [13],
+		past: 5,
+		slots: ['morning', 'afternoon', 'evening'],
 		extra: (state, now) => {
 			state.log.unshift(completed(state.settings, now, 0, 'morning', 8));
 		}
