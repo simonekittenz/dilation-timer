@@ -46,6 +46,20 @@ export const NOTICE_LINGER_MS = 3 * 60 * 60_000;
 /** Just past the timer's end, so the alert that takes over never overlaps with it. */
 const PAST_END_MS = 500;
 
+/** Whether the lock screen needs telling again: the words, the clock and the friend, not the time that passes. */
+export const noticeKey = (notice: SessionNotice | null): string =>
+	notice
+		? JSON.stringify([
+				notice.title,
+				notice.text,
+				notice.clock,
+				notice.at,
+				notice.afterTitle,
+				notice.mascot,
+				notice.mood
+			])
+		: '';
+
 /** What the notice should say right now, or null when there should be none. */
 export function planSessionNotice(
 	s: ActiveSession | null,

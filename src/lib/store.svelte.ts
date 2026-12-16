@@ -13,7 +13,7 @@ import {
 	stopAlarm,
 	unlock
 } from './alarm';
-import { addDays, toDateString, toTimeString } from './dates';
+import { toDateString, toTimeString } from './dates';
 import { planBackgroundAlerts } from './backgroundAlerts';
 import { nativeAudioAvailable, stopNative } from './nativeAudio';
 import {
@@ -35,8 +35,10 @@ import {
 import {
 	canOfferReminders as offerReminders,
 	planReminders,
-	SLOT_ORDER,
-	SNOOZE_MINUTES
+	planReminderTap,
+	reminderSyncKey,
+	snoozeBody,
+	snoozeSaid
 } from './reminders';
 import {
 	chooseProgram as withProgram,
@@ -57,7 +59,12 @@ import {
 	skipStep
 } from './session';
 import { nativePlatform } from './platform';
-import { hideSessionNotice, planSessionNotice, showSessionNotice } from './sessionNotice';
+import {
+	hideSessionNotice,
+	noticeKey,
+	planSessionNotice,
+	showSessionNotice
+} from './sessionNotice';
 import { milestoneToShow, type Milestone } from './milestones';
 import { learnSwitches, smartRows } from './switchHistory';
 import {
@@ -69,8 +76,14 @@ import {
 	windowForStep,
 	windowLeftMs
 } from './switchPolicy';
-import { conqueredDilators, introKey, pendingIntro, type DilatorIntro } from './newDilators';
-import { must } from './must';
+import {
+	conqueredDilators,
+	introKeys,
+	pendingIntro,
+	pushBackIntro,
+	type DilatorIntro,
+	type PushBackNote
+} from './newDilators';
 import {
 	beginCue,
 	beginCustomSession,
@@ -84,13 +97,10 @@ import {
 } from './sessionFlow';
 import { readSaved, readStrings, remember, writeSaved, type Saved } from './persistence';
 import { STORAGE_KEYS } from './storageKeys';
-import { pushBackPhase } from './phases';
 import {
-	isOpen,
 	lateNightSession,
 	nextOpenSlot,
 	phaseForDate,
-	SLOT_LABELS,
 	slotsForDate,
 	type LateNight
 } from './schedule';
@@ -111,15 +121,6 @@ const SEEN_KEY = STORAGE_KEYS.milestonesSeen;
 const INTROS_KEY = STORAGE_KEYS.introsSeen;
 /** How long the "time to switch" ears cue stays up. */
 const CUE_MS = 3500;
-/** What "push back" just did, for the note on Today and its Undo. Not saved: it is gone on reload. */
-export interface PushBackNote {
-	phaseLabel: string;
-	days: number;
-	/** The date the phase starts on now. */
-	startsOn: string;
-	before: Settings['phases'];
-}
-
 /** A saved list of words from this device, or null when there is none or it cannot be read. */
 function readStoredStrings(key: string): string[] | null {
 	try {
@@ -184,8 +185,7 @@ class Store {
 	acknowledgeIntro() {
 		const intro = this.dilatorIntro;
 		if (!intro) return;
-		const keys = intro.dilators.map((n) => introKey(this.settings.startDate, n.dilator.id));
-		this.seenIntros = remember(this.seenIntros, keys, 60);
+		this.seenIntros = remember(this.seenIntros, introKeys(this.settings, intro), 60);
 		try {
 			localStorage.setItem(INTROS_KEY, JSON.stringify(this.seenIntros));
 		} catch {
@@ -193,24 +193,15 @@ class Store {
 		}
 	}
 
-	/** "I'm not ready": start the phase that brings in the new dilator `days` later. */
+	/** "Not sure": start the phase that brings in the new dilator `days` later. */
 	pushBackIntro(days: number) {
 		const intro = this.dilatorIntro;
 		if (!intro) return;
-		const before = $state.snapshot(this.settings.phases);
-		const phases = pushBackPhase(before, intro.phase.id, days);
-		if (phases === before) return;
-		const moved = must(
-			phases.find((p) => p.id === intro.phase.id),
-			'the phase that was pushed back'
-		);
-		this.updateSettings({ ...$state.snapshot(this.settings), phases });
-		this.pushBackNote = {
-			phaseLabel: intro.phase.label,
-			days,
-			startsOn: addDays(this.settings.startDate, moved.fromDay - 1),
-			before
-		};
+		const settings = $state.snapshot(this.settings);
+		const pushed = pushBackIntro(settings, intro, days);
+		if (!pushed) return;
+		this.updateSettings({ ...settings, phases: pushed.phases });
+		this.pushBackNote = pushed.note;
 	}
 
 	undoPushBack() {
@@ -262,7 +253,7 @@ class Store {
 		);
 		const quiet = this.settings.volume === 0;
 		// saving happens a lot (every timer change); only bother the phone when the plan is different
-		const key = JSON.stringify([plan, quiet]);
+		const key = reminderSyncKey(plan, quiet);
 		if (!force && key === this.lastReminderPlan) return;
 		this.lastReminderPlan = key;
 		void syncReminders(plan, quiet);
@@ -280,40 +271,25 @@ class Store {
 
 	/** A button on a reminder was tapped. All of them open the app first. */
 	private async onReminderAction(action: ReminderAction, extra: { slot?: string; date?: string }) {
-		const slot = SLOT_ORDER.find((id) => id === extra.slot) ?? null;
-		const date = extra.date;
-		const current = slot !== null && date === this.today;
-		void clearReminderNotifications({ pendingSnooze: action !== 'open' });
-		if (action === 'start') {
-			const view = this.todaySlots.find((s) => s.slot === slot);
-			if (current && view && isOpen(view) && !this.active) this.start(slot);
-			this.reminderOpened++;
-		} else if (action === 'snooze') {
-			if (current) await this.snoozeReminderFor(slot, date);
-		} else if (action === 'off') {
-			this.tellAboutReminder('Okay, no more reminders for this session ♡');
-			void sendAppToBackground();
-		} else {
-			this.reminderOpened++;
-		}
+		const plan = planReminderTap(action, extra, this.today, this.todaySlots, this.active !== null);
+		void clearReminderNotifications({ pendingSnooze: plan.clearSnooze });
+		if (plan.start) this.start(plan.start);
+		if (plan.openToday) this.reminderOpened++;
+		if (plan.snooze) await this.snoozeReminderFor(plan.snooze.slot, plan.snooze.date);
+		if (plan.say) this.tellAboutReminder(plan.say);
+		if (plan.background) void sendAppToBackground();
 	}
 
 	/** "Remind me again": the same reminder, a few minutes from now. */
 	private async snoozeReminderFor(slot: SlotId, date: string) {
-		const ok = await snoozeReminder(
+		const worked = await snoozeReminder(
 			slot,
 			date,
-			slot === 'daily'
-				? 'Time for your session ♡'
-				: `Time for your ${SLOT_LABELS[slot].toLowerCase()} session ♡`,
+			snoozeBody(slot),
 			'Ready when you are.',
 			this.settings.volume === 0
 		);
-		this.tellAboutReminder(
-			ok
-				? `Okay, I'll remind you again in ${SNOOZE_MINUTES} minutes ♡`
-				: "Couldn't set that reminder. Check that notifications are allowed for this app."
-		);
+		this.tellAboutReminder(snoozeSaid(worked));
 		void sendAppToBackground();
 	}
 
@@ -526,17 +502,7 @@ class Store {
 						Date.now(),
 						this.settings.mascot
 					);
-		const key = notice
-			? JSON.stringify([
-					notice.title,
-					notice.text,
-					notice.clock,
-					notice.at,
-					notice.afterTitle,
-					notice.mascot,
-					notice.mood
-				])
-			: '';
+		const key = noticeKey(notice);
 		if (key === this.lastLiveNotice) return;
 		this.lastLiveNotice = key;
 		void showSessionNotice(notice);

@@ -5,8 +5,10 @@ import {
 	INTRO_FOR_DAYS,
 	conqueredDilators,
 	introKey,
+	introKeys,
 	newDilatorIds,
 	pendingIntro,
+	pushBackIntro,
 	timesPerDay
 } from './newDilators';
 import { resolveSteps, wihDilators } from './dilators';
@@ -246,5 +248,39 @@ describe('conqueredDilators', () => {
 		expect(conqueredDilators(settings(), [], finished(1, onDay(22), true))).toEqual([]);
 		expect(conqueredDilators(settings(), [], { ...finished(), phase: 'running' })).toEqual([]);
 		expect(conqueredDilators(settings(), [], finished(1, onDay(29)))).toEqual([]); // week 4
+	});
+});
+
+describe('answering and pushing back the new dilator message', () => {
+	const size5 = settings(WIH_SIZE5_PHASES);
+	const start = byId('wih-week-25-52').fromDay;
+	const intro = () => {
+		const found = pendingIntro(size5, onDay(start));
+		if (!found) throw new Error('no intro');
+		return found;
+	};
+
+	it('has one id per new dilator, which includes the surgery date', () => {
+		expect(introKeys(size5, intro())).toEqual([introKey(START, 'd5')]);
+	});
+
+	it('moves the phase later, and says what it did for the note on Today', () => {
+		const pushed = pushBackIntro(size5, intro(), 7);
+		expect(pushed?.phases.find((p) => p.id === 'wih-week-25-52')?.fromDay).toBe(start + 7);
+		expect(pushed?.note).toMatchObject({
+			phaseLabel: intro().phase.label,
+			days: 7,
+			startsOn: onDay(start + 7)
+		});
+	});
+
+	it('keeps the old phases for Undo', () => {
+		const pushed = pushBackIntro(size5, intro(), 1);
+		expect(pushed?.note.before).toBe(size5.phases);
+		expect(size5.phases.find((p) => p.id === 'wih-week-25-52')?.fromDay).toBe(start);
+	});
+
+	it('does nothing for a push back of no days', () => {
+		expect(pushBackIntro(size5, intro(), 0)).toBeNull();
 	});
 });

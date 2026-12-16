@@ -1,4 +1,6 @@
-import { dayNumber } from './dates';
+import { addDays, dayNumber } from './dates';
+import { must } from './must';
+import { pushBackPhase } from './phases';
 import { isRestPhase, phaseForDay } from './schedule';
 import { alertStart } from './session';
 import type { ActiveSession, Dilator, LogEntry, Phase, Settings } from './types';
@@ -107,4 +109,37 @@ export function conqueredDilators(
 		);
 		return doneNow && !doneBefore ? [dilator] : [];
 	});
+}
+
+/** The ids that say these new dilators were answered ("Okay, here we go"), so the message is not shown again. */
+export const introKeys = (settings: Settings, intro: DilatorIntro): string[] =>
+	intro.dilators.map((n) => introKey(settings.startDate, n.dilator.id));
+
+/** What "push back" just did, for the note on Today and its Undo. Not saved: it is gone on reload. */
+export interface PushBackNote {
+	phaseLabel: string;
+	days: number;
+	/** The date the phase starts on now. */
+	startsOn: string;
+	before: Phase[];
+}
+
+/**
+ * "Not sure": the phase that brings in the new dilator starts `days` later, and everything after it moves too.
+ * Gives the new phases and the note for Today, or null when nothing moved.
+ */
+export function pushBackIntro(
+	settings: Settings,
+	intro: DilatorIntro,
+	days: number
+): { phases: Phase[]; note: PushBackNote } | null {
+	const before = settings.phases;
+	const phases = pushBackPhase(before, intro.phase.id, days);
+	if (phases === before) return null;
+	const moved = must(
+		phases.find((p) => p.id === intro.phase.id),
+		'the phase that was pushed back'
+	);
+	const startsOn = addDays(settings.startDate, moved.fromDay - 1);
+	return { phases, note: { phaseLabel: intro.phase.label, days, startsOn, before } };
 }

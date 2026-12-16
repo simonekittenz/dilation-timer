@@ -4,6 +4,7 @@ import { adjust, confirmSwitch, getReady, pause, ready, startSession, tick } fro
 import {
 	NOTICE_LINGER_MS,
 	hideSessionNotice,
+	noticeKey,
 	planSessionNotice,
 	sessionNoticeAvailable,
 	setSessionNoticeForTests,
@@ -219,5 +220,40 @@ describe('JavaScript, Java and the manifest agree', () => {
 		expect(java).toContain('.setChronometerCountDown(');
 		expect(java).toContain('setTimeoutAfter');
 		expect(java).toContain('android.requestPromotedOngoing');
+	});
+});
+
+describe('knowing when the lock screen needs telling again', () => {
+	const notice: SessionNotice = {
+		title: 'Time to switch ♡',
+		text: 'Swap to #3',
+		clock: 'up',
+		at: 1000,
+		expiresInMs: 5000,
+		mascot: 'bunny',
+		mood: 'alert'
+	};
+
+	it('is empty when there is no notice', () => {
+		expect(noticeKey(null)).toBe('');
+	});
+
+	it('changes with the words, the clock or the friend', () => {
+		const key = noticeKey(notice);
+		expect(noticeKey({ ...notice })).toBe(key);
+		for (const change of [
+			{ title: 'Paused' },
+			{ text: 'Swap to #4' },
+			{ clock: 'down' as const },
+			{ at: 2000 },
+			{ mascot: 'kitty' as const },
+			{ mood: 'happy' as const }
+		]) {
+			expect(noticeKey({ ...notice, ...change }), JSON.stringify(change)).not.toBe(key);
+		}
+	});
+
+	it('does not change just because time passes (how long it lingers)', () => {
+		expect(noticeKey({ ...notice, expiresInMs: 9999 })).toBe(noticeKey(notice));
 	});
 });

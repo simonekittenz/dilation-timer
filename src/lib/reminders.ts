@@ -1,8 +1,8 @@
 import { addDays, dateParts, timeParts, toDateString } from './dates';
 import { resolveSteps } from './dilators';
-import { isRestPhase, phaseForDate, slotsForDate } from './schedule';
+import { isOpen, isRestPhase, phaseForDate, SLOT_LABELS, slotsForDate } from './schedule';
 import { isSettingUp } from './setup';
-import type { LogEntry, Reminders, Settings, SlotId } from './types';
+import type { LogEntry, Reminders, Settings, SlotId, SlotView } from './types';
 
 /** Reminders get ids in this range, so they can all be found and cancelled again. */
 export const REMINDER_ID = 42_000;
@@ -122,3 +122,69 @@ export function planReminders(
 /** Today's "Set up reminders" button: the phone app only, and only until they were set up or turned off. */
 export const canOfferReminders = (settings: Settings, notificationsAvailable: boolean): boolean =>
 	notificationsAvailable && settings.reminders === undefined && !isSettingUp(settings);
+
+/** The buttons on a reminder (and tapping the reminder itself, which is "open"). */
+export type ReminderTap = 'start' | 'snooze' | 'off' | 'open';
+
+/** What a tap on a reminder should do. Every one of them opens the app first, so this is only what comes next. */
+export interface ReminderTapPlan {
+	/** Take down the reminders still showing, and (for all but a plain tap) the snooze still waiting. */
+	clearSnooze: boolean;
+	/** Start this part of the day's session now. */
+	start: SlotId | null;
+	/** Go to Today. */
+	openToday: boolean;
+	/** Remind again in a while: this part of the day, on this date. */
+	snooze: { slot: SlotId; date: string } | null;
+	/** Say this on Today. */
+	say: string | null;
+	/** Nothing more to see: the app goes back where it was. */
+	background: boolean;
+}
+
+export function planReminderTap(
+	tap: ReminderTap,
+	extra: { slot?: string; date?: string },
+	today: string,
+	slots: SlotView[],
+	sessionRunning: boolean
+): ReminderTapPlan {
+	const slot = SLOT_ORDER.find((id) => id === extra.slot) ?? null;
+	const date = extra.date;
+	// a reminder from yesterday, or for a part of the day that is not on today's schedule, is out of date
+	const current = slot !== null && date === today;
+	const plan: ReminderTapPlan = {
+		clearSnooze: tap !== 'open',
+		start: null,
+		openToday: false,
+		snooze: null,
+		say: null,
+		background: false
+	};
+	if (tap === 'start') {
+		const view = slots.find((s) => s.slot === slot);
+		const canStart = current && view !== undefined && isOpen(view) && !sessionRunning;
+		return { ...plan, start: canStart ? slot : null, openToday: true };
+	}
+	if (tap === 'snooze') return current ? { ...plan, snooze: { slot, date } } : plan;
+	if (tap === 'off') {
+		return { ...plan, say: 'Okay, no more reminders for this session ♡', background: true };
+	}
+	return { ...plan, openToday: true };
+}
+
+/** The words on a snoozed reminder. */
+export const snoozeBody = (slot: SlotId): string =>
+	slot === 'daily'
+		? 'Time for your session ♡'
+		: `Time for your ${SLOT_LABELS[slot].toLowerCase()} session ♡`;
+
+/** What to say after "remind me again", once the phone has said whether it could. */
+export const snoozeSaid = (worked: boolean): string =>
+	worked
+		? `Okay, I'll remind you again in ${SNOOZE_MINUTES} minutes ♡`
+		: "Couldn't set that reminder. Check that notifications are allowed for this app.";
+
+/** Saving happens a lot (every timer change), so the phone is only bothered when the plan really is different. */
+export const reminderSyncKey = (plan: PlannedReminder[], quiet: boolean): string =>
+	JSON.stringify([plan, quiet]);

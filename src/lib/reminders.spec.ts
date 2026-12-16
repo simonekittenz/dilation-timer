@@ -12,10 +12,15 @@ import {
 	defaultReminders,
 	normalizeReminders,
 	planReminders,
-	slotsInSchedule
+	planReminderTap,
+	reminderSyncKey,
+	type ReminderTap,
+	slotsInSchedule,
+	snoozeBody,
+	snoozeSaid
 } from './reminders';
 import { PLAN_IDS, TEST_ALERT_ID } from './backgroundAlerts';
-import type { LogEntry, Settings } from './types';
+import type { LogEntry, Settings, SlotId, SlotView } from './types';
 import { at } from './arrays';
 
 const START = '2026-01-01';
@@ -212,5 +217,85 @@ describe('offering reminders on Today', () => {
 		expect(canOfferReminders(fresh, false)).toBe(false);
 		expect(canOfferReminders({ ...fresh, reminders: defaultReminders() }, true)).toBe(false);
 		expect(canOfferReminders({ ...fresh, setup: 'ask-date' }, true)).toBe(false);
+	});
+});
+
+describe('tapping a reminder', () => {
+	const today = '2026-12-16';
+	const view = (slot: SlotId, status: SlotView['status']): SlotView =>
+		({ slot, status }) as SlotView;
+	const slots = [view('morning', 'due'), view('evening', 'done')];
+	const tap = (action: ReminderTap, extra: { slot?: string; date?: string }, running = false) =>
+		planReminderTap(action, extra, today, slots, running);
+
+	it('starts the session when that part of the day is still open and nothing is running', () => {
+		expect(tap('start', { slot: 'morning', date: today })).toMatchObject({
+			start: 'morning',
+			openToday: true,
+			clearSnooze: true,
+			background: false
+		});
+	});
+
+	it('only opens Today when it cannot start: done already, a session running, an old reminder, or an unknown slot', () => {
+		for (const [extra, running] of [
+			[{ slot: 'evening', date: today }, false],
+			[{ slot: 'morning', date: today }, true],
+			[{ slot: 'morning', date: '2026-12-15' }, false],
+			[{ slot: 'noon', date: today }, false],
+			[{}, false]
+		] as const) {
+			expect(tap('start', extra, running), JSON.stringify(extra)).toMatchObject({
+				start: null,
+				openToday: true
+			});
+		}
+	});
+
+	it('remembers a snooze for the slot and date it came from, and ignores an old one', () => {
+		expect(tap('snooze', { slot: 'morning', date: today })).toMatchObject({
+			snooze: { slot: 'morning', date: today },
+			openToday: false,
+			clearSnooze: true
+		});
+		expect(tap('snooze', { slot: 'morning', date: '2026-12-15' }).snooze).toBeNull();
+	});
+
+	it('says the reminders are off, and goes back to what the person was doing', () => {
+		expect(tap('off', {})).toMatchObject({
+			say: 'Okay, no more reminders for this session ♡',
+			background: true,
+			openToday: false,
+			clearSnooze: true
+		});
+	});
+
+	it('a plain tap opens Today and leaves a waiting snooze alone', () => {
+		expect(tap('open', { slot: 'morning', date: today })).toEqual({
+			clearSnooze: false,
+			start: null,
+			openToday: true,
+			snooze: null,
+			say: null,
+			background: false
+		});
+	});
+
+	it('words the snoozed reminder and what is said after it', () => {
+		expect(snoozeBody('daily')).toBe('Time for your session ♡');
+		expect(snoozeBody('morning')).toBe('Time for your morning session ♡');
+		expect(snoozeSaid(true)).toBe("Okay, I'll remind you again in 30 minutes ♡");
+		expect(snoozeSaid(false)).toMatch(/Couldn't set that reminder/);
+	});
+});
+
+describe('knowing when the phone needs telling again', () => {
+	it('is the same for the same plan, and different when the plan or the quiet setting changes', () => {
+		const plan = [
+			{ id: 1, at: 1000, slot: 'morning' as const, date: '2026-12-16', title: 'a', body: 'b' }
+		];
+		expect(reminderSyncKey(plan, false)).toBe(reminderSyncKey([...plan], false));
+		expect(reminderSyncKey(plan, false)).not.toBe(reminderSyncKey(plan, true));
+		expect(reminderSyncKey(plan, false)).not.toBe(reminderSyncKey([], false));
 	});
 });
