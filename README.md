@@ -200,7 +200,7 @@ is on the map).
 
 **Notes on the map.** In the full-size phone, "Point at something" outlines whatever the mouse is over (nothing you
 click gets pressed) and picks it; write what should change and save. "Note on the whole screen" does the same
-without an element. A note is a small file in `flows/notes/` (kept in git): the words, which scenario, a selector that
+without an element. A note is a small file in `flows/notes/` (deleted once it is done): the words, which scenario, a selector that
 finds the element again, and the Svelte file and line it is written at. Screens with notes waiting show a 📝 badge on
 the map. `npm run notes` lists what is waiting, and `npm run notes -- --shots` also makes a picture of each with its
 element outlined (`flows/notes/<id>.png`, not kept in git) and says when an element is no longer on its screen. The
