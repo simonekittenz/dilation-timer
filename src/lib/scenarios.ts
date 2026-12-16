@@ -1,5 +1,6 @@
 import { addDays, addMonths, dateParts, dayNumber, toDateString } from './dates';
 import { defaultSettings } from './defaults';
+import { DILATOR_SETS, sortBySize, withSet } from './dilatorSets';
 import { resolveSteps } from './dilators';
 import { phaseForDay } from './schedule';
 import { alertStart, confirmSwitch, finish, newSession, pause, ready, tick } from './session';
@@ -359,6 +360,20 @@ export const SCENARIOS: readonly Scenario[] = [
 		title: 'Settings: schedule',
 		path: '/settings/schedule',
 		past: 5
+	}),
+	scenario('settings-schedule-mixed', {
+		shows: 'Mix dilators from different sets',
+		title: 'Settings: schedule, with Soul Source added and a 28 mm dilator of your own',
+		path: '/settings/schedule',
+		past: 5,
+		extra: (state) => {
+			const soulSource = DILATOR_SETS.find((s) => s.id === 'soul-source');
+			const own = { id: 'mine-28', name: 'Mine 28', color: '#a0d8ef', diameterMm: 28 };
+			state.settings.dilators = sortBySize([
+				...(soulSource ? withSet(state.settings.dilators, soulSource) : state.settings.dilators),
+				own
+			]);
+		}
 	}),
 	scenario('settings-alerts', {
 		shows: 'Gentle switch window',

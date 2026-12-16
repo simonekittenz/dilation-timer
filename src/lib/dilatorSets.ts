@@ -35,12 +35,8 @@ export const DILATOR_SETS: readonly DilatorSet[] = [
 
 /** By size, smallest first. Ones without a size go last, and ones of the same size stay as they were. */
 export function sortBySize(dilators: readonly Dilator[]): Dilator[] {
-	return [...dilators].sort((a, b) => {
-		if (a.diameterMm === undefined || b.diameterMm === undefined) {
-			return (a.diameterMm === undefined ? 1 : 0) - (b.diameterMm === undefined ? 1 : 0);
-		}
-		return a.diameterMm - b.diameterMm;
-	});
+	const size = (d: Dilator) => d.diameterMm ?? Number.POSITIVE_INFINITY;
+	return [...dilators].sort((a, b) => (size(a) === size(b) ? 0 : size(a) < size(b) ? -1 : 1));
 }
 
 const sameName = (a: Dilator, b: Dilator) =>
@@ -51,6 +47,14 @@ export function missingFrom(dilators: readonly Dilator[], set: DilatorSet): Dila
 	return set.dilators.filter(
 		(d) => !dilators.some((have) => have.id === d.id || sameName(have, d))
 	);
+}
+
+/** The set's dilators as they are in your list (found by id, or by name for one you typed in yourself). */
+export function setInList(dilators: readonly Dilator[], set: DilatorSet): Dilator[] {
+	return set.dilators.flatMap((d) => {
+		const have = dilators.find((x) => x.id === d.id || sameName(x, d));
+		return have ? [have] : [];
+	});
 }
 
 /** The list with the set's missing dilators in, by size among the others. Nothing already there is changed. */

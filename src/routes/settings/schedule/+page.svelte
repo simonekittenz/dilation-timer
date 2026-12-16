@@ -25,6 +25,7 @@
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
 	import ChoiceChips from '#lib/ChoiceChips.svelte';
 	import StepsEditor from '#lib/StepsEditor.svelte';
+	import DilatorTools from '#lib/DilatorTools.svelte';
 	import Stepper from '#lib/Stepper.svelte';
 	import type { Phase, ProgramId } from '#lib/types.ts';
 
@@ -68,8 +69,8 @@
 		draft.phases = resizePhase($state.snapshot(draft.phases), id, toDay);
 	}
 
-	/** What the last "push back" did, so it can be undone. Gone when this page is left. */
-	let pushNote = $state<{ label: string; days: number; before: Phase[] } | null>(null);
+	/** What the last change to the whole schedule did, so it can be undone. Gone when this page is left. */
+	let note = $state<{ text: string; before: Phase[] } | null>(null);
 
 	/** Starts a phase later: it and everything after it move back, and the phase before it carries on. */
 	function pushBack(phase: Phase, days: number) {
@@ -77,13 +78,22 @@
 		const next = pushBackPhase(before, phase.id, days);
 		if (next === before) return;
 		draft.phases = next;
-		pushNote = { label: phase.label, days, before };
+		note = {
+			text: `Pushed back ${phase.label} by ${days === 7 ? '1 week' : `${days} day`}.`,
+			before
+		};
 	}
 
-	function undoPushBack() {
-		if (!pushNote) return;
-		draft.phases = pushNote.before;
-		pushNote = null;
+	function undoNote() {
+		if (!note) return;
+		draft.phases = note.before;
+		note = null;
+	}
+
+	/** Swapping or adding dilators in the whole schedule: the new phases, kept so they can be undone. */
+	function applyDilatorChange(change: { phases: Phase[]; text: string }) {
+		note = { text: change.text, before: $state.snapshot(draft.phases) };
+		draft.phases = change.phases;
 	}
 
 	function addPhase() {
@@ -300,12 +310,10 @@
 			</button>
 		</div>
 	{/if}
-	{#if pushNote}
+	{#if note}
 		<div class="notice" role="status">
-			<span>
-				Pushed back {pushNote.label} by {pushNote.days === 7 ? '1 week' : `${pushNote.days} day`}.
-			</span>
-			<button class="pill strong" onclick={undoPushBack}>Undo</button>
+			<span>{note.text}</span>
+			<button class="pill strong" onclick={undoNote}>Undo</button>
 		</div>
 	{/if}
 	<div class="panel">
@@ -331,6 +339,14 @@
 				</p>
 			</div>
 		{/if}
+
+		<DilatorTools
+			phases={draft.phases}
+			dilators={draft.dilators}
+			include={fromNow}
+			onapply={applyDilatorChange}
+			onaddset={(list) => (draft.dilators = list)}
+		/>
 
 		{#if pastCount > 0}
 			<details class="past">

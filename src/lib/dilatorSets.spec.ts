@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { DILATOR_SETS, SOUL_SOURCE, missingFrom, sortBySize, withSet } from './dilatorSets';
+import {
+	DILATOR_SETS,
+	SOUL_SOURCE,
+	missingFrom,
+	setInList,
+	sortBySize,
+	withSet
+} from './dilatorSets';
 import { wihDilators } from './dilators';
 import type { Dilator } from './types';
 
@@ -93,5 +100,19 @@ describe('adding a set', () => {
 		if (!first) throw new Error('empty');
 		first.name = 'Changed';
 		expect(SOUL_SOURCE[0]?.name).toBe('SS P1');
+	});
+});
+
+describe('finding a set in your list', () => {
+	it("gives the list's own dilators, by id or by the name you typed", () => {
+		const mine = d('my-ss1', 'SS 1', 28);
+		const list = withSet([mine], set('soul-source'));
+		const found = setInList(list, set('soul-source'));
+		expect(found.map((e) => e.name)).toEqual(['SS P1', 'SS P2', 'SS 1', 'SS 2', 'SS 3', 'SS 4']);
+		expect(found.find((e) => e.name === 'SS 1')).toBe(mine);
+	});
+
+	it('leaves out what is not in the list', () => {
+		expect(setInList(wihDilators(), set('soul-source'))).toEqual([]);
 	});
 });

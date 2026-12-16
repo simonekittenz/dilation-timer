@@ -189,6 +189,37 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: 'Afternoon'
 	},
 
+	{
+		name: 'add the Soul Source set to your dilators',
+		scenario: 'settings-about',
+		taps: ['Add all'],
+		shows: 'Add a set',
+		gone: 'Add all'
+	},
+	{
+		name: 'swap the dilators for the nearest Soul Source ones, and see them on Today',
+		scenario: 'settings-schedule',
+		taps: [
+			{ css: '[data-testid="dilator-tools"] summary' },
+			'Match sizes to Soul Source',
+			'Swap in',
+			'Today'
+		],
+		shows: 'SS 1',
+		gone: 'Dilator 3'
+	},
+	{
+		name: 'add a 28 mm dilator of your own in between, and see it on Today',
+		scenario: 'settings-schedule-mixed',
+		taps: [
+			{ css: '[data-testid="dilator-tools"] summary' },
+			{ css: '[data-testid="add-dilator-select"]', value: 'mine-28' },
+			'Add to',
+			'Today'
+		],
+		shows: 'Mine 28'
+	},
+
 	// Today
 	{ name: 'skip a session', scenario: 'today-due', taps: ['Skip'], shows: 'Morning Skipped' },
 	{
