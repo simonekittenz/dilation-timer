@@ -7,4 +7,4 @@ npm run --silent lint
 npm run --silent knip
 npm run --silent boundaries
 npm run --silent check
-npm test --silent
+npm run --silent coverage
