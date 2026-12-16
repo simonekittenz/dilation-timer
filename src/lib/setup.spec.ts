@@ -10,6 +10,7 @@ import {
 	chooseStreak,
 	chooseSurgeryDate,
 	finishSetup,
+	goBack,
 	isSettingUp,
 	planDilators,
 	summarizeWeek
@@ -254,6 +255,52 @@ describe('the first-run question about dilators', () => {
 		expect(chooseDilators({ ...dilatorQuestion(), setup: 'ask-date' }, [wih], {})).toBeNull();
 		expect(chooseDilators({ ...dilatorQuestion(), setup: 'done' }, [wih], {})).toBeNull();
 		expect(chooseDilators(dilatorQuestion(), [], {})).toBeNull();
+	});
+});
+
+describe('going back in the first run', () => {
+	const at = (setup: SetupStage): Settings => ({ ...defaultSettings(), setup });
+
+	it('goes to the question before, keeping what was answered', () => {
+		const dated = { ...at('ask-streak'), startDate: '2026-11-04' };
+		expect(goBack(dated)).toMatchObject({ setup: 'ask-date', startDate: '2026-11-04' });
+		expect(goBack({ ...at('confirm'), streak: false })).toMatchObject({
+			setup: 'ask-streak',
+			streak: false
+		});
+		expect(goBack(at('ask-dilators'))?.setup).toBe('ask-program');
+	});
+
+	it('has nowhere to go from the first question, or once setup is over', () => {
+		expect(goBack(at('ask-program'))).toBeNull();
+		expect(goBack(at('done'))).toBeNull();
+		expect(goBack({ ...defaultSettings(), setup: undefined })).toBeNull();
+	});
+
+	it('undoes the dilator answer, so the question can be answered again from the start', () => {
+		const chosen = chooseProgram(at('ask-program'), 'size5');
+		if (!chosen) throw new Error('not allowed');
+		const soul = set('soul-source');
+		const answered = chooseDilators(chosen, [soul], planDilators(chosen, [soul]).swap);
+		if (!answered) throw new Error('not allowed');
+		expect(answered.dilators.map((d) => d.name)).toContain('SS P1');
+		const back = goBack(answered);
+		expect(back?.setup).toBe('ask-dilators');
+		expect(back?.dilators).toEqual(chosen.dilators);
+		expect(back?.phases).toEqual(chosen.phases);
+	});
+
+	it('uses the program they picked, and the standard one if it is not known', () => {
+		const own = chooseProgram(at('ask-program'), 'own');
+		expect(own?.setupProgram).toBe('own');
+		expect(goBack({ ...at('ask-date'), setupProgram: 'own' })?.phases).toEqual(
+			programPhases('own')
+		);
+		expect(goBack(at('ask-date'))?.phases).toEqual(programPhases('standard'));
+	});
+
+	it('forgets the program once setup is finished', () => {
+		expect(finishSetup({ ...at('confirm'), setupProgram: 'size5' })?.setupProgram).toBeUndefined();
 	});
 });
 

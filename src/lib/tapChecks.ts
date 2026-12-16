@@ -127,7 +127,7 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	{
 		name: 'pick a program',
 		scenario: 'first-run',
-		taps: ['Standard program'],
+		taps: ['WIH standard'],
 		shows: 'Which dilators do you have?'
 	},
 	{
@@ -135,6 +135,36 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		scenario: 'first-run',
 		taps: ['Something else'],
 		shows: 'Which dilators do you have?'
+	},
+	{
+		name: 'look at a program before choosing it',
+		scenario: 'first-run',
+		taps: [{ css: 'details.preview summary' }],
+		shows: 'Days 1 to 7'
+	},
+	{
+		name: 'back from the dilators to the programs',
+		scenario: 'setup-dilators',
+		taps: ['Back'],
+		shows: 'Which schedule would you like?'
+	},
+	{
+		name: 'back from the date to the dilators',
+		scenario: 'setup-date',
+		taps: ['Back'],
+		shows: 'Which dilators do you have?'
+	},
+	{
+		name: 'back from the streak to the date',
+		scenario: 'setup-streak',
+		taps: ['Back'],
+		shows: 'When was your surgery?'
+	},
+	{
+		name: 'back from "does this look right?" to the streak',
+		scenario: 'setup-confirm',
+		taps: ['Back'],
+		shows: 'Would you like a streak?'
 	},
 	{
 		name: 'keep the WIH dilators',

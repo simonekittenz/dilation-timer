@@ -42,6 +42,7 @@ import {
 } from './reminders';
 import {
 	chooseDilators as withDilators,
+	goBack as withStepBack,
 	chooseProgram as withProgram,
 	chooseStreak as withStreak,
 	chooseSurgeryDate as withSurgeryDate,
@@ -707,6 +708,11 @@ class Store {
 	/** First run: which sets of dilators they have, and what takes the place of the ones in the schedule they don't. */
 	chooseDilators(owned: readonly DilatorSet[], swap: Swap) {
 		this.answerSetup(withDilators($state.snapshot(this.settings), owned, swap));
+	}
+
+	/** First run: back to the question before this one. */
+	goBack() {
+		this.answerSetup(withStepBack($state.snapshot(this.settings)));
 	}
 
 	/** First run: the surgery date the user just told us. Next comes the streak question. */

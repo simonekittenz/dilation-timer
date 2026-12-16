@@ -3,7 +3,8 @@ import { programPhases } from './defaults';
 import { setOf, withSet, type DilatorSet } from './dilatorSets';
 import { dilatorsUsed, matchBySize, swapDilators, type Swap } from './dilatorSwap';
 import { daysUntilDilation, isRestPhase, phaseForDay } from './schedule';
-import type { Dilator, Phase, ProgramId, Settings } from './types';
+import { wihDilators } from './dilators';
+import type { Dilator, Phase, ProgramId, Settings, SetupStage } from './types';
 
 export type WeekState =
 	/** Surgery hasn't happened yet. */
@@ -80,7 +81,12 @@ export const isSettingUp = (settings: Pick<Settings, 'setup'>): boolean =>
 /** Which ready-made schedule to start from. Next comes which dilators they have. */
 export function chooseProgram(settings: Settings, program: ProgramId): Settings | null {
 	if (settings.setup !== 'ask-program') return null;
-	return { ...settings, phases: programPhases(program), setup: 'ask-dilators' };
+	return {
+		...settings,
+		phases: programPhases(program),
+		setupProgram: program,
+		setup: 'ask-dilators'
+	};
 }
 
 /** What to swap to, for the dilators the schedule uses that are not in the sets they have (found by id). */
@@ -147,5 +153,30 @@ export function chooseStreak(settings: Settings, on: boolean): Settings | null {
 
 /** They answered "does this look right?" (yes, or "no, I'll fix it in Settings"). */
 export function finishSetup(settings: Settings): Settings | null {
-	return isSettingUp(settings) ? { ...settings, setup: 'done' } : null;
+	return isSettingUp(settings) ? { ...settings, setup: 'done', setupProgram: undefined } : null;
+}
+
+const QUESTION_BEFORE: Partial<Record<SetupStage, SetupStage>> = {
+	'ask-dilators': 'ask-program',
+	'ask-date': 'ask-dilators',
+	'ask-streak': 'ask-date',
+	confirm: 'ask-streak'
+};
+
+/**
+ * Back to the question before this one, or null on the first (and when setup is over). Answers are kept, except
+ * that going back to the dilators undoes what they did: the program's own schedule and the WIH dilators come back,
+ * so the question can be answered again from the start.
+ */
+export function goBack(settings: Settings): Settings | null {
+	const stage = settings.setup ?? 'done';
+	const before = QUESTION_BEFORE[stage];
+	if (!before) return null;
+	if (stage !== 'ask-date') return { ...settings, setup: before };
+	return {
+		...settings,
+		phases: programPhases(settings.setupProgram),
+		dilators: wihDilators(),
+		setup: before
+	};
 }

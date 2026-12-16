@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { formatDateRange, formatLongDate, formatScheduleDate, formatShortDate } from './dates';
-	import { PROGRAMS } from './defaults';
+	import { PROGRAMS, programPhases } from './defaults';
 	import { DILATOR_SETS } from './dilatorSets';
 	import { dilatorLabel } from './dilators';
 	import { swapDilators } from './dilatorSwap';
 	import Swatch from './Swatch.svelte';
 	import Mascot from './Mascot.svelte';
 	import { must } from './must';
+	import { previewProgram } from './programPreview';
 	import { planDilators, summarizeWeek } from './setup';
 	import type { Dilator } from './types';
 	import { store } from './store.svelte';
@@ -25,6 +26,13 @@
 			: formatDateRange(week.phaseStart, week.phaseEnd, ref);
 	});
 	const inDays = (n: number) => (n === 1 ? 'tomorrow' : `in ${n} days`);
+
+	const previews = $derived(
+		PROGRAMS.map((p) => ({
+			id: p.id,
+			rows: previewProgram(programPhases(p.id), store.settings.dilators)
+		}))
+	);
 
 	// which dilators they have: the sets ticked, and what takes the place of the schedule's other dilators
 	let ticked = $state<string[]>(['wih']);
@@ -60,29 +68,52 @@
 	}
 </script>
 
+{#snippet back()}
+	<button type="button" class="back-btn" aria-label="Back" onclick={() => store.goBack()}>
+		‹
+	</button>
+{/snippet}
+
 {#if stage === 'ask-program'}
 	<section class="card setup" data-testid="ask-program">
 		<Mascot size={96} />
 		<h2>Which schedule would you like? 🌸</h2>
 		<p class="muted">
-			Pick the one you follow, or the one your clinic gave you. Not sure? Choose the standard one.
-			You can switch any time in Settings, and every part of it can be edited.
+			Pick the one you follow, or the one your clinic gave you. Not sure? The standard WIH program
+			is a good place to start. You can switch any time in Settings, and every part of it can be
+			edited.
 		</p>
 		<div class="programs">
 			{#each PROGRAMS as program (program.id)}
-				<button
-					class="program"
-					data-program={program.id}
-					onclick={() => store.chooseProgram(program.id)}
-				>
-					<strong>{program.label}</strong>
-					<span class="muted">{program.blurb}</span>
-				</button>
+				{@const rows = previews.find((p) => p.id === program.id)?.rows ?? []}
+				<div class="option">
+					<button
+						class="program"
+						data-program={program.id}
+						onclick={() => store.chooseProgram(program.id)}
+					>
+						<strong>{program.label}</strong>
+						<span class="muted">{program.blurb}</span>
+					</button>
+					<details class="preview">
+						<summary>See the schedule</summary>
+						<ul>
+							{#each rows as row (row.label + row.days)}
+								<li>
+									<strong>{row.label}</strong>
+									<span class="muted">{row.days}</span>
+									<span>{row.detail}</span>
+								</li>
+							{/each}
+						</ul>
+					</details>
+				</div>
 			{/each}
 		</div>
 	</section>
 {:else if stage === 'ask-dilators'}
 	<section class="card setup" data-testid="ask-dilators">
+		{@render back()}
 		<Mascot size={96} />
 		<h2>Which dilators do you have? 🌸</h2>
 		<p class="muted">
@@ -149,6 +180,7 @@
 	</section>
 {:else if stage === 'ask-date'}
 	<section class="card setup">
+		{@render back()}
 		<Mascot size={96} />
 		<h2>When was your surgery? 🌸</h2>
 		<p class="muted">
@@ -166,6 +198,7 @@
 	</section>
 {:else if stage === 'ask-streak'}
 	<section class="card setup" data-testid="ask-streak">
+		{@render back()}
 		<Mascot size={96} />
 		<h2>Would you like a streak? 🔥</h2>
 		<p class="muted">
@@ -182,6 +215,7 @@
 	</section>
 {:else if stage === 'confirm'}
 	<section class="card setup" data-testid="confirm-week">
+		{@render back()}
 		<Mascot size={96} />
 		<h2>Does this look right?</h2>
 		<p class="muted">
@@ -264,6 +298,53 @@
 	.program:active {
 		transform: translateY(2px);
 		box-shadow: 0 1px 0 var(--line);
+	}
+	.back-btn {
+		justify-self: start;
+		display: grid;
+		place-items: center;
+		width: 2.7rem;
+		height: 2.7rem;
+		padding: 0 0 0.2rem;
+		border-radius: 50%;
+		border: 2px solid var(--accent);
+		background: var(--surface);
+		color: var(--accent-strong);
+		font: inherit;
+		font-size: 2rem;
+		font-weight: 800;
+		line-height: 1;
+		cursor: pointer;
+	}
+	.back-btn:active {
+		transform: scale(0.94);
+	}
+	.option {
+		display: grid;
+		gap: 0.4rem;
+	}
+	.preview {
+		text-align: left;
+		font-size: 0.9rem;
+	}
+	.preview summary {
+		cursor: pointer;
+		color: var(--accent-strong);
+		font-weight: 700;
+		padding: 0.1rem 0.4rem;
+	}
+	.preview ul {
+		list-style: none;
+		display: grid;
+		gap: 0.5rem;
+		margin-top: 0.5rem;
+		padding: 0.7rem 0.8rem;
+		border-radius: var(--radius);
+		background: color-mix(in srgb, var(--accent-soft) 40%, var(--surface));
+	}
+	.preview li {
+		display: grid;
+		gap: 0.1rem;
 	}
 	.set {
 		grid-template-columns: auto 1fr;

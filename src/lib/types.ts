@@ -76,6 +76,8 @@ export interface Settings {
 	newDilatorExtraMinutes?: number;
 	/** Where the first-run setup is up to. Missing means done. */
 	setup?: SetupStage;
+	/** The program picked in the first run, so going back a step can undo what came after it. Only while setting up. */
+	setupProgram?: ProgramId;
 	/** Alarm volume, 0 (silent) to 100. */
 	volume: number;
 	mascot: MascotKind;

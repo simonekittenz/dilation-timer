@@ -110,14 +110,14 @@ export const WIH_SIZE5_PHASES: Phase[] = [
 export const PROGRAMS: { id: ProgramId; label: string; blurb: string }[] = [
 	{
 		id: 'standard',
-		label: 'Standard program',
-		blurb: 'The usual program with dilators 0 to 4.'
+		label: 'WIH standard',
+		blurb: 'The standard WIH program, with dilators 0 to 4.'
 	},
 	{
 		id: 'size5',
-		label: 'Standard with size 5',
+		label: 'WIH with size 5',
 		blurb:
-			'The same until week 24. From week 25 dilator 5 joins in, and in years 2 and 3 it takes over the long session.'
+			'The same as the standard WIH program until week 24. From week 25 dilator 5 joins in, and in years 2 and 3 it takes over the long session.'
 	},
 	{
 		id: 'own',

@@ -62,6 +62,7 @@ export function buildSettings(draft: Settings, text: MessageText): Settings | nu
 		showStartTimer: draft.showStartTimer !== false,
 		reminders: draft.reminders,
 		setup: draft.setup,
+		setupProgram: draft.setupProgram,
 		dilators,
 		messages: {
 			running: parseMessages(text.running),

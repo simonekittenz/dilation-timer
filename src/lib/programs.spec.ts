@@ -15,8 +15,8 @@ describe('the two WIH programs', () => {
 	it('offers the standard program, the one with size 5, and a simple one to build your own from', () => {
 		expect(PROGRAMS.map((p) => p.id)).toEqual(['standard', 'size5', 'own']);
 		expect(PROGRAMS.map((p) => p.label)).toEqual([
-			'Standard program',
-			'Standard with size 5',
+			'WIH standard',
+			'WIH with size 5',
 			'Something else'
 		]);
 	});
