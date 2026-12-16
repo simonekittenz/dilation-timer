@@ -14,7 +14,7 @@ import {
 	unlock
 } from './alarm';
 import { addDays, toDateString, toTimeString } from './dates';
-import { FALLBACK_COLOR, resolveSteps } from './dilators';
+import { resolveSteps } from './dilators';
 import { planBackgroundAlerts } from './backgroundAlerts';
 import { nativeAudioAvailable, stopNative } from './nativeAudio';
 import {
@@ -35,7 +35,6 @@ import {
 } from './notifications';
 import { planReminders, SLOT_ORDER, SNOOZE_MINUTES } from './reminders';
 import { defaultSettings, wihPhases } from './defaults';
-import { migrateLog, migrateSettings, normalizeSlot } from './migrate';
 import {
 	ADJUST_MS,
 	adjust,
@@ -61,6 +60,7 @@ import { currentMilestone, type Milestone } from './milestones';
 import { isFirstTime, learnSwitches, smartRows, switchWindowFor } from './switchHistory';
 import { conqueredDilators, introKey, pendingIntro, type DilatorIntro } from './newDilators';
 import { must } from './must';
+import { readSaved, readStrings, remember, writeSaved, type Saved } from './persistence';
 import { STORAGE_KEYS } from './storageKeys';
 import { pushBackPhase } from './phases';
 import {
@@ -101,17 +101,10 @@ export interface PushBackNote {
 	before: Settings['phases'];
 }
 
-interface Persisted {
-	settings: Settings;
-	log: LogEntry[];
-	active: ActiveSession | null;
-}
-
-/** A saved list of strings, or null when there is none or it cannot be read ("nothing remembered"). */
-function readStrings(key: string): string[] | null {
+/** A saved list of words from this device, or null when there is none or it cannot be read. */
+function readStoredStrings(key: string): string[] | null {
 	try {
-		const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
-		return Array.isArray(saved) ? saved.filter((x) => typeof x === 'string') : null;
+		return readStrings(localStorage.getItem(key));
 	} catch {
 		return null;
 	}
@@ -155,8 +148,8 @@ class Store {
 
 	dismissMilestone(id: string) {
 		if (this.seenMilestones.includes(id)) return;
-		// keep only recent ones, it only has to remember the last few days' worth
-		this.seenMilestones = [...this.seenMilestones, id].slice(-40);
+		// it only has to remember the last few days' worth
+		this.seenMilestones = remember(this.seenMilestones, [id], 40);
 		try {
 			localStorage.setItem(SEEN_KEY, JSON.stringify(this.seenMilestones));
 		} catch {
@@ -175,7 +168,7 @@ class Store {
 		const intro = this.dilatorIntro;
 		if (!intro) return;
 		const keys = intro.dilators.map((n) => introKey(this.settings.startDate, n.dilator.id));
-		this.seenIntros = [...this.seenIntros, ...keys].slice(-60);
+		this.seenIntros = remember(this.seenIntros, keys, 60);
 		try {
 			localStorage.setItem(INTROS_KEY, JSON.stringify(this.seenIntros));
 		} catch {
@@ -397,8 +390,8 @@ class Store {
 	boot() {
 		if (this.timer) return;
 		this.loadSaved();
-		this.seenMilestones = readStrings(SEEN_KEY) ?? this.seenMilestones;
-		this.seenIntros = readStrings(INTROS_KEY) ?? this.seenIntros;
+		this.seenMilestones = readStoredStrings(SEEN_KEY) ?? this.seenMilestones;
+		this.seenIntros = readStoredStrings(INTROS_KEY) ?? this.seenIntros;
 		this.timer = setInterval(() => this.step(), 250);
 		this.step();
 		// iOS only counts real taps (not pointerdown) as permission to play sound.
@@ -425,24 +418,19 @@ class Store {
 
 	/** What the last visit saved: settings, history and a session that was still running. */
 	private loadSaved() {
+		let raw: string | null = null;
 		try {
-			const raw = localStorage.getItem(KEY);
-			this.hasSavedData = raw !== null;
-			if (!raw) return;
-			const saved: Persisted = JSON.parse(raw);
-			this.settings = migrateSettings(saved.settings);
-			setVolume(this.settings.volume / 100);
-			this.log = migrateLog(saved.log ?? []);
-			this.active = saved.active
-				? {
-						...saved.active,
-						slot: normalizeSlot(saved.active.slot),
-						steps: saved.active.steps.map((st) => ({ ...st, color: st.color ?? FALLBACK_COLOR }))
-					}
-				: null;
+			raw = localStorage.getItem(KEY);
 		} catch {
-			// corrupt storage: fall back to defaults
+			// storage is not available: start from the defaults
 		}
+		const { hasData, saved } = readSaved(raw);
+		this.hasSavedData = hasData;
+		if (!saved) return;
+		this.settings = saved.settings;
+		setVolume(this.settings.volume / 100);
+		this.log = saved.log;
+		this.active = saved.active;
 	}
 
 	/**
@@ -513,12 +501,12 @@ class Store {
 	}
 
 	private save() {
-		const data: Persisted = {
+		const data: Saved = {
 			settings: $state.snapshot(this.settings),
 			log: $state.snapshot(this.log),
 			active: $state.snapshot(this.active)
 		};
-		localStorage.setItem(KEY, JSON.stringify(data));
+		localStorage.setItem(KEY, writeSaved(data));
 		this.hasSavedData = true;
 		this.syncRemindersSoon();
 		this.syncLiveNotice();
