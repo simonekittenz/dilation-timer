@@ -1,0 +1,10 @@
+#!/bin/sh
+# Looks for secrets (keys, tokens, passwords) in what is about to be committed. A secret that gets into history stays
+# there even if the file is changed later, so this runs before the commit exists. CI scans the whole history as well.
+# Needs gitleaks: `brew install gitleaks`. Skip it once, on purpose, with `git commit --no-verify`.
+set -e
+if command -v gitleaks >/dev/null 2>&1; then
+	npm run --silent secrets:staged
+else
+	echo "gitleaks is not installed (brew install gitleaks): skipping the secret scan. CI still runs it." >&2
+fi

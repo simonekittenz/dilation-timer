@@ -6,6 +6,7 @@ SvelteKit + Capacitor (web, Android, iPhone). README has the map of the code. Sk
 
 - Commit each logical change on its own, with a plain message. **Never push, merge, tag or release unless asked**: a push to `main` deploys the site.
 - The user edits wording in the UI live. Leave their uncommitted edits alone, and `git add` paths by name.
+- Never commit a key, token, password or signing file. Signing keys live outside the repo (`~/.dilation-timer-signing`). `.githooks/pre-commit` and CI run gitleaks (`brew install gitleaks`); an allowlist entry goes in `.gitleaks.toml` with a reason.
 - Ask before taking a major dependency or anything from `@capacitor/*`.
 
 ## Code
@@ -18,7 +19,7 @@ SvelteKit + Capacitor (web, Android, iPhone). README has the map of the code. Sk
 
 ## Before committing
 
-`npm run` each of `format:check`, `lint`, `knip`, `boundaries`, `check`, `coverage`, `scenarios:check`, then `build` and `size`. The size budget is almost full (97%). The pre-push hook and CI run the same.
+`npm run` each of `format:check`, `lint`, `knip`, `boundaries`, `secrets`, `check`, `coverage`, `scenarios:check`, then `build` and `size`. The size budget is almost full (97%). The pre-push hook and CI run the same.
 
 ## Gotchas
 

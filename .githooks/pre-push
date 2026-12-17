@@ -8,3 +8,8 @@ npm run --silent knip
 npm run --silent boundaries
 npm run --silent check
 npm run --silent coverage
+if command -v gitleaks >/dev/null 2>&1; then
+	npm run --silent secrets
+else
+	echo "gitleaks is not installed (brew install gitleaks): skipping the secret scan. CI still runs it." >&2
+fi

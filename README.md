@@ -96,32 +96,33 @@ npm install
 npm run dev      # http://localhost:5273
 ```
 
-| Command                                   | What it does                                                                     |
-| ----------------------------------------- | -------------------------------------------------------------------------------- |
-| `npm test`                                | Unit tests (Vitest), and properties (fast-check) in `src/lib/properties.spec.ts` |
-| `npm run check`                           | Type and Svelte checks                                                           |
-| `npm run lint`                            | ESLint, with banned patterns (see `eslint.config.js`)                            |
-| `npm run coverage`                        | Tests with a coverage floor: fails if less of the logic is tested                |
-| `npm run size`                            | After a build: fails if the site grew past its size budget                       |
-| `npm run knip`                            | Dead code: unused files, exports and dependencies (`knip.jsonc`)                 |
-| `npm run boundaries`                      | Which files may import which, and no import cycles                               |
-| `npm run deps:check`                      | Outdated packages, security findings, open update pull requests                  |
-| `npm run scenarios:check`                 | Opens every scenario in Chrome and checks it shows what it says                  |
-| `npm run format` / `npm run format:check` | Prettier                                                                         |
-| `npm run build`                           | Production build of the website into `build/`                                    |
-| `npm run sounds:render`                   | Re-make the alarm WAV files after changing `src/lib/sounds.ts`                   |
-| `npm run icons`                           | Re-make the app icons and launch screens                                         |
-| `npm run android` / `npm run ios`         | Build for the app and open Android Studio / Xcode                                |
-| `npm run cap:sync`                        | Build and copy the web app into both phone projects                              |
-| `npm run ios:check`                       | Build the iPhone app for the simulator and look inside it                        |
-| `npm run ios:archive`                     | Sign the iPhone app and write the file, without uploading it                     |
-| `npm run ios:testflight`                  | Sign the iPhone app and upload it to App Store Connect                           |
-| `npm run apk`                             | Build and sign the Android app, and raise its version (see below)                |
-| `npm run apk:publish`                     | Put the built Android app on GitHub Releases (see below)                         |
-| `npm run aab`                             | The Google Play version of the app (see below)                                   |
-| `npm run store:assets`                    | Pictures for the Play listing (icon, banner, screenshots)                        |
-| `npm run store:assets:ios`                | Screenshots for the App Store listing                                            |
-| `npm run apk:debug`                       | A debuggable test build of the Android app, for emulators                        |
+| Command                                   | What it does                                                                                                                                      |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`                                | Unit tests (Vitest), and properties (fast-check) in `src/lib/properties.spec.ts`                                                                  |
+| `npm run check`                           | Type and Svelte checks                                                                                                                            |
+| `npm run lint`                            | ESLint, with banned patterns (see `eslint.config.js`)                                                                                             |
+| `npm run coverage`                        | Tests with a coverage floor: fails if less of the logic is tested                                                                                 |
+| `npm run size`                            | After a build: fails if the site grew past its size budget                                                                                        |
+| `npm run knip`                            | Dead code: unused files, exports and dependencies (`knip.jsonc`)                                                                                  |
+| `npm run boundaries`                      | Which files may import which, and no import cycles                                                                                                |
+| `npm run secrets`                         | Looks for keys, tokens and passwords in the whole git history (gitleaks, `.gitleaks.toml`); `secrets:staged` checks what is about to be committed |
+| `npm run deps:check`                      | Outdated packages, security findings, open update pull requests                                                                                   |
+| `npm run scenarios:check`                 | Opens every scenario in Chrome and checks it shows what it says                                                                                   |
+| `npm run format` / `npm run format:check` | Prettier                                                                                                                                          |
+| `npm run build`                           | Production build of the website into `build/`                                                                                                     |
+| `npm run sounds:render`                   | Re-make the alarm WAV files after changing `src/lib/sounds.ts`                                                                                    |
+| `npm run icons`                           | Re-make the app icons and launch screens                                                                                                          |
+| `npm run android` / `npm run ios`         | Build for the app and open Android Studio / Xcode                                                                                                 |
+| `npm run cap:sync`                        | Build and copy the web app into both phone projects                                                                                               |
+| `npm run ios:check`                       | Build the iPhone app for the simulator and look inside it                                                                                         |
+| `npm run ios:archive`                     | Sign the iPhone app and write the file, without uploading it                                                                                      |
+| `npm run ios:testflight`                  | Sign the iPhone app and upload it to App Store Connect                                                                                            |
+| `npm run apk`                             | Build and sign the Android app, and raise its version (see below)                                                                                 |
+| `npm run apk:publish`                     | Put the built Android app on GitHub Releases (see below)                                                                                          |
+| `npm run aab`                             | The Google Play version of the app (see below)                                                                                                    |
+| `npm run store:assets`                    | Pictures for the Play listing (icon, banner, screenshots)                                                                                         |
+| `npm run store:assets:ios`                | Screenshots for the App Store listing                                                                                                             |
+| `npm run apk:debug`                       | A debuggable test build of the Android app, for emulators                                                                                         |
 
 ## How it's built
 

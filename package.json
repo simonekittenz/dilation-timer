@@ -19,6 +19,8 @@
 		"prepare": "git config core.hooksPath .githooks || true",
 		"lint": "eslint . --max-warnings 0",
 		"knip": "knip",
+		"secrets": "gitleaks git --redact --no-banner",
+		"secrets:staged": "gitleaks git --pre-commit --staged --redact --no-banner",
 		"boundaries": "svelte-kit sync && depcruise src --config .dependency-cruiser.cjs",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",

@@ -1,0 +1,9 @@
+# Secret scan (gitleaks): `npm run secrets` scans the whole history, `npm run secrets:staged` what is about to be committed.
+# The default rules (API keys, tokens, private keys, passwords in URLs) stay on.
+[extend]
+useDefault = true
+
+# Only allow something that is NOT a real secret, with the reason beside it, for example:
+# [[allowlists]]
+# description = "the public analytics id is meant to be in the page"
+# regexes = ['''UA-0000000-0''']
