@@ -23,4 +23,5 @@ SvelteKit + Capacitor (web, Android, iPhone). README has the map of the code. Sk
 ## Gotchas
 
 - macOS: `sed -i ''`. Tool calls in one block run at the same time, so never read a file in the block that makes it.
+- `src/lib/properties.spec.ts` checks rules that must hold for any input (fast-check). A failure prints a small counterexample and a seed: replay it with `{ seed }` as the second argument of `test.prop`, then add an ordinary example test for it.
 - The user's dev server runs on 5273. `scenarios:check` starts its own on 5299.
