@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { WIH_PHASES } from './defaults';
-import { SOUL_SOURCE, placeBySize } from './dilatorSets';
+import { SOUL_SOURCE } from './dilatorSets';
 import { WIH_DILATORS } from './dilators';
-import { addDilator, dilatorsUsed, matchBySize, swapDilators } from './dilatorSwap';
+import { addNextTo, dilatorsUsed, matchBySize, swapDilators } from './dilatorSwap';
 import type { Dilator, Phase } from './types';
 
 const phase = (
@@ -25,8 +25,6 @@ const phaseById = (phases: Phase[], id: string) => {
 	return found;
 };
 const minutesOf = (p: Phase) => p.steps.reduce((sum, s) => sum + s.minutes, 0);
-const mid: Dilator = { id: 'mid', name: 'Mine 28', color: '#fff', diameterMm: 28 };
-const dilators = placeBySize(WIH_DILATORS, mid);
 
 describe('which dilators a schedule uses', () => {
 	it('counts the phases each one is in, only among the ones that count', () => {
@@ -218,116 +216,105 @@ describe('matching a set to another by size', () => {
 	});
 });
 
-describe('adding a dilator in between', () => {
+describe('adding a dilator next to another', () => {
 	const week6 = () => phaseById(WIH_PHASES, 'wih-week-6');
+	const keep = { minutes: 5, keepLength: true };
+	const ids = (p: Phase) => p.steps.map((s) => s.dilatorId);
 
-	it('puts a 28 mm dilator between the 26 and the 29, and takes its time from the 29 so the session stays as long', () => {
-		const out = addDilator([week6()], dilators, 'mid', { minutes: 5, keepLength: true }, all);
+	it('puts SS 1 before Dilator 3 and takes its time from Dilator 3, so the session stays as long', () => {
+		const out = addNextTo([week6()], 'ss-1', 'd3', 'before', keep, all);
 		const added = phaseById(out.phases, 'wih-week-6');
 		expect(added.steps.map((s) => [s.dilatorId, s.minutes])).toEqual([
 			['d0', 5],
 			['d1', 10],
 			['d2', 10],
-			['mid', 5],
+			['ss-1', 5],
 			['d3', 45]
 		]);
 		expect(minutesOf(added)).toBe(minutesOf(week6()));
 		expect(out).toMatchObject({ added: 1, skipped: 0 });
 	});
 
-	it('adds it on top when the session may get longer', () => {
-		const out = addDilator([week6()], dilators, 'mid', { minutes: 8, keepLength: false }, all);
+	it('puts SS 4 after Dilator 5, at the very end, which nothing "in between" could do', () => {
+		const phases = [
+			phase('long', [
+				['d4', 20],
+				['d5', 55]
+			])
+		];
+		const out = addNextTo(phases, 'ss-4', 'd5', 'after', keep, all);
+		expect(phaseById(out.phases, 'long').steps.map((s) => [s.dilatorId, s.minutes])).toEqual([
+			['d4', 20],
+			['d5', 50],
+			['ss-4', 5]
+		]);
+	});
+
+	it('can go in at the very start', () => {
+		const out = addNextTo([week6()], 'ss-p1', 'd0', 'before', keep, all);
+		expect(ids(phaseById(out.phases, 'wih-week-6'))).toEqual(['ss-p1', 'd0', 'd1', 'd2', 'd3']);
+	});
+
+	it('adds on top when the session may get longer', () => {
+		const out = addNextTo(
+			[week6()],
+			'ss-1',
+			'd3',
+			'before',
+			{ minutes: 8, keepLength: false },
+			all
+		);
 		const added = phaseById(out.phases, 'wih-week-6');
 		expect(added.steps.find((s) => s.dilatorId === 'd3')?.minutes).toBe(50);
 		expect(minutesOf(added)).toBe(minutesOf(week6()) + 8);
 	});
 
-	it('only goes into phases that have a smaller and a bigger dilator', () => {
-		const out = addDilator(WIH_PHASES, dilators, 'mid', { minutes: 5, keepLength: true }, all);
-		const gets = out.phases
-			.filter((p) => p.steps.some((s) => s.dilatorId === 'mid'))
-			.map((p) => p.id);
-		// week 2 and 3 have nothing bigger than 26; year 2 and later have nothing smaller than 29
-		expect(gets).toContain('wih-week-6');
-		expect(gets).toContain('wih-week-11-52');
-		expect(gets).not.toContain('wih-week-2');
-		expect(gets).not.toContain('wih-week-3');
-		expect(gets).not.toContain('wih-year-2');
-		expect(gets).not.toContain('wih-week-1-day-1');
+	it('only goes into phases that use the dilator it goes next to', () => {
+		const out = addNextTo(WIH_PHASES, 'ss-1', 'd3', 'before', keep, all);
+		for (const p of out.phases) {
+			const uses = WIH_PHASES.find((o) => o.id === p.id)?.steps.some((s) => s.dilatorId === 'd3');
+			expect(p.steps.some((s) => s.dilatorId === 'ss-1')).toBe(uses ?? false);
+		}
+		expect(out.added).toBeGreaterThan(0);
 	});
 
 	it('only goes into the phases that count', () => {
-		const out = addDilator(
-			WIH_PHASES,
-			dilators,
-			'mid',
-			{ minutes: 5, keepLength: true },
-			(p) => p.fromDay >= 100
-		);
+		const out = addNextTo(WIH_PHASES, 'ss-1', 'd3', 'before', keep, (p) => p.fromDay >= 100);
 		for (const earlier of out.phases.filter((p) => p.fromDay < 100))
-			expect(earlier.steps.some((s) => s.dilatorId === 'mid')).toBe(false);
+			expect(earlier.steps.some((s) => s.dilatorId === 'ss-1')).toBe(false);
 	});
 
 	it('is not added twice to a phase that has it already', () => {
-		const once = addDilator([week6()], dilators, 'mid', { minutes: 5, keepLength: true }, all);
-		const twice = addDilator(once.phases, dilators, 'mid', { minutes: 5, keepLength: true }, all);
+		const once = addNextTo([week6()], 'ss-1', 'd3', 'before', keep, all);
+		const twice = addNextTo(once.phases, 'ss-1', 'd3', 'before', keep, all);
 		expect(twice.added).toBe(0);
 		expect(twice.phases[0]).toBe(once.phases[0]);
 	});
 
-	it('does not take more than the next dilator can spare, and skips a phase where it has nothing to give', () => {
+	it('does not take more than the dilator next to it can spare, and skips a phase where it has nothing to give', () => {
 		const tight = phase('tight', [
 			['d2', 10],
 			['d3', 3]
 		]);
-		const took = addDilator([tight], dilators, 'mid', { minutes: 5, keepLength: true }, all);
+		const took = addNextTo([tight], 'ss-1', 'd3', 'before', keep, all);
 		expect(phaseById(took.phases, 'tight').steps.map((s) => s.minutes)).toEqual([10, 2, 1]);
 		const none = phase('none', [
 			['d2', 10],
 			['d3', 1]
 		]);
-		const skipped = addDilator([none], dilators, 'mid', { minutes: 5, keepLength: true }, all);
+		const skipped = addNextTo([none], 'ss-1', 'd3', 'before', keep, all);
 		expect(skipped).toMatchObject({ added: 0, skipped: 1 });
 		expect(skipped.phases[0]).toBe(none);
 	});
 
-	it('goes by where it is in the list, not by its size, so a tapered one can be put anywhere', () => {
-		const wide: Dilator = { id: 'wide', name: 'Wide', color: '', diameterMm: 40 };
-		const list = [...WIH_DILATORS.slice(0, 3), wide, ...WIH_DILATORS.slice(3)];
-		const out = addDilator([week6()], list, 'wide', { minutes: 5, keepLength: true }, all);
-		expect(phaseById(out.phases, 'wih-week-6').steps.map((s) => s.dilatorId)).toEqual([
-			'd0',
-			'd1',
-			'd2',
-			'wide',
-			'd3'
-		]);
-	});
-
-	it('works for a dilator with no size, and ignores a dilator that is not in the list', () => {
-		const unsized: Dilator = { id: 'x', name: 'X', color: '' };
-		const list = [...WIH_DILATORS.slice(0, 3), unsized, ...WIH_DILATORS.slice(3)];
-		expect(addDilator([week6()], list, 'x', { minutes: 5, keepLength: true }, all).added).toBe(1);
-		const stray = phase('stray', [
-			['gone', 5],
-			['d2', 10],
-			['d3', 20]
-		]);
-		const out = addDilator([stray], dilators, 'mid', { minutes: 5, keepLength: true }, all);
-		expect(phaseById(out.phases, 'stray').steps.map((s) => s.dilatorId)).toEqual([
-			'gone',
-			'd2',
-			'mid',
-			'd3'
-		]);
-		expect(
-			addDilator([week6()], dilators, 'nope', { minutes: 5, keepLength: true }, all).added
-		).toBe(0);
+	it('does nothing next to itself, or next to a dilator no phase uses', () => {
+		expect(addNextTo([week6()], 'd3', 'd3', 'after', keep, all).added).toBe(0);
+		expect(addNextTo([week6()], 'ss-1', 'd5', 'after', keep, all).added).toBe(0);
 	});
 
 	it('does not touch the phases it was given', () => {
 		const before = week6();
-		addDilator([before], dilators, 'mid', { minutes: 5, keepLength: true }, all);
+		addNextTo([before], 'ss-1', 'd3', 'before', keep, all);
 		expect(before.steps).toHaveLength(4);
 		expect(before.steps.find((s) => s.dilatorId === 'd3')?.minutes).toBe(50);
 	});

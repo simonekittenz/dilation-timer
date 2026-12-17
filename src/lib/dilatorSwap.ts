@@ -2,7 +2,7 @@ import type { Dilator, Phase, Step } from './types';
 
 /**
  * Changing which dilators a schedule uses, in every phase at once: swap one for another (or a whole set for
- * another), or add one in between. Both only touch the phases that are `included` (the ones from now on, so the
+ * another), or add one before or after another. Both only touch the phases that are `included` (the ones from now on, so the
  * days already done keep the dilators that were used), and both give back new phases and leave the old ones alone.
  */
 
@@ -101,7 +101,7 @@ export function swapDilators(
 export interface AddOptions {
 	/** How long the dilator goes in for. */
 	minutes: number;
-	/** The time comes off the next bigger dilator, so a session is no longer than it was. */
+	/** The time comes off the dilator it goes next to, so a session is no longer than it was. */
 	keepLength: boolean;
 }
 
@@ -109,56 +109,52 @@ export interface AddResult {
 	phases: Phase[];
 	/** Phases it went into. */
 	added: number;
-	/** Phases it would have gone into, but the next bigger dilator has no time to spare. */
+	/** Phases it would have gone into, but the dilator next to it has no time to spare. */
 	skipped: number;
 }
 
-/**
- * Adds a dilator into a phase between the ones before and after it in the list of dilators (the list is in order,
- * smallest first, however the person sees that), or null when it does not belong there: it needs both an earlier and
- * a later dilator in the phase, and is not in it already.
- */
-function insertInOrder(
+export type Side = 'before' | 'after';
+
+/** The phase with `id` put in on one side of the step for `anchorId`, or null when it cannot go: no such step, or `id` is already in. */
+function insertNextTo(
 	phase: Phase,
-	dilators: Dilator[],
 	id: string,
-	place: number,
+	anchorId: string,
+	side: Side,
 	options: AddOptions
 ): Phase | 'no-room' | null {
-	const placeOf = (s: Step) => dilators.findIndex((d) => d.id === s.dilatorId);
-	if (phase.steps.some((s) => placeOf(s) === place)) return null;
-	const biggerAt = phase.steps.findIndex((s) => placeOf(s) > place);
-	const hasSmaller = phase.steps.some((s) => placeOf(s) !== -1 && placeOf(s) < place);
-	const bigger = phase.steps[biggerAt];
-	if (!bigger || !hasSmaller) return null;
+	const at = phase.steps.findIndex((s) => s.dilatorId === anchorId);
+	const anchor = phase.steps[at];
+	if (!anchor || phase.steps.some((s) => s.dilatorId === id)) return null;
 	const minutes = options.keepLength
-		? Math.min(options.minutes, bigger.minutes - 1)
+		? Math.min(options.minutes, anchor.minutes - 1)
 		: options.minutes;
 	if (minutes < 1) return 'no-room';
 	const steps = phase.steps.map((s, i) =>
-		options.keepLength && i === biggerAt ? { ...s, minutes: s.minutes - minutes } : { ...s }
+		options.keepLength && i === at ? { ...s, minutes: s.minutes - minutes } : { ...s }
 	);
-	steps.splice(biggerAt, 0, { dilatorId: id, minutes });
+	steps.splice(side === 'before' ? at : at + 1, 0, { dilatorId: id, minutes });
 	return { ...phase, steps };
 }
 
 /**
- * Puts a dilator into every included phase that has an earlier and a later one in the list, just before the first
- * later one.
+ * Puts a dilator into every included phase that uses `anchorId`, just before or just after it. Where the dilator sits in
+ * the list of dilators does not matter: the person says what it goes next to. A phase that does not use the anchor, or has
+ * the dilator already, is left as it was.
  */
-export function addDilator(
+export function addNextTo(
 	phases: Phase[],
-	dilators: Dilator[],
 	id: string,
+	anchorId: string,
+	side: Side,
 	options: AddOptions,
 	included: (p: Phase) => boolean
 ): AddResult {
-	const place = dilators.findIndex((d) => d.id === id);
 	let added = 0;
 	let skipped = 0;
 	const out = phases.map((phase) => {
-		if (place === -1 || !included(phase)) return phase;
-		const result = insertInOrder(phase, dilators, id, place, options);
+		if (id === anchorId || !included(phase)) return phase;
+		const result = insertNextTo(phase, id, anchorId, side, options);
 		if (result === 'no-room') skipped++;
 		if (result === null || result === 'no-room') return phase;
 		added++;

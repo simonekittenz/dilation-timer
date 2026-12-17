@@ -328,15 +328,28 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		gone: 'Dilator 3'
 	},
 	{
-		name: 'add a 28 mm dilator of your own in between, and see it on Today',
+		name: 'add a 28 mm dilator of your own before Dilator 3, and see it on Today',
 		scenario: 'settings-schedule-mixed',
 		taps: [
 			{ css: '[data-testid="dilator-tools"] summary' },
 			{ css: '[data-testid="add-dilator-select"]', value: 'mine-28' },
+			{ css: '[data-testid="add-next-to-select"]', value: 'd3' },
+			{ css: 'select[aria-label="Before or after"]', value: 'before' },
 			'Add to',
 			'Today'
 		],
 		shows: 'Mine 28'
+	},
+	{
+		name: 'add SS 4 after the biggest dilator in a phase, which nothing in between could do',
+		scenario: 'settings-schedule-mixed',
+		taps: [
+			{ css: '[data-testid="dilator-tools"] summary' },
+			{ css: '[data-testid="add-dilator-select"]', value: 'ss-4' },
+			{ css: '[data-testid="add-next-to-select"]', value: 'd4' },
+			'Add to'
+		],
+		shows: 'Added SS 4 after Dilator 4'
 	},
 
 	// Today

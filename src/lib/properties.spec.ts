@@ -18,7 +18,7 @@ import {
 	withSet
 } from './dilatorSets';
 import { WIH_DILATORS } from './dilators';
-import { addDilator, swapDilators } from './dilatorSwap';
+import { addNextTo, swapDilators, type Side } from './dilatorSwap';
 import { migrateSettings } from './migrate';
 import { chainPhases, findPhaseProblems, phaseLength, pushBackPhase, resizePhase } from './phases';
 import type { Dilator, Phase, Step } from './types';
@@ -132,11 +132,11 @@ describe('placing a dilator by size', () => {
 	);
 
 	test.prop([listWithSizes, fc.integer({ min: 10, max: 50 })])(
-		'goes before the first bigger one, or last when none is',
+		'goes before the first one as big or bigger, or last when none is',
 		(sizes, size) => {
 			const list = sizes.map((s, i) => dilator(`x${i}`, s));
 			const out = placeBySize(list, dilator('new', size));
-			const firstBigger = list.findIndex((d) => (d.diameterMm ?? -Infinity) > size);
+			const firstBigger = list.findIndex((d) => (d.diameterMm ?? -Infinity) >= size);
 			expect(out.findIndex((d) => d.id === 'new')).toBe(
 				firstBigger === -1 ? list.length : firstBigger
 			);
@@ -235,49 +235,63 @@ describe('swapping dilators in a schedule', () => {
 	);
 });
 
-describe('adding a dilator in between', () => {
+describe('adding a dilator next to another', () => {
 	const addArb = fc.tuple(
 		scheduleArb,
 		fc.constantFrom(...POOL_IDS),
+		fc.constantFrom(...POOL_IDS),
+		fc.constantFrom<Side>('before', 'after'),
 		fc.integer({ min: 1, max: 60 }),
 		fc.boolean()
 	);
 	const everyPhase = () => true;
-	const placeOf = (id: string) => POOL_IDS.indexOf(id);
 
 	test.prop([addArb])(
 		'keeps sessions as long as they were, when asked to',
-		([phases, id, minutes]) => {
-			const out = addDilator(phases, POOL, id, { minutes, keepLength: true }, everyPhase).phases;
+		([phases, id, anchor, side, minutes]) => {
+			const out = addNextTo(
+				phases,
+				id,
+				anchor,
+				side,
+				{ minutes, keepLength: true },
+				everyPhase
+			).phases;
 			out.forEach((p, i) => expect(sum(p.steps)).toBe(sum(at(phases, i).steps)));
 		}
 	);
 
 	test.prop([addArb])(
-		'puts it in at most once, with the dilators still in the order of your list',
-		([phases, id, minutes, keepLength]) => {
-			const out = addDilator(phases, POOL, id, { minutes, keepLength }, everyPhase).phases;
-			for (const p of out) {
+		'puts it in at most once, right beside the dilator it goes next to',
+		([phases, id, anchor, side, minutes, keepLength]) => {
+			const out = addNextTo(phases, id, anchor, side, { minutes, keepLength }, everyPhase).phases;
+			out.forEach((p, i) => {
 				expect(p.steps.filter((s) => s.dilatorId === id).length).toBeLessThanOrEqual(1);
-				const places = p.steps.map((s) => placeOf(s.dilatorId));
-				expect(places).toEqual([...places].sort((a, b) => a - b));
-			}
+				if (p === at(phases, i)) return;
+				const where = p.steps.findIndex((s) => s.dilatorId === id);
+				const next = at(p.steps, where + (side === 'before' ? 1 : -1));
+				expect(next.dilatorId).toBe(anchor);
+			});
 		}
 	);
 
 	test.prop([addArb])(
-		'counts the phases it went into, and nothing else changes',
-		([phases, id, minutes, keepLength]) => {
-			const result = addDilator(phases, POOL, id, { minutes, keepLength }, everyPhase);
+		'only touches phases that use the dilator it goes next to, and counts them',
+		([phases, id, anchor, side, minutes, keepLength]) => {
+			const result = addNextTo(phases, id, anchor, side, { minutes, keepLength }, everyPhase);
 			const changed = result.phases.filter((p, i) => p !== at(phases, i));
 			expect(changed).toHaveLength(result.added);
+			for (const p of changed)
+				expect(
+					phases.some((o) => o.id === p.id && o.steps.some((s) => s.dilatorId === anchor))
+				).toBe(true);
 		}
 	);
 
 	test.prop([addArb])(
 		'never leaves a step with no minutes',
-		([phases, id, minutes, keepLength]) => {
-			const out = addDilator(phases, POOL, id, { minutes, keepLength }, everyPhase).phases;
+		([phases, id, anchor, side, minutes, keepLength]) => {
+			const out = addNextTo(phases, id, anchor, side, { minutes, keepLength }, everyPhase).phases;
 			for (const p of out) for (const s of p.steps) expect(s.minutes).toBeGreaterThanOrEqual(1);
 		}
 	);

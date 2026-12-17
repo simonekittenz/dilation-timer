@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { DILATOR_SETS, setInList, withSet, type DilatorSet } from './dilatorSets';
 	import { dilatorLabel } from './dilators';
-	import { addDilator, dilatorsUsed, matchBySize, swapDilators } from './dilatorSwap';
+	import { addNextTo, dilatorsUsed, matchBySize, swapDilators, type Side } from './dilatorSwap';
 	import Swatch from './Swatch.svelte';
 	import type { Dilator, Phase } from './types';
 
@@ -57,16 +57,20 @@
 		chosen = {};
 	}
 
-	// adding one in between
+	// adding one next to another
 	let addId = $state('');
+	let side = $state<Side>('after');
+	let anchorId = $state('');
 	let addMinutes = $state(5);
 	let keepLength = $state(true);
+	const anchors = $derived(usedDilators.filter((d) => d.id !== addId));
 	const added = $derived(
-		addId
-			? addDilator(
+		addId && anchorId
+			? addNextTo(
 					$state.snapshot(phases),
-					$state.snapshot(dilators),
 					addId,
+					anchorId,
+					side,
 					{ minutes: Math.max(1, Math.round(Number(addMinutes)) || 1), keepLength },
 					include
 				)
@@ -76,8 +80,12 @@
 	function applyAdd() {
 		if (!added) return;
 		const phasesWord = added.added === 1 ? '1 phase' : `${added.added} phases`;
-		onapply({ phases: added.phases, text: `Added ${label(addId)} to ${phasesWord}.` });
+		onapply({
+			phases: added.phases,
+			text: `Added ${label(addId)} ${side} ${label(anchorId)} in ${phasesWord}.`
+		});
 		addId = '';
+		anchorId = '';
 	}
 </script>
 
@@ -85,7 +93,7 @@
 	<summary>
 		<span class="label">Mix dilators from different sets</span>
 		<span class="hint">
-			Swap one dilator for another, or add one in between, in the whole schedule.
+			Swap one dilator for another, or add one before or after another, in the whole schedule.
 		</span>
 	</summary>
 
@@ -143,42 +151,57 @@
 		</div>
 
 		<div class="part">
-			<span class="label small">Add one in between</span>
+			<span class="label small">Add one next to another</span>
 			<p class="hint">
-				Goes in where it sits in your list of dilators (Settings → About you): between the one
-				before it and the one after it, in every phase that has both.
+				Pick the dilator to add, whether it goes before or after another one, and which one. It goes
+				into every phase that uses that dilator, in the right place.
 			</p>
+			<select aria-label="Dilator to add" data-testid="add-dilator-select" bind:value={addId}>
+				<option value="">Choose a dilator to add</option>
+				{#each dilators as d (d.id)}
+					<option value={d.id}>{withSize(d)}</option>
+				{/each}
+			</select>
 			<div class="add-row">
-				<select aria-label="Dilator to add" data-testid="add-dilator-select" bind:value={addId}>
+				<select aria-label="Before or after" bind:value={side}>
+					<option value="before">before</option>
+					<option value="after">after</option>
+				</select>
+				<select aria-label="Next to" data-testid="add-next-to-select" bind:value={anchorId}>
 					<option value="">Choose a dilator</option>
-					{#each dilators as d (d.id)}
+					{#each anchors as d (d.id)}
 						<option value={d.id}>{withSize(d)}</option>
 					{/each}
 				</select>
-				<label class="minutes">
-					<input
-						type="number"
-						min="1"
-						bind:value={addMinutes}
-						aria-label="Minutes for the new dilator"
-					/>
-					min
-				</label>
 			</div>
+			<label class="minutes">
+				<input
+					type="number"
+					min="1"
+					bind:value={addMinutes}
+					aria-label="Minutes for the new dilator"
+				/>
+				min
+			</label>
 			<label class="check">
 				<input type="checkbox" bind:checked={keepLength} />
-				Take the time from the next bigger dilator, so sessions stay as long as they were
+				Take the time from {anchorId ? label(anchorId) : 'that dilator'}, so sessions stay as long
+				as they were
 			</label>
 			{#if added}
 				<p class="hint">
 					{#if added.added > 0}
-						Goes into {added.added} {added.added === 1 ? 'phase' : 'phases'}.
+						Goes into {added.added}
+						{added.added === 1 ? 'phase' : 'phases'}, {side}
+						{label(anchorId)}.
 					{:else}
-						No phase has a smaller and a bigger dilator for it.
+						No phase from now on uses {label(anchorId)}, or they all have {label(addId)} already.
 					{/if}
 					{#if added.skipped > 0}
 						{added.skipped}
-						{added.skipped === 1 ? 'phase has' : 'phases have'} no time to spare on the next dilator.
+						{added.skipped === 1 ? 'phase has' : 'phases have'} no time to spare on {label(
+							anchorId
+						)}.
 					{/if}
 				</p>
 				<button class="pill strong" onclick={applyAdd} disabled={added.added === 0}>

@@ -22,8 +22,8 @@ describe('adding some of a set', () => {
 			'Dilator 0',
 			'Dilator 1',
 			'Dilator 2',
-			'Dilator 3',
 			'SS 1',
+			'Dilator 3',
 			'Dilator 4',
 			'Dilator 5',
 			'SS 4'

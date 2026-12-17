@@ -62,6 +62,24 @@ describe('placing a dilator by size', () => {
 		expect(out.map((e) => e.diameterMm)).toEqual([20, 23, 26, 28, 29, 32, 36]);
 	});
 
+	it('goes before one of the same size, because a tapered dilator counts as the smaller', () => {
+		const out = withSet(wihDilators(), set('soul-source'));
+		expect(out.map((e) => e.name)).toEqual([
+			'Dilator 0',
+			'SS P1',
+			'Dilator 1',
+			'SS P2',
+			'Dilator 2',
+			'SS 1',
+			'Dilator 3',
+			'SS 2',
+			'Dilator 4',
+			'SS 3',
+			'Dilator 5',
+			'SS 4'
+		]);
+	});
+
 	it('puts it last when nothing is bigger, or when it has no size', () => {
 		const list = [d('a', 'A', 20), d('b', 'B', 30)];
 		expect(ids(placeBySize(list, d('m', 'M', 40)))).toEqual(['a', 'b', 'm']);

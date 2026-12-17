@@ -49,13 +49,14 @@ export const DILATOR_SETS: readonly DilatorSet[] = [
 ];
 
 /**
- * The list with `dilator` put in before the first one that is bigger, or last when none is (or it has no size). It is
- * only a first guess: nothing already in the list moves, and the person can move it wherever they like.
+ * The list with `dilator` put in before the first one that is as big or bigger, or last when none is (or it has no size).
+ * Of two the same size it goes first: a tapered dilator is measured at its widest, so it counts as the smaller one.
+ * It is only a first guess: nothing already in the list moves, and the person can move it wherever they like.
  */
 export function placeBySize(dilators: readonly Dilator[], dilator: Dilator): Dilator[] {
 	const size = dilator.diameterMm;
 	const at =
-		size === undefined ? -1 : dilators.findIndex((d) => (d.diameterMm ?? -Infinity) > size);
+		size === undefined ? -1 : dilators.findIndex((d) => (d.diameterMm ?? -Infinity) >= size);
 	const out = [...dilators];
 	out.splice(at === -1 ? out.length : at, 0, dilator);
 	return out;
