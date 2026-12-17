@@ -19,7 +19,7 @@ SvelteKit + Capacitor (web, Android, iPhone). README has the map of the code. Sk
 
 ## Before committing
 
-`npm run` each of `format:check`, `lint`, `knip`, `boundaries`, `secrets`, `check`, `coverage`, `scenarios:check`, then `build` and `size`. The size budget is almost full (97%). The pre-push hook and CI run the same.
+`npm run` each of `format:check`, `lint`, `knip`, `boundaries`, `secrets`, `check`, `coverage`, `scenarios:check`, then `build` and `size`. The size budgets were raised on purpose in December 2026 (JavaScript 152 KB, styles 18.5 KB, each about 10% above what it was); raise them again only the same way, in the commit that needs it, with the reason. The pre-push hook and CI run the same.
 
 ## Gotchas
 

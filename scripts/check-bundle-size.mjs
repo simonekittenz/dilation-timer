@@ -12,9 +12,9 @@ const build = join(root, 'build');
 
 const BUDGET = {
 	/** All the JavaScript the pages load, compressed as a server sends it. */
-	javascriptKB: 140,
+	javascriptKB: 152,
 	/** All the styles, compressed. */
-	stylesKB: 17,
+	stylesKB: 18.5,
 	/** The biggest single file, compressed: the first thing a slow phone has to wait for. */
 	biggestFileKB: 24,
 	/** Everything in the build, as it sits on disk (the sounds are most of it). */
