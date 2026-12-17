@@ -21,6 +21,24 @@ Google's rules change, so where a button or form below looks different, trust th
 | Listing text and form answers                      | below                                                                                                           |
 | The start page's "Get it on Google Play" button    | add `"playUrl"` to `src/lib/appRelease.json` once the app is live (see the end)                                 |
 
+## Why Google Play matters now: developer verification
+
+Checked on 17 December 2026 ([Android Developers](https://developer.android.com/developer-verification/guides),
+[its FAQ](https://developer.android.com/developer-verification/guides/faq)).
+
+- Since **30 September 2026**, an app installed from Google Play (and a few other stores) on a certified Android phone in
+  **Thailand, Brazil, Indonesia and Singapore** must belong to a **verified developer**. Our testers in Thailand are in
+  this group.
+- A file downloaded from the website or sent in a chat is **not checked yet**, anywhere. Google says verification goes
+  **global in 2027** for all apps on certified phones. After that an unverified app can only be installed or updated
+  through a one-time "advanced flow" with a 24-hour wait, so the website download would stop being easy.
+- Having a Play Console account verifies you, and apps you publish there are registered automatically. For the website
+  download to keep working, register the package name `com.simonekittenz.dilationtimer` too, by proving ownership with the
+  APK signed with the **release key**. The Console asks for this; hand Google the same key as in step 3 and the two
+  channels stay one app.
+- There is also a free account type for hobbyists that needs no ID but limits an app to 50 devices. That is not enough once
+  people share the app, so the normal route (verified identity) is the plan.
+
 The keys are in `~/.dilation-timer-signing` (back it up; see [`native-apps.md`](native-apps.md#signing)):
 `release.keystore` is the app's real signing key, `upload.keystore` is only the key that proves an
 upload is from you.
@@ -123,12 +141,13 @@ A cute timer for dilation sessions, with your schedule and gentle switch alerts.
 **Full description** (max 4000):
 
 ```
-Dilation timer is a cute, calm timer for dilation sessions. It knows the WIH International Hospital schedule, shows what is on for today, counts each dilator down, and gently tells you when it is time to switch.
+Dilation timer is a cute, calm timer for dilation sessions. It follows the schedule you choose (a ready-made WIH program, or your own), shows what is on for today, counts each dilator down, and gently tells you when it is time to switch.
 
 🎀 YOUR SCHEDULE
-• Enter your surgery date once and the app works out which week you are in.
-• Two ready-made programs: WIH standard and WIH with size 5. Everything in them can be edited: phases, days, dilators and minutes.
-• A rest week first, then morning and evening sessions.
+• Enter your surgery date once and the app works out which day and phase you are in.
+• Start from a ready-made WIH program (standard, or with size 5), or from your own schedule. Everything can be edited: phases, dilators and minutes, one, two or three sessions a day, and every day, every other day or chosen days of the week.
+• Easy to build your own: copy a phase and change it, or make it a month longer.
+• Choose the dilators you have: WIH, Soul Source or B-Arm, in any mix. Swap one for another, or add one before or after another, in every phase at once.
 • A message when a new dilator appears, with the option to take more time.
 
 ⏱ SESSIONS THAT LOOK AFTER YOU
@@ -151,7 +170,7 @@ Count how many days in a row you did all your sessions, and cheer when you conqu
 Rounded, old-school tones that never startle. Set the volume, all the way down to off.
 
 📖 HISTORY AND BACKUPS
-Look back at your sessions, and save or restore a backup file whenever you like.
+Look back at your sessions, and save or restore a backup file whenever you like. You can open History and Settings during a session; the timer keeps running.
 
 🐰 A LITTLE FRIEND
 Choose a bunny or a kitty to keep you company.
