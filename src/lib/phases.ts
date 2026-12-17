@@ -59,6 +59,39 @@ export function pushBackPhase(phases: Phase[], id: string, days: number): Phase[
 	return [...moved.slice(0, index), rest, ...moved.slice(index)];
 }
 
+/** How long a phase with no end lasts once something is added after it. */
+const OPEN_PHASE_DAYS = 28;
+
+/**
+ * A copy of a phase put right after it, as long as the original. A phase with no end stops after four weeks and the copy
+ * carries on from there. The phases after it start later by the copy's length, so nothing overlaps and no day is left out.
+ */
+export function copyPhaseAfter(
+	phases: Phase[],
+	id: string,
+	newId: string,
+	label?: string
+): Phase[] {
+	const index = phases.findIndex((p) => p.id === id);
+	const target = phases[index];
+	if (!target) return phases;
+	const length = phaseLength(target) ?? OPEN_PHASE_DAYS;
+	const end = target.fromDay + length - 1;
+	const copy: Phase = {
+		...structuredClone(target),
+		id: newId,
+		label: label ?? `${target.label} (copy)`,
+		fromDay: end + 1,
+		toDay: target.toDay === null ? null : end + length
+	};
+	const moved = phases.map((p) => {
+		if (p.id === id) return { ...p, toDay: end };
+		if (p.fromDay <= end) return p;
+		return { ...p, fromDay: p.fromDay + length, toDay: p.toDay === null ? null : p.toDay + length };
+	});
+	return [...moved.slice(0, index + 1), copy, ...moved.slice(index + 1)];
+}
+
 export interface PhaseProblem {
 	id: string;
 	kind: 'overlap' | 'gap';

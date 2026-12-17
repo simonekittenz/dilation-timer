@@ -400,6 +400,20 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: '4 times a week (Mon, Tue, Wed, Fri)'
 	},
 
+	// building your own schedule
+	{
+		name: 'make a phase a month longer',
+		scenario: 'settings-schedule',
+		taps: [{ css: '#current-phase button', text: '+ 1 month' }],
+		shows: '37 days'
+	},
+	{
+		name: 'copy a phase after itself, to change',
+		scenario: 'settings-schedule',
+		taps: [{ css: '#current-phase button', text: 'Copy after it' }],
+		shows: 'Week 6 (copy)'
+	},
+
 	// Today
 	{ name: 'skip a session', scenario: 'today-due', taps: ['Skip'], shows: 'Morning Skipped' },
 	{

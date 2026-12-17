@@ -7,6 +7,7 @@
 	import { wihDilators } from '#lib/dilators.ts';
 	import {
 		chainPhases,
+		copyPhaseAfter,
 		findPhaseProblems,
 		phaseLength,
 		pushBackPhase,
@@ -104,18 +105,32 @@
 		draft.phases = change.phases;
 	}
 
+	/** A new phase after the last one, starting as a copy of it: changing a copy is easier than starting from nothing. */
 	function addPhase() {
-		const last = draft.phases.at(-1);
-		const id = crypto.randomUUID();
-		if (last && last.toDay === null) last.toDay = last.fromDay;
+		const last = [...draft.phases].sort((a, b) => b.fromDay - a.fromDay)[0];
+		if (last) {
+			const label = `Phase ${draft.phases.length + 1}`;
+			draft.phases = copyPhaseAfter(
+				$state.snapshot(draft.phases),
+				last.id,
+				crypto.randomUUID(),
+				label
+			);
+			return;
+		}
 		draft.phases.push({
-			id,
-			label: `Phase ${draft.phases.length + 1}`,
-			fromDay: (last?.toDay ?? 0) + 1,
+			id: crypto.randomUUID(),
+			label: 'Phase 1',
+			fromDay: 1,
 			toDay: null,
 			slots: ['morning', 'evening'],
 			steps: [{ dilatorId: draft.dilators[0]?.id ?? '', minutes: 10 }]
 		});
+	}
+
+	/** A copy of this phase right after it, to change. */
+	function copyAfter(phase: Phase) {
+		draft.phases = copyPhaseAfter($state.snapshot(draft.phases), phase.id, crypto.randomUUID());
 	}
 
 	/** Phases already behind you are tucked into one folded group, so the list starts at where you are. */
@@ -137,6 +152,9 @@
 		node.focus();
 		node.select();
 	}
+
+	/** A month, as the schedule counts it. */
+	const MONTH = 30;
 
 	let choosingProgram = $state(false);
 
@@ -256,6 +274,14 @@
 							− 1 week
 						</button>
 						<button class="pill" onclick={() => setEnd(phase.id, end + 7)}> + 1 week </button>
+						<button
+							class="pill"
+							onclick={() => setEnd(phase.id, end - MONTH)}
+							disabled={(phaseLength(phase) ?? 0) <= MONTH}
+						>
+							− 1 month
+						</button>
+						<button class="pill" onclick={() => setEnd(phase.id, end + MONTH)}> + 1 month </button>
 					</div>
 				</div>
 			{:else}
@@ -301,6 +327,7 @@
 					/>
 				{:else}
 					<button class="pill" onclick={() => (renaming = phase.id)}>Rename</button>
+					<button class="pill" onclick={() => copyAfter(phase)}>Copy after it</button>
 					<button
 						class="pill"
 						onclick={async () =>

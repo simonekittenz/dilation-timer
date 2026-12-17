@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { WIH_PHASES } from './defaults';
-import { chainPhases, findPhaseProblems, phaseLength, pushBackPhase, resizePhase } from './phases';
+import {
+	chainPhases,
+	copyPhaseAfter,
+	findPhaseProblems,
+	phaseLength,
+	pushBackPhase,
+	resizePhase
+} from './phases';
 import { phaseForDay } from './schedule';
 import type { Phase } from './types';
 
@@ -179,5 +186,64 @@ describe('pushBackPhase', () => {
 		const snapshot = structuredClone(before);
 		pushBackPhase(before, 'wih-week-3', 7);
 		expect(before).toEqual(snapshot);
+	});
+});
+
+describe('copyPhaseAfter', () => {
+	const mk = (id: string, fromDay: number, toDay: number | null, minutes = 10): Phase => ({
+		id,
+		label: id,
+		fromDay,
+		toDay,
+		slots: ['morning', 'evening'],
+		days: { kind: 'every-other' },
+		steps: [{ dilatorId: 'd0', minutes }]
+	});
+
+	it('puts a copy right after the phase, as long as it, and moves the rest later', () => {
+		const out = copyPhaseAfter([mk('a', 1, 7), mk('b', 8, 14), mk('c', 15, null)], 'a', 'a2');
+		expect(out.map((p) => [p.id, p.fromDay, p.toDay])).toEqual([
+			['a', 1, 7],
+			['a2', 8, 14],
+			['b', 15, 21],
+			['c', 22, null]
+		]);
+		expect(findPhaseProblems(out)).toEqual([]);
+	});
+
+	it('copies what is in the phase, and names it a copy unless told otherwise', () => {
+		const out = copyPhaseAfter([mk('a', 1, 7, 25)], 'a', 'x');
+		expect(out[1]).toMatchObject({
+			id: 'x',
+			label: 'a (copy)',
+			slots: ['morning', 'evening'],
+			days: { kind: 'every-other' },
+			steps: [{ dilatorId: 'd0', minutes: 25 }]
+		});
+		expect(copyPhaseAfter([mk('a', 1, 7)], 'a', 'x', 'Phase 2')[1]?.label).toBe('Phase 2');
+	});
+
+	it('gives the copy its own steps, so changing one does not change the other', () => {
+		const out = copyPhaseAfter([mk('a', 1, 7)], 'a', 'x');
+		const [first, copy] = out;
+		if (!first || !copy) throw new Error('missing');
+		copy.steps[0]!.minutes = 99;
+		expect(first.steps[0]?.minutes).toBe(10);
+	});
+
+	it('closes a phase that had no end after four weeks, and the copy carries on', () => {
+		const out = copyPhaseAfter([mk('a', 5, null)], 'a', 'x');
+		expect(out.map((p) => [p.id, p.fromDay, p.toDay])).toEqual([
+			['a', 5, 32],
+			['x', 33, null]
+		]);
+		expect(findPhaseProblems(out)).toEqual([]);
+	});
+
+	it('does nothing for a phase that is not there, and does not change what it was given', () => {
+		const phases = [mk('a', 1, 7)];
+		expect(copyPhaseAfter(phases, 'zzz', 'x')).toBe(phases);
+		copyPhaseAfter(phases, 'a', 'x');
+		expect(phases).toEqual([mk('a', 1, 7)]);
 	});
 });

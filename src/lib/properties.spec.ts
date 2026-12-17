@@ -22,7 +22,14 @@ import { addNextTo, swapDilators, type Side } from './dilatorSwap';
 import { cleanPattern, onPatternDay, toggleWeekday } from './dayPattern';
 import { migrateSettings } from './migrate';
 import { nextSessionDate, plannedPhase, slotsForDate } from './schedule';
-import { chainPhases, findPhaseProblems, phaseLength, pushBackPhase, resizePhase } from './phases';
+import {
+	chainPhases,
+	copyPhaseAfter,
+	findPhaseProblems,
+	phaseLength,
+	pushBackPhase,
+	resizePhase
+} from './phases';
 import type { DayPattern, Dilator, Phase, Settings, Step } from './types';
 
 const sum = (steps: Step[]) => steps.reduce((total, s) => total + s.minutes, 0);
@@ -313,6 +320,15 @@ describe('moving phases about', () => {
 		'starting a phase later leaves no gap or overlap',
 		(phases, index, days) => {
 			noProblems(pushBackPhase(phases, at(phases, index % phases.length).id, days));
+		}
+	);
+
+	test.prop([scheduleArb, fc.nat()])(
+		'copying a phase leaves no gap or overlap, and adds exactly one phase',
+		(phases, index) => {
+			const out = copyPhaseAfter(phases, at(phases, index % phases.length).id, 'copy');
+			noProblems(out);
+			expect(out).toHaveLength(phases.length + 1);
 		}
 	);
 
