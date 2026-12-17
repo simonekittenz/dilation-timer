@@ -161,6 +161,8 @@ async function shot(name, { state, path = '/', steps = async () => {} }) {
 	await page.setViewport(view);
 	await page.evaluateOnNewDocument((blob) => {
 		localStorage.setItem('dilation-timer:welcome', 'web');
+		// the one-time "tap the top row" hint is for people learning the app, not for a store picture
+		localStorage.setItem('dilation-timer:hints-seen', JSON.stringify(['session-menu']));
 		localStorage.setItem('dilation-timer:v1', blob);
 	}, JSON.stringify(state));
 	await page.goto(URL_BASE + path, { waitUntil: 'networkidle0' });
