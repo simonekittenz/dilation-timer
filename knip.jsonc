@@ -10,8 +10,9 @@
 	"ignoreUnresolved": ["\\./\\$types"],
 	// an export only used inside its own file is fine; one nobody uses at all is reported
 	"ignoreExportsUsedInFile": true,
-	// macOS's picture tool, used by scripts/render-store-assets.mjs
-	"ignoreBinaries": ["sips"],
+	// programs installed on the machine, not npm packages: macOS's picture tool (scripts/render-store-assets.mjs) and
+	// the secret scanner (`npm run secrets`, `brew install gitleaks`)
+	"ignoreBinaries": ["sips", "gitleaks"],
 	// the native projects use these through `cap sync`, not through an import
 	"ignoreDependencies": ["@capacitor/android", "@capacitor/ios"],
 	// the type description of scripts/version.mjs, picked up by TypeScript without an import
