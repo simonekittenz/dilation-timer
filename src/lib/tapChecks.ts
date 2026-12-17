@@ -58,6 +58,31 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	},
 	{ name: 'pause', scenario: 'timer-running', taps: ['Pause'], shows: 'Continue' },
 	{
+		name: 'a running timer says the top row opens the overview and the menu',
+		scenario: 'timer-running',
+		taps: [{ css: '[data-testid="menu-hint"]' }],
+		shows: 'Tap the top row for your overview'
+	},
+	{
+		name: 'opening the overview takes the hint away for good',
+		scenario: 'timer-running',
+		taps: [{ css: 'button.top' }, 'Close'],
+		shows: 'Pause + 1 min',
+		gone: 'Tap the top row for your overview'
+	},
+	{
+		name: 'look at History from the overview, and the strip says a session is running',
+		scenario: 'timer-running',
+		taps: [{ css: 'button.top' }, 'History'],
+		shows: 'Back to session'
+	},
+	{
+		name: 'back to the session from the strip',
+		scenario: 'history-session-running',
+		taps: ['Back to session'],
+		shows: 'Pause + 1 min'
+	},
+	{
 		name: 'pause and continue',
 		scenario: 'timer-running',
 		taps: ['Pause', 'Continue'],

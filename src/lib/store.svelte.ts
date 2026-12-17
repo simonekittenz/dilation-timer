@@ -123,6 +123,7 @@ import type {
 const KEY = STORAGE_KEYS.store;
 const SEEN_KEY = STORAGE_KEYS.milestonesSeen;
 const INTROS_KEY = STORAGE_KEYS.introsSeen;
+const HINTS_KEY = STORAGE_KEYS.hintsSeen;
 /** How long the "time to switch" ears cue stays up. */
 const CUE_MS = 3500;
 /** A saved list of words from this device, or null when there is none or it cannot be read. */
@@ -149,6 +150,8 @@ class Store {
 	seenMilestones = $state<string[]>([]);
 	/** Dilators whose "new dilator appears" message was answered with "Okay here we go". */
 	seenIntros = $state<string[]>([]);
+	/** One-time hints (ids) that have been shown, so they are not shown again. */
+	seenHints = $state<string[]>([]);
 	pushBackNote = $state<PushBackNote | null>(null);
 	/** What the last tap on a reminder did ("I'll remind you again in 30 minutes"). Shown on Today. */
 	reminderNote = $state('');
@@ -183,6 +186,17 @@ class Store {
 	get dilatorIntro(): DilatorIntro | null {
 		if (isSettingUp(this.settings)) return null;
 		return pendingIntro(this.settings, this.today, this.seenIntros);
+	}
+
+	/** A one-time hint was seen (or acted on): do not show it again. */
+	markHintSeen(id: string) {
+		if (this.seenHints.includes(id)) return;
+		this.seenHints = remember(this.seenHints, [id], 20);
+		try {
+			localStorage.setItem(HINTS_KEY, JSON.stringify(this.seenHints));
+		} catch {
+			// private mode: it simply shows again next time
+		}
 	}
 
 	/** "Okay here we go": the new dilator is known, don't ask about it again. */
@@ -368,6 +382,7 @@ class Store {
 		this.loadSaved();
 		this.seenMilestones = readStoredStrings(SEEN_KEY) ?? this.seenMilestones;
 		this.seenIntros = readStoredStrings(INTROS_KEY) ?? this.seenIntros;
+		this.seenHints = readStoredStrings(HINTS_KEY) ?? this.seenHints;
 		this.timer = setInterval(() => this.step(), 250);
 		this.step();
 		// iOS only counts real taps (not pointerdown) as permission to play sound.

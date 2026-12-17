@@ -147,6 +147,11 @@
 	}
 
 	let overviewOpen = $state(false);
+	const MENU_HINT = 'session-menu';
+	function openOverview() {
+		overviewOpen = true;
+		store.markHintSeen(MENU_HINT);
+	}
 	// when it is time to switch, or the session is done, the overview gets out of the way
 	let lastPhase: string | null = null;
 	$effect(() => {
@@ -173,7 +178,7 @@
 		type="button"
 		class="top"
 		class:solo={finish === null}
-		onclick={() => (overviewOpen = true)}
+		onclick={openOverview}
 		aria-haspopup="dialog"
 		aria-label="Show the session overview"
 	>
@@ -203,7 +208,13 @@
 				ETA <strong>{formatClockTime(finish)}</strong>
 			</span>
 		{/if}
+		<span class="chev" aria-hidden="true">▾</span>
 	</button>
+	{#if (s.phase === 'running' || s.phase === 'start') && !store.seenHints.includes(MENU_HINT)}
+		<p class="menuhint" data-testid="menu-hint">
+			☝️ Tap the top row for your overview, History and Settings
+		</p>
+	{/if}
 
 	{#if s.phase === 'running'}
 		<div class="stage">
@@ -728,8 +739,15 @@
 	.top.solo {
 		justify-content: center;
 	}
+	.chev {
+		flex: none;
+		color: var(--accent-strong);
+		font-size: 1.1rem;
+		line-height: 1;
+	}
 	.eta {
 		flex: none;
+		margin-left: auto;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.3rem;
@@ -896,7 +914,8 @@
 		color: var(--muted);
 		font-weight: 700;
 	}
-	.soundhint {
+	.soundhint,
+	.menuhint {
 		width: 100%;
 		padding: 0.4rem 0.8rem;
 		border-radius: 999px;
@@ -1335,7 +1354,8 @@
 			width: 4rem;
 			height: 4rem;
 		}
-		.calmhint {
+		.calmhint,
+		.menuhint {
 			display: none;
 		}
 	}

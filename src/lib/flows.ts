@@ -61,6 +61,7 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'timer-switch-nudged', col: 5, row: 2 },
 	{ scenario: 'timer-last', col: 6, row: 2 },
 	{ scenario: 'timer-finished', col: 7, row: 2 },
+	{ scenario: 'history-session-running', col: 8, row: 2 },
 
 	{ scenario: 'settings', col: 0, row: 3 },
 	{ scenario: 'settings-schedule', col: 1, row: 3 },
@@ -126,6 +127,12 @@ export const EDGES: readonly FlowEdge[] = [
 	{ from: 'timer-start', to: 'timer-running', label: 'Go!' },
 	{ from: 'timer-start', to: 'today-due', label: 'Cancel' },
 	{ from: 'timer-running', to: 'timer-paused', label: 'Pause' },
+	{
+		from: 'timer-running',
+		to: 'history-session-running',
+		label: 'Tap the top row, then History'
+	},
+	{ from: 'history-session-running', to: 'timer-running', label: 'Back to session' },
 	{ from: 'timer-paused', to: 'timer-running', label: 'Continue' },
 	{ from: 'timer-running', to: 'timer-switch', label: 'A timer ends, more to come' },
 	{

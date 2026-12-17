@@ -7,6 +7,7 @@
 	import { lockPageZoom } from '#lib/noZoom.ts';
 	import { isNative } from '#lib/platform.ts';
 	import { routePath } from '#lib/route.ts';
+	import { runningBanner } from '#lib/runningBanner.ts';
 	import { store } from '#lib/store.svelte.ts';
 	import { updates } from '#lib/updates.svelte.ts';
 	import { startAnalytics } from '#lib/analytics.ts';
@@ -85,6 +86,13 @@
 	{@render children()}
 {:else}
 	<div class="shell" class:alerting={store.escalated}>
+		{#if store.active && path !== '/' && path !== '/welcome'}
+			{@const b = runningBanner(store.active, store.now)}
+			<a class="running" class:urgent={b.urgent} href="/" data-testid="session-banner">
+				<span class="what"><strong>{b.title}</strong> {b.detail}</span>
+				<span class="back">Back to session ›</span>
+			</a>
+		{/if}
 		<main class:focus class:wide={path === '/'}>
 			{#if !showWelcome}{@render children()}{/if}
 		</main>
@@ -112,6 +120,35 @@
 		display: flex;
 		flex-direction: column;
 		padding-top: env(safe-area-inset-top);
+	}
+	/* a session is on while you look at something else: where it is, and the way back */
+	.running {
+		position: sticky;
+		top: 0.4rem;
+		z-index: 5;
+		align-self: center;
+		width: min(528px, calc(100% - 2rem));
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem;
+		margin-top: 0.4rem;
+		padding: 0.5rem 0.9rem;
+		border: 2px solid var(--accent);
+		border-radius: 999px;
+		background: var(--accent-soft);
+		color: var(--accent-strong);
+		font-size: 0.9rem;
+		text-decoration: none;
+		box-shadow: 0 3px 0 var(--line);
+	}
+	.running.urgent {
+		background: var(--accent);
+		color: var(--accent-ink);
+	}
+	.running .back {
+		flex: none;
+		font-weight: 800;
 	}
 	main {
 		flex: 1;

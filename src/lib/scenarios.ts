@@ -320,6 +320,13 @@ export const SCENARIOS: readonly Scenario[] = [
 		title: 'Timer, the second dilator running',
 		session: morning(RUNNING_INTO)
 	}),
+	scenario('history-session-running', {
+		shows: 'Back to session',
+		title: 'History, with a session running (the strip leads back)',
+		path: '/history',
+		past: 5,
+		session: morning(RUNNING_INTO)
+	}),
 	scenario('timer-paused', {
 		shows: 'Continue',
 		title: 'Timer, paused',

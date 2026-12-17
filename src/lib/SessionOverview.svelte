@@ -28,7 +28,12 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && onclose()} />
 
-<div class="backdrop" role="presentation" onclick={onclose}>
+<!-- only a tap on the backdrop itself closes it: a tap inside must still reach the links (and SvelteKit's own link handling) -->
+<div
+	class="backdrop"
+	role="presentation"
+	onclick={(e) => e.target === e.currentTarget && onclose()}
+>
 	<div
 		class="sheet"
 		role="dialog"
@@ -36,13 +41,16 @@
 		aria-label="Session overview"
 		tabindex="-1"
 		bind:this={sheet}
-		onclick={(e) => e.stopPropagation()}
-		onkeydown={() => {}}
 	>
 		<header>
 			<h2>Your session</h2>
 			<button class="close" onclick={onclose} aria-label="Close">✕</button>
 		</header>
+		<nav class="goto" aria-label="Look at something else" data-testid="overview-links">
+			<a href="/history">📖 History</a>
+			<a href="/history/stats">📊 Statistics</a>
+			<a href="/settings">🎀 Settings</a>
+		</nav>
 		<ol class="rows" data-testid="overview">
 			{#each overview.rows as row, i (i)}
 				<li class={row.status}>
@@ -122,6 +130,24 @@
 		box-shadow: 0 -8px 30px rgba(255, 105, 170, 0.25);
 		outline: none;
 		animation: rise 0.2s ease-out;
+	}
+	/* three ways out, kept apart from the timer's controls: the timer carries on, and a strip on the other pages leads back */
+	.goto {
+		display: flex;
+		gap: 0.4rem;
+		margin-bottom: 0.8rem;
+	}
+	.goto a {
+		flex: 1;
+		padding: 0.45rem 0.3rem;
+		border-radius: 999px;
+		background: var(--accent-soft);
+		color: var(--accent-strong);
+		font-size: 0.85rem;
+		font-weight: 800;
+		text-align: center;
+		text-decoration: none;
+		white-space: nowrap;
 	}
 	header {
 		display: flex;
