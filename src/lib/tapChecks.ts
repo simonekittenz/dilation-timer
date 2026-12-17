@@ -377,6 +377,29 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: 'Added SS 4 after Dilator 4'
 	},
 
+	// days off
+	{
+		name: 'a day off says there is no session today, and when the next one is',
+		scenario: 'today-day-off',
+		taps: [{ css: '[data-testid="day-off"] a' }],
+		shows: 'Custom session'
+	},
+	{
+		name: 'choose every other day for a phase, and it says so',
+		scenario: 'settings-schedule',
+		taps: [{ css: '#current-phase [data-testid="phase-days"] button', text: 'Every other day' }],
+		shows: 'Starts on the first day of this phase.'
+	},
+	{
+		name: 'choose days of the week for a phase, and add Tuesday',
+		scenario: 'settings-schedule',
+		taps: [
+			{ css: '#current-phase [data-testid="phase-days"] button', text: 'Chosen days' },
+			{ css: '#current-phase [aria-label="Chosen days"] button', text: 'Tue' }
+		],
+		shows: '4 times a week (Mon, Tue, Wed, Fri)'
+	},
+
 	// Today
 	{ name: 'skip a session', scenario: 'today-due', taps: ['Skip'], shows: 'Morning Skipped' },
 	{

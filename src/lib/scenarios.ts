@@ -284,6 +284,25 @@ export const SCENARIOS: readonly Scenario[] = [
 			state.log.unshift(completed(state.settings, now, 0, 'morning', 8));
 		}
 	}),
+	scenario('today-day-off', {
+		shows: 'No session today',
+		title: 'Today, a day off in a schedule with sessions every other day',
+		at: [9],
+		day: 2,
+		extra: (state) => {
+			state.settings.phases = [
+				{
+					id: 'every-other-day',
+					label: 'Every other day',
+					fromDay: 1,
+					toDay: null,
+					slots: ['morning', 'evening'],
+					days: { kind: 'every-other' },
+					steps: [{ dilatorId: 'd0', minutes: 20 }]
+				}
+			];
+		}
+	}),
 	scenario('today-new-dilator', {
 		shows: 'New dilator appears!',
 		title: 'Today, a new dilator appears',

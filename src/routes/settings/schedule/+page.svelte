@@ -24,6 +24,14 @@
 	} from '#lib/schedule.ts';
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
 	import ChoiceChips from '#lib/ChoiceChips.svelte';
+	import {
+		DAY_CHOICES,
+		daysChoice,
+		describePattern,
+		patternForChoice,
+		toggleWeekday,
+		WEEKDAY_NAMES
+	} from '#lib/dayPattern.ts';
 	import StepsEditor from '#lib/StepsEditor.svelte';
 	import DilatorTools from '#lib/DilatorTools.svelte';
 	import Stepper from '#lib/Stepper.svelte';
@@ -175,7 +183,8 @@
 					{#if phaseLength(phase) !== null}· {phaseLength(phase)} day{phaseLength(phase) === 1
 							? ''
 							: 's'}{/if}
-					· {formatDuration(totalMinutes(phase.steps))}
+					· {formatDuration(totalMinutes(phase.steps))}{#if phase.days}
+						· {describePattern(phase.days)}{/if}
 				</span>
 			</span>
 		</summary>
@@ -189,6 +198,36 @@
 					onchange={(choice) => (phase.slots = slotsForChoice(choice))}
 				/>
 			</div>
+
+			{#if phase.slots.length > 0}
+				<div class="sect" data-testid="phase-days">
+					<span class="label small">On which days</span>
+					<ChoiceChips
+						label="On which days"
+						value={daysChoice(phase.days)}
+						options={DAY_CHOICES}
+						onchange={(choice) => (phase.days = patternForChoice(choice))}
+					/>
+					{#if phase.days?.kind === 'weekdays'}
+						{@const chosen = phase.days.days}
+						<div class="row weekdays" role="group" aria-label="Chosen days">
+							{#each WEEKDAY_NAMES as name, weekday (weekday)}
+								<button
+									type="button"
+									class="pill"
+									class:strong={chosen.includes(weekday)}
+									aria-pressed={chosen.includes(weekday)}
+									onclick={() => (phase.days = toggleWeekday(phase.days, weekday))}
+								>
+									{name}
+								</button>
+							{/each}
+						</div>
+					{:else if phase.days?.kind === 'every-other'}
+						<p class="hint">Starts on the first day of this phase.</p>
+					{/if}
+				</div>
+			{/if}
 
 			{#if phase.toDay !== null}
 				{@const end = phase.toDay}

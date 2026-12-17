@@ -1,7 +1,7 @@
 import { dayNumber, weekdayIndex } from './dates';
 import type { DayPattern, Phase } from './types';
 
-const NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const WEEKDAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 /** Whether `date` is one of the days of `phase` that has sessions. A missing pattern is every day. */
 export function onPatternDay(phase: Phase, startDate: string, date: string): boolean {
@@ -15,7 +15,7 @@ export function onPatternDay(phase: Phase, startDate: string, date: string): boo
 export const weekdayNames = (days: readonly number[]): string =>
 	[...days]
 		.sort((a, b) => a - b)
-		.map((d) => NAMES[d])
+		.map((d) => WEEKDAY_NAMES[d])
 		.join(', ');
 
 /** In a few words, for lines like "1 session a day, every other day". */
@@ -52,4 +52,21 @@ export function toggleWeekday(
 	const now = pattern?.kind === 'weekdays' ? pattern.days : [];
 	const next = now.includes(day) ? now.filter((d) => d !== day) : [...now, day];
 	return cleanPattern({ kind: 'weekdays', days: next.length === 0 ? now : next });
+}
+
+export type DaysChoice = 'every' | 'every-other' | 'weekdays';
+
+/** The ways to choose which days have sessions, as chips. */
+export const DAY_CHOICES: { value: DaysChoice; label: string; icon: string }[] = [
+	{ value: 'every', label: 'Every day', icon: '📅' },
+	{ value: 'every-other', label: 'Every other day', icon: '🔁' },
+	{ value: 'weekdays', label: 'Chosen days', icon: '🗓️' }
+];
+
+export const daysChoice = (pattern: DayPattern | undefined): DaysChoice => pattern?.kind ?? 'every';
+
+/** The pattern for a chip. "Chosen days" starts on Monday, Wednesday and Friday, to be changed. */
+export function patternForChoice(choice: DaysChoice): DayPattern | undefined {
+	if (choice === 'every-other') return { kind: 'every-other' };
+	return choice === 'weekdays' ? { kind: 'weekdays', days: [0, 2, 4] } : undefined;
 }

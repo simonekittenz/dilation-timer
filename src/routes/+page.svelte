@@ -126,7 +126,7 @@
 		<Mascot size={96} />
 		<h2>No session today 🌸</h2>
 		<p class="muted">
-			{phase?.label} has sessions {describePattern(phase?.days)}.
+			This part of your schedule has sessions {describePattern(phase?.days)}.
 			{#if untilNext !== null && nextSession}
 				{untilNext === 1
 					? 'The next one is tomorrow.'
