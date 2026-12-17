@@ -1,3 +1,4 @@
+import { cleanPattern } from './dayPattern';
 import { parseMessages } from './messages';
 import { cleanOverrides } from './switchHistory';
 import type { Phase, Settings } from './types';
@@ -39,11 +40,15 @@ export function buildSettings(draft: Settings, text: MessageText): Settings | nu
 		diameterMm: d.diameterMm ? Number(d.diameterMm) : undefined
 	}));
 
-	const phases: Phase[] = draft.phases.map((p) => ({
-		...p,
-		toDay: typeof p.toDay === 'number' && Number.isFinite(p.toDay) ? p.toDay : null,
-		steps: p.steps.filter((s) => s.minutes > 0 && dilators.some((d) => d.id === s.dilatorId))
-	}));
+	const phases: Phase[] = draft.phases.map(({ days, ...p }) => {
+		const pattern = cleanPattern(days);
+		return {
+			...p,
+			...(pattern ? { days: pattern } : {}),
+			toDay: typeof p.toDay === 'number' && Number.isFinite(p.toDay) ? p.toDay : null,
+			steps: p.steps.filter((s) => s.minutes > 0 && dilators.some((d) => d.id === s.dilatorId))
+		};
+	});
 
 	return {
 		startDate: draft.startDate,

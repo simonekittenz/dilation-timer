@@ -1,3 +1,4 @@
+import { describePattern } from './dayPattern';
 import { isRestPhase } from './schedule';
 import type { Dilator, Phase } from './types';
 
@@ -23,7 +24,8 @@ export function previewProgram(
 	return phases.map((p) => {
 		if (isRestPhase(p)) return { label: p.label, days: days(p), detail: 'Rest, no dilation' };
 		const total = p.steps.reduce((sum, s) => sum + s.minutes, 0);
-		const sessions = p.slots.length === 1 ? '1 session a day' : `${p.slots.length} sessions a day`;
+		const perDay = p.slots.length === 1 ? '1 session a day' : `${p.slots.length} sessions a day`;
+		const sessions = p.days ? `${perDay}, ${describePattern(p.days)}` : perDay;
 		const steps = p.steps.map((s) => `${nameOf(s.dilatorId)} ${s.minutes} min`).join(', ');
 		return { label: p.label, days: days(p), detail: `${sessions}, ${total} min each: ${steps}` };
 	});

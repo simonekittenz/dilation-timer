@@ -247,8 +247,11 @@
 					</p>
 				{:else}
 					<p>
-						{week.sessionsPerDay === 1 ? 'One session' : `${week.sessionsPerDay} sessions`} a day, about
-						{week.minutesPerSession} minutes each.
+						{week.sessionsPerDay === 1 ? 'One session' : `${week.sessionsPerDay} sessions`} a day{week.pattern
+							? `, ${week.pattern}`
+							: ''}, about
+						{week.minutesPerSession} minutes each.{#if week.pattern && !week.sessionToday}
+							No session today.{/if}
 					</p>
 				{/if}
 			{/if}

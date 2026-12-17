@@ -1,4 +1,5 @@
 import { addDays, dayNumber } from './dates';
+import { onPatternDay } from './dayPattern';
 import type { LogEntry, Phase, Settings, SlotId, SlotStatus, SlotView } from './types';
 
 export const SLOT_LABELS: Record<SlotId, string> = {
@@ -146,6 +147,23 @@ export function phaseProgress(phases: Phase[], phase: Phase, day: number): Phase
 }
 
 /** Whether a phase has anything to do (rest weeks have no sessions). */
+/** The phase for `date` when it is a day with sessions: not a rest phase, and not a day off in "every other day" or "chosen days". */
+export function plannedPhase(settings: Settings, date: string): Phase | undefined {
+	const phase = phaseForDate(settings, date);
+	return phase && !isRestPhase(phase) && onPatternDay(phase, settings.startDate, date)
+		? phase
+		: undefined;
+}
+
+/** The first day from `from` on that has sessions, or null when none is planned within about a year. */
+export function nextSessionDate(settings: Settings, from: string, within = 400): string | null {
+	for (let k = 0; k < within; k++) {
+		const date = addDays(from, k);
+		if (plannedPhase(settings, date)) return date;
+	}
+	return null;
+}
+
 export function isRestPhase(p: Phase): boolean {
 	return p.slots.length === 0 || p.steps.length === 0;
 }
@@ -173,7 +191,7 @@ export function slotsForDate(
 	nowTime: string,
 	log: LogEntry[]
 ): SlotView[] {
-	const phase = phaseForDate(settings, date);
+	const phase = plannedPhase(settings, date);
 	if (!phase) return [];
 	const claimed = new Set<string>();
 	return phase.slots.map((slot, index) => {
@@ -213,8 +231,8 @@ export function lateNightSession(
 ): LateNight | null {
 	if (nowTime >= LATE_NIGHT_UNTIL) return null;
 	const date = addDays(today, -1);
-	const phase = phaseForDate(settings, date);
-	if (!phase || isRestPhase(phase)) return null;
+	const phase = plannedPhase(settings, date);
+	if (!phase) return null;
 	const evening = slotsForDate(settings, date, '23:59', log).find((s) => s.slot === 'evening');
 	return evening && isOpen(evening) ? { date, phase } : null;
 }

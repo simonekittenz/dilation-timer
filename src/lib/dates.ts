@@ -29,6 +29,12 @@ export function dayNumber(startDate: string, date: string): number {
 	return Math.round((parse(date) - parse(startDate)) / 86_400_000) + 1;
 }
 
+/** 0 for Monday .. 6 for Sunday. */
+export function weekdayIndex(date: string): number {
+	const [y, m, d] = dateParts(date);
+	return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7;
+}
+
 export function formatClock(ms: number): string {
 	const total = Math.max(0, Math.ceil(ms / 1000));
 	return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;

@@ -1,3 +1,4 @@
+import { cleanPattern } from './dayPattern';
 import { defaultSettings } from './defaults';
 import { paletteColor } from './dilators';
 import { must } from './must';
@@ -49,10 +50,17 @@ function migrateSteps(steps: LegacyStep[], dilators: Dilator[]) {
 
 function migratePhases(saved: Partial<Settings>, base: Settings, dilators: Dilator[]): Phase[] {
 	return (saved.phases ?? base.phases).map((p) => {
-		const legacy = p as unknown as { times?: unknown; slots?: SlotId[]; steps: LegacyStep[] };
-		const { times, ...rest } = legacy;
+		const legacy = p as unknown as {
+			times?: unknown;
+			days?: unknown;
+			slots?: SlotId[];
+			steps: LegacyStep[];
+		};
+		const { times, days, ...rest } = legacy;
+		const pattern = cleanPattern(days);
 		return {
 			...(rest as object),
+			...(pattern ? { days: pattern } : {}),
 			slots: legacy.slots ?? slotsFromTimes(times),
 			steps: migrateSteps(legacy.steps ?? [], dilators)
 		} as Phase;

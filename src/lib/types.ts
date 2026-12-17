@@ -27,6 +27,12 @@ export interface SessionStep {
 	diameterMm?: number;
 }
 
+/**
+ * Which days of a phase have sessions. Missing means every day. Weekdays count from 0 (Monday) to 6 (Sunday).
+ * "Every other day" starts on the first day of the phase.
+ */
+export type DayPattern = { kind: 'every-other' } | { kind: 'weekdays'; days: number[] };
+
 /** A block of days sharing one routine. `toDay: null` means "from fromDay onwards". */
 export interface Phase {
 	id: string;
@@ -35,6 +41,8 @@ export interface Phase {
 	toDay: number | null;
 	/** Parts of the day that get a session. */
 	slots: SlotId[];
+	/** Which days have them. Missing: every day. */
+	days?: DayPattern;
 	steps: Step[];
 }
 

@@ -2,7 +2,8 @@ import { addDays, dayNumber } from './dates';
 import { programPhases } from './defaults';
 import { setOf, withSet, type DilatorSet } from './dilatorSets';
 import { dilatorsUsed, matchBySize, swapDilators, type Swap } from './dilatorSwap';
-import { daysUntilDilation, isRestPhase, phaseForDay } from './schedule';
+import { describePattern } from './dayPattern';
+import { daysUntilDilation, isRestPhase, phaseForDay, plannedPhase } from './schedule';
 import { wihDilators } from './dilators';
 import type { Dilator, Phase, ProgramId, Settings, SetupStage } from './types';
 
@@ -32,6 +33,10 @@ export interface WeekSummary {
 	firstDilationDate?: string;
 	/** On a dilation day. */
 	sessionsPerDay?: number;
+	/** "every other day", "3 times a week (Mon, Wed, Fri)": only when the phase does not have sessions every day. */
+	pattern?: string;
+	/** Today is one of the days with sessions. */
+	sessionToday?: boolean;
 	minutesPerSession?: number;
 }
 
@@ -65,6 +70,8 @@ export function summarizeWeek(settings: Settings, today: string): WeekSummary {
 		...base,
 		state: 'dilation',
 		sessionsPerDay: phase.slots.length,
+		pattern: phase.days ? describePattern(phase.days) : undefined,
+		sessionToday: plannedPhase(settings, today) !== undefined,
 		minutesPerSession: Math.round(phase.steps.reduce((sum, s) => sum + s.minutes, 0) * 10) / 10
 	};
 }

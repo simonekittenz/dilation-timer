@@ -19,9 +19,11 @@ import {
 } from './dilatorSets';
 import { WIH_DILATORS } from './dilators';
 import { addNextTo, swapDilators, type Side } from './dilatorSwap';
+import { cleanPattern, onPatternDay, toggleWeekday } from './dayPattern';
 import { migrateSettings } from './migrate';
+import { nextSessionDate, plannedPhase, slotsForDate } from './schedule';
 import { chainPhases, findPhaseProblems, phaseLength, pushBackPhase, resizePhase } from './phases';
-import type { Dilator, Phase, Step } from './types';
+import type { DayPattern, Dilator, Phase, Settings, Step } from './types';
 
 const sum = (steps: Step[]) => steps.reduce((total, s) => total + s.minutes, 0);
 const idsOf = (list: readonly { id: string }[]) => list.map((d) => d.id);
@@ -368,4 +370,87 @@ describe('counting days', () => {
 			expect(addDays(addDays(date, n), -n)).toBe(date);
 		}
 	);
+});
+
+// ---- days off
+
+describe('days with and without sessions', () => {
+	const patternArb: fc.Arbitrary<DayPattern | undefined> = fc.oneof(
+		fc.constant(undefined),
+		fc.constant<DayPattern>({ kind: 'every-other' }),
+		fc
+			.subarray([0, 1, 2, 3, 4, 5, 6], { minLength: 1, maxLength: 6 })
+			.map((days): DayPattern => ({ kind: 'weekdays', days }))
+	);
+	const inPhase = (days: DayPattern | undefined, fromDay: number): Phase => ({
+		id: 'p',
+		label: 'P',
+		fromDay,
+		toDay: null,
+		slots: ['daily'],
+		steps: [{ dilatorId: 'a', minutes: 5 }],
+		...(days ? { days } : {})
+	});
+	const scheduleOf = (start: string, phase: Phase): Settings => ({
+		...defaultSettings(),
+		startDate: start,
+		phases: [phase]
+	});
+	const caseArb = fc.tuple(dateArb, fc.integer({ min: 1, max: 30 }), patternArb);
+
+	test.prop([caseArb, fc.integer({ min: 0, max: 400 })])(
+		'every other day alternates, from the first day of the phase',
+		([start, fromDay], n) => {
+			const phase = inPhase({ kind: 'every-other' }, fromDay);
+			const day = (k: number) => onPatternDay(phase, start, addDays(start, fromDay - 1 + k));
+			expect(day(n)).toBe(n % 2 === 0);
+		}
+	);
+
+	test.prop([caseArb, fc.subarray([0, 1, 2, 3, 4, 5, 6], { minLength: 1, maxLength: 6 })])(
+		'chosen weekdays give exactly that many session days in any week',
+		([start, fromDay], days) => {
+			const phase = inPhase({ kind: 'weekdays', days }, fromDay);
+			const week = Array.from({ length: 7 }, (_, k) =>
+				onPatternDay(phase, start, addDays(start, k))
+			);
+			expect(week.filter(Boolean)).toHaveLength(days.length);
+		}
+	);
+
+	test.prop([caseArb])('the day has slots exactly when it is planned', ([start, fromDay, days]) => {
+		const settings = scheduleOf(start, inPhase(days, fromDay));
+		for (let k = fromDay - 1; k < fromDay + 14; k++) {
+			const date = addDays(start, k);
+			expect(slotsForDate(settings, date, '00:00', []).length > 0).toBe(
+				plannedPhase(settings, date) !== undefined
+			);
+		}
+	});
+
+	test.prop([caseArb, fc.integer({ min: 0, max: 60 })])(
+		'the next session day is a session day, with none before it',
+		([start, fromDay, days], k) => {
+			const settings = scheduleOf(start, inPhase(days, fromDay));
+			const from = addDays(start, k);
+			const next = nextSessionDate(settings, from);
+			fc.pre(next !== null);
+			expect(plannedPhase(settings, next as string)).toBeDefined();
+			for (let d = from; d < (next as string); d = addDays(d, 1))
+				expect(plannedPhase(settings, d)).toBeUndefined();
+		}
+	);
+
+	test.prop([
+		fc.subarray([0, 1, 2, 3, 4, 5, 6], { minLength: 2, maxLength: 5 }),
+		fc.integer({ min: 0, max: 6 })
+	])('switching a weekday twice is no change', (days, day) => {
+		const pattern = cleanPattern({ kind: 'weekdays', days });
+		expect(toggleWeekday(toggleWeekday(pattern, day), day)).toEqual(pattern);
+	});
+
+	test.prop([patternArb])('cleaning twice is the same as cleaning once', (pattern) => {
+		const once = cleanPattern(pattern);
+		expect(cleanPattern(once)).toEqual(once);
+	});
 });

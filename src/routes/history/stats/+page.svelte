@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ConsistencyGrid from '#lib/ConsistencyGrid.svelte';
-	import { dayNumber } from '#lib/dates.ts';
+	import { dayNumber, weekdayIndex } from '#lib/dates.ts';
 	import DayBars from '#lib/DayBars.svelte';
 	import DilatorName from '#lib/DilatorName.svelte';
 	import Spark from '#lib/Spark.svelte';
@@ -14,8 +14,7 @@
 		holdStats,
 		readyStats,
 		swapStats,
-		totals,
-		weekdayIndex
+		totals
 	} from '#lib/stats.ts';
 	import { store } from '#lib/store.svelte.ts';
 	import { computeStreak } from '#lib/streak.ts';

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { dayNumber, formatCompactDate } from '#lib/dates.ts';
+	import { addDays, dayNumber, formatCompactDate, formatShortDate } from '#lib/dates.ts';
 	import BatteryHint from '#lib/BatteryHint.svelte';
 	import Mascot from '#lib/Mascot.svelte';
 	import MilestoneCard from '#lib/MilestoneCard.svelte';
@@ -10,7 +10,8 @@
 	import Schedule from '#lib/Schedule.svelte';
 	import Setup from '#lib/Setup.svelte';
 	import StreakCard from '#lib/StreakCard.svelte';
-	import { daysUntilDilation, isRestPhase } from '#lib/schedule.ts';
+	import { describePattern } from '#lib/dayPattern.ts';
+	import { daysUntilDilation, isRestPhase, nextSessionDate, plannedPhase } from '#lib/schedule.ts';
 	import { isSettingUp } from '#lib/setup.ts';
 	import { store } from '#lib/store.svelte.ts';
 	import DilatorName from '#lib/DilatorName.svelte';
@@ -36,6 +37,12 @@
 	);
 	const nextSlot = $derived(store.nextSlot);
 	const untilDilation = $derived(daysUntilDilation(store.settings.phases, day));
+	// a day off inside a phase with sessions ("every other day", "Mon, Wed, Fri"): no session today, and when the next is
+	const dayOff = $derived(
+		!!phase && !isRestPhase(phase) && !plannedPhase(store.settings, store.today)
+	);
+	const nextSession = $derived(nextSessionDate(store.settings, addDays(store.today, 1)));
+	const untilNext = $derived(nextSession ? dayNumber(store.today, nextSession) - 1 : null);
 	const intro = $derived(store.dilatorIntro);
 	// the "pushed back" note belongs to this visit: leave Today and it is gone, so Undo can't clash
 	onDestroy(() => store.dismissPushBackNote());
@@ -110,6 +117,20 @@
 			No dilation today.
 			{#if untilDilation !== null}
 				Dilation starts in {untilDilation} day{untilDilation === 1 ? '' : 's'}.
+			{/if}
+		</p>
+		<a class="btn ghost small" href="/custom">✨ Do a custom session anyway</a>
+	</section>
+{:else if dayOff}
+	<section class="rest card" data-testid="day-off">
+		<Mascot size={96} />
+		<h2>No session today 🌸</h2>
+		<p class="muted">
+			{phase?.label} has sessions {describePattern(phase?.days)}.
+			{#if untilNext !== null && nextSession}
+				{untilNext === 1
+					? 'The next one is tomorrow.'
+					: `The next one is in ${untilNext} days, on ${formatShortDate(nextSession)}.`}
 			{/if}
 		</p>
 		<a class="btn ghost small" href="/custom">✨ Do a custom session anyway</a>

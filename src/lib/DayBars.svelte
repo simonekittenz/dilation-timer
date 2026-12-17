@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { formatShortDate } from './dates';
-	import { dayLabel, weekdayIndex, type DayCell } from './stats';
+	import { weekdayIndex } from './dates';
+	import { dayLabel, type DayCell } from './stats';
 
 	/** The latest days, oldest first: a bar for how long you were with the dilators each day. */
 	let { cells }: { cells: DayCell[] } = $props();

@@ -1,7 +1,7 @@
 import { at } from './arrays';
-import { addDays, dateParts, dayNumber, formatClockTime, toDateString } from './dates';
+import { addDays, dayNumber, formatClockTime, toDateString } from './dates';
 import { must } from './must';
-import { SLOT_LABELS, isRestPhase, phaseForDate } from './schedule';
+import { SLOT_LABELS, phaseForDate, plannedPhase } from './schedule';
 import { alertStart } from './session';
 import type { ActiveSession, LogEntry, Settings } from './types';
 
@@ -313,7 +313,7 @@ export function dayCells(
 		const done = entries.filter((e) => !e.skipped);
 		const skipped = entries.length - done.length;
 		const phase = phaseForDate(settings, date);
-		const planned = phase?.slots.length ?? 0;
+		const planned = plannedPhase(settings, date)?.slots.length ?? 0;
 		const seconds = done.reduce(
 			(sum, e) => sum + e.steps.reduce((t, _, k) => t + holdSeconds(e.steps, k), 0),
 			0
@@ -322,16 +322,10 @@ export function dayCells(
 		if (dayNumber(settings.startDate, date) < 1) kind = 'before';
 		else if (done.length > 0) kind = planned > 0 && done.length < planned ? 'partial' : 'done';
 		else if (skipped > 0) kind = 'skipped';
-		else if (planned === 0) kind = phase && isRestPhase(phase) ? 'rest' : 'none';
+		else if (planned === 0) kind = phase ? 'rest' : 'none';
 		else kind = date === today ? 'pending' : 'missed';
 		return { date, kind, sessions: done.length, planned, seconds, isToday: date === today };
 	});
-}
-
-/** 0 for Monday .. 6 for Sunday. */
-export function weekdayIndex(date: string): number {
-	const [y, m, d] = dateParts(date);
-	return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7;
 }
 
 export interface Consistency {

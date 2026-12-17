@@ -1,6 +1,6 @@
 import { addDays, dateParts, timeParts, toDateString } from './dates';
 import { resolveSteps } from './dilators';
-import { isOpen, isRestPhase, phaseForDate, SLOT_LABELS, slotsForDate } from './schedule';
+import { isOpen, isRestPhase, plannedPhase, SLOT_LABELS, slotsForDate } from './schedule';
 import { isSettingUp } from './setup';
 import type { LogEntry, Reminders, Settings, SlotId, SlotView } from './types';
 
@@ -97,8 +97,8 @@ export function planReminders(
 	const planned: PlannedReminder[] = [];
 	for (let k = 0; k < days; k++) {
 		const date = addDays(today, k);
-		const phase = phaseForDate(settings, date);
-		if (!phase || isRestPhase(phase)) continue;
+		const phase = plannedPhase(settings, date);
+		if (!phase) continue;
 		const body = resolveSteps(settings.dilators, phase.steps)
 			.map((s) => `${s.label} · ${s.minutes} min`)
 			.join(', ');

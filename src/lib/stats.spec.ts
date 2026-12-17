@@ -16,11 +16,11 @@ import {
 	seriesOf,
 	summarizeSession,
 	swapStats,
-	totals,
-	weekdayIndex
+	totals
 } from './stats';
 import type { LogEntry, SessionStep } from './types';
 import { at } from './arrays';
+import { weekdayIndex } from './dates';
 
 const MIN = 60_000;
 const DAY = 86_400_000;
