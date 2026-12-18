@@ -1,5 +1,5 @@
 <h1>Privacy ✿</h1>
-<p class="muted updated">Dilation timer · last updated 21 October 2026</p>
+<p class="muted updated">Dilation timer · last updated 18 December 2026</p>
 
 <section class="card">
 	<h2>The short version</h2>
@@ -52,6 +52,11 @@
 			fails, the website) whether a newer version exists. This is an ordinary request that sends
 			none of your information. The version from Google Play makes no requests at all, because
 			Google Play does the updating.
+		</li>
+		<li>
+			<strong>Sound packs (the iPhone app):</strong> the packs are bought through Apple, as an in-app
+			purchase. Apple handles the payment and keeps the record. The app only asks your phone which packs
+			you own, and I never see who bought what, or anything about you.
 		</li>
 	</ul>
 </section>
