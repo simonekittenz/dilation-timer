@@ -385,6 +385,12 @@ export const SCENARIOS: readonly Scenario[] = [
 		path: '/history/stats',
 		past: 12
 	}),
+	scenario('year', {
+		shows: 'with your dilators in 2026',
+		title: 'Your year, looked back on',
+		path: '/history/year',
+		past: 42
+	}),
 	scenario('custom', {
 		shows: 'Pick how long you have.',
 		title: 'Custom session',

@@ -10,6 +10,7 @@
 	import Schedule from '#lib/Schedule.svelte';
 	import Setup from '#lib/Setup.svelte';
 	import StreakCard from '#lib/StreakCard.svelte';
+	import YearCard from '#lib/YearCard.svelte';
 	import { describePattern } from '#lib/dayPattern.ts';
 	import { daysUntilDilation, isRestPhase, nextSessionDate, plannedPhase } from '#lib/schedule.ts';
 	import { isSettingUp } from '#lib/setup.ts';
@@ -78,6 +79,7 @@
 {#if !settingUp && !store.active}<MilestoneCard />{/if}
 {#if !settingUp && !store.active}<PushBackNote />{/if}
 {#if !settingUp && !store.active}<StreakCard />{/if}
+{#if !settingUp && !store.active}<YearCard />{/if}
 {#if store.reminderNote}
 	<p class="card reminder-note" role="status">{store.reminderNote}</p>
 {/if}

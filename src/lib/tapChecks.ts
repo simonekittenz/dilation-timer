@@ -264,6 +264,27 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		gone: 'Delete this entry?'
 	},
 
+	{
+		name: 'look back on the year from History',
+		scenario: 'history',
+		taps: ['Your 2026 Stretched'],
+		shows: 'with your dilators in 2026'
+	},
+	{
+		name: 'look back on the year from the card on Today, and the card is gone afterwards',
+		scenario: 'today-due',
+		taps: ['Your 2026 Stretched', '‹', 'Today'],
+		shows: 'Morning',
+		gone: 'Look back on your year'
+	},
+	{
+		name: 'put the year card away',
+		scenario: 'today-due',
+		taps: [{ css: '[data-testid="year-card"] .close' }],
+		shows: 'Morning',
+		gone: 'Look back on your year'
+	},
+
 	// the schedule
 	{
 		name: 'choose three times a day for the current phase, and see it on Today',

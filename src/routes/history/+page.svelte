@@ -4,6 +4,7 @@
 	import Swatch from '#lib/Swatch.svelte';
 	import { SLOT_LABELS } from '#lib/schedule.ts';
 	import { holdSeconds } from '#lib/stats.ts';
+	import { yearToOffer } from '#lib/yearInReview.ts';
 	import { store } from '#lib/store.svelte.ts';
 	import { describeSwitch } from '#lib/switchHistory.ts';
 
@@ -15,6 +16,7 @@
 			}, {})
 		).sort(([a], [b]) => b.localeCompare(a))
 	);
+	const offered = $derived(yearToOffer(store.today, store.log));
 	const time = (ms: number) =>
 		new Date(ms).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 	const mins = (sec: number) => `${Math.round(sec / 60)} min`;
@@ -27,6 +29,16 @@
 		<span class="text">
 			<span class="label">Statistics</span>
 			<span class="hint">Time per dilator, your days and streaks, swap times</span>
+		</span>
+		<span class="chev" aria-hidden="true">›</span>
+	</a>
+{/if}
+
+{#if offered !== null}
+	<a class="statslink" href="/history/year" data-testid="year-link">
+		<span class="text">
+			<span class="label">Your {offered} Stretched ✿</span>
+			<span class="hint">Your year with the dilators, looked back on</span>
 		</span>
 		<span class="chev" aria-hidden="true">›</span>
 	</a>

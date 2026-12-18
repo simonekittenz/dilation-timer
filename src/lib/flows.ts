@@ -76,7 +76,8 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'custom', col: 0, row: 4 },
 	{ scenario: 'history', col: 1, row: 4 },
 	{ scenario: 'stats', col: 2, row: 4 },
-	{ scenario: 'privacy', col: 3, row: 4 }
+	{ scenario: 'privacy', col: 3, row: 4 },
+	{ scenario: 'year', col: 4, row: 4 }
 ];
 
 export const EDGES: readonly FlowEdge[] = [
@@ -183,5 +184,8 @@ export const EDGES: readonly FlowEdge[] = [
 	{ from: 'custom', to: 'timer-start', label: 'Start' },
 	{ from: 'custom', to: 'today-due', label: '‹ back' },
 	{ from: 'history', to: 'stats', label: 'Statistics' },
-	{ from: 'stats', to: 'history', label: '‹ back' }
+	{ from: 'stats', to: 'history', label: '‹ back' },
+	{ from: 'history', to: 'year', label: 'Your 2026 Stretched' },
+	{ from: 'today-due', to: 'year', label: 'Your 2026 Stretched (a card in December and January)' },
+	{ from: 'year', to: 'history', label: '‹ back' }
 ];

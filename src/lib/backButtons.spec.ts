@@ -16,6 +16,7 @@ describe('every page with a way back has the same round back button', () => {
 		for (const file of [
 			'../routes/settings/+layout.svelte',
 			'../routes/history/stats/+page.svelte',
+			'../routes/history/year/+page.svelte',
 			'../routes/custom/+page.svelte',
 			'./Setup.svelte'
 		]) {
@@ -27,6 +28,7 @@ describe('every page with a way back has the same round back button', () => {
 		const settings = read('../routes/settings/settings.css');
 		for (const file of [
 			'../routes/history/stats/+page.svelte',
+			'../routes/history/year/+page.svelte',
 			'../routes/custom/+page.svelte',
 			'./Setup.svelte'
 		]) {

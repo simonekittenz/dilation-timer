@@ -147,6 +147,7 @@ src/
     sessionNotice.ts what the lock screen timer says (the Live Activity and the Android notification)
     switchHistory.ts the smart timer: how long you usually take to swap
     stats.ts         the numbers on the Statistics page
+    yearInReview.ts  "Your 2026 Stretched": the look back on the year (December and January)
     update.ts        "is there a newer Android app?"
 static/              icons and the alarm sounds
 android/  ios/       the Capacitor projects, plus the native plugins (and the iPhone widget extension)
