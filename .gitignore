@@ -22,3 +22,6 @@ coverage/
 # (they stay on the Mac and are copied into the iPhone build; see native-sounds/README.md)
 /native-sounds/
 /soundpacks/
+
+# the browser profile the Chrome DevTools tool makes (cookies, history): never commit
+.opencode/chrome-profile/
