@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import { previewSound, setVolume, testSound } from '#lib/alarm.ts';
+	import { hearPack, previewSound, setSoundPack, setVolume, testSound } from '#lib/alarm.ts';
+	import ChoiceChips from '#lib/ChoiceChips.svelte';
+	import { soundPacksAvailable } from '#lib/nativeAudio.ts';
+	import { SOUND_PACKS } from '#lib/soundPacks.ts';
 	import {
 		batteryAdvice,
 		getDeviceInfo,
@@ -59,6 +62,7 @@
 
 	const form = useSettingsForm();
 	const draft = form.draft;
+	const chosenPack = $derived(SOUND_PACKS.find((p) => p.id === draft.soundPack));
 
 	const reminders = $derived(draft.reminders ?? { ...defaultReminders(), enabled: false });
 	const reminderSlots = $derived(slotsInSchedule(draft));
@@ -315,6 +319,39 @@
 			</p>
 		{/if}
 	</div>
+
+	{#if soundPacksAvailable()}
+		<div class="block" data-testid="sound-packs">
+			<span class="label">Sound packs</span>
+			<p class="hint">The same alarms in another voice. Sounds by a friend of the app ♡</p>
+			<ChoiceChips
+				label="Sound pack"
+				value={draft.soundPack ?? 'built-in'}
+				options={[
+					{ value: 'built-in', label: 'Built-in', icon: '🎀' },
+					...SOUND_PACKS.map((p) => ({ value: p.id, label: p.label }))
+				]}
+				onchange={(choice) => {
+					draft.soundPack = choice === 'built-in' ? undefined : choice;
+					setSoundPack(draft.soundPack);
+				}}
+			/>
+			<div class="row">
+				{#each SOUND_PACKS as pack (pack.id)}
+					<button class="pill" onclick={() => hearPack(pack.id)} aria-label="Hear {pack.label}">
+						▶ {pack.label}
+					</button>
+				{/each}
+			</div>
+			<p class="hint">
+				{#if chosenPack}
+					{chosenPack.label}: {chosenPack.blurb}. Tap Test above to hear it.
+				{:else}
+					The app's own sounds. Pick a pack, or tap a name above to hear it first.
+				{/if}
+			</p>
+		</div>
+	{/if}
 
 	{#if isNative()}
 		<div class="block">

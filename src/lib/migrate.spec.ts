@@ -121,3 +121,15 @@ describe('the order of the dilators in saved settings', () => {
 		expect(out.dilators.map((d) => d.id)).toEqual(saved.dilators.map((d) => d.id));
 	});
 });
+
+describe('the sound pack in saved settings', () => {
+	it('is kept when it is one of ours', () => {
+		expect(migrateSettings({ ...defaultSettings(), soundPack: 'meow' }).soundPack).toBe('meow');
+	});
+
+	it('is dropped when it is anything else, and not added when there was none', () => {
+		const odd = migrateSettings({ ...defaultSettings(), soundPack: 'rainforest' as never });
+		expect('soundPack' in odd).toBe(false);
+		expect('soundPack' in migrateSettings({ ...defaultSettings() })).toBe(false);
+	});
+});

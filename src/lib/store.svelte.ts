@@ -7,6 +7,7 @@ import {
 	keepAwake,
 	ping,
 	setAppActive,
+	setSoundPack,
 	setVolume,
 	soundReady,
 	startAlarm,
@@ -25,6 +26,7 @@ import {
 	requestAlertsPermission,
 	sendAppToBackground,
 	sendTestAlert,
+	setNotificationSoundPack,
 	snoozeReminder,
 	syncReminders,
 	watchAppState,
@@ -271,7 +273,7 @@ class Store {
 		);
 		const quiet = this.settings.volume === 0;
 		// saving happens a lot (every timer change); only bother the phone when the plan is different
-		const key = reminderSyncKey(plan, quiet);
+		const key = reminderSyncKey(plan, quiet, this.settings.soundPack);
 		if (!force && key === this.lastReminderPlan) return;
 		this.lastReminderPlan = key;
 		void syncReminders(plan, quiet);
@@ -377,6 +379,13 @@ class Store {
 		return phaseForDate(this.settings, this.today);
 	}
 
+	/** The volume and the sound pack of these settings, for the alarm and for the locked-screen notifications. */
+	private applySound(settings: Settings) {
+		setVolume(settings.volume / 100);
+		setSoundPack(settings.soundPack);
+		setNotificationSoundPack(settings.soundPack);
+	}
+
 	boot() {
 		if (this.timer) return;
 		this.loadSaved();
@@ -419,7 +428,7 @@ class Store {
 		this.hasSavedData = hasData;
 		if (!saved) return;
 		this.settings = saved.settings;
-		setVolume(this.settings.volume / 100);
+		this.applySound(this.settings);
 		this.log = saved.log;
 		this.active = saved.active;
 	}
@@ -692,7 +701,7 @@ class Store {
 
 	updateSettings(settings: Settings) {
 		this.settings = settings;
-		setVolume(settings.volume / 100);
+		this.applySound(settings);
 		this.save();
 	}
 
@@ -710,7 +719,7 @@ class Store {
 		if (blocked) return { ok: false, error: blocked };
 		this.settings = backup.settings;
 		this.log = backup.log;
-		setVolume(backup.settings.volume / 100);
+		this.applySound(backup.settings);
 		this.save();
 		return { ok: true };
 	}

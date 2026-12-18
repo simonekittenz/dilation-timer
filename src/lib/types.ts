@@ -51,6 +51,9 @@ export interface Messages {
 	done: string[];
 }
 
+/** A pack of alarm sounds, sold in the iPhone app. No pack means the app's own sounds. */
+export type SoundPackId = 'cute' | 'meow';
+
 /** Which little friend keeps you company. */
 export type MascotKind = 'bunny' | 'kitty';
 
@@ -88,6 +91,8 @@ export interface Settings {
 	setupProgram?: ProgramId;
 	/** Alarm volume, 0 (silent) to 100. */
 	volume: number;
+	/** Which pack of alarm sounds is used (iPhone app). Missing: the app's own sounds. */
+	soundPack?: SoundPackId;
 	mascot: MascotKind;
 	/** Show a small, dismissible message on each monthly and yearly milestone. Missing means yes. */
 	celebrations?: boolean;

@@ -144,3 +144,18 @@ describe('the dilators stay in the order you put them', () => {
 		expect(out.dilators.at(-1)?.diameterMm).toBe(24);
 	});
 });
+
+describe('the sound pack in the form', () => {
+	it('is kept in the saved settings', () => {
+		const { draft, text } = fresh();
+		draft.soundPack = 'cute';
+		expect(buildSettings(draft, text)?.soundPack).toBe('cute');
+	});
+
+	it('is left out when there is none, or it is not one of ours', () => {
+		const { draft, text } = fresh();
+		expect('soundPack' in (buildSettings(draft, text) ?? {})).toBe(false);
+		draft.soundPack = 'rainforest' as never;
+		expect('soundPack' in (buildSettings(draft, text) ?? {})).toBe(false);
+	});
+});

@@ -120,13 +120,24 @@ public class AudioDuckingPlugin: CAPPlugin, CAPBridgedPlugin {
 
     /// Checks the sound name (only simple names, so a bad value can't point at other files),
     /// finds the file, and rejects the call itself if something is wrong.
+    ///
+    /// With a sound pack (`pack` and `packSound`, also only simple names) the pack's file is played when the app has it.
+    /// The pack files are not part of the open source project, so a build without them simply plays the app's own sound.
     private func request(from call: CAPPluginCall) -> Request? {
+        let simple = "^[a-z0-9-]+$"
         guard let name = call.getString("sound"),
-              name.range(of: "^[a-z0-9-]+$", options: .regularExpression) != nil,
-              let url = Bundle.main.url(forResource: name, withExtension: "wav", subdirectory: "public/sounds")
+              name.range(of: simple, options: .regularExpression) != nil,
+              let builtIn = Bundle.main.url(forResource: name, withExtension: "wav", subdirectory: "public/sounds")
         else {
             call.reject("Unknown alarm sound")
             return nil
+        }
+        var url = builtIn
+        if let pack = call.getString("pack"), let packSound = call.getString("packSound"),
+           pack.range(of: simple, options: .regularExpression) != nil,
+           packSound.range(of: simple, options: .regularExpression) != nil,
+           let inPack = Bundle.main.url(forResource: packSound, withExtension: "caf", subdirectory: "public/packs/\(pack)") {
+            url = inPack
         }
         let volume = Float(min(1.0, max(0.0, call.getDouble("volume") ?? 1.0)))
         return Request(url: url, volume: volume)

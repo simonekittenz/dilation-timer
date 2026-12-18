@@ -331,3 +331,75 @@ describe('keeping the screen on in the iPhone app', () => {
 		expect(native.nativeAudioAvailable()).toBe(true);
 	});
 });
+
+describe('a sound pack in the iPhone app', () => {
+	beforeEach(() => {
+		vi.stubGlobal('window', {});
+		vi.stubGlobal('document', { title: '' });
+		vi.stubGlobal('AudioContext', FakeAudioContext);
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+	});
+
+	it("tells the plugin which pack, and which of its sounds stands in for each of the app's", async () => {
+		const plugin = fakePlugin();
+		const { alarm } = await load(plugin);
+		alarm.setVolume(1);
+		alarm.setSoundPack('meow');
+		alarm.chime();
+		alarm.ping();
+		alarm.celebrate();
+		alarm.cueGo();
+		alarm.startAlarm('Switch');
+		await settle();
+		expect(plugin.play.mock.calls.map(([o]) => [o.sound, o.pack, o.packSound])).toEqual([
+			['chime', 'meow', 't10'],
+			['ping', 'meow', 'swap'],
+			['fanfare', 'meow', 'finish']
+		]);
+		expect(plugin.cue.mock.calls.map(([o]) => [o.sound, o.pack, o.packSound])).toEqual([
+			['go', 'meow', 'start']
+		]);
+		expect(plugin.loop.mock.calls.map(([o]) => [o.sound, o.pack, o.packSound])).toEqual([
+			['nudge', 'meow', 't10']
+		]);
+	});
+
+	it('sends nothing extra without a pack, or after the pack is turned off', async () => {
+		const plugin = fakePlugin();
+		const { alarm } = await load(plugin);
+		alarm.setVolume(1);
+		alarm.ping();
+		alarm.setSoundPack('cute');
+		alarm.setSoundPack(undefined);
+		alarm.ping(1);
+		await settle();
+		expect(plugin.play.mock.calls.map(([o]) => o)).toEqual([
+			{ sound: 'ping', volume: 1 },
+			{ sound: 'ping-single', volume: 1 }
+		]);
+	});
+
+	it('lets a pack be heard before it is chosen, with the swap sound', async () => {
+		const plugin = fakePlugin();
+		const { alarm } = await load(plugin);
+		alarm.setVolume(0.5);
+		alarm.hearPack('cute');
+		await settle();
+		expect(plugin.play.mock.calls.map(([o]) => o)).toEqual([
+			{ sound: 'ping', volume: 0.5, pack: 'cute', packSound: 'swap' }
+		]);
+	});
+
+	it('stays quiet when the volume is off', async () => {
+		const plugin = fakePlugin();
+		const { alarm } = await load(plugin);
+		alarm.setVolume(0);
+		alarm.hearPack('meow');
+		await settle();
+		expect(plugin.play).not.toHaveBeenCalled();
+	});
+});

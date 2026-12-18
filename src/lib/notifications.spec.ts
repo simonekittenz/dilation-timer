@@ -17,6 +17,7 @@ import {
 	getAlertsPermission,
 	notificationsAvailable,
 	sendTestAlert,
+	setNotificationSoundPack,
 	setAlarmAlertsForTests,
 	setNotificationsForTests,
 	type AlarmAlertsApi,
@@ -527,6 +528,60 @@ describe('sound on an iPhone', () => {
 			undefined,
 			undefined
 		]);
+	});
+
+	describe('with a sound pack', () => {
+		afterEach(() => setNotificationSoundPack(undefined));
+
+		it("names the pack's file for each kind of alert and for reminders", async () => {
+			const { api } = fake();
+			setNotificationsForTests(api, 'ios');
+			setNotificationSoundPack('meow');
+			await armAlerts(
+				[...alerts, { id: ALERT_ID + 2, at: 200_000, kind: 'done', title: 'Done', body: 'b' }],
+				false
+			);
+			expect(at(api.schedule.mock.calls, 0)[0].notifications.map((n) => n.sound)).toEqual([
+				'public/packs/meow/swap.caf',
+				'public/packs/meow/t10.caf',
+				'public/packs/meow/finish.caf'
+			]);
+			await syncReminders([reminder], false);
+			expect(at(at(api.schedule.mock.calls, 1)[0].notifications, 0).sound).toBe(
+				'public/packs/meow/start.caf'
+			);
+		});
+
+		it('is silent when the volume is off, whatever the pack', async () => {
+			const { api } = fake();
+			setNotificationsForTests(api, 'ios');
+			setNotificationSoundPack('cute');
+			await armAlerts(alerts, true);
+			expect(at(api.schedule.mock.calls, 0)[0].notifications.map((n) => n.sound)).toEqual([
+				undefined,
+				undefined
+			]);
+		});
+
+		it("goes back to the app's own sounds when the pack is turned off", async () => {
+			const { api } = fake();
+			setNotificationsForTests(api, 'ios');
+			setNotificationSoundPack('cute');
+			setNotificationSoundPack(undefined);
+			await sendTestAlert(false);
+			expect(at(at(api.schedule.mock.calls, 0)[0].notifications, 0).sound).toBe(IOS_SOUNDS.switch);
+		});
+
+		it('is not used on Android, which has its channels', async () => {
+			const { api } = fake();
+			setNotificationsForTests(api, 'android');
+			setNotificationSoundPack('meow');
+			await armAlerts(alerts, false);
+			expect(at(api.schedule.mock.calls, 0)[0].notifications.map((n) => n.sound)).toEqual([
+				undefined,
+				undefined
+			]);
+		});
 	});
 
 	it('is left to the notification channel on Android', async () => {

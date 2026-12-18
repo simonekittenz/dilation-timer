@@ -186,5 +186,8 @@ export const snoozeSaid = (worked: boolean): string =>
 		: "Couldn't set that reminder. Check that notifications are allowed for this app.";
 
 /** Saving happens a lot (every timer change), so the phone is only bothered when the plan really is different. */
-export const reminderSyncKey = (plan: PlannedReminder[], quiet: boolean): string =>
-	JSON.stringify([plan, quiet]);
+export const reminderSyncKey = (
+	plan: PlannedReminder[],
+	quiet: boolean,
+	soundPack?: string
+): string => JSON.stringify([plan, quiet, soundPack ?? null]);

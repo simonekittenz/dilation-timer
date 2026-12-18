@@ -17,3 +17,8 @@ flows/notes/*.png
 
 # test coverage report
 coverage/
+
+# the paid sound packs: made by a friend and sold in the iPhone app, so they are never committed to this public repo
+# (they stay on the Mac and are copied into the iPhone build; see native-sounds/README.md)
+/native-sounds/
+/soundpacks/

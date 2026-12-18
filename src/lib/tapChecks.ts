@@ -400,6 +400,24 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: '4 times a week (Mon, Tue, Wed, Fri)'
 	},
 
+	// sound packs
+	{
+		name: 'choose a sound pack, and the screen says which',
+		scenario: 'settings-alerts',
+		taps: [{ css: '[data-testid="sound-packs"] [role="radio"]', text: 'Meow' }],
+		shows: 'A cat who would like you to switch'
+	},
+	{
+		name: 'go back to the built-in sounds',
+		scenario: 'settings-alerts',
+		taps: [
+			{ css: '[data-testid="sound-packs"] [role="radio"]', text: 'Meow' },
+			{ css: '[data-testid="sound-packs"] [role="radio"]', text: 'Built-in' }
+		],
+		shows: "The app's own sounds",
+		gone: 'A cat who would like you to switch'
+	},
+
 	// building your own schedule
 	{
 		name: 'make a phase a month longer',

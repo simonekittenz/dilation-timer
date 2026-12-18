@@ -1,4 +1,5 @@
 import { cleanPattern } from './dayPattern';
+import { cleanSoundPack } from './soundPacks';
 import { defaultSettings } from './defaults';
 import { paletteColor } from './dilators';
 import { must } from './must';
@@ -98,12 +99,16 @@ export function migrateSettings(saved: Partial<Settings> | undefined): Settings 
 	const messages = migrateMessages(saved, base);
 	const mascot = saved.mascot === 'kitty' ? 'kitty' : 'bunny';
 	const celebrations = saved.celebrations !== false;
-	const { leewayMinutes, ...rest } = saved as Partial<Settings> & { leewayMinutes?: number };
+	const { leewayMinutes, soundPack, ...rest } = saved as Partial<Settings> & {
+		leewayMinutes?: number;
+	};
+	const pack = cleanSoundPack(soundPack);
 	const switchWindowMinutes = migrateSwitchWindow(saved, base, leewayMinutes);
 	const setup = migrateSetup(saved.setup);
 	return {
 		...base,
 		...rest,
+		...(pack ? { soundPack: pack } : {}),
 		switchWindowMinutes,
 		newDilatorExtraMinutes: Math.max(0, Number(saved.newDilatorExtraMinutes ?? 2) || 0),
 		dilators,

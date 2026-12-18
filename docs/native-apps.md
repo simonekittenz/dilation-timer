@@ -440,3 +440,21 @@ and a pinch is cancelled when the page believes it is the app. **Not tried on a 
 phone, and these buttons are now also press-and-hold buttons. So the round timer buttons have `touch-action: none` (no
 zoom, no pan from a touch that starts on them), on top of the viewport lock above. Checked in Chrome with simulated
 touches: ten taps 90 ms apart add ten minutes, none lost, and the page scale stays 1.
+
+## Sound packs (iPhone only)
+
+The iPhone app has two optional packs of alarm sounds, "Cute noises" and "Meow", chosen under Settings → Alerts. They are
+made by a friend of the app and are meant to be sold, so **the files are not in this public repository**.
+
+- The files live in `native-sounds/<pack>/<sound>.caf` on the Mac that makes the iPhone build, with four sounds per pack:
+  `start`, `t10` (ten seconds left), `swap` (time to switch) and `finish`. The originals the friend sent are in
+  `soundpacks/`. Both folders are in `.gitignore`. **Back them up somewhere private**: if the Mac is lost, so are they.
+- Converting a new one: `afconvert -f caff -d ima4 original.m4a native-sounds/<pack>/<sound>.caf`. CAF with IMA4 plays in the
+  app's audio plugin and is also a format an iPhone notification can name (an `.m4a` of Apple Lossless cannot be used there).
+- `npm run build:native` runs `scripts/add-packs.mjs`, which copies them to `build/packs`. Without the folder it does nothing,
+  so the project still builds for anyone else. The website build (`npm run build`) never has them.
+- Android leaves them out of the app (`ignoreAssetsPattern` in `android/app/build.gradle`: `!packs`), and
+  `npm run ios:archive` / `ios:testflight` stop if they are missing, so a release can never go out without them.
+- `src/lib/soundPacks.ts` says which pack sound plays where. The plugin plays the pack's file when the app has it and the app's
+  own sound otherwise; locked-screen notifications name the pack's file too.
+- **Not done yet:** the purchase (a StoreKit "Supporter" unlock for both packs), and packs on Android.

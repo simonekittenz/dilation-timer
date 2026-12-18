@@ -338,4 +338,13 @@ describe('knowing when the phone needs telling again', () => {
 		expect(reminderSyncKey(plan, false)).not.toBe(reminderSyncKey(plan, true));
 		expect(reminderSyncKey(plan, false)).not.toBe(reminderSyncKey([], false));
 	});
+
+	it('is different when the sound pack changes, so the phone is given the new sound', () => {
+		const plan = [
+			{ id: 1, at: 1000, slot: 'morning' as const, date: '2026-12-16', title: 'a', body: 'b' }
+		];
+		expect(reminderSyncKey(plan, false, 'meow')).toBe(reminderSyncKey([...plan], false, 'meow'));
+		expect(reminderSyncKey(plan, false, 'meow')).not.toBe(reminderSyncKey(plan, false, 'cute'));
+		expect(reminderSyncKey(plan, false, 'meow')).not.toBe(reminderSyncKey(plan, false));
+	});
 });

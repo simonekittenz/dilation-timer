@@ -60,6 +60,15 @@ if (spawnSync('xcodebuild', ['-version']).status !== 0)
 // the web app, copied into the iOS project
 run('npm', ['run', 'cap:sync']);
 
+// The sound packs are sold in this app but are not in the repository (see scripts/add-packs.mjs): a release without them
+// would give people the pack they paid for without the sounds. Only the quick simulator check may go on without.
+if (!existsSync(join(iosApp, 'App/public/packs'))) {
+	const message =
+		'the sound packs are not in the app (native-sounds/ is missing, see docs/native-apps.md).';
+	if (mode === '--check') console.warn(`\nWarning: ${message}`);
+	else fail(message);
+}
+
 const version = JSON.parse(readFileSync(join(root, 'src/lib/appRelease.json'), 'utf8')).android
 	.version;
 const build = out('git', ['rev-list', '--count', 'HEAD']);
@@ -91,6 +100,11 @@ if (mode === '--check') {
 		fail('the privacy manifest is not in the app.');
 	if (!existsSync(join(app, 'public/index.html')) && !existsSync(join(app, 'public/200.html')))
 		fail('the web app is not inside the app.');
+	if (
+		existsSync(join(iosApp, 'App/public/packs')) &&
+		!existsSync(join(app, 'public/packs/meow/swap.caf'))
+	)
+		fail('the sound packs were in the project but did not get into the app.');
 	console.log(
 		`\nBuilt ${plist('CFBundleIdentifier')} ${plist('CFBundleShortVersionString')} (${plist('CFBundleVersion')}) for the simulator.`
 	);

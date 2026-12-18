@@ -25,6 +25,7 @@ import {
 	type Note,
 	type SoundName
 } from './sounds';
+import type { SoundPackId } from './types';
 
 // these used to live here; other code and tests still import them from this module
 export { CELEBRATE_TIMES, FANFARE_GAP, NOTES, PING_GAP };
@@ -36,6 +37,8 @@ let ctx: AudioContext | null = null;
 let bus: AudioNode | null = null;
 let master: GainNode | null = null;
 let volume = 1;
+/** The sound pack in use (iPhone app), or none: the app's own sounds. */
+let pack: SoundPackId | undefined;
 let loop: ReturnType<typeof setInterval> | null = null;
 /** True while the app wrapper's native alarm loop is running. */
 let nativeLooping = false;
@@ -94,6 +97,17 @@ export function setVolume(v: number) {
 	if (master) master.gain.value = volume;
 }
 
+/** Which pack of sounds the iPhone app plays, or none. Anywhere else the app's own sounds play, whatever this says. */
+export function setSoundPack(id: SoundPackId | undefined) {
+	pack = id;
+}
+
+/** One sound of a pack, so it can be heard before it is chosen (iPhone app only). */
+export function hearPack(id: SoundPackId) {
+	unlock();
+	if (volume > 0 && nativeAudioAvailable()) void playNative('ping', volume, id);
+}
+
 /** True once sound is allowed to play (false before the first tap, or if the phone interrupted it). */
 export function soundReady(): boolean {
 	return nativeAudioAvailable() || (!!ctx && ctx.state === 'running');
@@ -117,7 +131,7 @@ function sound(name: SoundName, web: () => void) {
 	// Volume 0 means no sound at all: don't even play silence, which would still lower other apps' music.
 	if (volume <= 0 || !appActive) return;
 	if (nativeAudioAvailable()) {
-		void playNative(name, volume).then((played) => {
+		void playNative(name, volume, pack).then((played) => {
 			if (!played) web();
 		});
 		return;
@@ -132,7 +146,7 @@ function sound(name: SoundName, web: () => void) {
 function cue(name: SoundName, web: () => void) {
 	if (volume <= 0 || !appActive) return;
 	if (nativeAudioAvailable()) {
-		void cueNative(name, volume).then((played) => {
+		void cueNative(name, volume, pack).then((played) => {
 			if (!played) web();
 		});
 		return;
@@ -220,7 +234,7 @@ export function startAlarm(message: string) {
 	if (volume > 0 && appActive && !loop && !nativeLooping) {
 		if (nativeAudioAvailable()) {
 			nativeLooping = true;
-			void loopNative('nudge', volume, ALARM_INTERVAL_MS).then((started) => {
+			void loopNative('nudge', volume, ALARM_INTERVAL_MS, pack).then((started) => {
 				if (started || !nativeLooping) return;
 				nativeLooping = false; // the plugin wasn't usable after all: use Web Audio
 				startWebLoop();

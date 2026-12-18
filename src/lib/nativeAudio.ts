@@ -1,5 +1,7 @@
 import { isNative, nativePlatform } from './platform';
+import { packSoundFor } from './soundPacks';
 import type { SoundName } from './sounds';
+import type { SoundPackId } from './types';
 
 /**
  * The small native plugin that plays the alarm from a sound file while *ducking* other apps'
@@ -8,14 +10,16 @@ import type { SoundName } from './sounds';
  */
 export interface AudioDuckingPlugin {
 	/** Plays a bundled sound once. Resolves as soon as playback has started. */
-	play(options: { sound: SoundName; volume: number }): Promise<void>;
+	play(options: PackOptions & { sound: SoundName; volume: number }): Promise<void>;
 	/**
 	 * A small happy sound for a button press: it plays on its own, does not lower other apps' music, does not touch
 	 * an alarm that is ringing, and follows the phone's silent mode (unlike the alarm, which does not).
 	 */
-	cue(options: { sound: SoundName; volume: number }): Promise<void>;
+	cue(options: PackOptions & { sound: SoundName; volume: number }): Promise<void>;
 	/** Plays a sound now and again every `intervalMs` until stop(). */
-	loop(options: { sound: SoundName; volume: number; intervalMs: number }): Promise<void>;
+	loop(
+		options: PackOptions & { sound: SoundName; volume: number; intervalMs: number }
+	): Promise<void>;
 	stop(): Promise<void>;
 	/** iPhone only: keeps the screen from locking itself while a session runs. */
 	keepAwake(options: { on: boolean }): Promise<void>;
@@ -31,6 +35,12 @@ export function setNativeAudioForTests(p: AudioDuckingPlugin | null | undefined)
 	loaded = null;
 	missing = false;
 }
+
+/**
+ * The sound packs are a feature of the iPhone app. The development server shows them too, so the screen can be looked at
+ * and tested in a browser (nothing plays there).
+ */
+export const soundPacksAvailable = (): boolean => nativePlatform() === 'ios' || import.meta.env.DEV;
 
 /** True when the app wrapper's audio plugin should be used instead of Web Audio. */
 export function nativeAudioAvailable(): boolean {
@@ -71,14 +81,30 @@ async function call(run: (p: AudioDuckingPlugin) => Promise<void>): Promise<bool
 	}
 }
 
-export const playNative = (sound: SoundName, volume: number) =>
-	call((p) => p.play({ sound, volume }));
+/**
+ * With a sound pack the plugin also gets which pack and which of its sounds; it plays that file when the app has it
+ * and falls back to the app's own sound when it does not.
+ */
+export interface PackOptions {
+	pack?: SoundPackId;
+	packSound?: string;
+}
 
-export const cueNative = (sound: SoundName, volume: number) =>
-	call((p) => p.cue({ sound, volume }));
+const packOptions = (sound: SoundName, pack?: SoundPackId): PackOptions =>
+	pack ? { pack, packSound: packSoundFor(sound) } : {};
 
-export const loopNative = (sound: SoundName, volume: number, intervalMs: number) =>
-	call((p) => p.loop({ sound, volume, intervalMs }));
+export const playNative = (sound: SoundName, volume: number, pack?: SoundPackId) =>
+	call((p) => p.play({ sound, volume, ...packOptions(sound, pack) }));
+
+export const cueNative = (sound: SoundName, volume: number, pack?: SoundPackId) =>
+	call((p) => p.cue({ sound, volume, ...packOptions(sound, pack) }));
+
+export const loopNative = (
+	sound: SoundName,
+	volume: number,
+	intervalMs: number,
+	pack?: SoundPackId
+) => call((p) => p.loop({ sound, volume, intervalMs, ...packOptions(sound, pack) }));
 
 export const stopNative = () => call((p) => p.stop());
 

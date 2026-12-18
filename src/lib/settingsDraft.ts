@@ -1,5 +1,6 @@
 import { cleanPattern } from './dayPattern';
 import { parseMessages } from './messages';
+import { cleanSoundPack } from './soundPacks';
 import { cleanOverrides } from './switchHistory';
 import type { Phase, Settings } from './types';
 
@@ -55,6 +56,7 @@ export function buildSettings(draft: Settings, text: MessageText): Settings | nu
 		switchWindowMinutes: Math.max(0, Number(draft.switchWindowMinutes) || 0),
 		newDilatorExtraMinutes: Math.max(0, Number(draft.newDilatorExtraMinutes ?? 2) || 0),
 		volume: clampVolume(draft.volume),
+		...(cleanSoundPack(draft.soundPack) ? { soundPack: cleanSoundPack(draft.soundPack) } : {}),
 		mascot: draft.mascot === 'kitty' ? 'kitty' : 'bunny',
 		celebrations: draft.celebrations !== false,
 		streak: draft.streak !== false,

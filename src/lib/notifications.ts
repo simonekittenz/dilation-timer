@@ -1,4 +1,6 @@
 import { PLAN_IDS, TEST_ALERT_ID, type AlertKind, type BackgroundAlert } from './backgroundAlerts';
+import { packFileForNotification } from './soundPacks';
+import type { SoundPackId } from './types';
 import { isNative, nativePlatform } from './platform';
 import { REMINDER_IDS, SNOOZE_ID, SNOOZE_MINUTES, type PlannedReminder } from './reminders';
 import type { SlotId } from './types';
@@ -268,10 +270,20 @@ async function ensureChannels(n: NotificationsApi) {
 const channelFor = (kind: AlertKind | 'reminder', quiet: boolean, alarm = false) =>
 	quiet ? CHANNELS.quiet : alarm && kind !== 'reminder' ? ALARM_CHANNELS[kind] : CHANNELS[kind];
 
+/** The sound pack the iPhone's notifications name, or none: the app's own sounds. */
+let notificationPack: SoundPackId | undefined;
+
+export function setNotificationSoundPack(id: SoundPackId | undefined) {
+	notificationPack = id;
+}
+
 /** The sound to name on the notification: only an iPhone needs it, and none when the volume is off. */
 function soundFor(kind: AlertKind | 'reminder', quiet: boolean): { sound?: string } {
 	const platform = injected === undefined ? nativePlatform() : testPlatform;
-	return platform === 'ios' && !quiet ? { sound: IOS_SOUNDS[kind] } : {};
+	if (platform !== 'ios' || quiet) return {};
+	return {
+		sound: notificationPack ? packFileForNotification(notificationPack, kind) : IOS_SOUNDS[kind]
+	};
 }
 
 /**
