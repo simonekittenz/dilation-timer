@@ -326,13 +326,13 @@
 			<p class="hint">The same alarms in another voice. Sounds by {PACK_CREDIT} ♡</p>
 			<ChoiceChips
 				label="Sound pack"
-				value={draft.soundPack ?? 'built-in'}
+				value={draft.soundPack ?? 'default'}
 				options={[
-					{ value: 'built-in', label: 'Built-in', icon: '🎀' },
+					{ value: 'default', label: 'Default', icon: '🎀' },
 					...SOUND_PACKS.map((p) => ({ value: p.id, label: p.label }))
 				]}
 				onchange={(choice) => {
-					draft.soundPack = choice === 'built-in' ? undefined : choice;
+					draft.soundPack = choice === 'default' ? undefined : choice;
 					setSoundPack(draft.soundPack);
 				}}
 			/>
@@ -347,7 +347,7 @@
 				{#if chosenPack}
 					{chosenPack.label}: {chosenPack.blurb}. Tap Test above to hear it.
 				{:else}
-					The app's own sounds. Pick a pack, or tap a name above to hear it first.
+					Default: the app's own sounds. Pick a pack, or tap a name above to hear it first.
 				{/if}
 			</p>
 		</div>

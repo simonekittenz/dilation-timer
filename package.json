@@ -25,6 +25,7 @@
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"sounds:render": "node scripts/render-sounds.mjs",
+		"packs:make": "node scripts/make-packs.mjs",
 		"cap:sync": "npm run build:native && cap sync",
 		"ios": "npm run cap:sync && cap open ios",
 		"android": "npm run cap:sync && cap open android",

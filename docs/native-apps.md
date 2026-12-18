@@ -443,14 +443,19 @@ touches: ten taps 90 ms apart add ten minutes, none lost, and the page scale sta
 
 ## Sound packs (iPhone only)
 
-The iPhone app has two optional packs of alarm sounds, "Cute noises" and "Meow", chosen under Settings → Alerts. They are
+The iPhone app has two optional packs of alarm sounds, "Cute noises" and "Meow", chosen under Settings → Alerts ("Default" is the app's own sounds). They are
 made by Hio Uwu (credited in the app, `PACK_CREDIT` in `src/lib/soundPacks.ts`) and are meant to be sold, so **the files are not in this public repository**.
 
 - The files live in `native-sounds/<pack>/<sound>.caf` on the Mac that makes the iPhone build, with four sounds per pack:
   `start`, `t10` (ten seconds left), `swap` (time to switch) and `finish`. The originals the friend sent are in
   `soundpacks/`. Both folders are in `.gitignore`. **Back them up somewhere private**: if the Mac is lost, so are they.
-- Converting a new one: `afconvert -f caff -d ima4 original.m4a native-sounds/<pack>/<sound>.caf`. CAF with IMA4 plays in the
-  app's audio plugin and is also a format an iPhone notification can name (an `.m4a` of Apple Lossless cannot be used there).
+- Making them: `npm run packs:make` (`scripts/make-packs.mjs`) turns `soundpacks/<Pack> - <Sound>.m4a` (for instance
+  `Meow - Swap Time.m4a`; the sounds are Start, T-10, Swap time and Finish) into `native-sounds/<pack>/<sound>.caf`. It also
+  **levels** them: recordings arrive far quieter than the app's own synthesized alarms (about -7 dB loudness, against -15 to
+  -27 dB for the first set), with loud peaks over a quiet body. So it compresses lightly, raises each sound to a target
+  loudness (alarms -10 dB, the small start sound -14 dB), and limits the peaks to -1 dBFS. It prints before and after, and
+  rerunning it is safe. CAF with IMA4 plays in the app's audio plugin and is also a format an iPhone notification can name
+  (an `.m4a` of Apple Lossless cannot be used there).
 - `npm run build:native` runs `scripts/add-packs.mjs`, which copies them to `build/packs`. Without the folder it does nothing,
   so the project still builds for anyone else. The website build (`npm run build`) never has them.
 - Android leaves them out of the app (`ignoreAssetsPattern` in `android/app/build.gradle`: `!packs`), and

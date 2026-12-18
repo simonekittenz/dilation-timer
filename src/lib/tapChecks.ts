@@ -408,13 +408,13 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: 'A cat who would like you to switch'
 	},
 	{
-		name: 'go back to the built-in sounds',
+		name: 'go back to the default sounds',
 		scenario: 'settings-alerts',
 		taps: [
 			{ css: '[data-testid="sound-packs"] [role="radio"]', text: 'Meow' },
-			{ css: '[data-testid="sound-packs"] [role="radio"]', text: 'Built-in' }
+			{ css: '[data-testid="sound-packs"] [role="radio"]', text: 'Default' }
 		],
-		shows: "The app's own sounds",
+		shows: "Default: the app's own sounds",
 		gone: 'A cat who would like you to switch'
 	},
 
