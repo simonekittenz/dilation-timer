@@ -3,7 +3,7 @@
 	import { hearPack, previewSound, setSoundPack, setVolume, testSound } from '#lib/alarm.ts';
 	import ChoiceChips from '#lib/ChoiceChips.svelte';
 	import { soundPacksAvailable } from '#lib/nativeAudio.ts';
-	import { SOUND_PACKS } from '#lib/soundPacks.ts';
+	import { PACK_CREDIT, SOUND_PACKS } from '#lib/soundPacks.ts';
 	import {
 		batteryAdvice,
 		getDeviceInfo,
@@ -323,7 +323,7 @@
 	{#if soundPacksAvailable()}
 		<div class="block" data-testid="sound-packs">
 			<span class="label">Sound packs</span>
-			<p class="hint">The same alarms in another voice. Sounds by a friend of the app ♡</p>
+			<p class="hint">The same alarms in another voice. Sounds by {PACK_CREDIT} ♡</p>
 			<ChoiceChips
 				label="Sound pack"
 				value={draft.soundPack ?? 'built-in'}

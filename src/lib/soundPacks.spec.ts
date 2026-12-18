@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	PACK_CREDIT,
 	PACK_SOUNDS,
 	SOUND_PACKS,
 	cleanSoundPack,
@@ -48,6 +49,10 @@ describe('where the files are in the app', () => {
 });
 
 describe('the packs', () => {
+	it('say who made the sounds', () => {
+		expect(PACK_CREDIT).toBe('Hio Uwu');
+	});
+
 	it('are listed once each, with a name and a line about them', () => {
 		expect(new Set(SOUND_PACKS.map((p) => p.id)).size).toBe(SOUND_PACKS.length);
 		for (const pack of SOUND_PACKS) {
