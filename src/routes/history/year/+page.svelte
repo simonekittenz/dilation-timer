@@ -51,7 +51,18 @@
 		</p>
 	</section>
 
-	<section class="slide" style:--h="#b79cff" style:--h2="#ff6fae" data-testid="year-days">
+	<section
+		class="slide wallpapered"
+		style:--h="#b79cff"
+		style:--h2="#ff6fae"
+		data-testid="year-days"
+	>
+		<div class="wallpaper" aria-hidden="true">
+			{#each { length: 30 } as _, i (i)}<Mascot
+					size={44}
+					mood={i % 3 === 0 ? 'done' : 'happy'}
+				/>{/each}
+		</div>
 		<p class="kicker">You showed up on</p>
 		<p class="giant">{review.activeDays}</p>
 		<p class="line">day{review.activeDays === 1 ? '' : 's'}</p>
@@ -148,7 +159,19 @@
 		</section>
 	{/if}
 
-	<p class="closing">Thank you for being so kind to yourself this year. See you in {year + 1} ♡</p>
+	<section
+		class="slide goodbye"
+		style:--h="#ff6fae"
+		style:--h2="#b79cff"
+		data-testid="year-goodbye"
+	>
+		<span class="twinkle t1" aria-hidden="true">✦</span>
+		<span class="twinkle t2" aria-hidden="true">✿</span>
+		<span class="twinkle t3" aria-hidden="true">✦</span>
+		<Mascot size={150} mood="done" />
+		<p class="kicker">Thank you for being so kind to yourself this year</p>
+		<p class="giant word">See you in {year + 1} ♡</p>
+	</section>
 {/if}
 
 <style>
@@ -208,6 +231,69 @@
 			color-mix(in srgb, var(--h) 45%, var(--surface)),
 			color-mix(in srgb, var(--h2) 22%, var(--surface))
 		);
+	}
+	.wallpapered {
+		position: relative;
+		overflow: hidden;
+	}
+	.wallpapered > :not(.wallpaper) {
+		position: relative;
+	}
+	.wallpaper {
+		position: absolute;
+		inset: -0.6rem;
+		display: grid;
+		grid-template-columns: repeat(5, 1fr);
+		place-items: center;
+		opacity: 0.22;
+		pointer-events: none;
+	}
+	.wallpaper > :global(:nth-child(odd)) {
+		transform: rotate(-12deg);
+	}
+	.wallpaper > :global(:nth-child(even)) {
+		transform: rotate(10deg) translateY(0.6rem);
+	}
+	.goodbye {
+		position: relative;
+		overflow: hidden;
+		justify-items: center;
+		text-align: center;
+	}
+	.goodbye .word {
+		font-size: 2.6rem;
+	}
+	.twinkle {
+		position: absolute;
+		color: var(--accent);
+		opacity: 0.6;
+		animation: twinkle 3.2s ease-in-out infinite;
+	}
+	.t1 {
+		top: 1.2rem;
+		left: 1.4rem;
+	}
+	.t2 {
+		top: 3.6rem;
+		right: 1.6rem;
+		font-size: 1.4rem;
+		animation-delay: 1s;
+	}
+	.t3 {
+		bottom: 1.6rem;
+		left: 22%;
+		font-size: 0.9rem;
+		animation-delay: 2s;
+	}
+	@keyframes twinkle {
+		50% {
+			opacity: 0.15;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.twinkle {
+			animation: none;
+		}
 	}
 	.kicker {
 		font-size: 0.85rem;
@@ -285,10 +371,5 @@
 		font-size: 1.8rem;
 		font-weight: 900;
 		color: var(--accent-strong);
-	}
-	.closing {
-		margin: 1.2rem 0;
-		text-align: center;
-		color: var(--muted);
 	}
 </style>
