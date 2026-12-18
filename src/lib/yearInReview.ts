@@ -1,8 +1,7 @@
-import { dateParts, dayNumber } from './dates';
-import { SLOT_LABELS } from './schedule';
-import { consistency, dayCells, holdSeconds, swapStats } from './stats';
+import { dateParts, dayNumber, toDateString } from './dates';
+import { consistency, dayCells, formatMinutesOfDay, holdSeconds, swapStats } from './stats';
 import { computeStreak } from './streak';
-import type { LogEntry, MascotKind, Settings, SlotId } from './types';
+import type { LogEntry, MascotKind, Settings } from './types';
 
 export interface YearDilator {
 	label: string;
@@ -21,14 +20,17 @@ export interface YearInReview {
 	plannedDays: number;
 	/** The longest run of perfect days within the year. */
 	bestStreak: number;
-	/** 0 for January. Only given when more than one month had sessions. */
-	busiestMonth: { month: number; sessions: number } | null;
-	/** The part of the day done most. Only given when more than one part of the day was used. */
-	favouritePart: { label: string; sessions: number } | null;
+	/** Time with the dilators in each month, in seconds, January first. */
+	monthSeconds: number[];
+	/** The month with the most time (0 for January). Only given when more than one month had sessions. */
+	busiestMonth: { month: number; seconds: number } | null;
+	/** The earliest start and the latest finish of a day, with the day. Only given with a few sessions to compare. */
+	earliest: { time: string; date: string } | null;
+	latest: { time: string; date: string } | null;
 	/** Dilators first used this year, not counting the ones of the very first session. */
 	steppedUp: (YearDilator & { date: string })[];
-	/** The dilator you spent the most time with. */
-	mostTime: (YearDilator & { seconds: number }) | null;
+	/** The dilators you spent the most time with, the most first (at most five). */
+	topDilators: (YearDilator & { seconds: number })[];
 	/** Swapping got quicker: the average swap (in seconds) in the first half of the year's sessions, and in the second. */
 	swaps: { first: number; last: number } | null;
 }
@@ -61,20 +63,41 @@ export function yearToOffer(today: string, log: LogEntry[]): number | null {
 
 const inThisYear = (year: number) => (e: LogEntry) => e.date.startsWith(`${year}-`);
 
-const biggest = <T>(counts: Map<T, number>): [T, number] | undefined =>
-	[...counts].sort((a, b) => b[1] - a[1])[0];
-
 const heldSeconds = (e: LogEntry) =>
 	e.steps.reduce((sum, _, i) => sum + holdSeconds(e.steps, i), 0);
 
+/** Minutes after midnight; a session that ran past midnight counts as 24:30 and so on (as in the statistics). */
+const minutesOfDay = (ms: number, daysLater = 0) => {
+	const d = new Date(ms);
+	return daysLater * 1440 + d.getHours() * 60 + d.getMinutes();
+};
+
+/** The earliest start and the latest finish of any day. */
+function extremes(done: LogEntry[]): Pick<YearInReview, 'earliest' | 'latest'> {
+	const timed = done.filter((e) => e.finishedAt > e.startedAt);
+	if (timed.length < 3) return { earliest: null, latest: null };
+	const starts = timed.map((e) => ({ e, at: minutesOfDay(e.startedAt) }));
+	const ends = timed.map((e) => ({
+		e,
+		at: minutesOfDay(
+			e.finishedAt,
+			Math.max(0, dayNumber(e.date, toDateString(new Date(e.finishedAt))) - 1)
+		)
+	}));
+	const early = starts.reduce((a, b) => (b.at < a.at ? b : a));
+	const late = ends.reduce((a, b) => (b.at > a.at ? b : a));
+	return {
+		earliest: { time: formatMinutesOfDay(early.at), date: early.e.date },
+		latest: { time: formatMinutesOfDay(late.at), date: late.e.date }
+	};
+}
+
 function tally(done: LogEntry[]) {
-	const perMonth = new Map<number, number>();
-	const perPart = new Map<SlotId, number>();
+	const monthSeconds = Array.from({ length: 12 }, () => 0);
 	const perLabel = new Map<string, YearDilator & { seconds: number }>();
 	for (const e of done) {
 		const month = dateParts(e.date)[1] - 1;
-		perMonth.set(month, (perMonth.get(month) ?? 0) + 1);
-		if (e.slot) perPart.set(e.slot, (perPart.get(e.slot) ?? 0) + 1);
+		monthSeconds[month] = (monthSeconds[month] ?? 0) + heldSeconds(e);
 		e.steps.forEach((st, i) => {
 			const mine = perLabel.get(st.label) ?? {
 				label: st.label,
@@ -86,13 +109,13 @@ function tally(done: LogEntry[]) {
 			perLabel.set(st.label, mine);
 		});
 	}
-	const month = biggest(perMonth);
-	const part = biggest(perPart);
+	const top = Math.max(...monthSeconds);
+	const busiest = monthSeconds.indexOf(top);
 	return {
-		busiestMonth: month && perMonth.size > 1 ? { month: month[0], sessions: month[1] } : null,
-		favouritePart:
-			part && perPart.size > 1 ? { label: SLOT_LABELS[part[0]], sessions: part[1] } : null,
-		mostTime: [...perLabel.values()].sort((a, b) => b.seconds - a.seconds)[0] ?? null
+		monthSeconds,
+		busiestMonth:
+			monthSeconds.filter((x) => x > 0).length > 1 ? { month: busiest, seconds: top } : null,
+		topDilators: [...perLabel.values()].sort((a, b) => b.seconds - a.seconds).slice(0, 5)
 	};
 }
 
@@ -145,6 +168,7 @@ export function yearInReview(
 		plannedDays: days.plannedDays,
 		bestStreak: computeStreak(settings, yearLog, end).best,
 		...tally(done),
+		...extremes(done),
 		steppedUp: steppedUpIn(log, done, first),
 		swaps: quickerSwaps(done)
 	};

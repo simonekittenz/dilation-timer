@@ -268,7 +268,7 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		name: 'look back on the year from History',
 		scenario: 'history',
 		taps: ['Your 2026 in Bunny Stretches'],
-		shows: 'with your dilators in 2026'
+		shows: 'a lot of looking after yourself'
 	},
 	{
 		name: 'look back on the year from the card on Today, and the card is gone afterwards',

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import Swatch from '#lib/Swatch.svelte';
 	import DilatorName from '#lib/DilatorName.svelte';
 	import { formatShortDate } from '#lib/dates.ts';
 	import Mascot from '#lib/Mascot.svelte';
@@ -13,6 +14,14 @@
 	const review = $derived(yearInReview(store.settings, store.log, year, store.today));
 	const month = (m: number) =>
 		new Date(year, m, 1).toLocaleDateString(undefined, { month: 'long' });
+
+	const GREETINGS = [
+		'You said hello on',
+		'Welcome to the family on',
+		'Your first time together was',
+		'You met on'
+	];
+	const greeting = (i: number, date: string) => `${GREETINGS[i % GREETINGS.length]} ${date}`;
 
 	onMount(() => store.markHintSeen(yearHint(year)));
 </script>
@@ -32,74 +41,114 @@
 		Nothing to look back on yet. Once you've finished a session this year, it will show up here ✿
 	</p>
 {:else}
-	<section class="card hero" data-testid="year-hero">
-		<Mascot size={72} mood="done" />
-		<p class="big">{review.sessions} session{review.sessions === 1 ? '' : 's'}</p>
-		<p>
-			{describeSeconds(review.seconds)} with your dilators in {year}. That's a lot of looking after
-			yourself ♡
+	<section class="slide" style:--h="#ff6fae" style:--h2="#ffb27a" data-testid="year-hero">
+		<Mascot size={84} mood="done" />
+		<p class="kicker">In {year} you did</p>
+		<p class="giant">{review.sessions}</p>
+		<p class="line">session{review.sessions === 1 ? '' : 's'}</p>
+		<p class="small">
+			{describeSeconds(review.seconds)} with your dilators. That's a lot of looking after yourself ♡
 		</p>
 	</section>
 
-	<section class="card" data-testid="year-days">
-		<p class="big">{review.activeDays} day{review.activeDays === 1 ? '' : 's'}</p>
-		<p>you showed up.</p>
+	<section class="slide" style:--h="#b79cff" style:--h2="#ff6fae" data-testid="year-days">
+		<p class="kicker">You showed up on</p>
+		<p class="giant">{review.activeDays}</p>
+		<p class="line">day{review.activeDays === 1 ? '' : 's'}</p>
 		{#if review.plannedDays > 0}
-			<p class="muted">
+			<p class="small">
 				On {review.perfectDays} of {review.plannedDays} days you did every session you had planned.
 			</p>
 		{/if}
 	</section>
 
 	{#if store.settings.streak !== false && review.bestStreak >= 2}
-		<section class="card" data-testid="year-streak">
-			<p class="big">🏆 {review.bestStreak} days in a row</p>
-			<p>was your longest run of days with every session done.</p>
+		<section class="slide" style:--h="#ffb27a" style:--h2="#ff6fae" data-testid="year-streak">
+			<p class="kicker">Your longest run</p>
+			<p class="giant">🏆 {review.bestStreak}</p>
+			<p class="line">days in a row with every session done</p>
 		</section>
 	{/if}
 
 	{#if review.busiestMonth}
-		<section class="card" data-testid="year-month">
-			<p class="big">{month(review.busiestMonth.month)}</p>
-			<p>was your busiest month, with {review.busiestMonth.sessions} sessions.</p>
+		<section class="slide" style:--h="#78c4ff" style:--h2="#b79cff" data-testid="year-month">
+			<p class="kicker">Your busiest month</p>
+			<p class="giant word">{month(review.busiestMonth.month)}</p>
+			<p class="line">{describeSeconds(review.busiestMonth.seconds)} with your dilators</p>
+			<div class="bars" aria-hidden="true">
+				{#each review.monthSeconds as seconds, m (m)}
+					<span
+						class:peak={m === review.busiestMonth.month}
+						style:height="{Math.max(3, (seconds / review.busiestMonth.seconds) * 100)}%"
+					></span>
+				{/each}
+			</div>
+			<div class="months" aria-hidden="true">
+				{#each review.monthSeconds as _, m (m)}<span>{month(m).charAt(0)}</span>{/each}
+			</div>
 		</section>
 	{/if}
 
-	{#if review.favouritePart}
-		<section class="card" data-testid="year-part">
-			<p class="big">{review.favouritePart.label}</p>
-			<p>was your favourite time of day ({review.favouritePart.sessions} sessions).</p>
+	{#if review.earliest && review.latest}
+		<section class="slide" style:--h="#6fd3b0" style:--h2="#78c4ff" data-testid="year-times">
+			<p class="kicker">Your earliest and your latest</p>
+			<div class="pair">
+				<div>
+					<p class="small">🌅 Earliest start</p>
+					<p class="giant word">{review.earliest.time}</p>
+					<p class="small">{formatShortDate(review.earliest.date)}</p>
+				</div>
+				<div>
+					<p class="small">🌙 Latest finish</p>
+					<p class="giant word">{review.latest.time}</p>
+					<p class="small">{formatShortDate(review.latest.date)}</p>
+				</div>
+			</div>
 		</section>
 	{/if}
 
-	{#each review.steppedUp as d (d.label)}
-		<section class="card" data-testid="year-stepped-up">
-			<p class="big"><DilatorName label={d.label} nickname={d.nickname} /></p>
-			<p>You first met it on {formatShortDate(d.date)}. Look at you go!</p>
+	{#each review.steppedUp as d, i (d.label)}
+		<section
+			class="slide"
+			style:--h={i % 2 ? '#ffb27a' : '#ff6fae'}
+			style:--h2="#b79cff"
+			data-testid="year-stepped-up"
+		>
+			<p class="kicker">A new dilator</p>
+			<p class="giant word"><DilatorName label={d.label} nickname={d.nickname} /></p>
+			<p class="line">{greeting(i, formatShortDate(d.date))}</p>
 		</section>
 	{/each}
 
-	{#if review.mostTime}
-		<section class="card" data-testid="year-most-time">
-			<p class="big">
-				<DilatorName label={review.mostTime.label} nickname={review.mostTime.nickname} />
-			</p>
-			<p>got the most of your time: {describeSeconds(review.mostTime.seconds)}.</p>
+	{#if review.topDilators.length > 0}
+		<section class="slide" style:--h="#b79cff" style:--h2="#78c4ff" data-testid="year-top">
+			<p class="kicker">Your top dilators</p>
+			<ol class="top">
+				{#each review.topDilators as d, i (d.label)}
+					<li>
+						<span class="rank">{i + 1}</span>
+						<span class="name">
+							<Swatch color={d.color ?? '#ff9ccb'} size={14} />
+							<DilatorName label={d.label} nickname={d.nickname} />
+						</span>
+						<span class="small">{describeSeconds(d.seconds)}</span>
+					</li>
+				{/each}
+			</ol>
 		</section>
 	{/if}
 
 	{#if review.swaps}
-		<section class="card" data-testid="year-swaps">
-			<p class="big">
+		<section class="slide" style:--h="#6fd3b0" style:--h2="#ffb27a" data-testid="year-swaps">
+			<p class="kicker">Your swaps got quicker</p>
+			<p class="giant word">
 				{describeSeconds(review.swaps.first)} → {describeSeconds(review.swaps.last)}
 			</p>
-			<p>is how much quicker you got at swapping dilators. Practice makes soft ✿</p>
+			<p class="line">Practice makes soft ✿</p>
 		</section>
 	{/if}
 
-	<p class="closing muted">
-		Thank you for being so kind to yourself this year. See you in {year + 1} ♡
-	</p>
+	<p class="closing">Thank you for being so kind to yourself this year. See you in {year + 1} ♡</p>
 {/if}
 
 <style>
@@ -144,23 +193,102 @@
 	.back-btn:active {
 		transform: scale(0.94);
 	}
-	.card {
+	.slide {
 		display: grid;
+		align-content: center;
+		gap: 0.35rem;
+		min-height: 24rem;
+		margin-bottom: 1rem;
+		padding: 1.6rem 1.4rem;
+		border: 2px solid var(--line);
+		border-radius: 28px;
+		box-shadow: 0 4px 0 var(--line);
+		background: linear-gradient(
+			160deg,
+			color-mix(in srgb, var(--h) 45%, var(--surface)),
+			color-mix(in srgb, var(--h2) 22%, var(--surface))
+		);
+	}
+	.kicker {
+		font-size: 0.85rem;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.giant {
+		font-size: 5.5rem;
+		font-weight: 900;
+		line-height: 1;
+		color: var(--accent-strong);
+	}
+	.word {
+		font-size: 2.6rem;
+		line-height: 1.1;
+	}
+	.line {
+		font-size: 1.2rem;
+		font-weight: 800;
+	}
+	.small {
+		font-size: 0.95rem;
+		color: var(--muted);
+	}
+	.bars,
+	.months {
+		display: flex;
 		gap: 0.3rem;
-		margin-bottom: 0.9rem;
+	}
+	.bars {
+		align-items: flex-end;
+		height: 6rem;
+		margin-top: 0.8rem;
+	}
+	.bars span {
+		flex: 1;
+		border-radius: 8px 8px 3px 3px;
+		background: color-mix(in srgb, var(--accent) 35%, var(--surface));
+	}
+	.bars .peak {
+		background: var(--accent-strong);
+	}
+	.months span {
+		flex: 1;
+		font-size: 0.7rem;
 		text-align: center;
+		color: var(--muted);
 	}
-	.hero {
-		justify-items: center;
+	.pair {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
 	}
-	.big {
+	.pair .word {
+		font-size: 2.1rem;
+		white-space: nowrap;
+	}
+	.top {
+		display: grid;
+		gap: 0.9rem;
+		margin: 0.6rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.top li {
+		display: grid;
+		grid-template-columns: 2rem 1fr auto;
+		align-items: center;
+		gap: 0.5rem;
+		font-weight: 800;
+	}
+	.rank {
 		font-size: 1.8rem;
 		font-weight: 900;
-		line-height: 1.15;
 		color: var(--accent-strong);
 	}
 	.closing {
 		margin: 1.2rem 0;
 		text-align: center;
+		color: var(--muted);
 	}
 </style>

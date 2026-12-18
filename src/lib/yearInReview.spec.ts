@@ -80,20 +80,42 @@ describe('yearInReview', () => {
 		expect(r).toMatchObject({ sessions: 2, seconds: 1800 });
 	});
 
-	it('names the busiest month and the favourite part of the day only when there is something to compare', () => {
+	it('names the busiest month by the time spent, only when there is more than one month', () => {
 		const one = [session('2026-03-02', 'morning'), session('2026-03-03', 'morning')];
-		expect(yearInReview(settings, one, 2026, '2026-12-20')).toMatchObject({
-			busiestMonth: null,
-			favouritePart: null
-		});
+		expect(yearInReview(settings, one, 2026, '2026-12-20')).toMatchObject({ busiestMonth: null });
+		// March has two short sessions, April one that is longer than both together
+		const long = session('2026-04-03', 'evening');
+		at(long.steps, 0).actualSeconds = 3000;
+		const log = [long, session('2026-03-03', 'morning'), session('2026-03-02', 'morning')];
+		const r = yearInReview(settings, log, 2026, '2026-12-20');
+		expect(r?.busiestMonth).toEqual({ month: 3, seconds: 3000 });
+		expect(r?.monthSeconds).toEqual([0, 0, 1200, 3000, 0, 0, 0, 0, 0, 0, 0, 0]);
+	});
+
+	it('finds the earliest start and the latest finish, past midnight too', () => {
+		const timed = (date: string, from: [number, number], to: [number, number], later = 0) => {
+			const [y, m, d] = date.split('-').map(Number);
+			return {
+				...session(date, 'morning'),
+				startedAt: new Date(y ?? 0, (m ?? 1) - 1, d, ...from).getTime(),
+				finishedAt: new Date(y ?? 0, (m ?? 1) - 1, (d ?? 1) + later, ...to).getTime()
+			};
+		};
 		const log = [
-			session('2026-04-03', 'evening'),
-			session('2026-03-03', 'morning'),
-			session('2026-03-02', 'morning')
+			timed('2026-05-03', [20, 30], [0, 40], 1),
+			timed('2026-05-02', [6, 15], [7, 0]),
+			timed('2026-05-01', [9, 0], [10, 0])
 		];
 		const r = yearInReview(settings, log, 2026, '2026-12-20');
-		expect(r?.busiestMonth).toEqual({ month: 2, sessions: 2 });
-		expect(r?.favouritePart).toEqual({ label: 'Morning', sessions: 2 });
+		expect(r?.earliest).toMatchObject({ date: '2026-05-02' });
+		expect(r?.latest).toMatchObject({ date: '2026-05-03' });
+		expect(r?.earliest?.time).toMatch(/6:15|06:15/);
+		expect(r?.latest?.time).toMatch(/12:40|00:40/);
+	});
+
+	it('has no earliest or latest with fewer than three timed sessions', () => {
+		const r = yearInReview(settings, [session('2026-05-01', 'morning')], 2026, '2026-12-20');
+		expect(r).toMatchObject({ earliest: null, latest: null });
 	});
 
 	it('finds the dilators stepped up to this year, not the first ones and not the ones from before', () => {
@@ -110,16 +132,29 @@ describe('yearInReview', () => {
 		]);
 	});
 
-	it('says which dilator you spent the most time with', () => {
+	it('ranks the dilators by the time spent, the most first', () => {
 		const log = [
 			session('2026-05-01', 'morning', ['Small', 'Big']),
 			session('2026-04-01', 'morning', ['Big'])
 		];
 		at(at(log, 0).steps, 1).actualSeconds = 1200;
-		expect(yearInReview(settings, log, 2026, '2026-12-20')?.mostTime).toMatchObject({
-			label: 'Big',
-			seconds: 1800
-		});
+		expect(
+			yearInReview(settings, log, 2026, '2026-12-20')?.topDilators.map((d) => [d.label, d.seconds])
+		).toEqual([
+			['Big', 1800],
+			['Small', 600]
+		]);
+	});
+
+	it('ranks at most five', () => {
+		const labels = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+		const r = yearInReview(
+			settings,
+			[session('2026-05-01', 'morning', labels)],
+			2026,
+			'2026-12-20'
+		);
+		expect(r?.topDilators).toHaveLength(5);
 	});
 
 	it('notices that swapping got quicker, but only when it clearly did', () => {
