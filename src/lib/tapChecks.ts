@@ -443,6 +443,22 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: '4 times a week (Mon, Tue, Wed, Fri)'
 	},
 
+	// syncing between phones (only the development server has a place to sync to so far)
+	{
+		name: 'turn on syncing between phones',
+		scenario: 'settings-data',
+		taps: ['Turn on sync with'],
+		shows: 'Everything is up to date',
+		gone: 'Nothing goes to me'
+	},
+	{
+		name: 'turn syncing off again',
+		scenario: 'settings-data',
+		taps: ['Turn on sync with', 'Turn off'],
+		shows: 'Nothing goes to me',
+		gone: 'Sync now'
+	},
+
 	// sound packs
 	{
 		name: 'choose a sound pack you have, and the screen says which',

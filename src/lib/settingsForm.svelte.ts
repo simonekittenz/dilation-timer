@@ -60,6 +60,17 @@ export class SettingsForm {
 		});
 	}
 
+	/** Takes over settings that a sync brought from another phone, so what is on screen is never older than what is stored. */
+	followSync() {
+		let seen = store.settingsRevision;
+		$effect(() => {
+			const revision = store.settingsRevision;
+			if (revision === seen) return;
+			seen = revision;
+			untrack(() => this.reload());
+		});
+	}
+
 	/** Picking the first surgery date here counts as answering the Today screen's question. */
 	setStartDate(value: string) {
 		if (ASKING_FOR_DATE.has(this.draft.setup ?? 'done')) {
@@ -88,6 +99,7 @@ const KEY = Symbol('settings-form');
 export function provideSettingsForm(): SettingsForm {
 	const form = new SettingsForm();
 	form.autosave();
+	form.followSync();
 	setContext(KEY, form);
 	return form;
 }

@@ -8,6 +8,30 @@
 
 	const form = useSettingsForm();
 
+	const places = $derived(store.syncPlaces);
+	const placeLabel = $derived(places.find((p) => p.id === store.sync.provider)?.label ?? '');
+	const syncedAt = $derived(
+		store.sync.lastAt
+			? new Date(store.sync.lastAt).toLocaleString(undefined, {
+					day: 'numeric',
+					month: 'short',
+					hour: '2-digit',
+					minute: '2-digit'
+				})
+			: ''
+	);
+	async function undoSync() {
+		const yes = await ask({
+			title: 'Undo the last sync?',
+			message:
+				'Your history and settings go back to how they were on this phone before it. Syncing is turned off, so it does not happen again.',
+			confirmLabel: 'Yes, undo it',
+			cancelLabel: 'Keep it',
+			danger: true
+		});
+		if (yes && store.undoLastSync()) form.reload();
+	}
+
 	let backupNote = $state<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
 	async function saveBackup() {
@@ -69,6 +93,40 @@
 			<p class="hint note-{backupNote.kind}" role="status">{backupNote.text}</p>
 		{/if}
 	</div>
+	{#if places.length > 0}
+		<div class="block" data-testid="sync">
+			<span class="label">Sync between your phones ☁️</span>
+			{#if store.sync.provider}
+				<p class="hint">
+					On, with {placeLabel}. Your history follows you to your other phones, and each phone keeps
+					its own volume, sounds and reminders.{syncedAt ? ` Last synced ${syncedAt}.` : ''}
+				</p>
+				<div class="actions-row">
+					<button class="pill strong" disabled={store.sync.busy} onclick={() => store.syncNow()}>
+						Sync now
+					</button>
+					<button class="pill" onclick={() => store.stopSync()}>Turn off</button>
+					{#if store.sync.canUndo}
+						<button class="pill" onclick={undoSync}>Undo the last sync</button>
+					{/if}
+				</div>
+			{:else}
+				<p class="hint">
+					Keep your history and schedule on all your phones, through a place of your own. Nothing
+					goes to me: I never see it. Before a sync changes anything, a copy of what this phone had
+					is kept.
+				</p>
+				<div class="actions-row">
+					{#each places as place (place.id)}
+						<button class="pill strong" onclick={() => store.startSync(place.id)}>
+							Turn on sync with {place.label}
+						</button>
+					{/each}
+				</div>
+			{/if}
+			{#if store.sync.note}<p class="hint" role="status">{store.sync.note}</p>{/if}
+		</div>
+	{/if}
 	{#if !isNative()}
 		<a class="item link" href="/welcome">
 			<span class="text">

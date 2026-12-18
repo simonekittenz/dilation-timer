@@ -105,6 +105,8 @@ import {
 } from './sessionFlow';
 import { readSaved, readStrings, remember, writeSaved, type Saved } from './persistence';
 import { STORAGE_KEYS } from './storageKeys';
+import { SyncController, type SyncView } from './syncController';
+import { availableProviders } from './syncProviders';
 import {
 	lateNightSession,
 	nextOpenSlot,
@@ -158,6 +160,38 @@ class Store {
 	/** One-time hints (ids) that have been shown, so they are not shown again. */
 	seenHints = $state<string[]>([]);
 	pushBackNote = $state<PushBackNote | null>(null);
+	/** Syncing between phones (see syncController.ts): what the Data page shows. */
+	sync = $state<SyncView>({ provider: null, lastAt: null, busy: false, note: '', canUndo: false });
+	/** Goes up when a sync or an undo took over settings, so open Settings pages show them. */
+	settingsRevision = $state(0);
+	private syncing = new SyncController({
+		places: availableProviders,
+		read: (key) => localStorage.getItem(key),
+		write: (key, text) => localStorage.setItem(key, text),
+		remove: (key) => localStorage.removeItem(key),
+		state: () => ({
+			settings: $state.snapshot(this.settings),
+			log: $state.snapshot(this.log),
+			sessionRunning: this.active !== null
+		}),
+		apply: (merged) => {
+			this.log = merged.state.log;
+			if (merged.settingsAdopted) this.takeSettings(merged.state.settings);
+			this.save();
+		},
+		restore: (copy) => {
+			this.log = copy.log;
+			this.takeSettings(copy.settings);
+			this.save();
+		},
+		now: () => Date.now(),
+		newId: () => crypto.randomUUID(),
+		later: (task, ms) => {
+			const timer = setTimeout(task, ms);
+			return () => clearTimeout(timer);
+		},
+		show: (view) => (this.sync = view)
+	});
 	/** The sound packs bought (iPhone app): the phone asks the App Store, nothing is stored by the app. */
 	packsOwned = $state<SoundPackId[]>([]);
 	/** What the packs cost here, as the App Store writes it, once it has answered. */
@@ -447,8 +481,26 @@ class Store {
 		this.packBusy = false;
 	}
 
+	/** Settings that came from outside (another phone, an undo): sounds follow, and open Settings pages are told. */
+	private takeSettings(settings: Settings) {
+		this.settings = settings;
+		this.applySound(settings);
+		this.settingsRevision++;
+	}
+
+	/** The places this app can sync to. Empty until one is built into the app. */
+	get syncPlaces() {
+		return availableProviders();
+	}
+
+	startSync = (place: string) => this.syncing.start(place);
+	stopSync = () => this.syncing.stop();
+	syncNow = () => this.syncing.run();
+	undoLastSync = () => (this.active ? false : this.syncing.undo());
+
 	boot() {
 		if (this.timer) return;
+		this.syncing.load();
 		this.loadSaved();
 		this.seenMilestones = readStoredStrings(SEEN_KEY) ?? this.seenMilestones;
 		this.seenIntros = readStoredStrings(INTROS_KEY) ?? this.seenIntros;
@@ -464,12 +516,14 @@ class Store {
 		void this.startLockedScreenAlerts();
 		void this.startReminders();
 		void this.refreshPacks();
+		void this.syncing.run();
 		if (this.sessionInProgress) void keepAwake(true);
 		this.syncLiveNotice(); // also clears a Live Activity left over from before the app was last closed
 		document.addEventListener('visibilitychange', () => {
 			if (document.visibilityState !== 'visible') return;
 			this.step();
 			if (this.sessionInProgress) void keepAwake(true);
+			void this.syncing.run();
 		});
 	}
 
@@ -570,6 +624,7 @@ class Store {
 		};
 		localStorage.setItem(KEY, writeSaved(data));
 		this.hasSavedData = true;
+		this.syncing.soon();
 		this.syncRemindersSoon();
 		this.syncLiveNotice();
 	}
@@ -762,6 +817,7 @@ class Store {
 	}
 
 	updateSettings(settings: Settings) {
+		this.syncing.settingsChanged(this.settings, settings);
 		this.settings = settings;
 		this.applySound(settings);
 		this.save();
@@ -779,6 +835,8 @@ class Store {
 	}): { ok: true } | { ok: false; error: string } {
 		const blocked = restoreBlockedBy(this.active);
 		if (blocked) return { ok: false, error: blocked };
+		const kept = new Set(backup.log.map((e) => e.id));
+		this.syncing.replaced(this.log.filter((e) => !kept.has(e.id)).map((e) => e.id));
 		this.settings = backup.settings;
 		this.log = backup.log;
 		this.applySound(backup.settings);
@@ -821,6 +879,7 @@ class Store {
 	}
 
 	removeLog(id: string) {
+		this.syncing.deleted([id]);
 		this.log = this.log.filter((e) => e.id !== id);
 		this.save();
 	}
