@@ -6,6 +6,12 @@ export const STORAGE_KEYS = {
 	introsSeen: 'dilation-timer:dilator-intros-seen',
 	/** Small one-time hints that have been shown. */
 	hintsSeen: 'dilation-timer:hints-seen',
+	/** Syncing between phones: which place, this phone's name, and what has been deleted (see syncMeta.ts). */
+	sync: 'dilation-timer:sync',
+	/** A copy of everything from just before the last sync changed something here. */
+	beforeSync: 'dilation-timer:before-sync',
+	/** The pretend shared place used while developing (see syncProviders.ts). */
+	devCloud: 'dilation-timer:dev-cloud',
 	/** Which option was picked on the start page. */
 	welcome: 'dilation-timer:welcome'
 } as const;

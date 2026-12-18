@@ -22,6 +22,7 @@ import { addNextTo, swapDilators, type Side } from './dilatorSwap';
 import { cleanPattern, onPatternDay, toggleWeekday } from './dayPattern';
 import { migrateSettings } from './migrate';
 import { nextSessionDate, plannedPhase, slotsForDate } from './schedule';
+import { buildSyncFile, mergeSync, type SyncState } from './syncMerge';
 import {
 	chainPhases,
 	copyPhaseAfter,
@@ -30,7 +31,7 @@ import {
 	pushBackPhase,
 	resizePhase
 } from './phases';
-import type { DayPattern, Dilator, Phase, Settings, Step } from './types';
+import type { DayPattern, Dilator, LogEntry, Phase, Settings, Step } from './types';
 
 const sum = (steps: Step[]) => steps.reduce((total, s) => total + s.minutes, 0);
 const idsOf = (list: readonly { id: string }[]) => list.map((d) => d.id);
@@ -468,5 +469,67 @@ describe('days with and without sessions', () => {
 	test.prop([patternArb])('cleaning twice is the same as cleaning once', (pattern) => {
 		const once = cleanPattern(pattern);
 		expect(cleanPattern(once)).toEqual(once);
+	});
+});
+
+describe('merging the history of two phones', () => {
+	const NOW = Date.UTC(2026, 11, 19);
+	const base = { ...defaultSettings(new Date(2026, 0, 1)), setup: 'done' as const };
+	const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
+
+	const entry = (id: string): LogEntry => ({
+		id,
+		date: '2026-03-02',
+		slot: null,
+		startedAt: 1000 * (ids.indexOf(id) + 1),
+		finishedAt: 1000 * (ids.indexOf(id) + 1) + 500,
+		steps: []
+	});
+
+	/** One phone: some of the entries, and some it has deleted. */
+	const phoneArb = fc.tuple(fc.subarray(ids), fc.subarray(ids)).map(([have, gone]): SyncState => ({
+		settings: base,
+		settingsAt: 0,
+		log: have
+			.filter((id) => !gone.includes(id))
+			.map(entry)
+			.sort((x, y) => y.finishedAt - x.finishedAt),
+		deleted: Object.fromEntries(gone.map((id) => [id, NOW - 1000]))
+	}));
+
+	const merge = (me: SyncState, you: SyncState) =>
+		mergeSync(me, [buildSyncFile('you', you, NOW)], NOW).state;
+	const idsIn = (s: SyncState) => s.log.map((e) => e.id);
+
+	test.prop([phoneArb, phoneArb])('gives both phones the same history, whoever merges', (a, b) => {
+		expect(idsIn(merge(a, b))).toEqual(idsIn(merge(b, a)));
+	});
+
+	test.prop([phoneArb, phoneArb])('never brings back an entry that anyone deleted', (a, b) => {
+		const merged = merge(a, b);
+		for (const id of [...Object.keys(a.deleted), ...Object.keys(b.deleted)]) {
+			expect(idsIn(merged)).not.toContain(id);
+		}
+	});
+
+	test.prop([phoneArb, phoneArb])('keeps every entry that nobody deleted', (a, b) => {
+		const gone = new Set([...Object.keys(a.deleted), ...Object.keys(b.deleted)]);
+		const wanted = [...idsIn(a), ...idsIn(b)].filter((id) => !gone.has(id));
+		expect(new Set(idsIn(merge(a, b)))).toEqual(new Set(wanted));
+	});
+
+	test.prop([phoneArb, phoneArb])('is newest first, with each entry once', (a, b) => {
+		const out = merge(a, b).log;
+		expect(new Set(idsIn(merge(a, b))).size).toBe(out.length);
+		expect(out.map((e) => e.finishedAt)).toEqual(
+			out.map((e) => e.finishedAt).sort((x, y) => y - x)
+		);
+	});
+
+	test.prop([phoneArb, phoneArb])('is no change the second time', (a, b) => {
+		const once = merge(a, b);
+		const twice = merge(once, b);
+		expect(idsIn(twice)).toEqual(idsIn(once));
+		expect(twice.log).toBe(once.log);
 	});
 });
