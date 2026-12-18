@@ -466,11 +466,16 @@ made by Hio Uwu (credited in the app, `PACK_CREDIT` in `src/lib/soundPacks.ts`) 
   `npm run ios:archive` / `ios:testflight` stop if the files are missing.
 - `src/lib/soundPacks.ts` says which pack sound plays where. The plugin plays the pack's file when the app has it and the app's
   own sound otherwise; locked-screen notifications name the pack's file too.
-- **Not done yet:** the purchase, and packs on Android. Until the purchase exists the packs are free to everyone who has this
-  build, so **do not put a build with the packs on the App Store before the purchase is in it** (TestFlight is fine): people
-  would get them free and could not be asked to pay later.
+- **The purchase is built** (below). Not done: packs on Android. A build with the packs (`VITE_SOUND_PACKS=1`) has them locked
+  until bought, so it can go to the App Store once the three purchases are approved with that version.
 
-### The purchase (planned): iPhone only, as App Store in-app purchases
+### The purchase: iPhone only, as App Store in-app purchases
+
+How it is built: `ios/App/App/PurchasesPlugin.swift` (StoreKit 2: products, owned, buy, restore) is called through
+`src/lib/purchases.ts`; `src/lib/packOffers.ts` has the product ids, which packs a purchase unlocks and what is offered; the
+store keeps `packsOwned` and only plays a pack that is owned (`usablePack`); the buttons are in Settings → Alerts. In the
+development server a pretend store stands in (nothing is bought). The product ids are `com.simonekittenz.dilationtimer.pack.cute`,
+`.meow` and `.both`, made in App Store Connect and never to be changed. Try it in TestFlight with a sandbox tester.
 
 Three one-time purchases ("non-consumable", so they can be restored on a new phone), prices as chosen on 18 December 2026:
 

@@ -68,7 +68,11 @@ describe('the plugin is registered in the app shells', () => {
 
 	it('iOS: the Xcode project compiles both new Swift files', () => {
 		const project = read('ios/App/App.xcodeproj/project.pbxproj');
-		for (const file of ['MyViewController.swift', 'AudioDuckingPlugin.swift']) {
+		for (const file of [
+			'MyViewController.swift',
+			'AudioDuckingPlugin.swift',
+			'PurchasesPlugin.swift'
+		]) {
 			const lines = project.split('\n').filter((l) => l.includes(file));
 			// file reference, build file, group listing, and the compile step
 			expect(lines, file).toHaveLength(4);
@@ -106,5 +110,45 @@ describe('app identity', () => {
 		expect(
 			existsSync(new URL('android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png', root))
 		).toBe(true);
+	});
+});
+
+describe('the purchases plugin (sound packs)', () => {
+	const purchasesSwift = read('ios/App/App/PurchasesPlugin.swift');
+	const purchasesJs = read('src/lib/purchases.ts');
+	const offers = read('src/lib/packOffers.ts');
+
+	it('JavaScript and Swift agree on the plugin name, and the view controller registers it', () => {
+		expect(purchasesJs).toContain("registerPlugin<PurchasesPlugin>('Purchases')");
+		expect(purchasesSwift).toContain('public let jsName = "Purchases"');
+		expect(read('ios/App/App/MyViewController.swift')).toContain(
+			'registerPluginInstance(PurchasesPlugin())'
+		);
+	});
+
+	it('every method the JavaScript calls exists in Swift', () => {
+		for (const m of ['products', 'owned', 'buy', 'restore']) {
+			expect(purchasesJs, `JS calls ${m}`).toMatch(new RegExp(`p\\.${m}\\(`));
+			expect(purchasesSwift, `Swift lists ${m}`).toContain(`CAPPluginMethod(name: "${m}"`);
+			expect(purchasesSwift, `Swift implements ${m}`).toContain(
+				`@objc func ${m}(_ call: CAPPluginCall)`
+			);
+		}
+	});
+
+	it('the product ids are the ones made in App Store Connect', () => {
+		for (const id of ['pack.cute', 'pack.meow', 'pack.both'])
+			expect(offers).toContain(`com.simonekittenz.dilationtimer.${id}`);
+	});
+
+	it('only the iPhone app has it: Android has no purchases', () => {
+		expect(
+			existsSync(
+				new URL(
+					'android/app/src/main/java/com/simonekittenz/dilationtimer/PurchasesPlugin.java',
+					root
+				)
+			)
+		).toBe(false);
 	});
 });

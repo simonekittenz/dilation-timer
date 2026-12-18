@@ -17,6 +17,8 @@ import {
 import { toDateString, toTimeString } from './dates';
 import { planBackgroundAlerts } from './backgroundAlerts';
 import { nativeAudioAvailable, soundPacksAvailable, stopNative } from './nativeAudio';
+import { packsOwned, usablePack, type ProductId } from './packOffers';
+import { buyProduct, loadOwned, loadPrices, restoreOwned } from './purchases';
 import {
 	armAlerts,
 	clearReminderNotifications,
@@ -119,6 +121,7 @@ import type {
 	Reminders,
 	Settings,
 	SlotId,
+	SoundPackId,
 	Step
 } from './types';
 
@@ -155,6 +158,14 @@ class Store {
 	/** One-time hints (ids) that have been shown, so they are not shown again. */
 	seenHints = $state<string[]>([]);
 	pushBackNote = $state<PushBackNote | null>(null);
+	/** The sound packs bought (iPhone app): the phone asks the App Store, nothing is stored by the app. */
+	packsOwned = $state<SoundPackId[]>([]);
+	/** What the packs cost here, as the App Store writes it, once it has answered. */
+	packPrices = $state<Partial<Record<ProductId, string>>>({});
+	/** Something is being bought or restored, so the buttons wait. */
+	packBusy = $state(false);
+	/** What happened to the last purchase, in words. */
+	packNote = $state('');
 	/** What the last tap on a reminder did ("I'll remind you again in 30 minutes"). Shown on Today. */
 	reminderNote = $state('');
 	/** Goes up when a reminder asks to open the app on Today. */
@@ -383,9 +394,57 @@ class Store {
 	private applySound(settings: Settings) {
 		setVolume(settings.volume / 100);
 		// a pack that was chosen in a build that had them is ignored in one that does not
-		const pack = soundPacksAvailable() ? settings.soundPack : undefined;
+		const pack = soundPacksAvailable()
+			? usablePack(settings.soundPack, this.packsOwned)
+			: undefined;
 		setSoundPack(pack);
 		setNotificationSoundPack(pack);
+	}
+
+	/** Asks the App Store what is owned and what it costs. The pack that was chosen plays once it is known to be yours. */
+	async refreshPacks() {
+		if (!soundPacksAvailable()) return;
+		const [owned, prices] = await Promise.all([loadOwned(), loadPrices()]);
+		if (Object.keys(prices).length > 0) this.packPrices = prices;
+		this.updatePacksOwned(owned);
+	}
+
+	private updatePacksOwned(bought: ProductId[] | null) {
+		if (bought === null) return;
+		this.packsOwned = packsOwned(bought);
+		this.applySound(this.settings);
+	}
+
+	async buyPack(product: ProductId) {
+		if (this.packBusy) return;
+		this.packBusy = true;
+		this.packNote = '';
+		const result = await buyProduct(product);
+		if (result === 'purchased') {
+			await this.refreshPacks();
+			this.packNote = 'Yay, it is yours now ♡';
+		} else if (result === 'pending') {
+			this.packNote = 'Waiting for approval. It will unlock by itself once it is approved ♡';
+		} else if (result === 'failed') {
+			this.packNote =
+				"That didn't go through, and you haven't been charged. Try again in a moment ♡";
+		}
+		this.packBusy = false;
+	}
+
+	async restorePacks() {
+		if (this.packBusy) return;
+		this.packBusy = true;
+		this.packNote = '';
+		const bought = await restoreOwned();
+		this.updatePacksOwned(bought);
+		this.packNote =
+			bought === null
+				? "Couldn't reach the App Store. Try again in a moment ♡"
+				: packsOwned(bought).length > 0
+					? 'All your packs are back ♡'
+					: 'No purchases found for this Apple account yet.';
+		this.packBusy = false;
 	}
 
 	boot() {
@@ -404,6 +463,7 @@ class Store {
 		if (nativeAudioAvailable()) void stopNative();
 		void this.startLockedScreenAlerts();
 		void this.startReminders();
+		void this.refreshPacks();
 		if (this.sessionInProgress) void keepAwake(true);
 		this.syncLiveNotice(); // also clears a Live Activity left over from before the app was last closed
 		document.addEventListener('visibilitychange', () => {

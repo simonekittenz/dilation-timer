@@ -3,6 +3,7 @@
 	import { hearPack, previewSound, setSoundPack, setVolume, testSound } from '#lib/alarm.ts';
 	import ChoiceChips from '#lib/ChoiceChips.svelte';
 	import { soundPacksAvailable } from '#lib/nativeAudio.ts';
+	import { offersFor, type ProductId } from '#lib/packOffers.ts';
 	import { PACK_CREDIT, SOUND_PACKS } from '#lib/soundPacks.ts';
 	import {
 		batteryAdvice,
@@ -60,9 +61,14 @@
 		delete typed[row.label];
 	}
 
+	onMount(() => void store.refreshPacks());
+
 	const form = useSettingsForm();
 	const draft = form.draft;
 	const chosenPack = $derived(SOUND_PACKS.find((p) => p.id === draft.soundPack));
+	const offers = $derived(offersFor(store.packsOwned));
+	const priceOf = (product: ProductId) =>
+		store.packPrices[product] ? ` · ${store.packPrices[product]}` : '';
 
 	const reminders = $derived(draft.reminders ?? { ...defaultReminders(), enabled: false });
 	const reminderSlots = $derived(slotsInSchedule(draft));
@@ -329,11 +335,20 @@
 				value={draft.soundPack ?? 'default'}
 				options={[
 					{ value: 'default', label: 'Default', icon: '🎀' },
-					...SOUND_PACKS.map((p) => ({ value: p.id, label: p.label }))
+					...SOUND_PACKS.map((p) => ({
+						value: p.id,
+						label: p.label,
+						icon: store.packsOwned.includes(p.id) ? undefined : '🔒'
+					}))
 				]}
 				onchange={(choice) => {
+					if (choice !== 'default' && !store.packsOwned.includes(choice)) {
+						store.packNote = `${SOUND_PACKS.find((p) => p.id === choice)?.label} is locked. Tap Get below to unlock it ♡`;
+						hearPack(choice);
+						return;
+					}
 					draft.soundPack = choice === 'default' ? undefined : choice;
-					setSoundPack(draft.soundPack);
+					setSoundPack(store.packsOwned.length > 0 ? draft.soundPack : undefined);
 				}}
 			/>
 			<div class="row">
@@ -343,11 +358,31 @@
 					</button>
 				{/each}
 			</div>
+			{#if offers.length > 0}
+				<div class="row" data-testid="pack-offers">
+					{#each offers as offer (offer.product)}
+						<button
+							class="pill strong"
+							disabled={store.packBusy}
+							onclick={() => store.buyPack(offer.product)}
+						>
+							Get {offer.label}{priceOf(offer.product)}
+						</button>
+					{/each}
+				</div>
+			{/if}
+			<div class="row">
+				<button class="pill" disabled={store.packBusy} onclick={() => store.restorePacks()}>
+					Restore purchases
+				</button>
+			</div>
+			{#if store.packNote}<p class="hint" role="status">{store.packNote}</p>{/if}
 			<p class="hint">
 				{#if chosenPack}
 					{chosenPack.label}: {chosenPack.blurb}. Tap Test above to hear it.
 				{:else}
-					Default: the app's own sounds. Pick a pack, or tap a name above to hear it first.
+					Default: the app's own sounds. Tap a pack's name to hear it first. Packs are one-time
+					purchases, no subscription ♡
 				{/if}
 			</p>
 		</div>

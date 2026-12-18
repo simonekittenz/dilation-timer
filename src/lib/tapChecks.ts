@@ -285,6 +285,28 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		gone: 'Look back on your year'
 	},
 
+	// the sound packs
+	{
+		name: 'buy one sound pack: only the other one is offered after that',
+		scenario: 'settings-alerts',
+		taps: ['Get Cute noises'],
+		shows: 'it is yours now',
+		gone: 'Get Both packs'
+	},
+	{
+		name: 'a locked sound pack says how to unlock it',
+		scenario: 'settings-alerts',
+		taps: [{ css: '[data-testid="sound-packs"] [role="radio"]', text: 'Meow' }],
+		shows: 'Meow is locked'
+	},
+	{
+		name: 'buy both packs in one go',
+		scenario: 'settings-alerts',
+		taps: ['Get Both packs'],
+		shows: 'it is yours now',
+		gone: 'Get Meow'
+	},
+
 	// the schedule
 	{
 		name: 'choose three times a day for the current phase, and see it on Today',
@@ -423,15 +445,16 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 
 	// sound packs
 	{
-		name: 'choose a sound pack, and the screen says which',
+		name: 'choose a sound pack you have, and the screen says which',
 		scenario: 'settings-alerts',
-		taps: [{ css: '[data-testid="sound-packs"] [role="radio"]', text: 'Meow' }],
+		taps: ['Get Meow', { css: '[data-testid="sound-packs"] [role="radio"]', text: 'Meow' }],
 		shows: 'A cat who would like you to switch'
 	},
 	{
 		name: 'go back to the default sounds',
 		scenario: 'settings-alerts',
 		taps: [
+			'Get Meow',
 			{ css: '[data-testid="sound-packs"] [role="radio"]', text: 'Meow' },
 			{ css: '[data-testid="sound-packs"] [role="radio"]', text: 'Default' }
 		],
