@@ -2,7 +2,7 @@ import { dateParts, dayNumber } from './dates';
 import { SLOT_LABELS } from './schedule';
 import { consistency, dayCells, holdSeconds, swapStats } from './stats';
 import { computeStreak } from './streak';
-import type { LogEntry, Settings, SlotId } from './types';
+import type { LogEntry, MascotKind, Settings, SlotId } from './types';
 
 export interface YearDilator {
 	label: string;
@@ -35,6 +35,10 @@ export interface YearInReview {
 
 /** The one-time hint that says this year's look back has been seen (or put away). */
 export const yearHint = (year: number) => `year-${year}`;
+
+/** What the look back is called: it follows the little friend you picked. */
+export const yearTitle = (year: number, mascot: MascotKind) =>
+	`Your ${year} in ${mascot === 'kitty' ? 'Kitty' : 'Bunny'} Stretches`;
 
 /** December and January look back on the year that is (or just was) over; the rest of the year there is nothing to show. */
 export function reviewYear(today: string): number | null {

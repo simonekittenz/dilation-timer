@@ -4,7 +4,7 @@
 	import Swatch from '#lib/Swatch.svelte';
 	import { SLOT_LABELS } from '#lib/schedule.ts';
 	import { holdSeconds } from '#lib/stats.ts';
-	import { yearToOffer } from '#lib/yearInReview.ts';
+	import { yearTitle, yearToOffer } from '#lib/yearInReview.ts';
 	import { store } from '#lib/store.svelte.ts';
 	import { describeSwitch } from '#lib/switchHistory.ts';
 
@@ -37,7 +37,7 @@
 {#if offered !== null}
 	<a class="statslink" href="/history/year" data-testid="year-link">
 		<span class="text">
-			<span class="label">Your {offered} Stretched ✿</span>
+			<span class="label">{yearTitle(offered, store.settings.mascot)} ✿</span>
 			<span class="hint">Your year with the dilators, looked back on</span>
 		</span>
 		<span class="chev" aria-hidden="true">›</span>

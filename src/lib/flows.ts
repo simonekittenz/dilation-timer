@@ -185,7 +185,11 @@ export const EDGES: readonly FlowEdge[] = [
 	{ from: 'custom', to: 'today-due', label: '‹ back' },
 	{ from: 'history', to: 'stats', label: 'Statistics' },
 	{ from: 'stats', to: 'history', label: '‹ back' },
-	{ from: 'history', to: 'year', label: 'Your 2026 Stretched' },
-	{ from: 'today-due', to: 'year', label: 'Your 2026 Stretched (a card in December and January)' },
+	{ from: 'history', to: 'year', label: 'Your 2026 in Bunny/Kitty Stretches' },
+	{
+		from: 'today-due',
+		to: 'year',
+		label: 'Your 2026 in Bunny/Kitty Stretches (a card in December and January)'
+	},
 	{ from: 'year', to: 'history', label: '‹ back' }
 ];

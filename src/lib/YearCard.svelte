@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { store } from './store.svelte';
-	import { yearHint, yearToOffer } from './yearInReview';
+	import { yearHint, yearTitle, yearToOffer } from './yearInReview';
 
 	const offered = $derived(yearToOffer(store.today, store.log));
 	const year = $derived(
@@ -11,7 +11,9 @@
 {#if year !== null}
 	<aside class="card yearcard" data-testid="year-card">
 		<a href="/history/year">
-			Your {year} Stretched ✿<span>Look back on your year with the dilators</span>
+			{yearTitle(year, store.settings.mascot)} ✿<span>
+				Look back on your year with the dilators
+			</span>
 		</a>
 		<button class="close" onclick={() => store.markHintSeen(yearHint(year))} aria-label="Dismiss">
 			✕

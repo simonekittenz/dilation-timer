@@ -6,9 +6,10 @@
 	import { stickyHead } from '#lib/stickyHead.ts';
 	import { describeSeconds } from '#lib/stats.ts';
 	import { store } from '#lib/store.svelte.ts';
-	import { reviewYear, yearInReview, yearHint } from '#lib/yearInReview.ts';
+	import { reviewYear, yearHint, yearInReview, yearTitle } from '#lib/yearInReview.ts';
 
 	const year = $derived(reviewYear(store.today) ?? Number(store.today.slice(0, 4)));
+	const title = $derived(yearTitle(year, store.settings.mascot));
 	const review = $derived(yearInReview(store.settings, store.log, year, store.today));
 	const month = (m: number) =>
 		new Date(year, m, 1).toLocaleDateString(undefined, { month: 'long' });
@@ -16,11 +17,11 @@
 	onMount(() => store.markHintSeen(yearHint(year)));
 </script>
 
-<svelte:head><title>Your {year} Stretched · Dilation timer</title></svelte:head>
+<svelte:head><title>{title} · Dilation timer</title></svelte:head>
 
 <div class="head sticky-head" use:stickyHead>
 	<a class="back-btn" href="/history" aria-label="Back to History">‹</a>
-	<h1>Your {year} Stretched</h1>
+	<h1>{title}</h1>
 </div>
 
 {#if !review}
