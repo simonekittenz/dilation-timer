@@ -6,7 +6,7 @@
 	import { stickyHead } from '#lib/stickyHead.ts';
 	import { describeSeconds } from '#lib/stats.ts';
 	import { store } from '#lib/store.svelte.ts';
-	import { reviewYear, yearHint, yearInReview, yearTitle } from '#lib/yearInReview.ts';
+	import { reviewYear, yearFlavour, yearHint, yearInReview, yearTitle } from '#lib/yearInReview.ts';
 
 	const year = $derived(reviewYear(store.today) ?? Number(store.today.slice(0, 4)));
 	const title = $derived(yearTitle(year, store.settings.mascot));
@@ -21,7 +21,10 @@
 
 <div class="head sticky-head" use:stickyHead>
 	<a class="back-btn" href="/history" aria-label="Back to History">‹</a>
-	<h1>{title}</h1>
+	<div class="titles">
+		<h1>Your {year}</h1>
+		<p class="flavour">{yearFlavour(store.settings.mascot)}</p>
+	</div>
 </div>
 
 {#if !review}
@@ -106,9 +109,16 @@
 		gap: 0.7rem;
 		margin-bottom: 1rem;
 	}
-	h1 {
+	.titles {
 		flex: 1;
 		min-width: 0;
+	}
+	.flavour {
+		font-size: 0.95rem;
+		font-weight: 700;
+		color: var(--muted);
+	}
+	h1 {
 		margin: 0;
 		font-size: 1.7rem;
 		font-weight: 900;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultSettings } from './defaults';
 import { at } from './arrays';
 import type { LogEntry, SlotId } from './types';
-import { reviewYear, yearInReview, yearTitle, yearToOffer } from './yearInReview';
+import { reviewYear, yearFlavour, yearInReview, yearTitle, yearToOffer } from './yearInReview';
 
 const settings = defaultSettings(new Date(2026, 0, 1));
 
@@ -36,6 +36,13 @@ describe('yearTitle', () => {
 	it('follows the little friend you picked', () => {
 		expect(yearTitle(2026, 'bunny')).toBe('Your 2026 in Bunny Stretches');
 		expect(yearTitle(2026, 'kitty')).toBe('Your 2026 in Kitty Stretches');
+	});
+});
+
+describe('yearFlavour', () => {
+	it('is the line under the title', () => {
+		expect(yearFlavour('bunny')).toBe('in Bunny Stretches');
+		expect(yearFlavour('kitty')).toBe('in Kitty Stretches');
 	});
 });
 

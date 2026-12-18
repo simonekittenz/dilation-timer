@@ -37,8 +37,11 @@ export interface YearInReview {
 export const yearHint = (year: number) => `year-${year}`;
 
 /** What the look back is called: it follows the little friend you picked. */
+export const yearFlavour = (mascot: MascotKind) =>
+	`in ${mascot === 'kitty' ? 'Kitty' : 'Bunny'} Stretches`;
+
 export const yearTitle = (year: number, mascot: MascotKind) =>
-	`Your ${year} in ${mascot === 'kitty' ? 'Kitty' : 'Bunny'} Stretches`;
+	`Your ${year} ${yearFlavour(mascot)}`;
 
 /** December and January look back on the year that is (or just was) over; the rest of the year there is nothing to show. */
 export function reviewYear(today: string): number | null {
