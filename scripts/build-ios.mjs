@@ -60,9 +60,10 @@ if (spawnSync('xcodebuild', ['-version']).status !== 0)
 // the web app, copied into the iOS project
 run('npm', ['run', 'cap:sync']);
 
-// The sound packs are sold in this app but are not in the repository (see scripts/add-packs.mjs): a release without them
-// would give people the pack they paid for without the sounds. Only the quick simulator check may go on without.
-if (!existsSync(join(iosApp, 'App/public/packs'))) {
+// With VITE_SOUND_PACKS=1 the build has the sound packs, which are not in the repository (see scripts/add-packs.mjs): then
+// a release without the files would give people packs that stay silent. Only the quick simulator check may go on without.
+const withPacks = process.env.VITE_SOUND_PACKS === '1';
+if (withPacks && !existsSync(join(iosApp, 'App/public/packs'))) {
 	const message =
 		'the sound packs are not in the app (native-sounds/ is missing, see docs/native-apps.md).';
 	if (mode === '--check') console.warn(`\nWarning: ${message}`);
@@ -101,6 +102,7 @@ if (mode === '--check') {
 	if (!existsSync(join(app, 'public/index.html')) && !existsSync(join(app, 'public/200.html')))
 		fail('the web app is not inside the app.');
 	if (
+		withPacks &&
 		existsSync(join(iosApp, 'App/public/packs')) &&
 		!existsSync(join(app, 'public/packs/meow/swap.caf'))
 	)

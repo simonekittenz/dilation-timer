@@ -456,10 +456,14 @@ made by Hio Uwu (credited in the app, `PACK_CREDIT` in `src/lib/soundPacks.ts`) 
   loudness (alarms -10 dB, the small start sound -14 dB), and limits the peaks to -1 dBFS. It prints before and after, and
   rerunning it is safe. CAF with IMA4 plays in the app's audio plugin and is also a format an iPhone notification can name
   (an `.m4a` of Apple Lossless cannot be used there).
-- `npm run build:native` runs `scripts/add-packs.mjs`, which copies them to `build/packs`. Without the folder it does nothing,
-  so the project still builds for anyone else. The website build (`npm run build`) never has them.
-- Android leaves them out of the app (`ignoreAssetsPattern` in `android/app/build.gradle`: `!packs`), and
-  `npm run ios:archive` / `ios:testflight` stop if they are missing, so a release can never go out without them.
+- **The packs are switched off unless the build is made with `VITE_SOUND_PACKS=1`** (for example
+  `VITE_SOUND_PACKS=1 npm run ios:testflight`). Without it the iPhone app has no pack files and no "Sound packs" section, and a
+  pack chosen earlier is ignored. So an ordinary release can never give them away; only a TestFlight build made on purpose has them.
+  The development server always shows the section.
+- `npm run build:native` runs `scripts/add-packs.mjs`, which (with the switch on) copies them to `build/packs`. Without the folder it
+  does nothing, so the project still builds for anyone else. The website build (`npm run build`) never has them.
+- Android leaves them out of the app (`ignoreAssetsPattern` in `android/app/build.gradle`: `!packs`), and with the switch on
+  `npm run ios:archive` / `ios:testflight` stop if the files are missing.
 - `src/lib/soundPacks.ts` says which pack sound plays where. The plugin plays the pack's file when the app has it and the app's
   own sound otherwise; locked-screen notifications name the pack's file too.
 - **Not done yet:** the purchase, and packs on Android. Until the purchase exists the packs are free to everyone who has this

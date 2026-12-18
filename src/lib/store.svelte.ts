@@ -16,7 +16,7 @@ import {
 } from './alarm';
 import { toDateString, toTimeString } from './dates';
 import { planBackgroundAlerts } from './backgroundAlerts';
-import { nativeAudioAvailable, stopNative } from './nativeAudio';
+import { nativeAudioAvailable, soundPacksAvailable, stopNative } from './nativeAudio';
 import {
 	armAlerts,
 	clearReminderNotifications,
@@ -382,8 +382,10 @@ class Store {
 	/** The volume and the sound pack of these settings, for the alarm and for the locked-screen notifications. */
 	private applySound(settings: Settings) {
 		setVolume(settings.volume / 100);
-		setSoundPack(settings.soundPack);
-		setNotificationSoundPack(settings.soundPack);
+		// a pack that was chosen in a build that had them is ignored in one that does not
+		const pack = soundPacksAvailable() ? settings.soundPack : undefined;
+		setSoundPack(pack);
+		setNotificationSoundPack(pack);
 	}
 
 	boot() {

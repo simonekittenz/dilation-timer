@@ -37,10 +37,12 @@ export function setNativeAudioForTests(p: AudioDuckingPlugin | null | undefined)
 }
 
 /**
- * The sound packs are a feature of the iPhone app. The development server shows them too, so the screen can be looked at
- * and tested in a browser (nothing plays there).
+ * The sound packs are a feature of the iPhone app, and they stay switched off until the purchase exists: only a build made
+ * with `VITE_SOUND_PACKS=1` has them (see docs/native-apps.md). The development server always shows them, so the screen can
+ * be looked at and tested in a browser (nothing plays there).
  */
-export const soundPacksAvailable = (): boolean => nativePlatform() === 'ios' || import.meta.env.DEV;
+export const soundPacksAvailable = (): boolean =>
+	import.meta.env.DEV || (import.meta.env.VITE_SOUND_PACKS === '1' && nativePlatform() === 'ios');
 
 /** True when the app wrapper's audio plugin should be used instead of Web Audio. */
 export function nativeAudioAvailable(): boolean {
