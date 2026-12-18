@@ -457,4 +457,24 @@ made by a friend of the app and are meant to be sold, so **the files are not in 
   `npm run ios:archive` / `ios:testflight` stop if they are missing, so a release can never go out without them.
 - `src/lib/soundPacks.ts` says which pack sound plays where. The plugin plays the pack's file when the app has it and the app's
   own sound otherwise; locked-screen notifications name the pack's file too.
-- **Not done yet:** the purchase (a StoreKit "Supporter" unlock for both packs), and packs on Android.
+- **Not done yet:** the purchase, and packs on Android. Until the purchase exists the packs are free to everyone who has this
+  build, so **do not put a build with the packs on the App Store before the purchase is in it** (TestFlight is fine): people
+  would get them free and could not be asked to pay later.
+
+### The purchase (planned): iPhone only, as App Store in-app purchases
+
+Three one-time purchases ("non-consumable", so they can be restored on a new phone), prices as chosen on 18 December 2026:
+
+| Purchase    | Price   | Unlocks                 |
+| ----------- | ------- | ----------------------- |
+| Cute noises | US$2.99 | the Cute noises pack    |
+| Meow        | US$2.99 | the Meow pack           |
+| Both packs  | US$4.99 | both (a saving of US$1) |
+
+- A pack is unlocked by its own purchase **or** by "Both packs". The store says the real local price; the app shows what
+  StoreKit returns and never writes a price itself.
+- Apple gives no credit for a pack already bought, so someone who owns one pack and then buys "Both packs" would pay
+  US$4.99 for the second one too. The screen avoids it: when one pack is owned, the offer is just "the other pack, US$2.99".
+- Needs in App Store Connect: the Paid Applications Agreement with bank and tax details, then the three purchases (each with a
+  name, a description, a price and a screenshot for review). "Restore purchases" is required by Apple and must be visible.
+- Checked on the device with StoreKit 2: no server, no account, and nothing about the person is collected.
