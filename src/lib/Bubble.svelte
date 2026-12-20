@@ -80,9 +80,7 @@
 			display: none;
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.bubble {
-			transition: none;
-		}
+	:global(html.calm) .bubble {
+		transition: none;
 	}
 </style>

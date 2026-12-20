@@ -145,10 +145,8 @@
 			transform: translateY(-8px);
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.ears,
-		.done {
-			animation: none;
-		}
+	:global(html.calm) .ears,
+	:global(html.calm) .done {
+		animation: none;
 	}
 </style>

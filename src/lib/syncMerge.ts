@@ -16,6 +16,7 @@ export const FORGET_DELETED_MS = 365 * 86_400_000;
 /** Settings that belong to one phone: its own volume, sounds and reminders stay as they are. */
 export const DEVICE_ONLY = [
 	'volume',
+	'motion',
 	'soundPack',
 	'reminders',
 	'lockScreenTimer',

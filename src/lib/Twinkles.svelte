@@ -67,9 +67,7 @@
 			transform: translate(-50%, -50%) scale(0.55) rotate(25deg);
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.twinkles {
-			display: none;
-		}
+	:global(html.calm) .twinkles {
+		display: none;
 	}
 </style>

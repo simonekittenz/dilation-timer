@@ -34,7 +34,7 @@ describe('the swap screen looks different from the session', () => {
 
 	it('holds still for people who asked their phone for less motion', () => {
 		expect(timer).toMatch(
-			/prefers-reduced-motion: reduce\) \{\s*\.trade \.arrows,\s*\.trade \.pill \{\s*animation: none/
+			/:global\(html\.calm\) \.trade \.arrows,\s*:global\(html\.calm\) \.trade \.pill \{\s*animation: none/
 		);
 	});
 });

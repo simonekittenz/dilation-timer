@@ -115,10 +115,8 @@
 			opacity: 0;
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.card,
-		.backdrop {
-			animation: none;
-		}
+	:global(html.calm) .card,
+	:global(html.calm) .backdrop {
+		animation: none;
 	}
 </style>

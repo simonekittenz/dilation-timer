@@ -1,10 +1,31 @@
 <script lang="ts">
+	import ChoiceChips from '#lib/ChoiceChips.svelte';
 	import Mascot from '#lib/Mascot.svelte';
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
 
 	const form = useSettingsForm();
 	const draft = form.draft;
 	const messageText = form.messageText;
+
+	const MOTION = [
+		{
+			value: 'auto',
+			label: 'Like my phone',
+			hint: "Follows your phone's own Reduce Motion setting."
+		},
+		{
+			value: 'reduced',
+			label: 'Less movement',
+			hint: 'Nothing sways, sparkles or slides: the screens stay still and say it with colour instead.'
+		},
+		{
+			value: 'full',
+			label: 'All the movement',
+			hint: 'All the little animations, whatever your phone says.'
+		}
+	] as const;
+	const motion = $derived(draft.motion ?? 'auto');
+	const motionHint = $derived(MOTION.find((m) => m.value === motion)?.hint ?? '');
 </script>
 
 <div class="panel">
@@ -20,6 +41,16 @@
 			{/each}
 		</div>
 	</fieldset>
+	<div class="block" data-testid="motion">
+		<span class="label">Movement</span>
+		<ChoiceChips
+			label="Movement"
+			value={motion}
+			options={MOTION.map(({ value, label }) => ({ value, label }))}
+			onchange={(choice) => (draft.motion = choice === 'auto' ? undefined : choice)}
+		/>
+		<p class="hint">{motionHint}</p>
+	</div>
 	<label class="item">
 		<span class="text">
 			<span class="label">Celebrate milestones</span>

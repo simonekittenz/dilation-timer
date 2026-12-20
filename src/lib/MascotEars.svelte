@@ -86,20 +86,18 @@
 			transform: rotate(7deg);
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.ears {
-			animation: fade 3.4s ease-in-out forwards;
-			transform: translate(-50%, 8%);
-			opacity: 0;
-		}
-		.ear {
-			animation: none;
-		}
-		@keyframes fade {
-			12%,
-			86% {
-				opacity: 1;
-			}
+	:global(html.calm) .ears {
+		animation: fade 3.4s ease-in-out forwards;
+		transform: translate(-50%, 8%);
+		opacity: 0;
+	}
+	:global(html.calm) .ear {
+		animation: none;
+	}
+	@keyframes fade {
+		12%,
+		86% {
+			opacity: 1;
 		}
 	}
 </style>

@@ -234,10 +234,8 @@
 			opacity: 1;
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.alerting::before {
-			animation: none;
-			opacity: 0.8;
-		}
+	:global(html.calm) .alerting::before {
+		animation: none;
+		opacity: 0.8;
 	}
 </style>

@@ -212,11 +212,10 @@
 			transform: translateY(18px) scale(0.97);
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.come-in {
-			animation: none;
-		}
+	:global(html.calm) .come-in {
+		animation: none;
 	}
+
 	.reminder-note {
 		margin-bottom: 1rem;
 		font-weight: 700;

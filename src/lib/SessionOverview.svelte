@@ -328,10 +328,8 @@
 			margin-top: 0.4rem;
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.sheet,
-		.backdrop {
-			animation: none;
-		}
+	:global(html.calm) .sheet,
+	:global(html.calm) .backdrop {
+		animation: none;
 	}
 </style>

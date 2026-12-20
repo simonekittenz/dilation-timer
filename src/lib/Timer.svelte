@@ -748,12 +748,11 @@
 			opacity: 0.4;
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.trade .arrows,
-		.trade .pill {
-			animation: none;
-		}
+	:global(html.calm) .trade .arrows,
+	:global(html.calm) .trade .pill {
+		animation: none;
 	}
+
 	/* a soft sheen glides across the card once, like light moving over a glossy button */
 	.timer.sheen::before {
 		content: '';
@@ -1196,11 +1195,10 @@
 			opacity: 1;
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.conquered {
-			animation: none;
-		}
+	:global(html.calm) .conquered {
+		animation: none;
 	}
+
 	.summary {
 		width: 100%;
 		display: grid;
@@ -1319,14 +1317,13 @@
 			opacity: 0;
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.clock.lit,
-		.clock.lit::after,
-		.countdown.lit,
-		.countdown.lit::after {
-			animation: none;
-		}
+	:global(html.calm) .clock.lit,
+	:global(html.calm) .clock.lit::after,
+	:global(html.calm) .countdown.lit,
+	:global(html.calm) .countdown.lit::after {
+		animation: none;
 	}
+
 	.huge {
 		width: 100%;
 		padding: 1.5rem 1rem;
@@ -1560,22 +1557,20 @@
 			padding: 0.4rem 0.8rem;
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.timer.sheen::before,
-		.ring.draw .track,
-		.ring.draw::before,
-		.ring.draw .prog,
-		.ring.draw .inside,
-		.breathe,
-		.blink,
-		.blink::after,
-		.timer.alert::after {
-			animation: none;
-		}
-		/* still say "it is time" without any movement: a steady glow and ring */
-		.blink::after,
-		.timer.alert::after {
-			opacity: 0.7;
-		}
+	:global(html.calm) .timer.sheen::before,
+	:global(html.calm) .ring.draw .track,
+	:global(html.calm) .ring.draw::before,
+	:global(html.calm) .ring.draw .prog,
+	:global(html.calm) .ring.draw .inside,
+	:global(html.calm) .breathe,
+	:global(html.calm) .blink,
+	:global(html.calm) .blink::after,
+	:global(html.calm) .timer.alert::after {
+		animation: none;
+	}
+	/* still say "it is time" without any movement: a steady glow and ring */
+	:global(html.calm) .blink::after,
+	:global(html.calm) .timer.alert::after {
+		opacity: 0.7;
 	}
 </style>

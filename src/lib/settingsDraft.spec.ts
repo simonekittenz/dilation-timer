@@ -159,3 +159,20 @@ describe('the sound pack in the form', () => {
 		expect('soundPack' in (buildSettings(draft, text) ?? {})).toBe(false);
 	});
 });
+
+describe('the movement in the form', () => {
+	it('is kept in the saved settings, when it is a choice', () => {
+		const { draft, text } = fresh();
+		draft.motion = 'reduced';
+		expect(buildSettings(draft, text)?.motion).toBe('reduced');
+		draft.motion = 'full';
+		expect(buildSettings(draft, text)?.motion).toBe('full');
+	});
+
+	it('is left out when it is "like my phone", or not one of ours', () => {
+		const { draft, text } = fresh();
+		expect('motion' in (buildSettings(draft, text) ?? {})).toBe(false);
+		draft.motion = 'lots' as never;
+		expect('motion' in (buildSettings(draft, text) ?? {})).toBe(false);
+	});
+});

@@ -57,6 +57,7 @@ export function buildSettings(draft: Settings, text: MessageText): Settings | nu
 		newDilatorExtraMinutes: Math.max(0, Number(draft.newDilatorExtraMinutes ?? 2) || 0),
 		volume: clampVolume(draft.volume),
 		...(cleanSoundPack(draft.soundPack) ? { soundPack: cleanSoundPack(draft.soundPack) } : {}),
+		...(draft.motion === 'reduced' || draft.motion === 'full' ? { motion: draft.motion } : {}),
 		mascot: draft.mascot === 'kitty' ? 'kitty' : 'bunny',
 		celebrations: draft.celebrations !== false,
 		streak: draft.streak !== false,

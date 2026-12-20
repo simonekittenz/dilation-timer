@@ -299,6 +299,14 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		gone: 'Look back on your year'
 	},
 
+	// movement
+	{
+		name: 'choose less movement, and the screen says what it means',
+		scenario: 'settings-encouragement',
+		taps: ['Less movement'],
+		shows: 'Nothing sways, sparkles or slides'
+	},
+
 	// the sound packs
 	{
 		name: 'buy one sound pack: only the other one is offered after that',

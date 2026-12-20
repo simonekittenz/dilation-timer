@@ -99,7 +99,7 @@ export function migrateSettings(saved: Partial<Settings> | undefined): Settings 
 	const messages = migrateMessages(saved, base);
 	const mascot = saved.mascot === 'kitty' ? 'kitty' : 'bunny';
 	const celebrations = saved.celebrations !== false;
-	const { leewayMinutes, soundPack, ...rest } = saved as Partial<Settings> & {
+	const { leewayMinutes, soundPack, motion, ...rest } = saved as Partial<Settings> & {
 		leewayMinutes?: number;
 	};
 	const pack = cleanSoundPack(soundPack);
@@ -109,6 +109,7 @@ export function migrateSettings(saved: Partial<Settings> | undefined): Settings 
 		...base,
 		...rest,
 		...(pack ? { soundPack: pack } : {}),
+		...(motion === 'reduced' || motion === 'full' ? { motion } : {}),
 		switchWindowMinutes,
 		newDilatorExtraMinutes: Math.max(0, Number(saved.newDilatorExtraMinutes ?? 2) || 0),
 		dilators,

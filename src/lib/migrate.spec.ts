@@ -132,4 +132,13 @@ describe('the sound pack in saved settings', () => {
 		expect('soundPack' in odd).toBe(false);
 		expect('soundPack' in migrateSettings({ ...defaultSettings() })).toBe(false);
 	});
+
+	it('keeps a chosen amount of movement, and leaves out anything else (missing means follow the phone)', () => {
+		expect(migrateSettings({ ...defaultSettings(), motion: 'reduced' }).motion).toBe('reduced');
+		expect(migrateSettings({ ...defaultSettings(), motion: 'full' }).motion).toBe('full');
+		expect('motion' in migrateSettings({ ...defaultSettings(), motion: 'lots' as never })).toBe(
+			false
+		);
+		expect('motion' in migrateSettings({ ...defaultSettings() })).toBe(false);
+	});
 });

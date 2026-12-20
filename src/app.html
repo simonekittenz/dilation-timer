@@ -10,6 +10,18 @@
 		<link rel="manifest" href="/manifest.webmanifest" />
 		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="/icon.svg" />
+		<script>
+			// less movement, before the first paint: the setting in Settings, else what the phone asks for (see motion.ts)
+			try {
+				var m = (JSON.parse(localStorage.getItem('dilation-timer:v1') || '{}').settings || {})
+					.motion;
+				if (
+					m === 'reduced' ||
+					(m !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches)
+				)
+					document.documentElement.classList.add('calm');
+			} catch (e) {}
+		</script>
 		<title>Dilation timer</title>
 		%sveltekit.head%
 	</head>

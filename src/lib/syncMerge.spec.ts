@@ -171,6 +171,7 @@ describe('merging the settings', () => {
 		const there = remote({ settingsAt: 9, settings: sharedSettings(edited) });
 		const merged = mergeSync(state(), [there], NOW);
 		expect(merged.state.settings.soundPack).toBeUndefined();
+		expect(merged.state.settings.motion).toBeUndefined();
 	});
 
 	it('is not taken over at all while a session is running, but the history is', () => {

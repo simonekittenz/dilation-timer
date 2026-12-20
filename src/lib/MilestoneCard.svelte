@@ -117,9 +117,7 @@
 			opacity: 0.12;
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.spark {
-			animation: none;
-		}
+	:global(html.calm) .spark {
+		animation: none;
 	}
 </style>

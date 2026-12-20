@@ -290,11 +290,10 @@
 			opacity: 0.15;
 		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.twinkle {
-			animation: none;
-		}
+	:global(html.calm) .twinkle {
+		animation: none;
 	}
+
 	.kicker {
 		font-size: 0.85rem;
 		font-weight: 800;

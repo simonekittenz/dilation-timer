@@ -54,6 +54,9 @@ export interface Messages {
 /** A pack of alarm sounds, sold in the iPhone app. No pack means the app's own sounds. */
 export type SoundPackId = 'cute' | 'meow';
 
+/** How much the little animations move: 'reduced' for as little as possible, 'full' for all of them. Missing: as the phone says. */
+export type MotionSetting = 'reduced' | 'full';
+
 /** Which little friend keeps you company. */
 export type MascotKind = 'bunny' | 'kitty';
 
@@ -93,6 +96,8 @@ export interface Settings {
 	volume: number;
 	/** Which pack of alarm sounds is used (iPhone app). Missing: the app's own sounds. */
 	soundPack?: SoundPackId;
+	/** Less (or more) movement than the phone's own setting asks for. Missing means follow the phone. */
+	motion?: MotionSetting;
 	mascot: MascotKind;
 	/** Show a small, dismissible message on each monthly and yearly milestone. Missing means yes. */
 	celebrations?: boolean;

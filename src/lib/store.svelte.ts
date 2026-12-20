@@ -16,6 +16,7 @@ import {
 } from './alarm';
 import { toDateString, toTimeString } from './dates';
 import { planBackgroundAlerts } from './backgroundAlerts';
+import { applyMotion } from './motion';
 import { nativeAudioAvailable, soundPacksAvailable, stopNative } from './nativeAudio';
 import { packsOwned, usablePack, type ProductId } from './packOffers';
 import { buyProduct, loadOwned, loadPrices, restoreOwned } from './purchases';
@@ -424,8 +425,9 @@ class Store {
 		return phaseForDate(this.settings, this.today);
 	}
 
-	/** The volume and the sound pack of these settings, for the alarm and for the locked-screen notifications. */
+	/** The volume, the sound pack and the movement of these settings: the alarm, the locked-screen notifications, the page. */
 	private applySound(settings: Settings) {
+		applyMotion(settings.motion);
 		setVolume(settings.volume / 100);
 		// a pack that was chosen in a build that had them is ignored in one that does not
 		const pack = soundPacksAvailable()

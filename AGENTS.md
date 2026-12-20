@@ -14,6 +14,7 @@ SvelteKit + Capacitor (web, Android, iPhone). README has the map of the code. Sk
 - No `!` in source (lint): use `must(value, 'what')` or `at(list, i)`. Specs may.
 - Logic lives in plain `.ts` modules that do not import the store. The store only orchestrates.
 - Dev tools (flow map, scenarios, notes) reach the app only through dynamic imports (`npm run boundaries`).
+- Styles that calm animations go under `:global(html.calm)`, never `@media (prefers-reduced-motion)`: the Settings switch (Movement) and the phone's own setting both set that class (`src/lib/motion.ts`).
 - New screen: a scenario, a place on the flow map, and a tap check. A new shared control uses the existing look (e.g. the round ‹ back button).
 - Copy is warm and short, in the app's pink, cute voice.
 
