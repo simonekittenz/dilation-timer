@@ -152,7 +152,7 @@ export function parseSyncFile(text: string): ParsedSyncFile {
 			writtenAt: number(data.writtenAt),
 			settingsAt: number(data.settingsAt),
 			settings: sharedSettings(settings),
-			log: migrateLog(data.log as LogEntry[]),
+			log: migrateLog(data.log as LogEntry[], settings.dilators),
 			deleted: cleanDeleted(data.deleted as Record<string, unknown>)
 		}
 	};

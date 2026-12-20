@@ -1,6 +1,7 @@
 import { cleanPattern } from './dayPattern';
 import { cleanSoundPack } from './soundPacks';
 import { defaultSettings } from './defaults';
+import { alignLog } from './dilatorLinks';
 import { paletteColor } from './dilators';
 import { must } from './must';
 import { normalizeReminders } from './reminders';
@@ -130,6 +131,10 @@ export function migrateSettings(saved: Partial<Settings> | undefined): Settings 
 	};
 }
 
-export function migrateLog(log: LogEntry[]): LogEntry[] {
-	return log.map((e) => ({ ...e, slot: normalizeSlot(e.slot) }));
+/** The history in today's format. With the dilators it also ties every step to its dilator by id (see dilatorLinks.ts). */
+export function migrateLog(log: LogEntry[], dilators: readonly Dilator[] = []): LogEntry[] {
+	return alignLog(
+		log.map((e) => ({ ...e, slot: normalizeSlot(e.slot) })),
+		dilators
+	);
 }

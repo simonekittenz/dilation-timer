@@ -22,6 +22,7 @@ import { addNextTo, swapDilators, type Side } from './dilatorSwap';
 import { cleanPattern, onPatternDay, toggleWeekday } from './dayPattern';
 import { migrateSettings } from './migrate';
 import { nextSessionDate, plannedPhase, slotsForDate } from './schedule';
+import { alignLog } from './dilatorLinks';
 import { buildSyncFile, mergeSync, type SyncState } from './syncMerge';
 import {
 	chainPhases,
@@ -532,4 +533,64 @@ describe('merging the history of two phones', () => {
 		expect(idsIn(twice)).toEqual(idsIn(once));
 		expect(twice.log).toBe(once.log);
 	});
+});
+
+describe('tying the history to the dilators by id', () => {
+	const names = ['Dilator 0', 'Dilator 1', 'Dilator 2', 'Old name'];
+	const dilatorsArb = fc
+		.shuffledSubarray(['d0', 'd1', 'd2'], { minLength: 1 })
+		.chain((ids) =>
+			fc
+				.array(fc.constantFrom(...names), { minLength: ids.length, maxLength: ids.length })
+				.map((ns) => ids.map((id, i): Dilator => ({ id, name: at(ns, i), color: '#fff' })))
+		);
+	const stepArb = fc.record({
+		label: fc.constantFrom(...names),
+		dilatorId: fc.option(fc.constantFrom('d0', 'd1', 'd2', 'gone'), { nil: undefined }),
+		plannedMinutes: fc.integer({ min: 1, max: 60 }),
+		actualSeconds: fc.integer({ min: 0, max: 4000 })
+	});
+	const logArb = fc.array(
+		fc.record({
+			id: fc.uuid(),
+			date: fc.constant('2026-03-02'),
+			slot: fc.constant('morning' as const),
+			startedAt: fc.constant(0),
+			finishedAt: fc.constant(1),
+			steps: fc.array(stepArb, { maxLength: 4 })
+		}),
+		{ maxLength: 6 }
+	);
+
+	test.prop([logArb, dilatorsArb])(
+		'doing it twice is the same as doing it once',
+		(log, dilators) => {
+			const once = alignLog(log, dilators);
+			expect(alignLog(once, dilators)).toBe(once);
+		}
+	);
+
+	test.prop([logArb, dilatorsArb])(
+		'only ever changes which dilator a step is and what it is called',
+		(log, dilators) => {
+			const strip = (l: LogEntry[]) =>
+				l.map((e) => ({
+					...e,
+					steps: e.steps.map(({ label: _l, dilatorId: _d, ...rest }) => rest)
+				}));
+			expect(strip(alignLog(log, dilators))).toEqual(strip(log));
+		}
+	);
+
+	test.prop([logArb, dilatorsArb])(
+		'gives a step the name of the dilator it is tied to',
+		(log, dilators) => {
+			for (const entry of alignLog(log, dilators)) {
+				for (const step of entry.steps) {
+					const dilator = dilators.find((d) => d.id === step.dilatorId);
+					if (dilator) expect(step.label).toBe(dilator.name);
+				}
+			}
+		}
+	);
 });

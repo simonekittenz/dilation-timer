@@ -10,8 +10,21 @@ const entry = (over: Partial<LogEntry> = {}): LogEntry => ({
 	slot: 'morning',
 	startedAt: 1,
 	finishedAt: 2,
-	steps: [{ label: 'Dilator 1', plannedMinutes: 5, actualSeconds: 300 }],
+	steps: [{ dilatorId: 'd1', label: 'Dilator 1', plannedMinutes: 5, actualSeconds: 300 }],
 	...over
+});
+
+describe('a backup from before dilators had ids', () => {
+	it('is loaded with every step tied to its dilator, so the history is not lost', () => {
+		const settings = defaultSettings(new Date(2026, 0, 1));
+		const dilator = at(settings.dilators, 0);
+		const old = createBackup(settings, [
+			entry({ steps: [{ label: dilator.name, plannedMinutes: 5, actualSeconds: 300 }] })
+		]);
+		const parsed = parseBackup(JSON.stringify(old));
+		if (!parsed.ok) throw new Error(parsed.error);
+		expect(at(at(parsed.log, 0).steps, 0).dilatorId).toBe(dilator.id);
+	});
 });
 
 describe('backup', () => {

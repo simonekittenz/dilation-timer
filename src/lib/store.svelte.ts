@@ -16,6 +16,7 @@ import {
 } from './alarm';
 import { toDateString, toTimeString } from './dates';
 import { planBackgroundAlerts } from './backgroundAlerts';
+import { alignLog, renamedKeys } from './dilatorLinks';
 import { applyMotion } from './motion';
 import { nativeAudioAvailable, soundPacksAvailable, stopNative } from './nativeAudio';
 import { packsOwned, usablePack, type ProductId } from './packOffers';
@@ -178,6 +179,7 @@ class Store {
 		apply: (merged) => {
 			this.log = merged.state.log;
 			if (merged.settingsAdopted) this.takeSettings(merged.state.settings);
+			this.log = alignLog(this.log, this.settings.dilators);
 			this.save();
 		},
 		restore: (copy) => {
@@ -707,7 +709,7 @@ class Store {
 	private complete() {
 		const s = this.active;
 		if (!s) return;
-		this.log = fileSession(this.log, s);
+		this.log = alignLog(fileSession(this.log, s), this.settings.dilators);
 		this.active = null;
 		stopAlarm();
 		void keepAwake(false);
@@ -818,9 +820,16 @@ class Store {
 		this.step();
 	}
 
-	updateSettings(settings: Settings) {
+	updateSettings(typed: Settings) {
+		// a swap time set by hand stays with its dilator when that is renamed
+		const swapOverrides = renamedKeys(typed.swapOverrides, this.settings.dilators, typed.dilators);
+		const moved = swapOverrides !== typed.swapOverrides;
+		const settings = moved ? { ...typed, swapOverrides } : typed;
 		this.syncing.settingsChanged(this.settings, settings);
 		this.settings = settings;
+		// a renamed dilator is still the same one in the history
+		this.log = alignLog(this.log, settings.dilators);
+		if (moved) this.settingsRevision++;
 		this.applySound(settings);
 		this.save();
 	}

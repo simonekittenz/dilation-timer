@@ -73,7 +73,7 @@ export function parseBackup(text: string): ParsedBackup {
 	return {
 		ok: true,
 		settings,
-		log: migrateLog(data.log as LogEntry[]),
+		log: migrateLog(data.log as LogEntry[], settings.dilators),
 		exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt : ''
 	};
 }

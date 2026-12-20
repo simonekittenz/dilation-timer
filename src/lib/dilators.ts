@@ -41,6 +41,7 @@ export function resolveSteps(dilators: Dilator[], steps: Step[]): SessionStep[] 
 	return steps.map((s) => {
 		const d = dilators.find((x) => x.id === s.dilatorId);
 		return {
+			...(d ? { dilatorId: d.id } : {}),
 			label: d?.name ?? 'Dilator',
 			nickname: d?.nickname || undefined,
 			minutes: s.minutes,

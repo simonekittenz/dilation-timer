@@ -27,6 +27,32 @@ describe('reading what was saved', () => {
 		expect(back?.settings.startDate).toBe(timer.settings.startDate);
 	});
 
+	it('ties a history saved before dilators had ids to its dilators, and keeps what it cannot tie', () => {
+		const settings = defaultSettings();
+		const first = settings.dilators[0];
+		if (!first) throw new Error('no dilator');
+		const old = {
+			settings,
+			log: [
+				{
+					id: 'e1',
+					date: '2025-01-01',
+					slot: 'morning',
+					startedAt: 0,
+					finishedAt: 1,
+					steps: [
+						{ label: first.name, plannedMinutes: 5, actualSeconds: 300 },
+						{ label: 'A dilator that was renamed long ago', plannedMinutes: 5, actualSeconds: 300 }
+					]
+				}
+			],
+			active: null
+		};
+		const steps = readSaved(JSON.stringify(old)).saved?.log[0]?.steps ?? [];
+		expect(steps.map((s) => s.dilatorId)).toEqual([first.id, undefined]);
+		expect(steps.map((s) => s.label)).toEqual([first.name, 'A dilator that was renamed long ago']);
+	});
+
 	it('uses the defaults for settings that are missing, and an empty history', () => {
 		const { saved } = readSaved(JSON.stringify({}));
 		expect(saved?.settings.volume).toBe(defaultSettings().volume);

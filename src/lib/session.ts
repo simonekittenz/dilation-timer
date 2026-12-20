@@ -35,6 +35,7 @@ export function startSession(
 		alertSince: null,
 		records: [
 			{
+				...(first.dilatorId ? { dilatorId: first.dilatorId } : {}),
 				label: first.label,
 				nickname: first.nickname,
 				color: first.color,
@@ -323,6 +324,7 @@ export function confirmSwitch(
 		records: [
 			...closeCurrent(s, now),
 			{
+				...(next.dilatorId ? { dilatorId: next.dilatorId } : {}),
 				label: next.label,
 				nickname: next.nickname,
 				color: next.color,
@@ -347,6 +349,7 @@ export function finish(s: ActiveSession, now: number): LogEntry {
 		startedAt: s.startedAt,
 		finishedAt: now,
 		steps: records.map((r) => ({
+			...(r.dilatorId ? { dilatorId: r.dilatorId } : {}),
 			label: r.label,
 			nickname: r.nickname,
 			color: r.color,

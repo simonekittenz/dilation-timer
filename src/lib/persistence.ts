@@ -31,13 +31,10 @@ export function readSaved(raw: string | null): { hasData: boolean; saved: Saved 
 					}))
 				}
 			: null;
+		const settings = migrateSettings(parsed.settings);
 		return {
 			hasData: true,
-			saved: {
-				settings: migrateSettings(parsed.settings),
-				log: migrateLog(parsed.log ?? []),
-				active
-			}
+			saved: { settings, log: migrateLog(parsed.log ?? [], settings.dilators), active }
 		};
 	} catch {
 		return { hasData: true, saved: null };

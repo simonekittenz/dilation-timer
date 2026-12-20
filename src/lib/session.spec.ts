@@ -55,6 +55,20 @@ describe('session', () => {
 		expect(entry.steps.map((x) => x.actualSeconds)).toEqual([90, 130]);
 	});
 
+	it('writes which dilator each step was, so a renamed dilator is still the same one in the history', () => {
+		const withIds = [
+			{ ...at(steps, 0), dilatorId: 'd-a' },
+			{ ...at(steps, 1), dilatorId: 'd-b' }
+		];
+		let s = startSession(withIds, null, '2026-01-01', 0, 'x');
+		s = confirmSwitch(tick(s, 60_000), 90_000);
+		const entry = finish(tick(s, 90_000 + 120_000), 90_000 + 130_000);
+		expect(entry.steps.map((x) => x.dilatorId)).toEqual(['d-a', 'd-b']);
+		// a session without ids (an older one that was still running) leaves them out
+		const plain = finish(tick(startSession(steps, null, '2026-01-01', 0, 'x'), 61_000), 62_000);
+		expect('dilatorId' in at(plain.steps, 0)).toBe(false);
+	});
+
 	it('ignores confirmSwitch outside the switch phase', () => {
 		const s = startSession(steps, null, '2026-01-01', 0, 'x');
 		expect(confirmSwitch(s, 1000)).toBe(s);

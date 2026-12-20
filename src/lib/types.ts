@@ -20,6 +20,8 @@ export interface Step {
 
 /** A step resolved against the dilator list when a session starts. */
 export interface SessionStep {
+	/** Which dilator this is (its id in the settings). Missing in sessions that began before ids were kept. */
+	dilatorId?: string;
 	label: string;
 	nickname?: string;
 	minutes: number;
@@ -129,6 +131,7 @@ export interface Settings {
 export type SessionPhase = 'start' | 'running' | 'switch' | 'finished';
 
 export interface StepRecord {
+	dilatorId?: string;
 	label: string;
 	nickname?: string;
 	color?: string;
@@ -187,6 +190,8 @@ export interface LogEntry {
 	/** Set when the slot was skipped instead of done. */
 	skipped?: boolean;
 	steps: {
+		/** The dilator's id in the settings, so the history follows it when it is renamed. Entries from before are linked by name when they load. */
+		dilatorId?: string;
 		label: string;
 		nickname?: string;
 		color?: string;
