@@ -50,8 +50,9 @@
 	const current = $derived(currentStep(s));
 	const next = $derived(isLastStep(s) ? null : s.steps[s.stepIndex + 1]);
 	const overtime = $derived(overtimeMs(s, store.now));
-	// the start screen and the swap screen: nothing is being timed, it is waiting for you
-	const waiting = $derived(s.phase === 'start' || s.phase === 'switch');
+	// the start screen, the swap screen and the end screen: nothing is being timed, it is waiting for you (to take the dilator
+	// out again, on the last one)
+	const waiting = $derived(s.phase === 'start' || s.phase === 'switch' || s.phase === 'finished');
 	const escalated = $derived(store.escalated);
 	// the last dilator's planned time is up and (the setting) the clock runs on until Finish
 	const overrun = $derived(isOverrun(s, store.now));
@@ -657,7 +658,7 @@
 	.timer.alert {
 		border-color: var(--warn);
 	}
-	/* the start screen and the swap screen are a warmer, stronger pink-to-peach (like the first page of Your 2026) than the
+	/* the start, swap and end screens are a warmer, stronger pink-to-peach (like the first page of Your 2026) than the
 	   session's pale pink, so it is plain at a glance that no timer is running */
 	.timer.waiting {
 		background: linear-gradient(

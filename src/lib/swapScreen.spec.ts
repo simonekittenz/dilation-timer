@@ -7,7 +7,7 @@ describe('the swap screen looks different from the session', () => {
 	it('has its own colours on the start screen and the swap screen, and keeps the warning border once it is urgent', () => {
 		expect(timer).toContain('class:waiting');
 		expect(timer).toContain(
-			"const waiting = $derived(s.phase === 'start' || s.phase === 'switch');"
+			"const waiting = $derived(s.phase === 'start' || s.phase === 'switch' || s.phase === 'finished');"
 		);
 		expect(timer).toMatch(/\.timer\.waiting \{[^}]*background:/);
 		expect(timer).toMatch(/\.timer\.waiting\.alert \{[^}]*border-color: var\(--warn\)/);
