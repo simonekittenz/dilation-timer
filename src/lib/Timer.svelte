@@ -493,12 +493,15 @@
 	{:else if s.phase === 'switch'}
 		<div class="stage">
 			<Mascot mood={escalated ? 'alert' : 'happy'} size={110} />
-			<!-- two dilators trade places, so this cannot be taken for a timer at a glance -->
-			<div class="trade" aria-hidden="true" data-testid="swap-icon">
-				<span class="pill a" style:--c={current.color}></span>
-				<span class="arrows">⇄</span>
-				<span class="pill b" style:--c={next?.color ?? current.color}></span>
-			</div>
+			<!-- two dilators trade places, so this cannot be taken for a timer at a glance. They trade again when it turns
+			     urgent, and again after "Chill out", so the screen asks for a look every time it needs one -->
+			{#key escalated}
+				<div class="trade" aria-hidden="true" data-testid="swap-icon">
+					<span class="pill a" style:--c={current.color}></span>
+					<span class="arrows">⇄</span>
+					<span class="pill b" style:--c={next?.color ?? current.color}></span>
+				</div>
+			{/key}
 			<p class="title">{escalated ? 'Psst! Time to switch!' : 'Time to switch ♡'}</p>
 			<p class="big swap">
 				Swap to {#if next}<Swatch color={next.color} size={34} />{/if}

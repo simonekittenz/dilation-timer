@@ -28,6 +28,10 @@ describe('the swap screen looks different from the session', () => {
 		);
 	});
 
+	it('trades places again when it turns urgent and after "Chill out", not only when the screen first appears', () => {
+		expect(timer).toMatch(/\{#key escalated\}\s*<div class="trade"/);
+	});
+
 	it('holds still for people who asked their phone for less motion', () => {
 		expect(timer).toMatch(
 			/prefers-reduced-motion: reduce\) \{\s*\.trade \.arrows,\s*\.trade \.pill \{\s*animation: none/
