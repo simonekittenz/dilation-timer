@@ -229,6 +229,8 @@ describe('the alarm stays out of the way of a tap on "I switched"', () => {
 			read('src/lib/MilestoneCard.svelte')
 		]) {
 			for (const [, name] of source.matchAll(/animation: (\w+) [^;]*infinite/g)) {
+				// the two dilators trading places on the swap screen loop on purpose (docs/native-apps.md): about 5 s of moving, then rest
+				if (name === 'trade-a') continue;
 				// what may repeat for ever only changes opacity
 				const body = source.slice(source.indexOf(`@keyframes ${name} {`));
 				const frames = body.slice(0, body.indexOf('\n\t}\n') + 4);

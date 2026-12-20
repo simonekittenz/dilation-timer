@@ -696,51 +696,61 @@
 		box-shadow:
 			inset 0 0 0 1.5px rgba(90, 40, 80, 0.22),
 			0 2px 4px rgba(90, 40, 80, 0.2);
-		animation: trade-a 2.4s ease-in-out 2;
+		animation: trade-a 10s ease-in-out infinite;
 	}
 	.trade .pill.b {
 		left: auto;
 		right: 0;
 		animation-name: trade-b;
 	}
-	/* the two dilators glide past each other (one over, one under) and swap places, twice, then rest: like the other movers,
-	   nothing that moves goes on for ever (an animating page loses taps on Android). Only the arrows keep fading softly. */
+	/* the two dilators glide past each other (one over, one under) and swap places twice, rest for a good while, and do it
+	   all again: 10 seconds, of which about 5 move (the keyframes below are two 2.4 s trades back to back) */
 	@keyframes trade-a {
 		0%,
-		15% {
-			transform: translate(0, 0) rotate(0);
-		}
-		32% {
-			transform: translate(3.35rem, -0.9rem) rotate(20deg);
-		}
-		50%,
-		65% {
-			transform: translate(6.7rem, 0) rotate(0);
-		}
-		82% {
-			transform: translate(3.35rem, -0.9rem) rotate(-20deg);
-		}
+		3.6%,
+		24%,
+		27.6%,
+		48%,
 		100% {
 			transform: translate(0, 0) rotate(0);
+		}
+		7.7%,
+		31.7% {
+			transform: translate(3.35rem, -0.9rem) rotate(20deg);
+		}
+		12%,
+		15.6%,
+		36%,
+		39.6% {
+			transform: translate(6.7rem, 0) rotate(0);
+		}
+		19.7%,
+		43.7% {
+			transform: translate(3.35rem, -0.9rem) rotate(-20deg);
 		}
 	}
 	@keyframes trade-b {
 		0%,
-		15% {
-			transform: translate(0, 0) rotate(0);
-		}
-		32% {
-			transform: translate(-3.35rem, 0.9rem) rotate(-20deg);
-		}
-		50%,
-		65% {
-			transform: translate(-6.7rem, 0) rotate(0);
-		}
-		82% {
-			transform: translate(-3.35rem, 0.9rem) rotate(20deg);
-		}
+		3.6%,
+		24%,
+		27.6%,
+		48%,
 		100% {
 			transform: translate(0, 0) rotate(0);
+		}
+		7.7%,
+		31.7% {
+			transform: translate(-3.35rem, 0.9rem) rotate(-20deg);
+		}
+		12%,
+		15.6%,
+		36%,
+		39.6% {
+			transform: translate(-6.7rem, 0) rotate(0);
+		}
+		19.7%,
+		43.7% {
+			transform: translate(-3.35rem, 0.9rem) rotate(20deg);
 		}
 	}
 	@keyframes arrows {

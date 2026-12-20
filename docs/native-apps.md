@@ -277,6 +277,12 @@ same test: 1 to 3 lost taps in 40 instead of 5 to 11, and the rest is noise on t
 everything in software. A real phone should do better. If a tester still loses taps, ask for the phone model and
 Android version, and look for new looping animations before anything else.
 
+**One exception, on purpose (December 2026):** on the swap screen two small dilators trade places so it is not mistaken for the
+running timer (`trade-a` and `trade-b` in `Timer.svelte`). They move for about 5 seconds of every 10 and rest for the other 5, and
+they start again (and restart) when the screen turns urgent or after "Chill out". The cause of the lost taps was never pinned down
+(the mascot's ears also sat over the button then), so this was allowed. If testers lose taps on the swap screen again, this is the
+first thing to switch off: set `animation: none` for `.trade .pill`.
+
 ## Signing
 
 Android only lets an update replace an installed app if both were signed with the same key. The app is

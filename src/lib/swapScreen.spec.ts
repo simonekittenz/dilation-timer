@@ -19,13 +19,16 @@ describe('the swap screen looks different from the session', () => {
 		expect(timer).toContain('@keyframes trade-b');
 	});
 
-	it('moves only a couple of times and then rests, and only fades for ever (an animating page loses taps on Android)', () => {
-		expect(timer).toMatch(/animation: trade-a 2\.4s ease-in-out 2;/);
+	it('trades places twice, rests for the rest of ten seconds, and does it again (on purpose: see docs/native-apps.md)', () => {
+		expect(timer).toMatch(/animation: trade-a 10s ease-in-out infinite;/);
 		expect(timer).toMatch(/animation-name: trade-b;/);
-		const arrows = timer.slice(timer.indexOf('@keyframes arrows {'));
-		expect(arrows.slice(0, arrows.indexOf('\n\t}\n') + 4)).not.toMatch(
-			/transform|scale|translate|rotate/
-		);
+		// still for more than half of every round: from 48% on, both are back where they began
+		for (const name of ['trade-a', 'trade-b']) {
+			const body = timer.slice(timer.indexOf(`@keyframes ${name} {`));
+			const frames = body.slice(0, body.indexOf('\n\t}\n') + 4);
+			expect(frames, name).toMatch(/48%,\s*100% \{\s*transform: translate\(0, 0\)/);
+			expect(frames, name).not.toMatch(/\b(49|5\d|6\d|7\d|8\d|9\d)(\.\d+)?% \{/);
+		}
 	});
 
 	it('trades places again when it turns urgent and after "Chill out", not only when the screen first appears', () => {
