@@ -15,7 +15,8 @@
 		display: inline-block;
 		flex: none;
 		vertical-align: middle;
-		border-radius: 999px / 38%;
+		/* a dilator: a rounded tip at the top, a flat base */
+		border-radius: 50% 50% 12% 12% / 31% 31% 6% 6%;
 		background: linear-gradient(100deg, rgba(255, 255, 255, 0.55) 0 22%, transparent 45%), var(--c);
 		box-shadow:
 			inset 0 0 0 1.5px rgba(90, 40, 80, 0.22),

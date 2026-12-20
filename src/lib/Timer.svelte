@@ -691,7 +691,8 @@
 		left: 0;
 		width: 1.3rem;
 		height: 3.2rem;
-		border-radius: 0.7rem;
+		/* the same dilator shape as the little swatches: a rounded tip at the top, a flat base */
+		border-radius: 0.65rem 0.65rem 0.2rem 0.2rem;
 		background: linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, white), var(--c));
 		box-shadow:
 			inset 0 0 0 1.5px rgba(90, 40, 80, 0.22),
