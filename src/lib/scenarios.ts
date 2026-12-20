@@ -284,6 +284,16 @@ export const SCENARIOS: readonly Scenario[] = [
 			state.log.unshift(completed(state.settings, now, 0, 'morning', 8));
 		}
 	}),
+	scenario('today-soon-again', {
+		shows: 'Last session 1 h',
+		title: 'Today, the next session is soon after the last one (less than two hours)',
+		at: [10, 30],
+		past: 5,
+		slots: ['morning', 'afternoon', 'evening'],
+		extra: (state, now) => {
+			state.log.unshift(completed(state.settings, now, 0, 'morning', 8));
+		}
+	}),
 	scenario('today-day-off', {
 		shows: 'No session today',
 		title: 'Today, a day off in a schedule with sessions every other day',

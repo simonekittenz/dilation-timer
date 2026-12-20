@@ -54,6 +54,7 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'today-late-night', col: 7, row: 1 },
 	{ scenario: 'today-three-sessions', col: 8, row: 1 },
 	{ scenario: 'today-day-off', col: 9, row: 1 },
+	{ scenario: 'today-soon-again', col: 10, row: 1 },
 
 	{ scenario: 'timer-start', col: 1, row: 2 },
 	{ scenario: 'timer-running', col: 2, row: 2 },
@@ -178,6 +179,13 @@ export const EDGES: readonly FlowEdge[] = [
 		from: 'settings-schedule',
 		to: 'today-three-sessions',
 		label: 'Choose three times a day for a phase'
+	},
+
+	{
+		from: 'today-three-sessions',
+		to: 'today-soon-again',
+		label: 'The next session is less than two hours after the last one',
+		passes: true
 	},
 
 	// everything else

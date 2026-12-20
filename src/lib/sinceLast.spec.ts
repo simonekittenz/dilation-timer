@@ -60,7 +60,16 @@ describe('sinceLastSession', () => {
 	});
 
 	it('says how long ago, and never a time in the future', () => {
-		expect(sinceLastSession([entry(1_000_000)], 1_000_000 + 2 * H)).toBe('Last session 2 h ago');
-		expect(sinceLastSession([entry(1_000_000)], 500_000)).toBe('Last session just now');
+		expect(sinceLastSession([entry(1_000_000)], 1_000_000 + 3 * H)?.ago).toBe('3 h ago');
+		expect(sinceLastSession([entry(1_000_000)], 500_000)?.ago).toBe('just now');
+	});
+
+	it('calls it recent for the first two hours only', () => {
+		const recent = (after: number) =>
+			sinceLastSession([entry(1_000_000)], 1_000_000 + after)?.recent;
+		expect(recent(0)).toBe(true);
+		expect(recent(2 * H - 1)).toBe(true);
+		expect(recent(2 * H)).toBe(false);
+		expect(recent(9 * H)).toBe(false);
 	});
 });

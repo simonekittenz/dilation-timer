@@ -49,7 +49,7 @@
 	// the "pushed back" note belongs to this visit: leave Today and it is gone, so Undo can't clash
 	onDestroy(() => store.dismissPushBackNote());
 	const steps = $derived(phase ? resolveSteps(store.settings.dilators, phase.steps) : []);
-	const sinceLast = $derived(sinceLastSession(store.log, store.now));
+	const since = $derived(sinceLastSession(store.log, store.now));
 	const late = $derived(store.lateNight);
 	const lateSteps = $derived(late ? resolveSteps(store.settings.dilators, late.phase.steps) : []);
 </script>
@@ -74,9 +74,6 @@
 				Day {day} · no phase covers today
 			{/if}
 		</p>
-		{#if sinceLast && !settingUp}<p class="muted since" data-testid="since-last">
-				{sinceLast}
-			</p>{/if}
 	</header>
 {/if}
 
@@ -159,6 +156,9 @@
 					</li>
 				{/each}
 			</ol>
+			{#if since && !since.recent}
+				<p class="muted since" data-testid="since-last">Last session {since.ago}</p>
+			{/if}
 			<div class="actions">
 				<button
 					class="btn"
@@ -166,6 +166,9 @@
 					onclick={() => store.start(nextSlot?.slot ?? null)}
 				>
 					{nextSlot ? `Start ${nextSlot.label.toLowerCase()} session` : 'Start an extra session'}
+					{#if since?.recent}
+						<span class="after" data-testid="since-last">Last session {since.ago}</span>
+					{/if}
 				</button>
 				<a class="btn ghost" href="/custom">✨ Custom session</a>
 			</div>
@@ -186,6 +189,18 @@
 <style>
 	header {
 		margin-bottom: 1.2rem;
+	}
+	.since {
+		font-size: 0.9rem;
+		margin-top: 0.4rem;
+	}
+	/* the button says it too when the last session was only a short while ago */
+	.after {
+		display: block;
+		margin-top: 0.15rem;
+		font-size: 0.82rem;
+		font-weight: 700;
+		opacity: 0.92;
 	}
 	/* the session screen eases in (a soft rise and fade) instead of being just there */
 	.come-in {

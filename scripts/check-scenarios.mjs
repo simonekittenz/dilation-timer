@@ -128,7 +128,7 @@ for (const scenario of SCENARIOS.filter((s) => !onlyTaps && (!only || s.id.start
 if (!onlyTaps) {
 	const { NODES } = await server.ssrLoadModule('/src/lib/flows.ts');
 	const page = await browser.newPage();
-	await page.setViewport({ width: 1600, height: 1000 });
+	await page.setViewport({ width: 1900, height: 1000 });
 	const problems = [];
 	page.on('pageerror', (e) => problems.push(`error on the page: ${e.message}`));
 	page.on('console', (m) => {

@@ -29,8 +29,16 @@ export function describeAgo(ms: number): string {
 	return days < 7 && hours > 0 ? `${dayWord} ${hours} h ago` : `${dayWord} ago`;
 }
 
-/** What Today says under the date: how long it has been since the last session, or nothing before the first one. */
-export function sinceLastSession(log: readonly LogEntry[], now: number): string | null {
+/** A session this recently is worth saying more clearly, on the button that starts the next one. */
+export const RECENT_MS = 2 * HOUR;
+
+/** How long it has been since the last session, in words, and whether that was only a short while ago. Null before the first. */
+export function sinceLastSession(
+	log: readonly LogEntry[],
+	now: number
+): { ago: string; recent: boolean } | null {
 	const last = lastSessionEnd(log);
-	return last === null ? null : `Last session ${describeAgo(Math.max(0, now - last))}`;
+	if (last === null) return null;
+	const ms = Math.max(0, now - last);
+	return { ago: describeAgo(ms), recent: ms < RECENT_MS };
 }

@@ -30,10 +30,16 @@ const INTRO_SECOND_BUTTON: Tap = {
 export const TAP_CHECKS: readonly TapCheck[] = [
 	// Today says how long ago the last session was
 	{
-		name: 'Today says how long ago the last session was',
+		name: 'Today says how long ago the last session was, above the start button',
 		scenario: 'today-due',
-		taps: [],
-		shows: 'Last session'
+		taps: [{ css: '[data-testid="year-card"] .close' }],
+		shows: 'Last session 11 h'
+	},
+	{
+		name: 'the start button says it too when the last session was less than two hours ago',
+		scenario: 'today-soon-again',
+		taps: ['Start afternoon session'],
+		shows: "Let's get started"
 	},
 
 	// starting a session
