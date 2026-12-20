@@ -469,6 +469,11 @@ made by Hio Uwu (credited in the app, `PACK_CREDIT` in `src/lib/soundPacks.ts`) 
 - **The purchase is built** (below). Not done: packs on Android. A build with the packs (`VITE_SOUND_PACKS=1`) has them locked
   until bought, so it can go to the App Store once the three purchases are approved with that version.
 
+### Syncing through iCloud Drive (iPhone)
+
+See [`sync.md`](sync.md). A build made with `VITE_ICLOUD_SYNC=1` has it (`VITE_ICLOUD_SYNC=1 npm run ios:testflight`); the app always carries the
+iCloud Documents entitlements (`ios/App/App/App.entitlements`).
+
 ### The purchase: iPhone only, as App Store in-app purchases
 
 How it is built: `ios/App/App/PurchasesPlugin.swift` (StoreKit 2: products, owned, buy, restore) is called through

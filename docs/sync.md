@@ -29,18 +29,31 @@ account of ours, nothing reaches the developer.
 ## What exists
 
 Step 1, the part that needs no cloud: the merge, the round, the controller, the Settings → Your data block ("Sync between your
-phones") and the tests. In a real build there is **no place to sync to yet**, so the block is hidden. The development server has a
+phones") and the tests. Without a place to sync to the block is hidden. The development server has a
 pretend place (`syncProviders.ts`, kept in the browser's own storage) so the whole thing can be tried; to pretend to be a second
 phone, write a file into `localStorage['dilation-timer:dev-cloud']`.
 
+Step 2, **iCloud Drive (iPhone)**, is built and not yet tried on two phones:
+
+- `ios/App/App/ICloudSyncPlugin.swift` (a plugin of our own, like `PurchasesPlugin`) keeps one file per phone, `Sync/dilation-timer-sync-<phone>.json`,
+  in the app's iCloud container (`iCloud.com.simonekittenz.dilationtimer`), in the data scope so the files stay out of the Files app. It follows
+  Apple's iCloud document guidance: every read and write goes through `NSFileCoordinator`, the other phones' files are found with an
+  `NSMetadataQuery` (a file from another phone is not in the folder until iCloud has said so) and downloaded before they are read, and a
+  version conflict (the same phone name on two phones, after a restore from a backup, say) keeps the version iCloud picked and removes the
+  others so they do not use the person's iCloud storage. A file that cannot be had within 20 seconds is left for the next round.
+- `src/lib/icloud.ts` is the web side (`problem`, `list`, `write`); `problem` says "Sign in to iCloud…" or "Turn on iCloud Drive for Dilation
+  timer…" before syncing is turned on, instead of failing later.
+- `ios/App/App/App.entitlements` has the iCloud Documents entitlements. Xcode's cloud signing added iCloud and the container to the App ID in the
+  developer account the first time the app was exported with them. The widget has no entitlements.
+- **An unsigned archive has no entitlements**, so `scripts/build-ios.mjs` signs the archived app ad hoc with `App.entitlements` before the
+  export, which then signs it properly. (Checked: the exported app has the iCloud keys and the profile has the container.)
+- **Switched off unless the build is made with `VITE_ICLOUD_SYNC=1`**, like the sound packs, until it has been tried on two phones:
+  `VITE_ICLOUD_SYNC=1 npm run ios:testflight`. Without it the iPhone app has no sync block.
+- Still to do before it is released: try it on two phones on one Apple ID (TestFlight), then the privacy page ("if you turn on syncing, a copy of
+  your history is kept in your own iCloud Drive; I never see it") and the App Store notes.
+
 ## To do
 
-2. **iCloud Drive (iPhone and iPad).** A small Swift plugin of our own, like `PurchasesPlugin`. It follows Apple's iCloud document
-   guidance: files in the app's iCloud container (the iCloud capability and a container id, `iCloud.com.simonekittenz.dilationtimer`,
-   in the developer account and the entitlements), read and written through `NSFileCoordinator` (`UIDocument` does this for free),
-   the other phones' files found with an `NSMetadataQuery` (and downloaded before they are read), and any `NSFileVersion`
-   conflicts resolved and removed. In the container's data scope, so the files stay out of the Files app. Needs two real phones on
-   one Apple ID through TestFlight. Update the privacy page.
 3. **Google Drive (Android and the website).** The app's hidden data folder in Drive (`drive.appdata`, a non-sensitive scope, so no
    Google verification is needed). Android: `AuthorizationClient` from `play-services-auth`, in a plugin of our own; two OAuth
    clients, because the GitHub APK and the Play build are signed with different keys. Web: Google's sign-in script and the Drive

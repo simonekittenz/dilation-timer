@@ -71,7 +71,8 @@ describe('the plugin is registered in the app shells', () => {
 		for (const file of [
 			'MyViewController.swift',
 			'AudioDuckingPlugin.swift',
-			'PurchasesPlugin.swift'
+			'PurchasesPlugin.swift',
+			'ICloudSyncPlugin.swift'
 		]) {
 			const lines = project.split('\n').filter((l) => l.includes(file));
 			// file reference, build file, group listing, and the compile step
@@ -146,6 +147,69 @@ describe('the purchases plugin (sound packs)', () => {
 			existsSync(
 				new URL(
 					'android/app/src/main/java/com/simonekittenz/dilationtimer/PurchasesPlugin.java',
+					root
+				)
+			)
+		).toBe(false);
+	});
+});
+
+describe('the iCloud sync plugin', () => {
+	const icloudSwift = read('ios/App/App/ICloudSyncPlugin.swift');
+	const icloudJs = read('src/lib/icloud.ts');
+
+	it('JavaScript and Swift agree on the plugin name, and the view controller registers it', () => {
+		expect(icloudJs).toContain("registerPlugin<ICloudPlugin>('ICloudSync')");
+		expect(icloudSwift).toContain('public let jsName = "ICloudSync"');
+		expect(read('ios/App/App/MyViewController.swift')).toContain(
+			'registerPluginInstance(ICloudSyncPlugin())'
+		);
+	});
+
+	it('every method the JavaScript calls exists in Swift', () => {
+		for (const m of ['problem', 'list', 'write']) {
+			expect(icloudJs, `JS calls ${m}`).toMatch(new RegExp(`plugin\\.${m}\\(`));
+			expect(icloudSwift, `Swift lists ${m}`).toContain(`CAPPluginMethod(name: "${m}"`);
+			expect(icloudSwift, `Swift implements ${m}`).toContain(
+				`@objc func ${m}(_ call: CAPPluginCall)`
+			);
+		}
+	});
+
+	it('follows the rules for iCloud documents: coordinated reads and writes, a metadata query, conflicts settled', () => {
+		for (const needed of [
+			'NSFileCoordinator()',
+			'coordinate(readingItemAt',
+			'coordinate(writingItemAt',
+			'NSMetadataQuery()',
+			'startDownloadingUbiquitousItem',
+			'unresolvedConflictVersionsOfItem',
+			'removeOtherVersionsOfItem'
+		]) {
+			expect(icloudSwift, needed).toContain(needed);
+		}
+	});
+
+	it('the app has the iCloud entitlements for the container the code uses, and the project points at them', () => {
+		const entitlements = read('ios/App/App/App.entitlements');
+		for (const key of [
+			'com.apple.developer.icloud-container-identifiers',
+			'com.apple.developer.icloud-services',
+			'com.apple.developer.ubiquity-container-identifiers'
+		]) {
+			expect(entitlements, key).toContain(key);
+		}
+		expect(entitlements).toContain('iCloud.com.simonekittenz.dilationtimer');
+		expect(entitlements).toContain('<string>CloudDocuments</string>');
+		const project = read('ios/App/App.xcodeproj/project.pbxproj');
+		expect(project.match(/CODE_SIGN_ENTITLEMENTS = App\/App\.entitlements;/g)).toHaveLength(2);
+	});
+
+	it('only the iPhone has it: Android has no iCloud', () => {
+		expect(
+			existsSync(
+				new URL(
+					'android/app/src/main/java/com/simonekittenz/dilationtimer/ICloudSyncPlugin.java',
 					root
 				)
 			)

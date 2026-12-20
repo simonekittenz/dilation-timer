@@ -16,6 +16,8 @@ import {
 export interface SyncProvider {
 	id: string;
 	label: string;
+	/** What stops this place from being used right now, in words for the person, or null when nothing does. */
+	problem?(): Promise<string | null>;
 	/** The text of every file in the folder, this phone's own included. */
 	list(): Promise<string[]>;
 	/** Writes (or replaces) this phone's own file. */

@@ -11,7 +11,7 @@ const DEV_ENTRANCES = '^src/(hooks\\.client\\.ts$|routes/dev/)';
 
 // The only modules that talk to the phone through Capacitor. The rest ask these.
 const PLATFORM_EDGE =
-	'^src/lib/(deviceHelp|files|nativeAudio|notifications|purchases|sessionNotice)\\.ts$';
+	'^src/lib/(deviceHelp|files|nativeAudio|icloud|notifications|purchases|sessionNotice)\\.ts$';
 
 // Plain TypeScript: the app's logic. (`.svelte.ts` files are Svelte's own kind, and may know about the store.)
 const LOGIC = '^src/.+\\.ts$';

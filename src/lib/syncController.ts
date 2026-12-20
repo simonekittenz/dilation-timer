@@ -101,7 +101,14 @@ export class SyncController {
 	}
 
 	async start(providerId: string) {
-		if (!this.deps.places().some((p) => p.id === providerId)) return;
+		const provider = this.deps.places().find((p) => p.id === providerId);
+		if (!provider) return;
+		try {
+			const problem = await provider.problem?.();
+			if (problem) return this.update({ note: problem });
+		} catch {
+			// it could not even be asked: the first round says what is wrong
+		}
 		this.remember({ ...this.meta, provider: providerId });
 		this.update({ provider: providerId, note: '' });
 		await this.run();

@@ -1,10 +1,13 @@
+import { icloudProvider } from './icloud';
+import { nativePlatform } from './platform';
 import { STORAGE_KEYS } from './storageKeys';
 import type { SyncProvider } from './syncEngine';
 
 /**
- * The places a person can keep their sync files. None is built into the apps yet: iCloud Drive (iPhone) and Google Drive
- * (Android and the website) are to come. Until then only the development server has one, a pretend place in the browser's own
- * storage, so the screen and the whole round can be tried without any account.
+ * The places a person can keep their sync files. iCloud Drive is in the iPhone app, but only in a build made with
+ * `VITE_ICLOUD_SYNC=1` (see docs/sync.md) until it has been tried on two phones. Google Drive (Android and the website) is to
+ * come. The development server has a pretend place in the browser's own storage, so the screen and the whole round can be tried
+ * without any account.
  */
 const DEV_FILES = STORAGE_KEYS.devCloud;
 
@@ -29,7 +32,12 @@ const devProvider: SyncProvider = {
 
 /** The places this app can sync to right now. */
 export function availableProviders(): SyncProvider[] {
-	return import.meta.env.DEV ? [devProvider] : [];
+	const places: SyncProvider[] = [];
+	if (import.meta.env.VITE_ICLOUD_SYNC === '1' && nativePlatform() === 'ios') {
+		places.push(icloudProvider);
+	}
+	if (import.meta.env.DEV) places.push(devProvider);
+	return places;
 }
 
 export const providerById = (id: string | null): SyncProvider | undefined =>

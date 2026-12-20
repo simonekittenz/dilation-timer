@@ -20,6 +20,16 @@ describe('the places to sync to', () => {
 		expect(providerById(null)).toBeUndefined();
 	});
 
+	it('has iCloud Drive only in an iPhone build made for it', () => {
+		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'ios' } });
+		expect(availableProviders().map((p) => p.id)).toEqual(['dev']);
+		vi.stubEnv('VITE_ICLOUD_SYNC', '1');
+		expect(availableProviders().map((p) => p.id)).toEqual(['icloud', 'dev']);
+		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'android' } });
+		expect(availableProviders().map((p) => p.id)).toEqual(['dev']);
+		vi.unstubAllEnvs();
+	});
+
 	it('keeps each phone’s file apart, and lists them all', async () => {
 		fakeStorage();
 		const dev = providerById('dev');

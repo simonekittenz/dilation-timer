@@ -93,6 +93,22 @@ describe('starting and stopping', () => {
 		expect(at(a.views, a.views.length - 1)).toMatchObject({ provider: 'test' });
 	});
 
+	it('does not turn on when the place says something is in the way, and says what', async () => {
+		const a = app();
+		a.place.problem = () => Promise.resolve('Sign in to iCloud first ♡');
+		await a.controller.start('test');
+		expect(lastView(a)).toMatchObject({ provider: null, note: 'Sign in to iCloud first ♡' });
+		expect(a.storage[STORAGE_KEYS.sync]).toBeUndefined();
+	});
+
+	it('goes on when the place cannot even be asked, and lets the first round say what is wrong', async () => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const a = app();
+		a.place.problem = () => Promise.reject(new Error('plugin missing'));
+		await a.controller.start('test');
+		expect(lastView(a).provider).toBe('test');
+	});
+
 	it('ignores a place that does not exist, and forgets one that is gone', async () => {
 		const a = app();
 		await a.controller.start('nowhere');
