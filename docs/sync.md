@@ -47,10 +47,11 @@ Step 2, **iCloud Drive (iPhone)**, is built and not yet tried on two phones:
   developer account the first time the app was exported with them. The widget has no entitlements.
 - **An unsigned archive has no entitlements**, so `scripts/build-ios.mjs` signs the archived app ad hoc with `App.entitlements` before the
   export, which then signs it properly. (Checked: the exported app has the iCloud keys and the profile has the container.)
-- **Switched off unless the build is made with `VITE_ICLOUD_SYNC=1`**, like the sound packs, until it has been tried on two phones:
-  `VITE_ICLOUD_SYNC=1 npm run ios:testflight`. Without it the iPhone app has no sync block.
-- Still to do before it is released: try it on two phones on one Apple ID (TestFlight), then the privacy page ("if you turn on syncing, a copy of
-  your history is kept in your own iCloud Drive; I never see it") and the App Store notes.
+- **Opt in, never automatic:** nothing syncs until the person turns it on, either in the first-run questions ("Already use Dilation timer on
+  another phone?" on the first screen, which brings over the history and the schedule and skips the questions) or in Settings → Your data.
+  Turning it off keeps everything, here and in iCloud.
+- Still to do before it is released: try it on two phones on one Apple ID (TestFlight) and write the App Store notes. The privacy page
+  already says what syncing keeps and where.
 
 ## To do
 

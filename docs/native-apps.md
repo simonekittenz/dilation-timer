@@ -471,8 +471,8 @@ made by Hio Uwu (credited in the app, `PACK_CREDIT` in `src/lib/soundPacks.ts`) 
 
 ### Syncing through iCloud Drive (iPhone)
 
-See [`sync.md`](sync.md). A build made with `VITE_ICLOUD_SYNC=1` has it (`VITE_ICLOUD_SYNC=1 npm run ios:testflight`); the app always carries the
-iCloud Documents entitlements (`ios/App/App/App.entitlements`).
+See [`sync.md`](sync.md). It is part of every iPhone build and the person turns it on themselves; the app carries the iCloud Documents
+entitlements (`ios/App/App/App.entitlements`).
 
 ### The purchase: iPhone only, as App Store in-app purchases
 
