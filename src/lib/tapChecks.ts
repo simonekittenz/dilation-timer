@@ -28,6 +28,14 @@ const INTRO_SECOND_BUTTON: Tap = {
 };
 
 export const TAP_CHECKS: readonly TapCheck[] = [
+	// Today says how long ago the last session was
+	{
+		name: 'Today says how long ago the last session was',
+		scenario: 'today-due',
+		taps: [],
+		shows: 'Last session'
+	},
+
 	// starting a session
 	{
 		name: "start today's session",

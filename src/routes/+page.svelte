@@ -9,6 +9,7 @@
 	import ReminderPrompt from '#lib/ReminderPrompt.svelte';
 	import Schedule from '#lib/Schedule.svelte';
 	import Setup from '#lib/Setup.svelte';
+	import { sinceLastSession } from '#lib/sinceLast.ts';
 	import StreakCard from '#lib/StreakCard.svelte';
 	import YearCard from '#lib/YearCard.svelte';
 	import { describePattern } from '#lib/dayPattern.ts';
@@ -48,6 +49,7 @@
 	// the "pushed back" note belongs to this visit: leave Today and it is gone, so Undo can't clash
 	onDestroy(() => store.dismissPushBackNote());
 	const steps = $derived(phase ? resolveSteps(store.settings.dilators, phase.steps) : []);
+	const sinceLast = $derived(sinceLastSession(store.log, store.now));
 	const late = $derived(store.lateNight);
 	const lateSteps = $derived(late ? resolveSteps(store.settings.dilators, late.phase.steps) : []);
 </script>
@@ -72,6 +74,9 @@
 				Day {day} · no phase covers today
 			{/if}
 		</p>
+		{#if sinceLast && !settingUp}<p class="muted since" data-testid="since-last">
+				{sinceLast}
+			</p>{/if}
 	</header>
 {/if}
 
