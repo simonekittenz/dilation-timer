@@ -50,6 +50,7 @@
 	const current = $derived(currentStep(s));
 	const next = $derived(isLastStep(s) ? null : s.steps[s.stepIndex + 1]);
 	const overtime = $derived(overtimeMs(s, store.now));
+	const swapping = $derived(s.phase === 'switch');
 	const escalated = $derived(store.escalated);
 	// the last dilator's planned time is up and (the setting) the clock runs on until Finish
 	const overrun = $derived(isOverrun(s, store.now));
@@ -168,7 +169,7 @@
 	<MascotEars />
 {/if}
 
-<section class="timer" class:alert={escalated} class:sheen={justStarted || newTimer}>
+<section class="timer" class:alert={escalated} class:sheen={justStarted || newTimer} class:swapping>
 	{#if !store.soundReady}
 		<p class="soundhint">🔇 Tap anywhere to turn the alarm sound on</p>
 	{/if}
@@ -492,6 +493,12 @@
 	{:else if s.phase === 'switch'}
 		<div class="stage">
 			<Mascot mood={escalated ? 'alert' : 'happy'} size={110} />
+			<!-- two dilators trade places, so this cannot be taken for a timer at a glance -->
+			<div class="trade" aria-hidden="true" data-testid="swap-icon">
+				<span class="pill a" style:--c={current.color}></span>
+				<span class="arrows">⇄</span>
+				<span class="pill b" style:--c={next?.color ?? current.color}></span>
+			</div>
 			<p class="title">{escalated ? 'Psst! Time to switch!' : 'Time to switch ♡'}</p>
 			<p class="big swap">
 				Swap to {#if next}<Swatch color={next.color} size={34} />{/if}
@@ -645,6 +652,104 @@
 	}
 	.timer.alert {
 		border-color: var(--warn);
+	}
+	/* the swap screen is a warmer, stronger pink-to-peach (like the first page of Your 2026) than the session's pale pink, so
+	   it is plain at a glance that no timer is running */
+	.timer.swapping {
+		background: linear-gradient(
+			160deg,
+			color-mix(in srgb, #ff6fae 45%, var(--surface)),
+			color-mix(in srgb, #ffb27a 30%, var(--surface))
+		);
+		border-color: color-mix(in srgb, #ff6fae 60%, var(--line));
+	}
+	.timer.swapping.alert {
+		border-color: var(--warn);
+	}
+	.trade {
+		position: relative;
+		width: 8rem;
+		height: 3.6rem;
+	}
+	.trade .arrows {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		translate: -50% -50%;
+		font-size: 1.9rem;
+		font-weight: 900;
+		line-height: 1;
+		color: var(--accent-strong);
+		animation: arrows 2.4s ease-in-out infinite;
+	}
+	.trade .pill {
+		position: absolute;
+		top: 0.2rem;
+		left: 0;
+		width: 1.3rem;
+		height: 3.2rem;
+		border-radius: 0.7rem;
+		background: linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, white), var(--c));
+		box-shadow:
+			inset 0 0 0 1.5px rgba(90, 40, 80, 0.22),
+			0 2px 4px rgba(90, 40, 80, 0.2);
+		animation: trade-a 2.4s ease-in-out 2;
+	}
+	.trade .pill.b {
+		left: auto;
+		right: 0;
+		animation-name: trade-b;
+	}
+	/* the two dilators glide past each other (one over, one under) and swap places, twice, then rest: like the other movers,
+	   nothing that moves goes on for ever (an animating page loses taps on Android). Only the arrows keep fading softly. */
+	@keyframes trade-a {
+		0%,
+		15% {
+			transform: translate(0, 0) rotate(0);
+		}
+		32% {
+			transform: translate(3.35rem, -0.9rem) rotate(20deg);
+		}
+		50%,
+		65% {
+			transform: translate(6.7rem, 0) rotate(0);
+		}
+		82% {
+			transform: translate(3.35rem, -0.9rem) rotate(-20deg);
+		}
+		100% {
+			transform: translate(0, 0) rotate(0);
+		}
+	}
+	@keyframes trade-b {
+		0%,
+		15% {
+			transform: translate(0, 0) rotate(0);
+		}
+		32% {
+			transform: translate(-3.35rem, 0.9rem) rotate(-20deg);
+		}
+		50%,
+		65% {
+			transform: translate(-6.7rem, 0) rotate(0);
+		}
+		82% {
+			transform: translate(-3.35rem, 0.9rem) rotate(20deg);
+		}
+		100% {
+			transform: translate(0, 0) rotate(0);
+		}
+	}
+	@keyframes arrows {
+		50% {
+			opacity: 0.4;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.trade .arrows,
+		.trade .pill {
+			animation: none;
+		}
 	}
 	/* a soft sheen glides across the card once, like light moving over a glossy button */
 	.timer.sheen::before {
