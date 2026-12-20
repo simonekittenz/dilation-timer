@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SessionNoticePlugin.class);
         registerPlugin(AlarmAlertsPlugin.class);
         registerPlugin(DeviceHelpPlugin.class);
+        registerPlugin(GoogleAuthPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         AlarmChannels.create(this);

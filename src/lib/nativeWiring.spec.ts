@@ -216,3 +216,42 @@ describe('the iCloud sync plugin', () => {
 		).toBe(false);
 	});
 });
+
+describe('the Google sign-in plugin (Android)', () => {
+	const javaFile = read(
+		'android/app/src/main/java/com/simonekittenz/dilationtimer/GoogleAuthPlugin.java'
+	);
+	const jsFile = read('src/lib/googleAndroid.ts');
+
+	it('JavaScript and Java agree on the plugin name and the method, and the activity registers it', () => {
+		expect(jsFile).toContain("registerPlugin<GoogleAuthPlugin>('GoogleAuth')");
+		expect(javaFile).toContain('@CapacitorPlugin(name = "GoogleAuth"');
+		expect(jsFile).toMatch(/plugin\.token\(/);
+		expect(javaFile).toMatch(/public void token\(PluginCall call\)/);
+		expect(
+			read('android/app/src/main/java/com/simonekittenz/dilationtimer/MainActivity.java')
+		).toContain('registerPlugin(GoogleAuthPlugin.class)');
+	});
+
+	it('JavaScript understands every error code the plugin gives', () => {
+		for (const code of ['NEEDS_SIGN_IN', 'NO_PLAY_SERVICES', 'CANCELLED']) {
+			expect(javaFile, code).toContain(`"${code}"`);
+			expect(jsFile, code).toContain(`'${code}'`);
+		}
+	});
+
+	it('asks only for the app’s own folder in Drive, never the rest of it', () => {
+		expect(javaFile).toContain('https://www.googleapis.com/auth/drive.appdata');
+		expect(javaFile).not.toMatch(/auth\/drive[^.]/);
+		expect(read('src/lib/drive.ts')).toContain("'https://www.googleapis.com/auth/drive.appdata'");
+	});
+
+	it('shows Google’s screen only when the person asked for it', () => {
+		expect(javaFile).toMatch(/!interactive[\s\S]*NEEDS_SIGN_IN/);
+	});
+
+	it('has the Google sign-in library, and the iPhone has none of it', () => {
+		expect(read('android/app/build.gradle')).toContain('com.google.android.gms:play-services-auth');
+		expect(existsSync(new URL('ios/App/App/GoogleAuthPlugin.swift', root))).toBe(false);
+	});
+});
