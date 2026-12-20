@@ -84,6 +84,29 @@ Built, and not tried with a real Google account yet, because it needs the Google
    Decide about an own domain (it would also give the feature-request email address) before opening this to everyone.
 5. Re-check the Play data safety form before the Play build gets this.
 
+### Switched off until the Google Cloud project exists
+
+`GOOGLE_DRIVE_READY` in `src/lib/googleConfig.ts` is `false`: Google Drive is in the code and tested, but not offered anywhere, because
+its sign-in cannot work without the OAuth clients. When the project exists: put the website's client id in the same file, set the flag
+to `true`, put this paragraph back in the "What goes over the internet" list on `src/routes/privacy/+page.svelte`, check the Play data
+safety answers, and try it with two real accounts. (The Android app already carries the Google sign-in library, about 1.1 MB.)
+
+```svelte
+<li>
+	<strong>
+		Syncing with Google Drive (the Android app and the website, only if you turn
+		it on):
+	</strong>
+	a copy of your history and schedule is kept in a hidden folder that only Dilation
+	timer can reach in your own Google Drive, so your other phones can read it. You
+	sign in with Google, which lets the app reach that one folder and nothing else of
+	your Drive. The files go straight between your phone or browser and Google. I never
+	see them, and nothing is sent anywhere else. On the website, Google's sign-in script
+	is only loaded when you press the button to turn syncing on. You can turn it off
+	any time and take the permission away in your Google Account.
+</li>
+```
+
 ## To do
 
 - Try both with real accounts and two devices once the Google Cloud project exists.

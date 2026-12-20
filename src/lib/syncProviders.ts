@@ -1,4 +1,4 @@
-import { GOOGLE_WEB_CLIENT_ID } from './googleConfig';
+import { GOOGLE_DRIVE_READY, GOOGLE_WEB_CLIENT_ID } from './googleConfig';
 import { icloudProvider } from './icloud';
 import { nativePlatform } from './platform';
 import { STORAGE_KEYS } from './storageKeys';
@@ -52,10 +52,10 @@ export function availableProviders(): SyncProvider[] {
 	const places: SyncProvider[] = [];
 	if (nativePlatform() === 'ios') places.push(icloudProvider);
 	const platform = nativePlatform();
-	if (platform === 'android') {
+	if (platform === 'android' && GOOGLE_DRIVE_READY) {
 		places.push(googleDrive(async (i) => (await import('./googleAndroid')).androidToken(i)));
 	}
-	if (platform === 'web' && GOOGLE_WEB_CLIENT_ID) {
+	if (platform === 'web' && GOOGLE_DRIVE_READY && GOOGLE_WEB_CLIENT_ID) {
 		places.push(
 			googleDrive(async (i) => (await import('./googleWeb')).webToken(GOOGLE_WEB_CLIENT_ID, i))
 		);
