@@ -9,7 +9,7 @@
 	import Mascot from './Mascot.svelte';
 	import { must } from './must';
 	import { previewProgram } from './programPreview';
-	import { planDilators, summarizeWeek } from './setup';
+	import { isSettingUp, planDilators, summarizeWeek } from './setup';
 	import type { Dilator } from './types';
 	import { store } from './store.svelte';
 
@@ -56,6 +56,18 @@
 	function toggle(id: string) {
 		ticked = ticked.includes(id) ? ticked.filter((t) => t !== id) : [...ticked, id];
 		chosen = {};
+	}
+
+	// first run on a new phone: bring the history and the schedule from another phone, through the place that syncs
+	const place = $derived(store.syncPlaces[0]);
+	let elsewhere = $state('');
+	async function bringOver(id: string) {
+		elsewhere = '';
+		await store.startSync(id);
+		if (!isSettingUp(store.settings)) return;
+		elsewhere = store.sync.provider
+			? "I didn't find a history from another phone yet. Turn on sync there too, then press this again ♡"
+			: store.sync.note;
 	}
 
 	function yes() {
@@ -110,6 +122,15 @@
 				</div>
 			{/each}
 		</div>
+		{#if place}
+			<div class="elsewhere" data-testid="bring-over">
+				<p class="muted">Already use Dilation timer on another phone?</p>
+				<button class="btn ghost" disabled={store.sync.busy} onclick={() => bringOver(place.id)}>
+					☁️ Bring my history and schedule from {place.label}
+				</button>
+				{#if elsewhere}<p class="muted" role="status">{elsewhere}</p>{/if}
+			</div>
+		{/if}
 	</section>
 {:else if stage === 'ask-dilators'}
 	<section class="card setup" data-testid="ask-dilators">
@@ -275,6 +296,12 @@
 	h2 {
 		font-size: 1.4rem;
 		font-weight: 900;
+	}
+	.elsewhere {
+		display: grid;
+		gap: 0.5rem;
+		justify-items: center;
+		text-align: center;
 	}
 	.programs {
 		display: grid;

@@ -443,6 +443,13 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: '4 times a week (Mon, Tue, Wed, Fri)'
 	},
 
+	{
+		name: 'on a new phone, ask to bring the history over, and be told when there is nothing yet',
+		scenario: 'first-run',
+		taps: ['Bring my history and schedule'],
+		shows: "didn't find a history from another phone"
+	},
+
 	// syncing between phones (only the development server has a place to sync to so far)
 	{
 		name: 'turn on syncing between phones',
