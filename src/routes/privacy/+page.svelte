@@ -1,5 +1,5 @@
 <h1>Privacy ✿</h1>
-<p class="muted updated">Dilation timer · last updated 20 December 2026</p>
+<p class="muted updated">Dilation timer · last updated 21 December 2026</p>
 
 <section class="card">
 	<h2>The short version</h2>
@@ -50,14 +50,25 @@
 		<li>
 			<strong>The Android app</strong>, when downloaded from the website, asks GitHub (or, if that
 			fails, the website) whether a newer version exists. This is an ordinary request that sends
-			none of your information. The version from Google Play makes no requests at all, because
-			Google Play does the updating.
+			none of your information. The version from Google Play makes no such request, because Google
+			Play does the updating.
 		</li>
 		<li>
 			<strong>Syncing between phones (the iPhone app, only if you turn it on):</strong> a copy of your
 			history and schedule is kept in your own iCloud Drive, so your other phones can read it. Apple carries
 			it between your devices. I never see it, and it is not sent anywhere else. You can turn it off any
 			time, and the copy stays yours to delete in your iCloud storage.
+		</li>
+		<li>
+			<strong>
+				Syncing with Google Drive (the Android app and the website, only if you turn it on):
+			</strong>
+			a copy of your history and schedule is kept in a hidden folder that only Dilation timer can reach
+			in your own Google Drive, so your other phones can read it. You sign in with Google, which lets
+			the app reach that one folder and nothing else of your Drive. The files go straight between your
+			phone or browser and Google. I never see them, and nothing is sent anywhere else. On the website,
+			Google's sign-in script is only loaded when you press the button to turn syncing on. You can turn
+			it off any time and take the permission away in your Google Account.
 		</li>
 		<li>
 			<strong>Sound packs (the iPhone app):</strong> the packs are bought through Apple, as an in-app

@@ -53,11 +53,38 @@ Step 2, **iCloud Drive (iPhone)**, is built and not yet tried on two phones:
 - Still to do before it is released: try it on two phones on one Apple ID (TestFlight) and write the App Store notes. The privacy page
   already says what syncing keeps and where.
 
+## Step 3: Google Drive (Android and the website)
+
+Built, and not tried with a real Google account yet, because it needs the Google Cloud project first (below).
+
+- **Where:** the app's hidden folder in Drive (`appDataFolder`, the `drive.appdata` scope: non-sensitive, the rest of the person's Drive cannot be
+  seen). `src/lib/drive.ts` is the Drive client (one file per phone, `dilation-timer-sync-<phone>.json`, replaced not remade) and
+  needs only an access token. It is a `SyncProvider` like iCloud.
+- **Android:** `GoogleAuthPlugin.java` (own plugin, `play-services-auth` 22.0.0) asks `AuthorizationClient` for a token. Google shows its
+  screen only the first time and only when the person tapped; a background sync that needs one reports `NEEDS_SIGN_IN`. A phone without
+  Google Play services says so in words. `src/lib/googleAndroid.ts` is the web side.
+- **Website:** `src/lib/googleWeb.ts` loads Google's sign-in script **only when the person turns syncing on** and gets a token (about an
+  hour; the website cannot renew it without a tap, so after that "Sync now" asks again, and the Data page says so). The id of the website's
+  OAuth client goes in `src/lib/googleConfig.ts`; with it empty the website has no Google Drive.
+- **The person asks, a background sync never pops anything up:** `run(byPerson)` calls the place's `problem()` (sign-in) only for a tap.
+
+### What the Google Cloud project needs (to do, by the account owner)
+
+1. A project in the Google Cloud console, and the **Drive API** enabled.
+2. **Google Auth platform**: app name, a support email, the privacy page link (`/privacy`), audience **External**. Add the scope
+   `https://www.googleapis.com/auth/drive.appdata` (non-sensitive) under Data access.
+3. **Clients:** a _Web application_ client with the website's origin (`https://dilation-timer.vercel.app`, and `http://localhost:5273` for
+   development) as an authorized JavaScript origin: its id goes in `googleConfig.ts`. Two _Android_ clients for package
+   `com.simonekittenz.dilationtimer`: one with the SHA-1 of the release key in `~/.dilation-timer-signing` (the GitHub APK), one with the
+   SHA-1 of Google Play's app signing key (from the Play Console, once the app exists there).
+4. **Testing or production:** in _Testing_ only the (up to 100) test users added by email can sign in. To let everyone in the project
+   must be _In production_. Google asks that the branding (home page, privacy policy, authorized JavaScript origins) is on a domain the
+   owner can verify in Search Console, and a shared domain like `vercel.app` cannot be verified. Verification is only needed to show the
+   app's name and logo on the consent screen; non-sensitive scopes do not need it, but publishing may stay blocked without an own domain.
+   Decide about an own domain (it would also give the feature-request email address) before opening this to everyone.
+5. Re-check the Play data safety form before the Play build gets this.
+
 ## To do
 
-3. **Google Drive (Android and the website).** The app's hidden data folder in Drive (`drive.appdata`, a non-sensitive scope, so no
-   Google verification is needed). Android: `AuthorizationClient` from `play-services-auth`, in a plugin of our own; two OAuth
-   clients, because the GitHub APK and the Play build are signed with different keys. Web: Google's sign-in script and the Drive
-   REST API from the browser. Needs a Google Cloud project with a consent screen and a support email. Re-check the Play data safety
-   form before the Play build gets it.
-4. Possibly: Google Drive on the iPhone too, so an iPhone and an Android phone can share one history.
+- Try both with real accounts and two devices once the Google Cloud project exists.
+- Possibly: Google Drive on the iPhone too, so an iPhone and an Android phone can share one history.
