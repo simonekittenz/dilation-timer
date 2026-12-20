@@ -50,7 +50,8 @@
 	const current = $derived(currentStep(s));
 	const next = $derived(isLastStep(s) ? null : s.steps[s.stepIndex + 1]);
 	const overtime = $derived(overtimeMs(s, store.now));
-	const swapping = $derived(s.phase === 'switch');
+	// the start screen and the swap screen: nothing is being timed, it is waiting for you
+	const waiting = $derived(s.phase === 'start' || s.phase === 'switch');
 	const escalated = $derived(store.escalated);
 	// the last dilator's planned time is up and (the setting) the clock runs on until Finish
 	const overrun = $derived(isOverrun(s, store.now));
@@ -169,7 +170,7 @@
 	<MascotEars />
 {/if}
 
-<section class="timer" class:alert={escalated} class:sheen={justStarted || newTimer} class:swapping>
+<section class="timer" class:alert={escalated} class:sheen={justStarted || newTimer} class:waiting>
 	{#if !store.soundReady}
 		<p class="soundhint">🔇 Tap anywhere to turn the alarm sound on</p>
 	{/if}
@@ -656,9 +657,9 @@
 	.timer.alert {
 		border-color: var(--warn);
 	}
-	/* the swap screen is a warmer, stronger pink-to-peach (like the first page of Your 2026) than the session's pale pink, so
-	   it is plain at a glance that no timer is running */
-	.timer.swapping {
+	/* the start screen and the swap screen are a warmer, stronger pink-to-peach (like the first page of Your 2026) than the
+	   session's pale pink, so it is plain at a glance that no timer is running */
+	.timer.waiting {
 		background: linear-gradient(
 			160deg,
 			color-mix(in srgb, #ff6fae 45%, var(--surface)),
@@ -666,7 +667,18 @@
 		);
 		border-color: color-mix(in srgb, #ff6fae 60%, var(--line));
 	}
-	.timer.swapping.alert {
+	/* in the dark, peach turns to mud: it goes from rose to plum instead */
+	@media (prefers-color-scheme: dark) {
+		.timer.waiting {
+			background: linear-gradient(
+				160deg,
+				color-mix(in srgb, #ff6fae 34%, var(--surface)),
+				color-mix(in srgb, #9b6cff 22%, var(--surface))
+			);
+			border-color: color-mix(in srgb, #ff6fae 55%, var(--line));
+		}
+	}
+	.timer.waiting.alert {
 		border-color: var(--warn);
 	}
 	.trade {

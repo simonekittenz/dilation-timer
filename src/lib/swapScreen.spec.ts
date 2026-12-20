@@ -4,11 +4,17 @@ import { describe, expect, it } from 'vitest';
 const timer = readFileSync(new URL('./Timer.svelte', import.meta.url), 'utf8');
 
 describe('the swap screen looks different from the session', () => {
-	it('has its own colours while swapping, and keeps the warning border once it is urgent', () => {
-		expect(timer).toContain('class:swapping');
-		expect(timer).toContain("const swapping = $derived(s.phase === 'switch');");
-		expect(timer).toMatch(/\.timer\.swapping \{[^}]*background:/);
-		expect(timer).toMatch(/\.timer\.swapping\.alert \{[^}]*border-color: var\(--warn\)/);
+	it('has its own colours on the start screen and the swap screen, and keeps the warning border once it is urgent', () => {
+		expect(timer).toContain('class:waiting');
+		expect(timer).toContain(
+			"const waiting = $derived(s.phase === 'start' || s.phase === 'switch');"
+		);
+		expect(timer).toMatch(/\.timer\.waiting \{[^}]*background:/);
+		expect(timer).toMatch(/\.timer\.waiting\.alert \{[^}]*border-color: var\(--warn\)/);
+		// in the dark it goes from rose to plum, not to peach (which turns brown)
+		expect(timer).toMatch(
+			/prefers-color-scheme: dark\) \{\s*\.timer\.waiting \{[^}]*#ff6fae[^}]*#9b6cff/
+		);
 	});
 
 	it('shows two dilators trading places, the one in your hand and the next one', () => {
