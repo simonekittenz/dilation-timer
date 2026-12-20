@@ -10,6 +10,7 @@
 		dayCells,
 		describeSeconds,
 		finishStats,
+		gapStats,
 		formatMinutesOfDay,
 		holdStats,
 		readyStats,
@@ -29,6 +30,7 @@
 	const swaps = $derived(swapStats(log));
 	const holds = $derived(holdStats(log));
 	const finishes = $derived(finishStats(log));
+	const gaps = $derived(gapStats(log));
 	const nickname = (label: string) =>
 		store.settings.dilators.find((d) => d.name === label)?.nickname;
 
@@ -175,6 +177,34 @@
 				</li>
 			{/each}
 		</ul>
+	</section>
+
+	<section class="card" data-testid="stats-gaps">
+		<h2>Time between sessions</h2>
+		{#if gaps.length > 0}
+			<p class="muted note">
+				From one session ending to the next one starting, for each part of the day. Breaks of more
+				than four days are left out.
+			</p>
+			<ul class="rows">
+				{#each gaps as g (g.key)}
+					<li>
+						<span class="name">{g.label}</span>
+						<span class="nums">
+							<strong>{describeSeconds(g.series.typical)}</strong>
+							<span class="muted">
+								usually{g.series.values.length > 1
+									? ` · ${describeSeconds(g.series.shortest)} to ${describeSeconds(g.series.longest)}`
+									: ''} · {g.series.values.length}×
+							</span>
+						</span>
+						{#if g.series.values.length > 1}<Spark values={g.series.values} />{/if}
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="muted">Once you have done two sessions, you'll see the time between them here ✿</p>
+		{/if}
 	</section>
 
 	<section class="card" data-testid="stats-swaps">

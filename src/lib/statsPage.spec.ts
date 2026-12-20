@@ -12,6 +12,7 @@ describe('the statistics page', () => {
 			'stats-days',
 			'stats-streak',
 			'stats-total',
+			'stats-gaps',
 			'stats-swaps',
 			'stats-ready'
 		];

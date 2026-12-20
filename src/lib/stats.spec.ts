@@ -8,6 +8,8 @@ import {
 	dayLabel,
 	describeSeconds,
 	finishStats,
+	gapStats,
+	MAX_GAP_SECONDS,
 	formatMinutesOfDay,
 	holdSeconds,
 	holdStats,
@@ -438,5 +440,85 @@ describe('finishStats: when you finish', () => {
 			entryAt('2026-02-01', 11, 0, 'daily')
 		]);
 		expect(out.map((g) => g.label)).toEqual(['Afternoon', 'Daily']);
+	});
+});
+
+describe('gapStats: the time between sessions', () => {
+	const H = 3_600_000;
+	/** A session that starts `startH` hours after midnight of day 0 and lasts 40 minutes. */
+	const session = (
+		day: number,
+		startH: number,
+		slot: LogEntry['slot'],
+		skipped = false
+	): LogEntry => {
+		const startedAt = Date.UTC(2026, 1, 1) + day * DAY + startH * H;
+		return {
+			id: `s-${day}-${startH}-${slot}-${skipped}`,
+			date: '2026-02-01',
+			slot,
+			startedAt,
+			finishedAt: startedAt + 40 * MIN,
+			skipped,
+			steps: []
+		};
+	};
+
+	it('measures from one session ending to the next starting, for each pair of parts of the day', () => {
+		const log = [
+			session(1, 9, 'morning'),
+			session(0, 20, 'evening'),
+			session(0, 9, 'morning'),
+			session(1, 20, 'evening')
+		];
+		const out = gapStats(log);
+		expect(out.map((g) => g.label)).toEqual(['Morning to evening', 'Evening to morning']);
+		// 09:00 + 40 min to 20:00 is 10 h 20 min; 20:00 + 40 min to 09:00 the next day is 12 h 20 min
+		expect(out[0]?.series.values).toEqual([10 * 3600 + 20 * 60, 10 * 3600 + 20 * 60]);
+		expect(out[1]?.series.values).toEqual([12 * 3600 + 20 * 60]);
+	});
+
+	it('gives the middle gap as the usual one, oldest first', () => {
+		const log = [
+			session(3, 9, 'morning'),
+			session(2, 9, 'morning'),
+			session(1, 9, 'morning'),
+			session(0, 9, 'morning')
+		];
+		const out = gapStats(log);
+		expect(out).toHaveLength(1);
+		expect(out[0]?.label).toBe('Morning to morning');
+		expect(out[0]?.series.typical).toBe(23 * 3600 + 20 * 60);
+	});
+
+	it('leaves out skipped sessions, breaks of more than four days, and overlaps', () => {
+		const log = [
+			session(10, 9, 'morning'),
+			session(5, 9, 'morning'),
+			session(5, 9, 'evening', true),
+			session(0, 9, 'morning'),
+			{ ...session(0, 9, 'evening'), startedAt: Date.UTC(2026, 1, 1) + 9 * H + 10 * MIN }
+		];
+		const gaps = gapStats(log).flatMap((g) => g.series.values);
+		// day 0 morning to the overlapping one: left out; day 0 to 5: 4 days 23 h 20 min, over the limit; 5 to 10 likewise
+		expect(gaps.every((s) => s <= MAX_GAP_SECONDS)).toBe(true);
+		expect(gaps).toEqual([]);
+	});
+
+	it('groups sessions without a part of the day as other, and has nothing for fewer than two sessions', () => {
+		expect(gapStats([])).toEqual([]);
+		expect(gapStats([session(0, 9, 'morning')])).toEqual([]);
+		const out = gapStats([session(1, 9, null), session(0, 9, null)]);
+		expect(out.map((g) => g.label)).toEqual(['Other to other']);
+	});
+
+	it('puts a daily schedule in one row', () => {
+		const out = gapStats([
+			session(2, 10, 'daily'),
+			session(1, 10, 'daily'),
+			session(0, 10, 'daily')
+		]);
+		expect(out.map((g) => g.label)).toEqual(['Daily to daily']);
+		expect(out[0]?.series.values).toHaveLength(2);
 	});
 });

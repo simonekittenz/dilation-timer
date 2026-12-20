@@ -145,6 +145,53 @@ export function finishStats(log: LogEntry[]): FinishStats[] {
 		}));
 }
 
+/** Gaps longer than this are breaks (rest weeks, time away), not how steady you are, and are left out. */
+export const MAX_GAP_SECONDS = 4 * 86_400;
+
+/** The time from one session ending to the next one starting, for one pair of parts of the day. */
+export interface GapStats {
+	key: string;
+	label: string;
+	/** In seconds. */
+	series: Series;
+}
+
+const slotName = (slot: LogEntry['slot']): string =>
+	slot === null ? 'Other' : slot === 'daily' ? 'Daily' : SLOT_LABELS[slot];
+
+/**
+ * How long there was between sessions, for each pair of parts of the day (morning to evening, evening to the next morning...),
+ * since one number for all of them would mix the long night with the short day. Only sessions that were done count, and
+ * gaps over four days (a break) are left out.
+ */
+export function gapStats(log: LogEntry[]): GapStats[] {
+	const done = [...doneSessions(log)]
+		.filter((e) => isNumber(e.startedAt) && isNumber(e.finishedAt) && e.finishedAt >= e.startedAt)
+		.sort((a, b) => a.startedAt - b.startedAt);
+	const pairs = new Map<string, { from: LogEntry; to: LogEntry; values: number[] }>();
+	for (let i = 1; i < done.length; i++) {
+		const from = at(done, i - 1);
+		const to = at(done, i);
+		const seconds = Math.round((to.startedAt - from.finishedAt) / 1000);
+		if (seconds < 0 || seconds > MAX_GAP_SECONDS) continue;
+		const key = `${from.slot ?? 'other'}>${to.slot ?? 'other'}`;
+		const pair = pairs.get(key) ?? { from, to, values: [] };
+		pair.values.push(seconds);
+		pairs.set(key, pair);
+	}
+	const place = (slot: LogEntry['slot']) => FINISH_ORDER.indexOf(slot ?? 'other');
+	return [...pairs]
+		.sort(
+			([, a], [, b]) =>
+				place(a.from.slot) * 10 + place(a.to.slot) - (place(b.from.slot) * 10 + place(b.to.slot))
+		)
+		.map(([key, { from, to, values }]) => ({
+			key,
+			label: `${slotName(from.slot)} to ${slotName(to.slot).toLowerCase()}`,
+			series: must(seriesOf(values), 'the gaps between sessions')
+		}));
+}
+
 export interface SwapStats {
 	/** Every swap together. */
 	all: Series | null;
