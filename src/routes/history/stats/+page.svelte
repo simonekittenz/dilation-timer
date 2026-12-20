@@ -184,7 +184,7 @@
 		{#if gaps.length > 0}
 			<p class="muted note">
 				From one session ending to the next one starting, for each part of the day. Breaks of more
-				than four days are left out.
+				than a week are left out.
 			</p>
 			<ul class="rows">
 				{#each gaps as g (g.key)}

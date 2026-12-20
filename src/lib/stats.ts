@@ -146,7 +146,7 @@ export function finishStats(log: LogEntry[]): FinishStats[] {
 }
 
 /** Gaps longer than this are breaks (rest weeks, time away), not how steady you are, and are left out. */
-export const MAX_GAP_SECONDS = 4 * 86_400;
+export const MAX_GAP_SECONDS = 7 * 86_400;
 
 /** The time from one session ending to the next one starting, for one pair of parts of the day. */
 export interface GapStats {
@@ -162,7 +162,7 @@ const slotName = (slot: LogEntry['slot']): string =>
 /**
  * How long there was between sessions, for each pair of parts of the day (morning to evening, evening to the next morning...),
  * since one number for all of them would mix the long night with the short day. Only sessions that were done count, and
- * gaps over four days (a break) are left out.
+ * gaps over a week (a break) are left out.
  */
 export function gapStats(log: LogEntry[]): GapStats[] {
 	const done = [...doneSessions(log)]

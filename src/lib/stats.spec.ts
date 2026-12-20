@@ -491,18 +491,25 @@ describe('gapStats: the time between sessions', () => {
 		expect(out[0]?.series.typical).toBe(23 * 3600 + 20 * 60);
 	});
 
-	it('leaves out skipped sessions, breaks of more than four days, and overlaps', () => {
+	it('leaves out skipped sessions, breaks of more than a week, and overlaps', () => {
 		const log = [
+			session(20, 9, 'morning'),
 			session(10, 9, 'morning'),
-			session(5, 9, 'morning'),
-			session(5, 9, 'evening', true),
+			session(10, 9, 'evening', true),
 			session(0, 9, 'morning'),
 			{ ...session(0, 9, 'evening'), startedAt: Date.UTC(2026, 1, 1) + 9 * H + 10 * MIN }
 		];
 		const gaps = gapStats(log).flatMap((g) => g.series.values);
-		// day 0 morning to the overlapping one: left out; day 0 to 5: 4 days 23 h 20 min, over the limit; 5 to 10 likewise
+		// day 0 morning to the overlapping one: left out; day 0 to 10 and 10 to 20: nine days and more, over the limit
 		expect(gaps.every((s) => s <= MAX_GAP_SECONDS)).toBe(true);
 		expect(gaps).toEqual([]);
+	});
+
+	it('still counts a long weekend: a gap of up to a week is a gap, not a break', () => {
+		const out = gapStats([session(3, 9, 'morning'), session(0, 20, 'evening')]);
+		// evening 20:00 + 40 min to the morning of day 3 is 2 days 12 h 20 min
+		expect(out[0]?.series.values).toEqual([(2 * 24 + 12) * 3600 + 20 * 60]);
+		expect(MAX_GAP_SECONDS).toBe(7 * 86_400);
 	});
 
 	it('groups sessions without a part of the day as other, and has nothing for fewer than two sessions', () => {
