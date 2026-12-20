@@ -495,10 +495,11 @@
 	{:else if s.phase === 'switch'}
 		<div class="stage">
 			<Mascot mood={escalated ? 'alert' : 'happy'} size={110} />
-			<!-- two dilators trade places, so this cannot be taken for a timer at a glance. They trade again when it turns
-			     urgent, and again after "Chill out", so the screen asks for a look every time it needs one -->
+			<!-- two dilators trade places, so this cannot be taken for a timer at a glance. They wait until the bunny's ears
+			     have gone back down, trade again when it turns urgent, and again after "Chill out", so the screen asks
+			     for a look every time it needs one -->
 			{#key escalated}
-				<div class="trade" aria-hidden="true" data-testid="swap-icon">
+				<div class="trade" class:hold={store.cueActive} aria-hidden="true" data-testid="swap-icon">
 					<span class="pill a" style:--c={current.color}></span>
 					<span class="arrows">⇄</span>
 					<span class="pill b" style:--c={next?.color ?? current.color}></span>
@@ -771,6 +772,11 @@
 		50% {
 			opacity: 0.4;
 		}
+	}
+	/* still while the ears are up, then it begins */
+	.trade.hold .arrows,
+	.trade.hold .pill {
+		animation: none;
 	}
 	:global(html.calm) .trade .arrows,
 	:global(html.calm) .trade .pill {
