@@ -407,6 +407,16 @@
 				<Mascot mood="happy" size={110} />
 				{#if justStarted}<Twinkles radius={58} count={7} />{/if}
 			</span>
+			<!-- the first dilator glides in, twice, then rests (and waits for the ears, like the swap icon) -->
+			<div
+				class="trade bringin"
+				class:hold={store.cueActive}
+				aria-hidden="true"
+				data-testid="bring-icon"
+			>
+				<span class="pill" style:--c={first.color}></span>
+				<span class="arrows">⇠</span>
+			</div>
 			<p class="title">Let's get started ♡</p>
 			<p class="big swap">
 				Bring in <Swatch color={first.color} size={34} />
@@ -717,6 +727,51 @@
 		left: auto;
 		right: 0;
 		animation-name: trade-b;
+	}
+	/* the first dilator: one pill in the middle that glides in from the side, and an arrow pointing the way it came from */
+	.bringin .pill {
+		left: calc(50% - 0.65rem);
+		animation-name: bring;
+	}
+	.bringin .arrows {
+		left: auto;
+		right: 0.4rem;
+		translate: 0 -50%;
+	}
+	@keyframes bring {
+		0% {
+			transform: translate(4.5rem, 0) rotate(14deg);
+			opacity: 0;
+		}
+		11% {
+			transform: translate(0, 0) rotate(0);
+			opacity: 1;
+		}
+		18% {
+			transform: translate(0, 0) rotate(0);
+			opacity: 1;
+		}
+		21% {
+			transform: translate(0, 0) rotate(0);
+			opacity: 0;
+		}
+		24% {
+			transform: translate(4.5rem, 0) rotate(14deg);
+			opacity: 0;
+		}
+		35% {
+			transform: translate(0, 0) rotate(0);
+			opacity: 1;
+		}
+		48%,
+		96% {
+			transform: translate(0, 0) rotate(0);
+			opacity: 1;
+		}
+		100% {
+			transform: translate(0, 0) rotate(0);
+			opacity: 0;
+		}
 	}
 	/* the two dilators glide past each other (one over, one under) and swap places twice, rest for a good while, and do it
 	   all again: 10 seconds, of which about 5 move (the keyframes below are two 2.4 s trades back to back) */

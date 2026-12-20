@@ -46,6 +46,20 @@ describe('the swap screen looks different from the session', () => {
 		expect(timer).toMatch(/\.trade\.hold \.arrows,\s*\.trade\.hold \.pill \{\s*animation: none/);
 	});
 
+	it('has a matching icon on the start screen: the first dilator glides in, twice, rests and does it again', () => {
+		expect(timer).toContain('data-testid="bring-icon"');
+		expect(timer).toContain('style:--c={first.color}');
+		expect(timer).toMatch(/\.bringin \.pill \{[^}]*animation-name: bring;/);
+		const body = timer.slice(timer.indexOf('@keyframes bring {'));
+		const frames = body.slice(0, body.indexOf('\n\t}\n') + 4);
+		// in view and still from 48% to 96%: more than half of every round is rest
+		expect(frames).toMatch(
+			/48%,\s*96% \{\s*transform: translate\(0, 0\) rotate\(0\);\s*opacity: 1;/
+		);
+		// it waits for the ears too, and holds still for people who asked for less movement
+		expect(timer).toMatch(/class="trade bringin"\s*class:hold=\{store\.cueActive\}/);
+	});
+
 	it('holds still for people who asked their phone for less motion', () => {
 		expect(timer).toMatch(
 			/:global\(html\.calm\) \.trade \.arrows,\s*:global\(html\.calm\) \.trade \.pill \{\s*animation: none/
