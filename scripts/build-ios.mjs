@@ -147,6 +147,18 @@ run('xcodebuild', [
 	'archive'
 ]);
 if (!existsSync(archive)) fail('the archive was not made.');
+
+// An archive made without signing carries no entitlements, so the export would sign the app without iCloud (the sync). Signing
+// the app ad hoc with them puts them back; the export then signs it properly with the App Store profile.
+run('codesign', [
+	'--force',
+	'--sign',
+	'-',
+	'--timestamp=none',
+	'--entitlements',
+	join(iosApp, 'App/App.entitlements'),
+	join(archive, 'Products/Applications/App.app')
+]);
 console.log(`\nArchived ${version} (${build}): ${archive}`);
 if (unsigned) {
 	console.log('Dry run only: it is not signed, so it cannot be uploaded or installed.');

@@ -7,5 +7,6 @@ class MyViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(AudioDuckingPlugin())
         bridge?.registerPluginInstance(SessionNoticePlugin())
         bridge?.registerPluginInstance(PurchasesPlugin())
+        bridge?.registerPluginInstance(ICloudSyncPlugin())
     }
 }

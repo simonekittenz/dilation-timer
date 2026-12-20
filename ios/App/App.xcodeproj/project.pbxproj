@@ -75,6 +75,9 @@
 		6D0A11E02FEA00010072D4A1 /* MyViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyViewController.swift; sourceTree = "<group>"; };
 		6D0A11E22FEA00010072D4A2 /* AudioDuckingPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioDuckingPlugin.swift; sourceTree = "<group>"; };
 		6D0A11E42FEA00010072D4A2 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		6D0A12200000000000000001 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		6D0A12200000000000000003 /* ICloudSyncPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICloudSyncPlugin.swift; sourceTree = "<group>"; };
+		6D0A12200000000000000004 /* ICloudSyncPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D0A12200000000000000003 /* ICloudSyncPlugin.swift */; };
 		C43051A8998D43628967C800 /* App.swift */ = {isa = PBXFileReference; name = "App.swift"; path = "App.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
 		9C6467CA6BC54F1DB3253903 /* CapacitorView.swift */ = {isa = PBXFileReference; name = "CapacitorView.swift"; path = "CapacitorView.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
@@ -125,6 +128,8 @@
 				6D0A11E22FEA00010072D4A2 /* AudioDuckingPlugin.swift */,
 				6D0A12000000000000000005 /* SessionNoticePlugin.swift */,
 				6D0A12100000000000000001 /* PurchasesPlugin.swift */,
+				6D0A12200000000000000003 /* ICloudSyncPlugin.swift */,
+				6D0A12200000000000000001 /* App.entitlements */,
 				6D0A11E42FEA00010072D4A2 /* PrivacyInfo.xcprivacy */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -276,6 +281,7 @@
 				6D0A11E32FEA00010072D4A2 /* AudioDuckingPlugin.swift in Sources */,
 				6D0A12000000000000000015 /* SessionNoticePlugin.swift in Sources */,
 				6D0A12100000000000000002 /* PurchasesPlugin.swift in Sources */,
+				6D0A12200000000000000004 /* ICloudSyncPlugin.swift in Sources */,
 				6D0A12000000000000000011 /* SessionActivityAttributes.swift in Sources */,
 				754C5EF40BA74FAAB8CAA128 /* App.swift in Sources */,
 				462A66C6BC3D44608F6F7A64 /* CapacitorView.swift in Sources */,
@@ -440,6 +446,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = H6HG3FX4XQ;
 				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -468,6 +475,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = H6HG3FX4XQ;
 				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
