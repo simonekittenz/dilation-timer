@@ -1,5 +1,5 @@
 <h1>Privacy ✿</h1>
-<p class="muted updated">Dilation timer · last updated 18 December 2026</p>
+<p class="muted updated">Dilation timer · last updated 20 December 2026</p>
 
 <section class="card">
 	<h2>The short version</h2>
@@ -52,6 +52,12 @@
 			fails, the website) whether a newer version exists. This is an ordinary request that sends
 			none of your information. The version from Google Play makes no requests at all, because
 			Google Play does the updating.
+		</li>
+		<li>
+			<strong>Syncing between phones (the iPhone app, only if you turn it on):</strong> a copy of your
+			history and schedule is kept in your own iCloud Drive, so your other phones can read it. Apple carries
+			it between your devices. I never see it, and it is not sent anywhere else. You can turn it off any
+			time, and the copy stays yours to delete in your iCloud storage.
 		</li>
 		<li>
 			<strong>Sound packs (the iPhone app):</strong> the packs are bought through Apple, as an in-app
