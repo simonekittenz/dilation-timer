@@ -1,5 +1,5 @@
 import { createBackup, parseBackup } from './backup';
-import { runSync, type SyncProvider } from './syncEngine';
+import { NeedsSignIn, runSync, type SyncProvider } from './syncEngine';
 import { newSyncMeta, readSyncMeta, withDeleted, type SyncMeta } from './syncMeta';
 import { sameShared, type MergeResult } from './syncMerge';
 import { STORAGE_KEYS } from './storageKeys';
@@ -144,11 +144,14 @@ export class SyncController {
 		this.remember({ ...withDeleted(this.meta, left, now), settingsAt: now });
 	}
 
-	async run() {
+	/** `byPerson`: they tapped it, so the place may show its sign-in (a quiet sync in the background never does). */
+	async run(byPerson = false) {
 		const provider = this.place();
 		if (!provider || this.view.busy) return;
 		this.update({ busy: true });
 		try {
+			const problem = byPerson ? await provider.problem?.() : null;
+			if (problem) return this.update({ note: problem });
 			const { settings, log, sessionRunning } = this.deps.state();
 			const outcome = await runSync(provider, {
 				deviceId: this.meta.deviceId,
@@ -162,8 +165,12 @@ export class SyncController {
 			this.remember({ ...this.meta, lastSyncedAt: now, lastWritten: outcome.written });
 			this.update({ lastAt: now, note: describeSync(outcome.merged, outcome.newer) });
 		} catch (error) {
-			console.warn('Syncing did not work.', error);
-			this.update({ note: `Couldn't reach ${provider.label}. It will try again ♡` });
+			if (error instanceof NeedsSignIn) {
+				this.update({ note: `Sign in to ${provider.label} again: press "Sync now" ♡` });
+			} else {
+				console.warn('Syncing did not work.', error);
+				this.update({ note: `Couldn't reach ${provider.label}. It will try again ♡` });
+			}
 		} finally {
 			this.update({ busy: false });
 		}

@@ -16,13 +16,26 @@ import {
 export interface SyncProvider {
 	id: string;
 	label: string;
-	/** What stops this place from being used right now, in words for the person, or null when nothing does. */
+	/**
+	 * Called when the person asks (turning syncing on, "Sync now"): checks that the place can be used, and signs in if that takes
+	 * a screen. Says what stops it in words for the person, or null when nothing does.
+	 */
 	problem?(): Promise<string | null>;
 	/** The text of every file in the folder, this phone's own included. */
 	list(): Promise<string[]>;
 	/** Writes (or replaces) this phone's own file. */
 	write(deviceId: string, text: string): Promise<void>;
 }
+
+/** The place wants the person to sign in again (a sign-in that ran out, or was taken away). Only a tap can fix it. */
+export class NeedsSignIn extends Error {
+	constructor() {
+		super('Sign in again');
+	}
+}
+
+/** Something the person can fix, said in words for them. */
+export class PlaceProblem extends Error {}
 
 export interface SyncRun {
 	deviceId: string;

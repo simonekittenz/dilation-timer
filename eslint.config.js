@@ -33,6 +33,7 @@ const CLOCK_READERS = [
 	'src/lib/backup.ts',
 	'src/lib/dates.ts',
 	'src/lib/defaults.ts',
+	'src/lib/googleWeb.ts',
 	'src/lib/notifications.ts',
 	'src/lib/stats.ts',
 	'src/lib/store.svelte.ts',

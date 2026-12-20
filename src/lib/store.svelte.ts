@@ -495,7 +495,7 @@ class Store {
 
 	startSync = (place: string) => this.syncing.start(place);
 	stopSync = () => this.syncing.stop();
-	syncNow = () => this.syncing.run();
+	syncNow = () => this.syncing.run(true);
 	undoLastSync = () => (this.active ? false : this.syncing.undo());
 
 	boot() {

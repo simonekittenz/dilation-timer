@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setGoogleAuthForTests } from './googleAndroid';
 import { availableProviders, providerById } from './syncProviders';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -24,7 +25,30 @@ describe('the places to sync to', () => {
 		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'ios' } });
 		expect(availableProviders().map((p) => p.id)).toEqual(['icloud', 'dev']);
 		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'android' } });
+		expect(availableProviders().map((p) => p.id)).not.toContain('icloud');
+	});
+
+	it('has Google Drive in the Android app, and on the website only with a client id', () => {
+		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'android' } });
+		expect(availableProviders().map((p) => p.id)).toEqual(['gdrive', 'dev']);
+		vi.stubGlobal('window', {});
 		expect(availableProviders().map((p) => p.id)).toEqual(['dev']);
+	});
+
+	it('reaches Google Drive in the Android app with the token from Google Play services, loading it only when used', async () => {
+		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'android' } });
+		setGoogleAuthForTests({ token: () => Promise.resolve({ token: 'abc' }) });
+		const calls: string[] = [];
+		vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+			calls.push(`${init?.method ?? 'GET'} ${String(url).split('?')[0]}`);
+			return Promise.resolve(Response.json({ files: [], id: 'made' }));
+		});
+		const drive = availableProviders().find((p) => p.id === 'gdrive');
+		expect(await drive?.problem?.()).toBeNull();
+		expect(await drive?.list()).toEqual([]);
+		await drive?.write('phone-1', 'text');
+		expect(calls).toContain('POST https://www.googleapis.com/upload/drive/v3/files');
+		setGoogleAuthForTests(undefined);
 	});
 
 	it('keeps each phone’s file apart, and lists them all', async () => {

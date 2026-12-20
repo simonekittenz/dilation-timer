@@ -9,7 +9,7 @@ import {
 	type SyncDeps,
 	type SyncView
 } from './syncController';
-import type { SyncProvider } from './syncEngine';
+import { NeedsSignIn, type SyncProvider } from './syncEngine';
 import { buildSyncFile, type MergeResult } from './syncMerge';
 import type { LogEntry, Settings } from './types';
 
@@ -162,6 +162,38 @@ describe('syncing after a change', () => {
 		c.load();
 		await c.start('test');
 		expect(a.timers).toHaveLength(0);
+	});
+});
+
+describe('signing in again', () => {
+	it('asks for a tap when the sign-in ran out, instead of saying it could not reach the place', async () => {
+		const a = app();
+		await a.controller.start('test');
+		vi.spyOn(a.place, 'list').mockRejectedValue(new NeedsSignIn());
+		await a.controller.run();
+		expect(lastView(a).note).toBe('Sign in to the test place again: press "Sync now" ♡');
+	});
+
+	it('lets the place show its sign-in only when the person asked', async () => {
+		const a = app();
+		const asked = vi.fn(() => Promise.resolve(null));
+		a.place.problem = asked;
+		await a.controller.start('test');
+		asked.mockClear();
+		await a.controller.run();
+		expect(asked).not.toHaveBeenCalled();
+		await a.controller.run(true);
+		expect(asked).toHaveBeenCalledTimes(1);
+	});
+
+	it('does not sync, and says why, when the place has a problem on a tap', async () => {
+		const a = app();
+		await a.controller.start('test');
+		a.place.problem = () => Promise.resolve('Allow pop-ups ♡');
+		const list = vi.spyOn(a.place, 'list');
+		await a.controller.run(true);
+		expect(list).not.toHaveBeenCalled();
+		expect(lastView(a)).toMatchObject({ note: 'Allow pop-ups ♡', busy: false });
 	});
 });
 

@@ -1,3 +1,4 @@
+import { GOOGLE_WEB_CLIENT_ID } from './googleConfig';
 import { icloudProvider } from './icloud';
 import { nativePlatform } from './platform';
 import { STORAGE_KEYS } from './storageKeys';
@@ -5,7 +6,8 @@ import type { SyncProvider } from './syncEngine';
 
 /**
  * The places a person can keep their sync files. iCloud Drive is in the iPhone app (nothing syncs until the person turns it on, in
- * the first-run questions or in Settings). Google Drive (Android and the website) is to come. The development server has a pretend place in the browser's own storage, so the screen and the whole round can be tried
+ * the first-run questions or in Settings). Google Drive is in the Android app, and on the website once it has a Google client id
+ * (googleConfig.ts). The development server has a pretend place in the browser's own storage, so the screen and the whole round can be tried
  * without any account.
  */
 const DEV_FILES = STORAGE_KEYS.devCloud;
@@ -29,10 +31,35 @@ const devProvider: SyncProvider = {
 	}
 };
 
+/**
+ * Google Drive, loaded only when it is used, so the code that talks to Google is not part of what every visit downloads first.
+ * `token` is asked for in the same way.
+ */
+function googleDrive(token: (interactive: boolean) => Promise<string>): SyncProvider {
+	let real: Promise<SyncProvider> | null = null;
+	const drive = () => (real ??= import('./drive').then((m) => m.createDriveProvider({ token })));
+	return {
+		id: 'gdrive',
+		label: 'Google Drive',
+		problem: async () => (await drive()).problem?.() ?? null,
+		list: async () => (await drive()).list(),
+		write: async (deviceId, text) => (await drive()).write(deviceId, text)
+	};
+}
+
 /** The places this app can sync to right now. */
 export function availableProviders(): SyncProvider[] {
 	const places: SyncProvider[] = [];
 	if (nativePlatform() === 'ios') places.push(icloudProvider);
+	const platform = nativePlatform();
+	if (platform === 'android') {
+		places.push(googleDrive(async (i) => (await import('./googleAndroid')).androidToken(i)));
+	}
+	if (platform === 'web' && GOOGLE_WEB_CLIENT_ID) {
+		places.push(
+			googleDrive(async (i) => (await import('./googleWeb')).webToken(GOOGLE_WEB_CLIENT_ID, i))
+		);
+	}
 	if (import.meta.env.DEV) places.push(devProvider);
 	return places;
 }
