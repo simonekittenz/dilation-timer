@@ -239,7 +239,9 @@
 	</p>
 </section>
 
-<p class="muted small moving"><a href="/privacy">How your information is handled</a></p>
+<p class="muted small moving">
+	<a href="/privacy">How your information is handled</a> · <a href="/terms">Terms of use</a>
+</p>
 
 <style>
 	header {

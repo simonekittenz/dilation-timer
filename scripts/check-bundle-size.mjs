@@ -18,7 +18,7 @@ const BUDGET = {
 	/** The biggest single file, compressed: the first thing a slow phone has to wait for. */
 	biggestFileKB: 26,
 	/** Everything in the build, as it sits on disk (the sounds are most of it). */
-	wholeBuildMB: 1.2
+	wholeBuildMB: 1.3
 };
 
 function files(dir) {

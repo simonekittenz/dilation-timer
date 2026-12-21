@@ -329,6 +329,13 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		gone: 'Get Meow'
 	},
 
+	{
+		name: 'open the terms of use from Settings',
+		scenario: 'settings',
+		taps: ['Terms'],
+		shows: 'It is not medical advice'
+	},
+
 	// the schedule
 	{
 		name: 'choose three times a day for the current phase, and see it on Today',

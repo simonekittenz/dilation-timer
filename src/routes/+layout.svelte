@@ -84,7 +84,7 @@
 		<main class:focus class:wide={path === TODAY}>
 			{@render children()}
 		</main>
-		{#if (inApp || path === '/privacy') && !focus}
+		{#if (inApp || path === '/privacy' || path === '/terms') && !focus}
 			<nav>
 				{#each tabs as t (t.href)}
 					<a

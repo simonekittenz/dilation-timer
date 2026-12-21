@@ -132,7 +132,7 @@ describe('the Android download', () => {
 
 	it('documents the Play steps and uses the real privacy page address', () => {
 		const doc = read('docs/play-store.md').toString();
-		expect(doc).toContain('https://dilation-timer.vercel.app/privacy');
+		expect(doc).toContain('https://dilation.site/privacy');
 		expect(doc).toContain('com.simonekittenz.dilationtimer');
 		expect(doc).toContain('12 testers');
 		expect(doc).toContain('Not affiliated with or endorsed by WIH International Hospital');
@@ -141,7 +141,7 @@ describe('the Android download', () => {
 	it('keeps the session screen focused: no menu, a one-line dilator strip, round controls', () => {
 		const layout = read('src/routes/+layout.svelte').toString();
 		expect(layout).toContain('path === TODAY && !!store.active');
-		expect(layout).toContain("(inApp || path === '/privacy') && !focus");
+		expect(layout).toContain("(inApp || path === '/privacy' || path === '/terms') && !focus");
 		const timer = read('src/lib/Timer.svelte').toString();
 		expect(timer).toContain('class="steps"');
 		expect(timer).toContain('class="round main"');

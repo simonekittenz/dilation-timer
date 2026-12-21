@@ -457,7 +457,8 @@ export const SCENARIOS: readonly Scenario[] = [
 		path: '/app/settings/about',
 		past: 5
 	}),
-	scenario('privacy', { shows: 'The short version', title: 'Privacy', path: '/privacy' })
+	scenario('privacy', { shows: 'The short version', title: 'Privacy', path: '/privacy' }),
+	scenario('terms', { shows: 'It is not medical advice', title: 'Terms of use', path: '/terms' })
 ];
 
 export function getScenario(id: string): Scenario | undefined {
