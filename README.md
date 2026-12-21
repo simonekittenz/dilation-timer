@@ -6,11 +6,11 @@ to switch to the next one.
 
 > This is a personal tool, not medical advice. Always follow the instructions of your own clinic.
 
-**Use it:** <https://dilation-timer.vercel.app/welcome> (in the browser, or added to your home screen)
+**Use it:** <https://dilation.site> (in the browser, or added to your home screen; the app itself is at <https://dilation.site/app>)
 
 **iPhone app:** [get it on the App Store](https://apps.apple.com/app/id6828830828).
 
-**Android app:** download it from the start page at <https://dilation-timer.vercel.app/welcome>, or from the
+**Android app:** download it from the start page at <https://dilation.site>, or from the
 [GitHub releases](https://github.com/simonekittenz/dilation-timer/releases). It installs over the previous
 version and keeps your data, and installed apps offer each new version themselves. (It is not on Google Play.)
 

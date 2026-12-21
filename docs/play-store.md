@@ -16,7 +16,7 @@ Google's rules change, so where a button or form below looks different, trust th
 | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | The app bundle to upload                           | `npm run aab` makes `android/app/build/outputs/signing/Dilation-timer-play.aab`, signed with the **upload key** |
 | The Play build leaves out the "new version" notice | automatic in `npm run aab` (Play does the updating)                                                             |
-| Privacy policy page                                | https://dilation-timer.vercel.app/privacy                                                                       |
+| Privacy policy page                                | https://dilation.site/privacy                                                                                   |
 | Icon, feature graphic, 6 phone screenshots         | `npm run store:assets` writes them to `~/Desktop/Play-Store-assets` (start `npm run dev` first)                 |
 | Listing text and form answers                      | below                                                                                                           |
 | The start page's "Get it on Google Play" button    | add `"playUrl"` to `src/lib/appRelease.json` once the app is live (see the end)                                 |
@@ -94,7 +94,7 @@ Answer these truthfully; below is how the app actually behaves.
 
 | Form                                  | Answer                                                                                                                                                                                                                                                                                                                                    |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Privacy policy                        | https://dilation-timer.vercel.app/privacy                                                                                                                                                                                                                                                                                                 |
+| Privacy policy                        | https://dilation.site/privacy                                                                                                                                                                                                                                                                                                             |
 | App access                            | All functionality is available without logging in                                                                                                                                                                                                                                                                                         |
 | Ads                                   | No ads                                                                                                                                                                                                                                                                                                                                    |
 | Target audience                       | **18 and over** only. Not designed for children or families                                                                                                                                                                                                                                                                               |
@@ -187,8 +187,8 @@ This is a personal timer, not medical advice. Always follow the instructions of 
 First release on Google Play. Includes your schedule, session timers with gentle switch alerts, custom sessions, and alerts that work when your phone is locked.
 ```
 
-**Contact:** an email you are happy to show; **website** `https://dilation-timer.vercel.app`; **privacy
-policy** `https://dilation-timer.vercel.app/privacy`.
+**Contact:** an email you are happy to show; **website** `https://dilation.site`; **privacy
+policy** `https://dilation.site/privacy`.
 
 Note the last line of the description: the app uses WIH's published schedule but is not made by or
 connected to the hospital, and the listing should say so.

@@ -73,13 +73,13 @@ Built, and not tried with a real Google account yet, because it needs the Google
 1. A project in the Google Cloud console, and the **Drive API** enabled.
 2. **Google Auth platform**: app name, a support email, the privacy page link (`/privacy`), audience **External**. Add the scope
    `https://www.googleapis.com/auth/drive.appdata` (non-sensitive) under Data access.
-3. **Clients:** a _Web application_ client with the website's origin (`https://dilation-timer.vercel.app`, and `http://localhost:5273` for
+3. **Clients:** a _Web application_ client with the website's origin (`https://dilation.site`, `https://dilation-timer.vercel.app`, and `http://localhost:5273` for
    development) as an authorized JavaScript origin: its id goes in `googleConfig.ts`. Two _Android_ clients for package
    `com.simonekittenz.dilationtimer`: one with the SHA-1 of the release key in `~/.dilation-timer-signing` (the GitHub APK), one with the
    SHA-1 of Google Play's app signing key (from the Play Console, once the app exists there).
 4. **Testing or production:** in _Testing_ only the (up to 100) test users added by email can sign in. To let everyone in the project
    must be _In production_. Google asks that the branding (home page, privacy policy, authorized JavaScript origins) is on a domain the
-   owner can verify in Search Console, and a shared domain like `vercel.app` cannot be verified. Verification is only needed to show the
+   owner can verify in Search Console, and a shared domain like `vercel.app` cannot be verified. The website now has its own domain, `dilation.site` (see `website.md`), which can be verified in Search Console. Verification is only needed to show the
    app's name and logo on the consent screen; non-sensitive scopes do not need it, but publishing may stay blocked without an own domain.
    Decide about an own domain (it would also give the feature-request email address) before opening this to everyone.
 5. Re-check the Play data safety form before the Play build gets this.

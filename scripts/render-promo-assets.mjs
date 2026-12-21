@@ -251,7 +251,7 @@ const SLIDES = [
 		<div style="position:absolute;left:0;right:0;top:760px;display:grid;justify-items:center;gap:36px">
 			<div style="width:360px;height:120px">${badge.replace('<svg', '<svg style="width:100%;height:100%"')}</div>
 			<div class="pill" style="font-size:44px;padding:26px 48px">Android: download from the website</div>
-			<div class="pill" style="font-size:50px;padding:22px 52px;background:#ff3d8d;color:#fff">dilation-timer.vercel.app/welcome</div>
+			<div class="pill" style="font-size:50px;padding:22px 52px;background:#ff3d8d;color:#fff">dilation.site</div>
 		</div>
 		<div class="sub" style="position:absolute;left:84px;right:84px;bottom:70px;text-align:center;font-size:28px;opacity:0.75;font-weight:500">
 			A personal tool, not medical advice. Always follow your own clinic’s instructions.

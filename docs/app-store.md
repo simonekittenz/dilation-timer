@@ -17,7 +17,7 @@ Apple's pages change often, so where a button below looks different, trust App S
 | The app's version                 | The same as Android (`src/lib/appRelease.json`). The build number is the number of commits, so it always goes up        |
 | Privacy manifest, encryption flag | `ios/App/App/PrivacyInfo.xcprivacy` (no tracking, no data collected) and `ITSAppUsesNonExemptEncryption = false`        |
 | iPhone only                       | The app is for iPhone (an iPad runs it in the iPhone's size). That means no iPad screenshots are needed                 |
-| Privacy policy page               | https://dilation-timer.vercel.app/privacy                                                                               |
+| Privacy policy page               | https://dilation.site/privacy                                                                                           |
 | Screenshots                       | `npm run store:assets:ios` (with `npm run dev` running) writes six 1320 × 2868 pictures to `~/Desktop/App-Store-assets` |
 | Listing text and the form answers | below                                                                                                                   |
 
@@ -132,7 +132,7 @@ When TestFlight looks good, in App Store Connect → your app → the version pa
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Price                     | Free, no in-app purchases                                                                                                                                                                                                                            |
 | Category                  | **Health & Fitness** (primary). Medical is possible but brings stricter review; the app is not a medical device                                                                                                                                      |
-| Privacy Policy URL        | https://dilation-timer.vercel.app/privacy                                                                                                                                                                                                            |
+| Privacy Policy URL        | https://dilation.site/privacy                                                                                                                                                                                                                        |
 | App Privacy ("nutrition") | **Data Not Collected.** Everything stays on the device and the app sends nothing about the person. Tracking: **No**. (The website's visit counter is not in the app.)                                                                                |
 | Age rating                | Answer the questionnaire truthfully: no violence, no sexual content or nudity, no gambling, no user-generated content, no web access beyond the app itself, no purchases. It is a personal timer for a medical routine; let Apple compute the rating |
 | Export compliance         | Already answered by `ITSAppUsesNonExemptEncryption = false`: no encryption of its own                                                                                                                                                                |
@@ -140,7 +140,7 @@ When TestFlight looks good, in App Store Connect → your app → the version pa
 | Sign in                   | Not needed. No account                                                                                                                                                                                                                               |
 | Copyright                 | `2026 <your name>`                                                                                                                                                                                                                                   |
 | Support URL               | A page where people can reach you: `https://github.com/simonekittenz/dilation-timer/issues` works (the privacy page links there too)                                                                                                                 |
-| Marketing URL (optional)  | https://dilation-timer.vercel.app                                                                                                                                                                                                                    |
+| Marketing URL (optional)  | https://dilation.site                                                                                                                                                                                                                                |
 
 **App Review notes** (the box for the reviewer):
 
