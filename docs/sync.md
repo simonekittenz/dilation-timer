@@ -84,14 +84,14 @@ Built, and not tried with a real Google account yet, because it needs the Google
    Decide about an own domain (it would also give the feature-request email address) before opening this to everyone.
 5. Re-check the Play data safety form before the Play build gets this.
 
-### Switched on (22 December 2026)
+### Google Drive is on (22 December 2026)
 
 The Google Cloud project `dilation-timer-518419` exists, with the Drive API enabled, the consent screen (home page
 `https://dilation.site`, privacy `https://dilation.site/privacy`, terms `https://dilation.site/terms`, authorized domain `dilation.site`), the one
 scope `drive.appdata`, and these OAuth clients: a **Web** client (its id is `GOOGLE_WEB_CLIENT_ID` in `src/lib/googleConfig.ts`; origins
 `https://dilation.site`, `https://dilation-timer.vercel.app`, `http://localhost:5273`), an **Android** client for the GitHub app's signing key
 (package `com.simonekittenz.dilationtimer`, SHA-1 `33:5A:AD:A5:48:05:AB:7A:FE:96:99:BD:CD:F0:90:E9:4D:3D:59:5F`) and an **iOS** client (not used:
-the iPhone app syncs through iCloud). `GOOGLE_DRIVE_READY` is `true`, and the Google Drive paragraph is on the privacy page.
+the iPhone app syncs through iCloud). The Google Drive paragraph is on the privacy page. There is no switch: the website has Google Drive when `GOOGLE_WEB_CLIENT_ID` is set, and the Android app always has it.
 
 Still to do:
 

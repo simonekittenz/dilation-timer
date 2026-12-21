@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setGoogleAuthForTests } from './googleAndroid';
 
-// as it will be once the Google Cloud project exists
-vi.mock('./googleConfig', () => ({ GOOGLE_DRIVE_READY: true, GOOGLE_WEB_CLIENT_ID: 'web-client' }));
+vi.mock('./googleConfig', () => ({ GOOGLE_WEB_CLIENT_ID: 'web-client' }));
 
 afterEach(() => vi.unstubAllGlobals());
 
