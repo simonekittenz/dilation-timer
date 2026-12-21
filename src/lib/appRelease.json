@@ -1,11 +1,11 @@
 {
 	"android": {
 		"file": "/downloads/Dilation-timer.apk",
-		"version": "1.26",
-		"versionCode": 27,
-		"sizeBytes": 3602874,
-		"sha256": "d2dd31f1cf94b45b0296e9d25903e92cd53c1d977a0a659f6c7225f191d0cb47",
-		"builtAt": "2026-12-20T15:14:46.272Z",
+		"version": "1.27",
+		"versionCode": 28,
+		"sizeBytes": 3602688,
+		"sha256": "8c92692b6cf900092d3b1dca65f39e7eed9c4e2161fed162547c37a3b8bd4c35",
+		"builtAt": "2026-12-21T15:03:20.956Z",
 		"signer": "c856421a3aaf4f7795bc0457e8384b741765a56e681048983b36b55111122f45"
 	}
 }
