@@ -228,7 +228,7 @@
 		<h2>A project for the trans community 🌸</h2>
 	</header>
 	<p class="story">
-		Hi there! I'm Simone, a trans girl like you! I had my PPV surgery at WIH in September 2025. I
+		Hi there! I'm Simone, a trans girl like you! I had my PPV surgery at WIH in September 2026. I
 		started Dilation timer, for us. I use the app myself, and it warms my heart to know it helps
 		others. I keep it free, and try to make it just nice to use, free and simple, because we deserve
 		that.
