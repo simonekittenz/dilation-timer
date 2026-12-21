@@ -5,10 +5,9 @@ const root = new URL('../../', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), 'utf8');
 
 describe('where things live on the website (dilation.site)', () => {
-	it('shows the welcome page at the front page and at /welcome, and the app at /app', () => {
-		for (const page of ['src/routes/+page.svelte', 'src/routes/welcome/+page.svelte']) {
-			expect(read(page), page).toContain("import Landing from '#lib/Landing.svelte'");
-		}
+	it('shows the welcome page at the front page, sends /welcome there, and has the app at /app', () => {
+		expect(read('src/routes/+page.svelte')).toContain("import Landing from '#lib/Landing.svelte'");
+		expect(read('src/routes/welcome/+page.ts')).toContain("redirect(308, '/')");
 		for (const page of [
 			'app/+page.svelte',
 			'app/history/+page.svelte',
@@ -36,6 +35,7 @@ describe('where things live on the website (dilation.site)', () => {
 		expect(to('/settings')).toBe('/app/settings');
 		expect(to('/settings/:path*')).toBe('/app/settings/:path*');
 		expect(to('/custom')).toBe('/app/custom');
+		expect(to('/welcome')).toBe('/');
 		const www = redirects.find((r) => r.has?.some((h) => h.value === 'www.dilation.site'));
 		expect(www?.destination).toBe('https://dilation.site/$1');
 		// redirects are looked at before the catch-all rewrite

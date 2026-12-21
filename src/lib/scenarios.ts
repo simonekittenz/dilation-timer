@@ -203,7 +203,7 @@ const RUNNING_INTO = endOfStep(0) + SWAP_MS + 3 * MIN;
 export const SCENARIOS: readonly Scenario[] = [
 	scenario('welcome', {
 		shows: "Pick how you'd like to use it",
-		title: 'Front page for a brand-new visitor (also at /welcome)',
+		title: 'Front page (the welcome page) for a brand-new visitor',
 		path: '/',
 		fresh: true
 	}),

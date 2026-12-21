@@ -16,6 +16,11 @@
 			"permanent": true
 		},
 		{
+			"source": "/welcome",
+			"destination": "/",
+			"permanent": false
+		},
+		{
 			"source": "/history",
 			"destination": "/app/history",
 			"permanent": false

@@ -7,7 +7,7 @@ One site, three kinds of visitor: someone new, someone who already uses the web 
 | Address                     | What it is                                                                                                                                                            |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `dilation.site/`            | The welcome page, for everyone: get the iPhone or Android app, or use the web version                                                                                 |
-| `dilation.site/welcome`     | The same page (the old address, kept so existing links keep working)                                                                                                  |
+| `dilation.site/welcome`     | Goes to `dilation.site/` (the old address of the welcome page, kept so existing links keep working)                                                                   |
 | `dilation.site/app`         | The app (Today). Under it: `/app/history`, `/app/history/stats`, `/app/history/year`, `/app/settings/…`, `/app/custom`                                                |
 | `dilation.site/privacy`     | The privacy page (the store listings link to it)                                                                                                                      |
 | `www.dilation.site`         | Redirects to `dilation.site`                                                                                                                                          |

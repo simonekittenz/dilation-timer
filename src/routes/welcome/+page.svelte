@@ -1,6 +1,1 @@
-<!-- the old address of the welcome page: it still shows the same page as the front page -->
-<script lang="ts">
-	import Landing from '#lib/Landing.svelte';
-</script>
-
-<Landing />
+<!-- the old address of the welcome page: +page.ts sends it to the front page (/) -->

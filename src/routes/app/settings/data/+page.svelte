@@ -128,7 +128,7 @@
 		</div>
 	{/if}
 	{#if !isNative()}
-		<a class="item link" href="/welcome">
+		<a class="item link" href="/">
 			<span class="text">
 				<span class="label">Get the Android app</span>
 				<span class="hint">or see what the web version can't do</span>
