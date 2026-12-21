@@ -5,6 +5,42 @@
 	"outputDirectory": "build",
 	"redirects": [
 		{
+			"source": "/(.*)",
+			"has": [
+				{
+					"type": "host",
+					"value": "www.dilation.site"
+				}
+			],
+			"destination": "https://dilation.site/$1",
+			"permanent": true
+		},
+		{
+			"source": "/history",
+			"destination": "/app/history",
+			"permanent": false
+		},
+		{
+			"source": "/history/:path*",
+			"destination": "/app/history/:path*",
+			"permanent": false
+		},
+		{
+			"source": "/settings",
+			"destination": "/app/settings",
+			"permanent": false
+		},
+		{
+			"source": "/settings/:path*",
+			"destination": "/app/settings/:path*",
+			"permanent": false
+		},
+		{
+			"source": "/custom",
+			"destination": "/app/custom",
+			"permanent": false
+		},
+		{
 			"source": "/downloads/Dilation-timer.apk",
 			"destination": "https://github.com/simonekittenz/dilation-timer/releases/latest/download/Dilation-timer.apk",
 			"permanent": false

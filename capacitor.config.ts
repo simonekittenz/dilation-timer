@@ -5,6 +5,10 @@ const config: CapacitorConfig = {
 	appName: 'Dilation timer',
 	// the output of `npm run build:native`
 	webDir: 'build',
+	server: {
+		// the app opens on Today; the front page (/) is the website's welcome page
+		appStartPath: '/app'
+	},
 	backgroundColor: '#fff0f6',
 	plugins: {
 		LocalNotifications: {
