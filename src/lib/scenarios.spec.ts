@@ -60,6 +60,8 @@ describe('scenarios', () => {
 			.map(String)
 			.filter((file) => file.endsWith('+page.svelte'))
 			.filter((file) => !file.startsWith('dev/'))
+			// the old address of the front page: it shows the same page
+			.filter((file) => !file.startsWith('welcome/'))
 			.map((file) => '/' + file.replace(/\/?\+page\.svelte$/, ''));
 		const shown = new Set(SCENARIOS.map((s) => s.path));
 		for (const page of pages) expect(shown, `a scenario for ${page}`).toContain(page);

@@ -154,7 +154,7 @@ let view = IOS
 	: { width: 440, height: 880, deviceScaleFactor: 1170 / 440 };
 let outDir = OUT;
 
-async function shot(name, { state, path = '/', steps = async () => {} }) {
+async function shot(name, { state, path = '/app', steps = async () => {} }) {
 	const page = await browser.newPage();
 	// Google Play: 440 x 880 css pixels at 2.66x = 1170 x 2340, the tallest shape (2:1) it accepts.
 	// App Store: 440 x 956 at 3x = 1320 x 2868 (6.9-inch iPhone); 402 x 874 at 3x = 1206 x 2622 (6.3-inch).
@@ -193,7 +193,7 @@ async function takeAll() {
 	});
 	await shot('phone-4-custom-length.jpg', {
 		state: { settings: SETTINGS, log: [], active: null },
-		path: '/custom',
+		path: '/app/custom',
 		steps: async (page) => {
 			await click(page, '1 hour');
 			// desktop Chrome draws the unfilled part of a slider dark; an Android phone draws it light grey
@@ -210,7 +210,7 @@ async function takeAll() {
 	});
 	await shot('phone-5-custom-review.jpg', {
 		state: { settings: SETTINGS, log: [], active: null },
-		path: '/custom',
+		path: '/app/custom',
 		steps: async (page) => {
 			await click(page, '1 hour');
 			await new Promise((r) => setTimeout(r, 300));
@@ -219,7 +219,7 @@ async function takeAll() {
 	});
 	await shot('phone-6-history.jpg', {
 		state: { settings: SETTINGS, log: HISTORY, active: null },
-		path: '/history'
+		path: '/app/history'
 	});
 }
 

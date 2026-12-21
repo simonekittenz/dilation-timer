@@ -93,7 +93,7 @@ You need Node.js (a recent version) and npm.
 
 ```bash
 npm install
-npm run dev      # http://localhost:5273
+npm run dev      # http://localhost:5273 is the welcome page; the app is at http://localhost:5273/app
 ```
 
 | Command                                   | What it does                                                                                                                                      |
@@ -135,7 +135,7 @@ iPhone app also has a small widget extension that draws the Live Activity.
 
 ```
 src/
-  routes/            the screens: Today, History, Settings, Custom session, Welcome
+  routes/            the website's front page (/) and Privacy, and the app under /app: Today, History, Settings, Custom session
   lib/
     session.ts       the timer's rules (pure, driven by saved timestamps)
     schedule.ts      which phase and which sessions a date has
@@ -191,7 +191,7 @@ screen-off findings) is in [`docs/native-apps.md`](docs/native-apps.md).
 
 `src/lib/scenarios.ts` has named states of the whole app: first run, a timer waiting for the switch, the end
 screen, every settings page, and so on. Run `npm run dev` and open for instance
-`http://localhost:5273/?scenario=timer-switch-nudged`. The app starts in that state, with the clock at that
+`http://localhost:5273/app?scenario=timer-switch-nudged`. The app starts in that state, with the clock at that
 scenario's moment, and keeps nothing: it uses its own throwaway storage, so your own data in the same browser is
 untouched. This only exists in development; the real builds contain none of it.
 

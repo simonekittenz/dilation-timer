@@ -29,7 +29,7 @@
 
 	// the first-run questions come first
 	$effect(() => {
-		if (isSettingUp(store.settings)) void goto('/', { replace: true });
+		if (isSettingUp(store.settings)) void goto('/app', { replace: true });
 	});
 
 	let stage = $state<'pick' | 'review'>('pick');
@@ -64,7 +64,7 @@
 
 	function start() {
 		if (!valid) return;
-		if (store.startCustom($state.snapshot(steps), slot)) void goto('/');
+		if (store.startCustom($state.snapshot(steps), slot)) void goto('/app');
 	}
 </script>
 
@@ -79,7 +79,7 @@
 			‹
 		</button>
 	{:else}
-		<a class="back-btn" href="/" aria-label="Back to Today">‹</a>
+		<a class="back-btn" href="/app" aria-label="Back to Today">‹</a>
 	{/if}
 	<h1>Custom session <span class="sparkle">✨</span></h1>
 </header>
@@ -88,7 +88,7 @@
 	<section class="card note">
 		<Mascot size={80} />
 		<p>A session is already running.</p>
-		<a class="btn" href="/">Back to the timer</a>
+		<a class="btn" href="/app">Back to the timer</a>
 	</section>
 {:else if stage === 'pick'}
 	<section class="card">

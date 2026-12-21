@@ -5,8 +5,8 @@ import {
 	PLAY_STORE_URL,
 	describeDownload,
 	detectPlatform,
-	playStoreUrl,
-	shouldShowWelcome
+	belongsInApp,
+	playStoreUrl
 } from './welcome';
 
 const UA = {
@@ -32,18 +32,14 @@ describe('detectPlatform', () => {
 	});
 });
 
-describe('shouldShowWelcome', () => {
-	const fresh = { native: false, standalone: false, hasData: false, seen: false };
-
-	it('shows it to a brand-new visitor on the website', () => {
-		expect(shouldShowWelcome(fresh)).toBe(true);
+describe('belongsInApp', () => {
+	it('sends the phone apps and the installed web app on into the app', () => {
+		expect(belongsInApp({ native: true, standalone: false })).toBe(true);
+		expect(belongsInApp({ native: false, standalone: true })).toBe(true);
 	});
 
-	it('never bothers anyone who is already set up or has chosen', () => {
-		expect(shouldShowWelcome({ ...fresh, hasData: true })).toBe(false); // existing users
-		expect(shouldShowWelcome({ ...fresh, seen: true })).toBe(false); // chose once
-		expect(shouldShowWelcome({ ...fresh, standalone: true })).toBe(false); // installed web app
-		expect(shouldShowWelcome({ ...fresh, native: true })).toBe(false); // the Android/iOS app
+	it('leaves everyone else on the welcome page, whether or not they used the app before', () => {
+		expect(belongsInApp({ native: false, standalone: false })).toBe(false);
 	});
 });
 

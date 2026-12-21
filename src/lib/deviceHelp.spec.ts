@@ -139,10 +139,10 @@ describe('JavaScript, Java and the screens agree', () => {
 	});
 
 	it('is in Settings (next to the locked-screen alerts) and on Today', () => {
-		const alerts = read('src/routes/settings/alerts/+page.svelte');
+		const alerts = read('src/routes/app/settings/alerts/+page.svelte');
 		expect(alerts).toContain('data-testid="battery-help"');
 		expect(alerts).toContain('id="battery"');
-		expect(read('src/routes/+page.svelte')).toContain('<BatteryHint />');
-		expect(read('src/lib/BatteryHint.svelte')).toContain('href="/settings/alerts#battery"');
+		expect(read('src/routes/app/+page.svelte')).toContain('<BatteryHint />');
+		expect(read('src/lib/BatteryHint.svelte')).toContain('href="/app/settings/alerts#battery"');
 	});
 });

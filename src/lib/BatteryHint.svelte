@@ -32,7 +32,7 @@
 			its battery limits are off for this app.
 		</p>
 		<div class="buttons">
-			<a class="btn small" href="/settings/alerts#battery">Show me how</a>
+			<a class="btn small" href="/app/settings/alerts#battery">Show me how</a>
 			<button class="btn ghost small" onclick={gotIt}>Got it</button>
 		</div>
 	</aside>

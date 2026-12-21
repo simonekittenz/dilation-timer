@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const page = read('../routes/history/stats/+page.svelte');
+const page = read('../routes/app/history/stats/+page.svelte');
 
 describe('the statistics page', () => {
 	it('leads with the time with each dilator, then the days, then the streak, and swaps further down', () => {
@@ -27,11 +27,11 @@ describe('the statistics page', () => {
 	});
 
 	it('has the same title row as the Settings pages: a round back button, then the title', () => {
-		expect(page).toContain('class="back-btn" href="/history"');
+		expect(page).toContain('class="back-btn" href="/app/history"');
 		expect(page).toContain('>‹</a>');
 		expect(page).not.toContain('← History');
 		// the look is copied from the Settings pages, so check the two have not drifted apart
-		const settings = read('../routes/settings/settings.css');
+		const settings = read('../routes/app/settings/settings.css');
 		for (const rule of ['width: 2.7rem;', 'border: 2px solid var(--accent);', 'font-size: 2rem;']) {
 			expect(settings).toContain(rule);
 			expect(page).toContain(rule);
@@ -40,8 +40,8 @@ describe('the statistics page', () => {
 
 	it('has no chart emoji anywhere in the app', () => {
 		for (const file of [
-			'../routes/history/stats/+page.svelte',
-			'../routes/history/+page.svelte',
+			'../routes/app/history/stats/+page.svelte',
+			'../routes/app/history/+page.svelte',
 			'./Timer.svelte'
 		]) {
 			expect(read(file), file).not.toContain('📊');
@@ -50,7 +50,7 @@ describe('the statistics page', () => {
 });
 
 describe('the history page', () => {
-	const history = read('../routes/history/+page.svelte');
+	const history = read('../routes/app/history/+page.svelte');
 
 	it('shows the swap time next to each dilator after the first, which is the swap to it', () => {
 		expect(history).toContain('i > 0 && st.switchSeconds !== undefined');
@@ -83,7 +83,7 @@ describe('the calendar of squares', () => {
 });
 
 describe('the routine list on Today', () => {
-	const today = read('../routes/+page.svelte');
+	const today = read('../routes/app/+page.svelte');
 
 	it('lines the names up on the left and the minutes up on the right, in tidy columns', () => {
 		expect(today).toContain('<span class="mins">{st.minutes} min</span>');

@@ -47,9 +47,9 @@
 			<button class="close" onclick={onclose} aria-label="Close">✕</button>
 		</header>
 		<nav class="goto" aria-label="Look at something else" data-testid="overview-links">
-			<a href="/history">📖 History</a>
-			<a href="/history/stats">📊 Statistics</a>
-			<a href="/settings">🎀 Settings</a>
+			<a href="/app/history">📖 History</a>
+			<a href="/app/history/stats">📊 Statistics</a>
+			<a href="/app/settings">🎀 Settings</a>
 		</nav>
 		<ol class="rows" data-testid="overview">
 			{#each overview.rows as row, i (i)}

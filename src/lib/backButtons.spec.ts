@@ -14,10 +14,10 @@ function svelteFiles(dir: URL): URL[] {
 describe('every page with a way back has the same round back button', () => {
 	it('is the round ‹ button on Settings, Statistics, Custom session and the first-run questions', () => {
 		for (const file of [
-			'../routes/settings/+layout.svelte',
-			'../routes/history/stats/+page.svelte',
-			'../routes/history/year/+page.svelte',
-			'../routes/custom/+page.svelte',
+			'../routes/app/settings/+layout.svelte',
+			'../routes/app/history/stats/+page.svelte',
+			'../routes/app/history/year/+page.svelte',
+			'../routes/app/custom/+page.svelte',
 			'./Setup.svelte'
 		]) {
 			const source = read(file);
@@ -25,11 +25,11 @@ describe('every page with a way back has the same round back button', () => {
 			expect(source, file).toContain('‹');
 		}
 		// the look is the one from the Settings pages
-		const settings = read('../routes/settings/settings.css');
+		const settings = read('../routes/app/settings/settings.css');
 		for (const file of [
-			'../routes/history/stats/+page.svelte',
-			'../routes/history/year/+page.svelte',
-			'../routes/custom/+page.svelte',
+			'../routes/app/history/stats/+page.svelte',
+			'../routes/app/history/year/+page.svelte',
+			'../routes/app/custom/+page.svelte',
 			'./Setup.svelte'
 		]) {
 			for (const rule of [

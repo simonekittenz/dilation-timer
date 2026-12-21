@@ -11,12 +11,16 @@
 	import { store } from '#lib/store.svelte.ts';
 	import { updates } from '#lib/updates.svelte.ts';
 	import { startAnalytics } from '#lib/analytics.ts';
-	import { hasSeenWelcome, isStandalonePwa, shouldShowWelcome } from '#lib/welcome.ts';
+	import { isStandalonePwa } from '#lib/welcome.ts';
 
 	let { children } = $props();
 
+	/** Today, the app's home. The front page (/) and the welcome page are the website's own. */
+	const TODAY = '/app';
+
 	// On the iPhone the app starts at an address whose path is empty, which is the same page as "/".
 	const path = $derived(routePath(page.url.pathname));
+	const inApp = $derived(path === TODAY || path.startsWith(`${TODAY}/`));
 
 	// Load saved data before any page script runs (pages copy settings into local drafts).
 	if (browser) {
@@ -31,29 +35,13 @@
 		return lockPageZoom();
 	});
 
-	// Brand-new visitors on the website see the start page once (the app, the installed web app,
-	// and anyone who already has data or has chosen never do).
-	const showWelcome = $derived(
-		browser &&
-			path === '/' &&
-			shouldShowWelcome({
-				native: isNative(),
-				standalone: isStandalonePwa(),
-				hasData: store.hasSavedData,
-				seen: hasSeenWelcome()
-			})
-	);
-	$effect(() => {
-		if (showWelcome) void goto('/welcome', { replace: true });
-	});
-
 	// A reminder asked for Today (for instance "Start session"): go there from wherever we were.
 	let seenReminderOpens = store.reminderOpened;
 	$effect(() => {
 		const opens = store.reminderOpened;
 		if (opens === seenReminderOpens) return;
 		seenReminderOpens = opens;
-		if (path !== '/') void goto('/');
+		if (path !== TODAY) void goto(TODAY);
 	});
 
 	// An installed app can sit open in the background for days. When a new version has been
@@ -70,12 +58,12 @@
 	});
 
 	// While a session is on screen there is nothing else to look at: no menu, just the timer.
-	const focus = $derived(path === '/' && !!store.active);
+	const focus = $derived(path === TODAY && !!store.active);
 
 	const tabs = [
-		{ href: '/', label: 'Today', icon: '🌸' },
-		{ href: '/history', label: 'History', icon: '📖' },
-		{ href: '/settings', label: 'Settings', icon: '🎀' }
+		{ href: TODAY, label: 'Today', icon: '🌸' },
+		{ href: '/app/history', label: 'History', icon: '📖' },
+		{ href: '/app/settings', label: 'Settings', icon: '🎀' }
 	];
 </script>
 
@@ -86,22 +74,22 @@
 	{@render children()}
 {:else}
 	<div class="shell" class:alerting={store.escalated}>
-		{#if store.active && path !== '/' && path !== '/welcome'}
+		{#if store.active && inApp && path !== TODAY}
 			{@const b = runningBanner(store.active, store.now)}
-			<a class="running" class:urgent={b.urgent} href="/" data-testid="session-banner">
+			<a class="running" class:urgent={b.urgent} href={TODAY} data-testid="session-banner">
 				<span class="what"><strong>{b.title}</strong> {b.detail}</span>
 				<span class="back">Back to session ›</span>
 			</a>
 		{/if}
-		<main class:focus class:wide={path === '/'}>
-			{#if !showWelcome}{@render children()}{/if}
+		<main class:focus class:wide={path === TODAY}>
+			{@render children()}
 		</main>
-		{#if path !== '/welcome' && !focus}
+		{#if (inApp || path === '/privacy') && !focus}
 			<nav>
 				{#each tabs as t (t.href)}
 					<a
 						href={t.href}
-						aria-current={path === t.href || (t.href !== '/' && path.startsWith(`${t.href}/`))
+						aria-current={path === t.href || (t.href !== TODAY && path.startsWith(`${t.href}/`))
 							? 'page'
 							: undefined}
 					>

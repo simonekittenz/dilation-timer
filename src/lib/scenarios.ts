@@ -174,7 +174,7 @@ function scenario(id: string, o: Options): Scenario {
 	return {
 		id,
 		title: o.title,
-		path: o.path ?? '/',
+		path: o.path ?? '/app',
 		now,
 		fresh: o.fresh ?? false,
 		state,
@@ -203,8 +203,8 @@ const RUNNING_INTO = endOfStep(0) + SWAP_MS + 3 * MIN;
 export const SCENARIOS: readonly Scenario[] = [
 	scenario('welcome', {
 		shows: "Pick how you'd like to use it",
-		title: 'Start page for a brand-new visitor',
-		path: '/welcome',
+		title: 'Front page for a brand-new visitor (also at /welcome)',
+		path: '/',
 		fresh: true
 	}),
 	scenario('first-run', {
@@ -352,7 +352,7 @@ export const SCENARIOS: readonly Scenario[] = [
 	scenario('history-session-running', {
 		shows: 'Back to session',
 		title: 'History, with a session running (the strip leads back)',
-		path: '/history',
+		path: '/app/history',
 		past: 5,
 		session: morning(RUNNING_INTO)
 	}),
@@ -386,75 +386,75 @@ export const SCENARIOS: readonly Scenario[] = [
 	scenario('history', {
 		shows: 'Statistics Time per dilator',
 		title: 'History',
-		path: '/history',
+		path: '/app/history',
 		past: 12
 	}),
 	scenario('stats', {
 		shows: 'Time with each dilator',
 		title: 'Statistics',
-		path: '/history/stats',
+		path: '/app/history/stats',
 		past: 12
 	}),
 	scenario('year', {
 		shows: 'a lot of looking after yourself',
 		title: 'Your year, looked back on',
-		path: '/history/year',
+		path: '/app/history/year',
 		past: 42
 	}),
 	scenario('custom', {
 		shows: 'Pick how long you have.',
 		title: 'Custom session',
-		path: '/custom',
+		path: '/app/custom',
 		past: 5
 	}),
 	scenario('settings', {
 		shows: 'Sessions & alerts',
 		title: 'Settings',
-		path: '/settings',
+		path: '/app/settings',
 		past: 5
 	}),
 	scenario('settings-schedule', {
 		shows: 'Each phase covers a range of days.',
 		title: 'Settings: schedule',
-		path: '/settings/schedule',
+		path: '/app/settings/schedule',
 		past: 5
 	}),
 	scenario('settings-schedule-mixed', {
 		shows: 'Mix dilators from different sets',
 		title: 'Settings: schedule, with Soul Source added and a 28 mm dilator of your own',
-		path: '/settings/schedule',
+		path: '/app/settings/schedule',
 		past: 5,
 		extra: withSoulSourceAndOwn
 	}),
 	scenario('settings-about-mixed', {
 		shows: 'Sets of dilators',
 		title: 'Settings: about you, with Soul Source added and a 28 mm dilator of your own',
-		path: '/settings/about',
+		path: '/app/settings/about',
 		past: 5,
 		extra: withSoulSourceAndOwn
 	}),
 	scenario('settings-alerts', {
 		shows: 'Gentle switch window',
 		title: 'Settings: sessions and alerts',
-		path: '/settings/alerts',
+		path: '/app/settings/alerts',
 		past: 5
 	}),
 	scenario('settings-data', {
 		shows: 'Back up your data',
 		title: 'Settings: your data',
-		path: '/settings/data',
+		path: '/app/settings/data',
 		past: 5
 	}),
 	scenario('settings-encouragement', {
 		shows: 'Your little friend',
 		title: 'Settings: encouragement',
-		path: '/settings/encouragement',
+		path: '/app/settings/encouragement',
 		past: 5
 	}),
 	scenario('settings-about', {
 		shows: 'Day 1 (your surgery date)',
 		title: 'Settings: dilators and about',
-		path: '/settings/about',
+		path: '/app/settings/about',
 		past: 5
 	}),
 	scenario('privacy', { shows: 'The short version', title: 'Privacy', path: '/privacy' })

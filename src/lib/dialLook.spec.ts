@@ -46,7 +46,7 @@ describe('a session settling in (not a celebration)', () => {
 		expect(timer).toContain('.timer.sheen::before');
 		// no confetti component any more
 		expect(existsSync(new URL('../../src/lib/SparkleBurst.svelte', import.meta.url))).toBe(false);
-		expect(read('src/routes/+page.svelte')).not.toContain('SparkleBurst');
+		expect(read('src/routes/app/+page.svelte')).not.toContain('SparkleBurst');
 	});
 
 	it('twinkles in place: small stars that fade, drawn with CSS (no emoji, no picture for other rules to stretch)', () => {

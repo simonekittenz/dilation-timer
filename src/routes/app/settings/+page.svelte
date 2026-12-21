@@ -20,31 +20,31 @@
 
 	const sections = $derived([
 		{
-			href: '/settings/about',
+			href: '/app/settings/about',
 			icon: '🌸',
 			title: 'About you',
 			hint: `Surgery date and ${draft.dilators.length} dilators`
 		},
 		{
-			href: '/settings/alerts',
+			href: '/app/settings/alerts',
 			icon: '🔔',
 			title: 'Sessions & alerts',
 			hint: isNative() ? 'Sound, alerts and reminders' : 'Switch window, sound, reminders'
 		},
 		{
-			href: '/settings/encouragement',
+			href: '/app/settings/encouragement',
 			icon: '💌',
 			title: 'Encouragement',
 			hint: 'Your friend, milestones, streak'
 		},
 		{
-			href: '/settings/schedule',
+			href: '/app/settings/schedule',
 			icon: '🗓️',
 			title: 'Your schedule',
 			hint: `${draft.phases.length} phases, push back, edit`
 		},
 		{
-			href: '/settings/data',
+			href: '/app/settings/data',
 			icon: '💾',
 			title: 'Your data',
 			hint: 'Back up and restore'
@@ -64,7 +64,7 @@
 	{:else if currentPhase}
 		<div class="here-row">
 			<h2>Day {day} · {currentPhase.label}</h2>
-			<a class="pill" href="/settings/schedule#current-phase">See phase →</a>
+			<a class="pill" href="/app/settings/schedule#current-phase">See phase →</a>
 		</div>
 	{:else}
 		<h2>Day {day} · no phase covers today</h2>

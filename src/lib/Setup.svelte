@@ -76,7 +76,7 @@
 
 	function no() {
 		store.finishSetup();
-		void goto('/settings/schedule');
+		void goto('/app/settings/schedule');
 	}
 </script>
 

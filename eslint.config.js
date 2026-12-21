@@ -24,7 +24,7 @@ const EFFECT_OWNERS = [
 	'src/lib/settingsForm.svelte.ts',
 	'src/lib/Timer.svelte',
 	'src/routes/+layout.svelte',
-	'src/routes/custom/+page.svelte'
+	'src/routes/app/custom/+page.svelte'
 ];
 
 // Files that read the clock themselves (`Date.now()`, `new Date()`). Everything else is handed `now`, which is
@@ -40,7 +40,7 @@ const CLOCK_READERS = [
 	'src/lib/update.ts',
 	'src/lib/updates.svelte.ts',
 	'flowNotesPlugin.ts',
-	'src/routes/settings/alerts/+page.svelte'
+	'src/routes/app/settings/alerts/+page.svelte'
 ];
 
 const NO_EFFECT = {

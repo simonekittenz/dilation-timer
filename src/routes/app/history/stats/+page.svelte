@@ -52,7 +52,7 @@
 <svelte:head><title>Statistics · Dilation timer</title></svelte:head>
 
 <div class="head sticky-head" use:stickyHead>
-	<a class="back-btn" href="/history" aria-label="Back to History">‹</a>
+	<a class="back-btn" href="/app/history" aria-label="Back to History">‹</a>
 	<h1>Statistics</h1>
 </div>
 

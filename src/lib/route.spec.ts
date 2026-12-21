@@ -43,6 +43,6 @@ describe('screens that care which page they are on', () => {
 
 	it('hide the menu on Today during a session', () => {
 		const layout = readFileSync(new URL('+layout.svelte', routes), 'utf8');
-		expect(layout).toContain("const focus = $derived(path === '/' && !!store.active)");
+		expect(layout).toContain('const focus = $derived(path === TODAY && !!store.active)');
 	});
 });

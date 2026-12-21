@@ -10,7 +10,7 @@
 
 {#if year !== null}
 	<aside class="card yearcard" data-testid="year-card">
-		<a href="/history/year">
+		<a href="/app/history/year">
 			{yearTitle(year, store.settings.mascot)} ✿<span>
 				Look back on your year with the dilators
 			</span>

@@ -122,7 +122,7 @@ const browser = await puppeteer.launch({
 	args: ['--autoplay-policy=no-user-gesture-required']
 });
 
-async function shot(name, { state, path = '/', steps = async () => {} }) {
+async function shot(name, { state, path = '/app', steps = async () => {} }) {
 	const page = await browser.newPage();
 	await page.setViewport({ width: 440, height: 956, deviceScaleFactor: 3 });
 	await page.evaluateOnNewDocument((blob) => {
@@ -167,7 +167,7 @@ const screens = {
 	}),
 	stats: await shot('stats.png', {
 		state: { settings: STATS_SETTINGS, log: HISTORY, active: null },
-		path: '/history/stats',
+		path: '/app/history/stats',
 		steps: async (page) => {
 			await page.evaluate(() => window.scrollTo(0, 0));
 		}

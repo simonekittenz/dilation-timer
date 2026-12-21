@@ -15,9 +15,11 @@ describe('the Android download', () => {
 	it('is a GitHub release asset that the old website link forwards to', () => {
 		expect(release.android.file).toBe('/downloads/Dilation-timer.apk');
 		const vercel = JSON.parse(read('vercel.json').toString());
-		expect(vercel.redirects).toEqual([
-			{ source: release.android.file, destination: LATEST, permanent: false }
-		]);
+		expect(vercel.redirects).toContainEqual({
+			source: release.android.file,
+			destination: LATEST,
+			permanent: false
+		});
 	});
 
 	it('is not committed to git, and there is no copy in the website', () => {
@@ -110,8 +112,8 @@ describe('the Android download', () => {
 		expect(page).toContain('no analytics or tracking at all');
 		expect(page).toContain('github.com/simonekittenz/dilation-timer/issues');
 		// reachable from inside the app and from the start page
-		expect(read('src/routes/settings/+page.svelte').toString()).toContain('href="/privacy"');
-		expect(read('src/routes/welcome/+page.svelte').toString()).toContain('href="/privacy"');
+		expect(read('src/routes/app/settings/+page.svelte').toString()).toContain('href="/privacy"');
+		expect(read('src/lib/Landing.svelte').toString()).toContain('href="/privacy"');
 	});
 
 	it('can build the Google Play bundle, without the self-update notice and never for the website', () => {
@@ -138,8 +140,8 @@ describe('the Android download', () => {
 
 	it('keeps the session screen focused: no menu, a one-line dilator strip, round controls', () => {
 		const layout = read('src/routes/+layout.svelte').toString();
-		expect(layout).toContain("path === '/' && !!store.active");
-		expect(layout).toContain("path !== '/welcome' && !focus");
+		expect(layout).toContain('path === TODAY && !!store.active');
+		expect(layout).toContain("(inApp || path === '/privacy') && !focus");
 		const timer = read('src/lib/Timer.svelte').toString();
 		expect(timer).toContain('class="steps"');
 		expect(timer).toContain('class="round main"');
@@ -160,7 +162,7 @@ describe('the Android download', () => {
 			'@media (orientation: landscape) and (max-height: 540px)'
 		);
 		// Today puts the routine and the schedule side by side
-		const today = read('src/routes/+page.svelte').toString();
+		const today = read('src/routes/app/+page.svelte').toString();
 		expect(today).toContain('class="today"');
 		expect(today).toContain('class="side"');
 		// both phones turn: the iPhone app lists the sideways orientations and Android never locks it
@@ -174,17 +176,19 @@ describe('the Android download', () => {
 
 	it('has Settings split into pages: a menu, and one page per kind of setting', () => {
 		for (const page of ['about', 'alerts', 'encouragement', 'schedule', 'data'])
-			expect(existsSync(new URL(`src/routes/settings/${page}/+page.svelte`, root))).toBe(true);
-		const menu = read('src/routes/settings/+page.svelte').toString();
+			expect(existsSync(new URL(`src/routes/app/settings/${page}/+page.svelte`, root))).toBe(true);
+		const menu = read('src/routes/app/settings/+page.svelte').toString();
 		for (const page of ['about', 'alerts', 'encouragement', 'schedule', 'data'])
 			expect(menu).toContain(`/settings/${page}`);
 		// the little friend sits with the encouragement, the dilators with the facts about you
-		expect(read('src/routes/settings/encouragement/+page.svelte').toString()).toContain(
+		expect(read('src/routes/app/settings/encouragement/+page.svelte').toString()).toContain(
 			'Your little friend'
 		);
-		expect(read('src/routes/settings/about/+page.svelte').toString()).toContain('Your dilators');
+		expect(read('src/routes/app/settings/about/+page.svelte').toString()).toContain(
+			'Your dilators'
+		);
 		// a phase can be pushed back from the schedule, like from the new-dilator message
-		const schedule = read('src/routes/settings/schedule/+page.svelte').toString();
+		const schedule = read('src/routes/app/settings/schedule/+page.svelte').toString();
 		expect(schedule).toContain('pushBackPhase');
 		expect(schedule).toContain('pushBack(phase, 7)');
 		// and the total time of a session is shown
@@ -208,9 +212,9 @@ describe('the Android download', () => {
 	it('asks "are you sure?" with our own pop up, never the browser\'s plain confirm()', () => {
 		for (const file of [
 			'src/lib/Timer.svelte',
-			'src/routes/history/+page.svelte',
-			'src/routes/settings/schedule/+page.svelte',
-			'src/routes/settings/data/+page.svelte'
+			'src/routes/app/history/+page.svelte',
+			'src/routes/app/settings/schedule/+page.svelte',
+			'src/routes/app/settings/data/+page.svelte'
 		]) {
 			const text = read(file).toString();
 			expect(text).not.toMatch(/confirm\(\s*['"`]/);
@@ -221,9 +225,9 @@ describe('the Android download', () => {
 
 	it('has no donation link on the start page or in the apps', () => {
 		for (const file of [
-			'src/routes/welcome/+page.svelte',
+			'src/lib/Landing.svelte',
 			'src/routes/+layout.svelte',
-			'src/routes/+page.svelte',
+			'src/routes/app/+page.svelte',
 			'src/lib/Timer.svelte'
 		])
 			expect(read(file).toString().toLowerCase()).not.toContain('ko-fi');

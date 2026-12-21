@@ -22,6 +22,6 @@ describe('the all-done screen closes by itself', () => {
 
 	it('does not close when More statistics was chosen: the session is filed and the page opens', () => {
 		const more = timer.slice(timer.indexOf('function moreStatistics'));
-		expect(more.slice(0, 200)).toContain("goto('/history/stats')");
+		expect(more.slice(0, 200)).toContain("goto('/app/history/stats')");
 	});
 });

@@ -25,7 +25,7 @@
 <h1>History 📖</h1>
 
 {#if store.log.some((e) => !e.skipped)}
-	<a class="statslink" href="/history/stats" data-testid="stats-link">
+	<a class="statslink" href="/app/history/stats" data-testid="stats-link">
 		<span class="text">
 			<span class="label">Statistics</span>
 			<span class="hint">Time per dilator, your days and streaks, swap times</span>
@@ -35,7 +35,7 @@
 {/if}
 
 {#if offered !== null}
-	<a class="statslink" href="/history/year" data-testid="year-link">
+	<a class="statslink" href="/app/history/year" data-testid="year-link">
 		<span class="text">
 			<span class="label">{yearTitle(offered, store.settings.mascot)} ✿</span>
 			<span class="hint">Your year with the dilators, looked back on</span>

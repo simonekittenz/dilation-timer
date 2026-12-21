@@ -11,23 +11,12 @@ export function detectPlatform(userAgent: string, maxTouchPoints = 0): Platform 
 	return 'desktop';
 }
 
-export interface WelcomeContext {
-	/** Running inside the iOS/Android app. */
-	native: boolean;
-	/** Running as a web app installed to the home screen. */
-	standalone: boolean;
-	/** There is already saved history or settings on this device. */
-	hasData: boolean;
-	/** They have already picked an option on the start page. */
-	seen: boolean;
-}
-
 /**
- * The start page is for brand-new visitors on the website. Anyone who already uses the app, has
- * installed it, or has made a choice once is never sent there again.
+ * The phone apps and the installed web app are opened at the front page's address, and belong in the app. Everyone else
+ * who comes to the front page (dilation.site) sees the welcome page, whether or not they have used the app before.
  */
-export function shouldShowWelcome(c: WelcomeContext): boolean {
-	return !c.native && !c.standalone && !c.hasData && !c.seen;
+export function belongsInApp(c: { native: boolean; standalone: boolean }): boolean {
+	return c.native || c.standalone;
 }
 
 const KEY = STORAGE_KEYS.welcome;

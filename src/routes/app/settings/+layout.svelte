@@ -17,13 +17,13 @@
 		schedule: 'Your schedule',
 		data: 'Your data'
 	};
-	const section = $derived(routePath(page.url.pathname).split('/')[2] ?? '');
+	const section = $derived(routePath(page.url.pathname).split('/')[3] ?? '');
 </script>
 
 <div class="settings">
 	<div class="head sticky-head" use:stickyHead>
 		{#if section}
-			<a class="back-btn" href="/settings" aria-label="Back to Settings">‹</a>
+			<a class="back-btn" href="/app/settings" aria-label="Back to Settings">‹</a>
 		{/if}
 		<h1>{TITLES[section] ?? 'Settings'}</h1>
 		<p class="status {form.status}" role="status" aria-live="polite">

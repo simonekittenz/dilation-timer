@@ -146,7 +146,7 @@
 
 	function moreStatistics() {
 		store.acknowledgeFinish();
-		void goto('/history/stats');
+		void goto('/app/history/stats');
 	}
 
 	let overviewOpen = $state(false);
