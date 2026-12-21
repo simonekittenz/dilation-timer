@@ -51,6 +51,18 @@ describe('where things live on the website (dilation.site)', () => {
 		expect(landing).toContain("goto('/app', { replace: true })");
 	});
 
+	it('shows the privacy page and the terms as public pages: a way back on the website, the menu only in the apps', () => {
+		for (const page of ['src/routes/privacy/+page.svelte', 'src/routes/terms/+page.svelte']) {
+			expect(read(page), page).toContain('<LegalBack />');
+		}
+		const back = read('src/lib/LegalBack.svelte');
+		expect(back).toContain('{#if !inside}');
+		expect(back).toContain('belongsInApp');
+		expect(read('src/routes/+layout.svelte')).toContain(
+			'(inApp || (legal && (isNative() || isStandalonePwa()))) && !focus'
+		);
+	});
+
 	it('has no link in the app that still points at an old address', () => {
 		for (const file of [
 			'src/routes/+layout.svelte',

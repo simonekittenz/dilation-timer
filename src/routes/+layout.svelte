@@ -21,6 +21,8 @@
 	// On the iPhone the app starts at an address whose path is empty, which is the same page as "/".
 	const path = $derived(routePath(page.url.pathname));
 	const inApp = $derived(path === TODAY || path.startsWith(`${TODAY}/`));
+	/** The privacy page and the terms of use: public pages of the website, which the apps also open. */
+	const legal = $derived(path === '/privacy' || path === '/terms');
 
 	// Load saved data before any page script runs (pages copy settings into local drafts).
 	if (browser) {
@@ -84,7 +86,7 @@
 		<main class:focus class:wide={path === TODAY}>
 			{@render children()}
 		</main>
-		{#if (inApp || path === '/privacy' || path === '/terms') && !focus}
+		{#if (inApp || (legal && (isNative() || isStandalonePwa()))) && !focus}
 			<nav>
 				{#each tabs as t (t.href)}
 					<a

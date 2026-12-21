@@ -1,8 +1,10 @@
 <script lang="ts">
+	import LegalBack from '#lib/LegalBack.svelte';
 	import '#lib/legal.css';
 </script>
 
 <div class="legal">
+	<LegalBack />
 	<h1>Terms of use ✿</h1>
 	<p class="muted updated">Dilation timer · last updated 21 December 2026</p>
 
