@@ -84,28 +84,23 @@ Built, and not tried with a real Google account yet, because it needs the Google
    Decide about an own domain (it would also give the feature-request email address) before opening this to everyone.
 5. Re-check the Play data safety form before the Play build gets this.
 
-### Switched off until the Google Cloud project exists
+### Switched on (22 December 2026)
 
-`GOOGLE_DRIVE_READY` in `src/lib/googleConfig.ts` is `false`: Google Drive is in the code and tested, but not offered anywhere, because
-its sign-in cannot work without the OAuth clients. When the project exists: put the website's client id in the same file, set the flag
-to `true`, put this paragraph back in the "What goes over the internet" list on `src/routes/privacy/+page.svelte`, check the Play data
-safety answers, and try it with two real accounts. (The Android app already carries the Google sign-in library, about 1.1 MB.)
+The Google Cloud project `dilation-timer-518419` exists, with the Drive API enabled, the consent screen (home page
+`https://dilation.site`, privacy `https://dilation.site/privacy`, terms `https://dilation.site/terms`, authorized domain `dilation.site`), the one
+scope `drive.appdata`, and these OAuth clients: a **Web** client (its id is `GOOGLE_WEB_CLIENT_ID` in `src/lib/googleConfig.ts`; origins
+`https://dilation.site`, `https://dilation-timer.vercel.app`, `http://localhost:5273`), an **Android** client for the GitHub app's signing key
+(package `com.simonekittenz.dilationtimer`, SHA-1 `33:5A:AD:A5:48:05:AB:7A:FE:96:99:BD:CD:F0:90:E9:4D:3D:59:5F`) and an **iOS** client (not used:
+the iPhone app syncs through iCloud). `GOOGLE_DRIVE_READY` is `true`, and the Google Drive paragraph is on the privacy page.
 
-```svelte
-<li>
-	<strong>
-		Syncing with Google Drive (the Android app and the website, only if you turn
-		it on):
-	</strong>
-	a copy of your history and schedule is kept in a hidden folder that only Dilation
-	timer can reach in your own Google Drive, so your other phones can read it. You
-	sign in with Google, which lets the app reach that one folder and nothing else of
-	your Drive. The files go straight between your phone or browser and Google. I never
-	see them, and nothing is sent anywhere else. On the website, Google's sign-in script
-	is only loaded when you press the button to turn syncing on. You can turn it off
-	any time and take the permission away in your Google Account.
-</li>
-```
+Still to do:
+
+- **A second Android client for Google Play**: same package, with the SHA-1 of Play's _app signing key_ (Play Console → the app → App integrity),
+  once the app is on Play. Without it Google Drive sync does not work in the Play build.
+- **Publish the consent screen** (Google Auth platform → Audience → Publish app). While it is in _Testing_ only the listed test users can sign in;
+  anyone else sees "Access blocked". The scope is non-sensitive, so no review is needed; _Verify branding_ is optional and shows the app's name and logo.
+- **Play data safety form and the App Store privacy answers**: check them for Google Drive sync (data goes between the person's own device and their own Google Drive).
+- Try it with two real accounts and devices.
 
 ## To do
 
