@@ -60,7 +60,8 @@ export function availableProviders(): SyncProvider[] {
 			googleDrive(async (i) => (await import('./googleWeb')).webToken(GOOGLE_WEB_CLIENT_ID, i))
 		);
 	}
-	if (import.meta.env.DEV) places.push(devProvider);
+	// while developing the pretend one comes first, so the screens and the tests use it and never open a real sign-in
+	if (import.meta.env.DEV) places.unshift(devProvider);
 	return places;
 }
 

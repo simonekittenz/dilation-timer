@@ -14,7 +14,7 @@ function fakeStorage(start: Record<string, string> = {}) {
 
 describe('the places to sync to', () => {
 	it('has the pretend one while developing, besides the real ones', () => {
-		expect(availableProviders().map((p) => p.id)).toEqual(['gdrive', 'dev']);
+		expect(availableProviders().map((p) => p.id)).toEqual(['dev', 'gdrive']);
 		expect(providerById('dev')?.id).toBe('dev');
 		expect(providerById('icloud')).toBeUndefined();
 		expect(providerById(null)).toBeUndefined();
@@ -22,16 +22,16 @@ describe('the places to sync to', () => {
 
 	it('has iCloud Drive in the iPhone app only', () => {
 		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'ios' } });
-		expect(availableProviders().map((p) => p.id)).toEqual(['icloud', 'dev']);
+		expect(availableProviders().map((p) => p.id)).toEqual(['dev', 'icloud']);
 		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'android' } });
 		expect(availableProviders().map((p) => p.id)).not.toContain('icloud');
 	});
 
 	it('has Google Drive in the Android app and on the website (the Google Cloud project exists), and not on iPhone', () => {
 		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'android' } });
-		expect(availableProviders().map((p) => p.id)).toEqual(['gdrive', 'dev']);
+		expect(availableProviders().map((p) => p.id)).toEqual(['dev', 'gdrive']);
 		vi.stubGlobal('window', {});
-		expect(availableProviders().map((p) => p.id)).toEqual(['gdrive', 'dev']);
+		expect(availableProviders().map((p) => p.id)).toEqual(['dev', 'gdrive']);
 		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'ios' } });
 		expect(availableProviders().map((p) => p.id)).not.toContain('gdrive');
 	});
