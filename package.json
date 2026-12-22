@@ -7,7 +7,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
-		"build:native": "VITE_NATIVE=1 vite build && rm -rf build/downloads && node scripts/add-packs.mjs",
+		"build:native": "VITE_NATIVE=1 vite build && rm -rf build/downloads build/site && node scripts/add-packs.mjs",
 		"preview": "vite preview",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"test": "vitest run",
@@ -39,7 +39,8 @@
 		"aab": "node scripts/build-apk.mjs --aab",
 		"store:assets": "node scripts/render-store-assets.mjs",
 		"store:assets:ios": "STORE_PLATFORM=ios node scripts/render-store-assets.mjs",
-		"promo:assets": "node scripts/render-promo-assets.mjs"
+		"promo:assets": "node scripts/render-promo-assets.mjs",
+		"site:images": "node scripts/render-site-images.mjs"
 	},
 	"devDependencies": {
 		"@capacitor/cli": "^9.0.0",
