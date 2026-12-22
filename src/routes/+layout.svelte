@@ -75,15 +75,15 @@
 	<!-- the development tools (the flow map) use the whole window, outside the phone-sized page -->
 	{@render children()}
 {:else}
-	<div class="shell" class:alerting={store.escalated}>
+	<div class={['shell', { alerting: store.escalated }]}>
 		{#if store.active && inApp && path !== TODAY}
-			{@const b = runningBanner(store.active, store.now)}
-			<a class="running" class:urgent={b.urgent} href={TODAY} data-testid="session-banner">
+			{const b = $derived(runningBanner(store.active, store.now))}
+			<a class={['running', { urgent: b.urgent }]} href={TODAY} data-testid="session-banner">
 				<span class="what"><strong>{b.title}</strong> {b.detail}</span>
 				<span class="back">Back to session ›</span>
 			</a>
 		{/if}
-		<main class:focus class:wide={path === TODAY}>
+		<main class={{ focus, wide: path === TODAY }}>
 			{@render children()}
 		</main>
 		{#if (inApp || (legal && (isNative() || isStandalonePwa()))) && !focus}

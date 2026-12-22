@@ -68,7 +68,7 @@
 	}
 </script>
 
-<header class="head sticky-head" use:stickyHead>
+<header class="head sticky-head" {@attach stickyHead}>
 	{#if stage === 'review' && !store.active}
 		<button
 			type="button"
@@ -109,10 +109,10 @@
 			aria-label="Session length in minutes"
 		/>
 		<div class="presets">
-			<button class="btn small" class:ghost={total !== 60} onclick={() => (total = 60)}>
+			<button class={['btn small', { ghost: total !== 60 }]} onclick={() => (total = 60)}>
 				1 hour
 			</button>
-			<button class="btn small" class:ghost={total !== 120} onclick={() => (total = 120)}>
+			<button class={['btn small', { ghost: total !== 120 }]} onclick={() => (total = 120)}>
 				2 hours
 			</button>
 		</div>
@@ -122,7 +122,7 @@
 		<h2>Which dilators?</h2>
 		<div class="picks">
 			{#each dilators as d (d.id)}
-				<label class="pick" class:on={selected.includes(d.id)}>
+				<label class={['pick', { on: selected.includes(d.id) }]}>
 					<input type="checkbox" bind:group={selected} value={d.id} />
 					<Swatch color={d.color} size={22} />
 					<span class="grow" title={d.diameterMm ? `${d.diameterMm} mm` : undefined}>
@@ -155,8 +155,7 @@
 		<div class="presets">
 			{#each openSlots as s (s.slot)}
 				<button
-					class="btn small"
-					class:ghost={slot !== s.slot}
+					class={['btn small', { ghost: slot !== s.slot }]}
 					onclick={() => (slotChoice = { slot: s.slot })}
 				>
 					{SLOT_EMOJI[s.slot]}
@@ -164,8 +163,7 @@
 				</button>
 			{/each}
 			<button
-				class="btn small"
-				class:ghost={slot !== null}
+				class={['btn small', { ghost: slot !== null }]}
 				onclick={() => (slotChoice = { slot: null })}
 			>
 				Extra

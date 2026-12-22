@@ -11,7 +11,7 @@
 {#if recent.length > 1}
 	<span class="spark" aria-hidden="true">
 		{#each recent as v, i (i)}
-			<span class="bar" class:latest={i === recent.length - 1} style:height="{(v / top) * 100}%"
+			<span class={['bar', { latest: i === recent.length - 1 }]} style:height="{(v / top) * 100}%"
 			></span>
 		{/each}
 	</span>

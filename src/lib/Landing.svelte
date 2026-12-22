@@ -63,7 +63,7 @@
 {/if}
 
 <div class="choices">
-	<section class="card choice android" class:recommended={platform === 'android'} id="android">
+	<section class={['card choice android', { recommended: platform === 'android' }]} id="android">
 		{#if platform === 'android'}<span class="badge">Best for your phone ♡</span>{/if}
 		<h2>📱 Android app</h2>
 		<ul>
@@ -129,7 +129,7 @@
 		</details>
 	</section>
 
-	<section class="card choice ios" class:recommended={platform === 'ios'} id="ios">
+	<section class={['card choice ios', { recommended: platform === 'ios' }]} id="ios">
 		{#if platform === 'ios'}<span class="badge">Best for your phone ♡</span>{/if}
 		<h2>🍎 iPhone app</h2>
 		<ul>
@@ -146,7 +146,7 @@
 		</a>
 	</section>
 
-	<section class="card choice web" class:recommended={platform === 'desktop'} id="web">
+	<section class={['card choice web', { recommended: platform === 'desktop' }]} id="web">
 		{#if platform === 'desktop'}<span class="badge">Best for your device ♡</span>{/if}
 		<h2>🌐 Web version</h2>
 		<ul>

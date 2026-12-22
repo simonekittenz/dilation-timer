@@ -161,8 +161,7 @@
 			{/if}
 			<div class="actions">
 				<button
-					class="btn"
-					class:ghost={!!late}
+					class={['btn', { ghost: !!late }]}
 					onclick={() => store.start(nextSlot?.slot ?? null)}
 				>
 					{nextSlot ? `Start ${nextSlot.label.toLowerCase()} session` : 'Start an extra session'}

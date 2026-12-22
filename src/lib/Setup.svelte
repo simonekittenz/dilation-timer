@@ -97,7 +97,7 @@
 		</p>
 		<div class="programs">
 			{#each PROGRAMS as program (program.id)}
-				{@const rows = previews.find((p) => p.id === program.id)?.rows ?? []}
+				{const rows = $derived(previews.find((p) => p.id === program.id)?.rows ?? [])}
 				<div class="option">
 					<button
 						class="program"
@@ -143,7 +143,7 @@
 		</p>
 		<div class="programs">
 			{#each DILATOR_SETS as set (set.id)}
-				<label class="program set" class:on={ticked.includes(set.id)}>
+				<label class={['program set', { on: ticked.includes(set.id) }]}>
 					<input
 						type="checkbox"
 						checked={ticked.includes(set.id)}

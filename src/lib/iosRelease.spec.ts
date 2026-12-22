@@ -257,14 +257,14 @@ describe('the extra time screen', () => {
 
 	it('still shows the dilator, with the planned time above the extra time', () => {
 		const ring = timer.slice(
-			timer.indexOf('class:extra={overrun}'),
+			timer.indexOf('extra: overrun'),
 			timer.indexOf('data-testid="extra-note"')
 		);
 		expect(ring).toContain('<DilatorName label={current.label} nickname={current.nickname} />');
 		// the planned time on top, then the + and the extra time counting up under it
 		expect(timer).toContain('data-testid="planned-time"');
 		expect(timer.indexOf('data-testid="planned-time"')).toBeLessThan(
-			timer.indexOf('class:extra={overrun}')
+			timer.indexOf('extra: overrun')
 		);
 	});
 

@@ -175,7 +175,7 @@ describe('the clock on the start screen can be switched off in Settings', () => 
 
 	it('has a switch in Settings, and the clock is big again', () => {
 		expect(alerts).toContain('draft.showStartTimer');
-		expect(timer).toContain('class="countdown"');
+		expect(timer).toContain("class={['countdown'");
 		expect(timer).not.toContain('class="waited"');
 	});
 });

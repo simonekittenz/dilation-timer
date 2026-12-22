@@ -24,8 +24,7 @@
 <div class="twinkles" aria-hidden="true" data-testid="twinkles">
 	{#each bits as b, i (i)}
 		<span
-			class="star"
-			class:strong={b.strong}
+			class={['star', { strong: b.strong }]}
 			style="--x:{b.x}%; --y:{b.y}%; --size:{b.size}rem; --delay:{b.delay}ms"
 		></span>
 	{/each}

@@ -139,9 +139,9 @@
 	</p>
 
 	{#each DILATOR_SETS as set (set.id)}
-		{@const missing = missingFrom(dilators, set)}
-		{@const have = set.dilators.filter((d) => !missing.some((m) => m.id === d.id))}
-		{@const picked = pickedOf(set)}
+		{const missing = $derived(missingFrom(dilators, set))}
+		{const have = $derived(set.dilators.filter((d) => !missing.some((m) => m.id === d.id)))}
+		{const picked = $derived(pickedOf(set))}
 		<details class="set" data-set={set.id}>
 			<summary>
 				<span class="who">

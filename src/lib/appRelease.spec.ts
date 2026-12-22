@@ -143,7 +143,7 @@ describe('the Android download', () => {
 		expect(layout).toContain('path === TODAY && !!store.active');
 		expect(layout).toContain('(inApp || (legal && (isNative() || isStandalonePwa()))) && !focus');
 		const timer = read('src/lib/Timer.svelte').toString();
-		expect(timer).toContain('class="steps"');
+		expect(timer).toContain("class={['steps'");
 		expect(timer).toContain('class="round main"');
 		// the finish estimate is a pill on the same row as the dilator chips, and no diameter on the ring
 		expect(timer).toContain('data-testid="eta"');
@@ -197,7 +197,7 @@ describe('the Android download', () => {
 
 	it('opens a session overview when the dilator chips at the top are tapped', () => {
 		const timer = read('src/lib/Timer.svelte').toString();
-		expect(timer).toContain('class="top"');
+		expect(timer).toContain("class={['top'");
 		expect(timer).toContain('overviewOpen = true');
 		expect(timer).toContain('<SessionOverview');
 		// it gets out of the way when it is time to switch or the session is done

@@ -13,7 +13,7 @@
 	];
 </script>
 
-<div class="card" class:selected>
+<div class={['card', { selected }]}>
 	<p class="title">{data.title}</p>
 	{#if data.notes}<span class="badge" title="Notes waiting">📝 {data.notes}</span>{/if}
 	<div class="screen" style:width="{440 * SCALE}px" style:height="{880 * SCALE}px">

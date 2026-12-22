@@ -21,7 +21,7 @@
 </script>
 
 <div class="settings">
-	<div class="head sticky-head" use:stickyHead>
+	<div class="head sticky-head" {@attach stickyHead}>
 		{#if section}
 			<a class="back-btn" href="/app/settings" aria-label="Back to Settings">‹</a>
 		{/if}

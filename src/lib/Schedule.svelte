@@ -19,7 +19,7 @@
 {:else}
 	<ul class="slots">
 		{#each slots as s (s.slot)}
-			<li class="card {s.status}" class:next={s.slot === next?.slot}>
+			<li class={['card', s.status, { next: s.slot === next?.slot }]}>
 				<span class="emoji" aria-hidden="true">{SLOT_EMOJI[s.slot]}</span>
 				<span class="name">
 					<strong>{s.label}</strong>
@@ -28,8 +28,7 @@
 				{#if isOpen(s)}
 					<button class="btn ghost small" onclick={() => store.skip(s.slot)}>Skip</button>
 					<button
-						class="btn small"
-						class:ghost={s.slot !== next?.slot}
+						class={['btn small', { ghost: s.slot !== next?.slot }]}
 						disabled={!!store.active}
 						onclick={() => store.start(s.slot)}
 					>

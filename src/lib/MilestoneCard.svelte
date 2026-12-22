@@ -8,8 +8,7 @@
 
 {#if m}
 	<aside
-		class="milestone"
-		class:year={m.kind === 'year'}
+		class={['milestone', { year: m.kind === 'year' }]}
 		data-testid="milestone"
 		aria-label="Milestone"
 	>

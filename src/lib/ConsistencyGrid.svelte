@@ -23,9 +23,7 @@
 		<div class="week">
 			{#each week as c (c.date)}
 				<span
-					class="cell {c.kind}"
-					class:today={c.isToday}
-					class:bonus={c.planned === 0 && c.sessions > 0}
+					class={['cell', c.kind, { today: c.isToday, bonus: c.planned === 0 && c.sessions > 0 }]}
 					style:--fill="{dayFill(c)}%"
 					title={title(c)}
 				></span>

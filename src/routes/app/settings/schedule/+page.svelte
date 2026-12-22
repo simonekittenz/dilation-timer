@@ -168,7 +168,7 @@
 </script>
 
 {#snippet phaseRow(phase: Phase)}
-	{@const progress = hasDate ? phaseProgress(draft.phases, phase, day) : 'upcoming'}
+	{const progress = $derived(hasDate ? phaseProgress(draft.phases, phase, day) : 'upcoming')}
 	<details
 		class="phase {progress}"
 		id={progress === 'current' ? 'current-phase' : undefined}
@@ -227,13 +227,12 @@
 						onchange={(choice) => (phase.days = patternForChoice(choice))}
 					/>
 					{#if phase.days?.kind === 'weekdays'}
-						{@const chosen = phase.days.days}
+						{const chosen = $derived(phase.days.days)}
 						<div class="row weekdays" role="group" aria-label="Chosen days">
 							{#each WEEKDAY_NAMES as name, weekday (weekday)}
 								<button
 									type="button"
-									class="pill"
-									class:strong={chosen.includes(weekday)}
+									class={['pill', { strong: chosen.includes(weekday) }]}
 									aria-pressed={chosen.includes(weekday)}
 									onclick={() => (phase.days = toggleWeekday(phase.days, weekday))}
 								>
@@ -248,7 +247,7 @@
 			{/if}
 
 			{#if phase.toDay !== null}
-				{@const end = phase.toDay}
+				{const end = $derived(phase.toDay)}
 				<div class="sect">
 					<div class="field-row">
 						<span class="label small">Ends on</span>
@@ -321,7 +320,7 @@
 						class="grow"
 						bind:value={phase.label}
 						aria-label="Phase name"
-						use:focusAndSelect
+						{@attach focusAndSelect}
 						onblur={() => (renaming = null)}
 						onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
 					/>

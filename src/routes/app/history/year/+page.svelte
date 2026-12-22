@@ -28,7 +28,7 @@
 
 <svelte:head><title>{title} · Dilation timer</title></svelte:head>
 
-<div class="head sticky-head" use:stickyHead>
+<div class="head sticky-head" {@attach stickyHead}>
 	<a class="back-btn" href="/app/history" aria-label="Back to History">‹</a>
 	<div class="titles">
 		<h1>Your {year}</h1>
@@ -89,7 +89,7 @@
 			<div class="bars" aria-hidden="true">
 				{#each review.monthSeconds as seconds, m (m)}
 					<span
-						class:peak={m === review.busiestMonth.month}
+						class={{ peak: m === review.busiestMonth.month }}
 						style:height="{Math.max(3, (seconds / review.busiestMonth.seconds) * 100)}%"
 					></span>
 				{/each}

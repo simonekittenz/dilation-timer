@@ -27,7 +27,7 @@
 			<Mascot size={64} />
 			<h2 id="dialog-title">{open.title}</h2>
 			{#if open.message}<p id="dialog-message">{open.message}</p>{/if}
-			<div class="buttons" class:danger={open.danger}>
+			<div class={['buttons', { danger: open.danger }]}>
 				<button class="btn yes" onclick={() => dialog.answer(true)}>
 					{open.confirmLabel ?? 'Yes'}
 				</button>

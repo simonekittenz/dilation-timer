@@ -14,7 +14,7 @@
 
 <div class="bars" role="img" aria-label="Minutes with the dilators, day by day">
 	{#each cells as c (c.date)}
-		<div class="day" class:today={c.isToday} title={name(c)}>
+		<div class={['day', { today: c.isToday }]} title={name(c)}>
 			<span class="value">{c.seconds > 0 ? minutes(c.seconds) : ''}</span>
 			<span class="well">
 				<span

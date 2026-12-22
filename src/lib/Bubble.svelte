@@ -10,7 +10,7 @@
 </script>
 
 <div class="room">
-	<p class="bubble" class:empty={!text} aria-live="polite">
+	<p class={['bubble', { empty: !text }]} aria-live="polite">
 		{#key text}
 			<span
 				class="line"

@@ -65,7 +65,7 @@
 		</p>
 	</div>
 	{#each draft.dilators as d, di (d.id)}
-		{@const set = setOf(d)}
+		{const set = $derived(setOf(d))}
 		<div class="block dilator">
 			<div class="row">
 				<input type="color" class="color" bind:value={d.color} aria-label="{d.name} color" />

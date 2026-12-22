@@ -33,7 +33,7 @@
 		<legend class="label">Your little friend</legend>
 		<div class="tiles">
 			{#each [{ id: 'bunny', label: 'Bunny' }, { id: 'kitty', label: 'Kitty' }] as const as option (option.id)}
-				<label class="tile" class:chosen={draft.mascot === option.id}>
+				<label class={['tile', { chosen: draft.mascot === option.id }]}>
 					<input type="radio" name="mascot" value={option.id} bind:group={draft.mascot} />
 					<Mascot animal={option.id} size={56} />
 					<span>{option.label}</span>

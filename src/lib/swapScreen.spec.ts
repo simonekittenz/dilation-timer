@@ -5,7 +5,7 @@ const timer = readFileSync(new URL('./Timer.svelte', import.meta.url), 'utf8');
 
 describe('the swap screen looks different from the session', () => {
 	it('has its own colours on the start screen and the swap screen, and keeps the warning border once it is urgent', () => {
-		expect(timer).toContain('class:waiting');
+		expect(timer).toMatch(/class=\{\['timer', \{[^}]*\bwaiting\b/);
 		expect(timer).toContain(
 			"const waiting = $derived(s.phase === 'start' || s.phase === 'switch' || s.phase === 'finished');"
 		);
@@ -38,11 +38,11 @@ describe('the swap screen looks different from the session', () => {
 	});
 
 	it('trades places again when it turns urgent and after "Chill out", not only when the screen first appears', () => {
-		expect(timer).toMatch(/\{#key escalated\}\s*<div class="trade"/);
+		expect(timer).toMatch(/\{#key escalated\}\s*<div\s+class=\{\['trade', \{ hold/);
 	});
 
 	it("begins only once the bunny's ears have gone back down, so it is calm at first", () => {
-		expect(timer).toContain('class:hold={store.cueActive}');
+		expect(timer).toContain('hold: store.cueActive');
 		expect(timer).toMatch(/\.trade\.hold \.arrows,\s*\.trade\.hold \.pill \{\s*animation: none/);
 	});
 
@@ -57,7 +57,7 @@ describe('the swap screen looks different from the session', () => {
 			/48%,\s*96% \{\s*transform: translate\(0, 0\) rotate\(0\);\s*opacity: 1;/
 		);
 		// it waits for the ears too, and holds still for people who asked for less movement
-		expect(timer).toMatch(/class="trade bringin"\s*class:hold=\{store\.cueActive\}/);
+		expect(timer).toMatch(/class=\{\['trade bringin', \{ hold: store\.cueActive \}\]\}/);
 	});
 
 	it('holds still for people who asked their phone for less motion', () => {

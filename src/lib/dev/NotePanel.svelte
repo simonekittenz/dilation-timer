@@ -110,7 +110,7 @@
 		</form>
 	{:else}
 		<div class="row">
-			<button type="button" class:on={stopPointing} onclick={toggle}>
+			<button type="button" class={{ on: stopPointing }} onclick={toggle}>
 				{stopPointing ? 'Stop pointing' : '👆 Point at something'}
 			</button>
 			<button type="button" onclick={() => (picked = { element: null, source: null })}>

@@ -171,7 +171,7 @@
 	<MascotEars />
 {/if}
 
-<section class="timer" class:alert={escalated} class:sheen={justStarted || newTimer} class:waiting>
+<section class={['timer', { alert: escalated, sheen: justStarted || newTimer, waiting }]}>
 	{#if !store.soundReady}
 		<p class="soundhint">🔇 Tap anywhere to turn the alarm sound on</p>
 	{/if}
@@ -179,22 +179,19 @@
 	<!-- one row: which dilator you are on, and when the session should be done. Tap it for the overview. -->
 	<button
 		type="button"
-		class="top"
-		class:solo={finish === null}
+		class={['top', { solo: finish === null }]}
 		onclick={openOverview}
 		aria-haspopup="dialog"
 		aria-label="Show the session overview"
 	>
-		<span class="steps" role="list" aria-label="Dilators" class:many={s.steps.length > 4}>
+		<span class={['steps', { many: s.steps.length > 4 }]} role="list" aria-label="Dilators">
 			{#each s.steps as step, i (i)}
-				{@const done = i < s.stepIndex || s.phase === 'finished'}
-				{@const now = i === s.stepIndex && s.phase !== 'finished'}
-				{@const name = displayName(step.label, step.nickname)}
+				{const done = $derived(i < s.stepIndex || s.phase === 'finished')}
+				{const now = $derived(i === s.stepIndex && s.phase !== 'finished')}
+				{const name = $derived(displayName(step.label, step.nickname))}
 				<span
-					class="chip"
+					class={['chip', { done, current: now }]}
 					role="listitem"
-					class:done
-					class:current={now}
 					title={name}
 					aria-label={`${name}${done ? ', done' : now ? ', now' : ''}`}
 				>
@@ -221,7 +218,7 @@
 
 	{#if s.phase === 'running'}
 		<div class="stage">
-			<div class="ring" class:paused class:draw={firstTimer}>
+			<div class={['ring', { paused, draw: firstTimer }]}>
 				<svg viewBox="0 0 200 200" aria-hidden="true">
 					<defs>
 						<!-- the picture is turned a quarter, so this runs from the bottom of the dial (x = 0) to the top (x = 200):
@@ -271,7 +268,7 @@
 						</p>
 					{/if}
 					{#key clockLit}
-						<p class="clock" class:lit={clockLit > 0} class:extra={overrun}>
+						<p class={['clock', { lit: clockLit > 0, extra: overrun }]}>
 							{overrun ? '+' : ''}{formatClock(overrun ? -left : left)}
 						</p>
 					{/key}
@@ -401,7 +398,7 @@
 			{/if}
 		</div>
 	{:else if s.phase === 'start'}
-		{@const first = currentStep(s)}
+		{const first = $derived(currentStep(s))}
 		<div class="stage startstage">
 			<span class="startmascot">
 				<Mascot mood="happy" size={110} />
@@ -409,8 +406,7 @@
 			</span>
 			<!-- the first dilator glides in, twice, then rests (and waits for the ears, like the swap icon) -->
 			<div
-				class="trade bringin"
-				class:hold={store.cueActive}
+				class={['trade bringin', { hold: store.cueActive }]}
 				aria-hidden="true"
 				data-testid="bring-icon"
 			>
@@ -426,8 +422,7 @@
 			<p class="muted hint calmhint">The session starts when you press Go.</p>
 			{#if store.settings.showStartTimer !== false}
 				<p
-					class="countdown"
-					class:dim={isWaitPaused(s)}
+					class={['countdown', { dim: isWaitPaused(s) }]}
 					data-testid="start-clock"
 					aria-label="Time since you started"
 				>
@@ -509,7 +504,11 @@
 			     have gone back down, trade again when it turns urgent, and again after "Chill out", so the screen asks
 			     for a look every time it needs one -->
 			{#key escalated}
-				<div class="trade" class:hold={store.cueActive} aria-hidden="true" data-testid="swap-icon">
+				<div
+					class={['trade', { hold: store.cueActive }]}
+					aria-hidden="true"
+					data-testid="swap-icon"
+				>
 					<span class="pill a" style:--c={current.color}></span>
 					<span class="arrows">⇄</span>
 					<span class="pill b" style:--c={next?.color ?? current.color}></span>
@@ -530,15 +529,13 @@
 						nudge you louder in{:else}No rush to swap, I'll nudge you louder in{/if}
 				</p>
 				{#key lit}
-					<p class="countdown" class:lit={lit > 0}>{formatClock(store.switchWindowLeft)}</p>
+					<p class={['countdown', { lit: lit > 0 }]}>{formatClock(store.switchWindowLeft)}</p>
 				{/key}
 			{/if}
 		</div>
 		<div class="pad">
 			<button
-				class="btn huge"
-				class:blink={escalated}
-				class:breathe={!escalated}
+				class={['btn huge', { blink: escalated, breathe: !escalated }]}
 				onclick={() => {
 					store.confirm();
 					clockLit++; // the next dilator's clock lights up as it starts
