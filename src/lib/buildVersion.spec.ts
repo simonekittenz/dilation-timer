@@ -32,5 +32,10 @@ describe('which version npm run apk builds', () => {
 		expect(versionNameFor(29)).toBe('1.28');
 		expect(versionNameFor(30)).toBe('2.0');
 		expect(versionNameFor(31)).toBe('2.1');
+		expect(versionNameFor(32)).toBe('2.1');
+		const next = decideVersionCode({ current: 31, published: 31 }).code;
+		expect(next).toBe(33);
+		expect(versionNameFor(next)).toBe('2.2');
+		expect(versionNameFor(next + 1)).toBe('2.2');
 	});
 });

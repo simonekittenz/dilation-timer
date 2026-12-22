@@ -10,12 +10,14 @@
  */
 export function decideVersionCode({ current, published, keep = false, bump = false }) {
 	if (keep) return { code: current, why: 'kept as asked' };
-	if (bump) return { code: current + 1, why: 'raised as asked' };
+	// Starting at 2.1 the next code after each download is reserved for its Play update.
+	const code = current + (current >= 31 ? 2 : 1);
+	if (bump) return { code, why: 'raised as asked' };
 	if (published === null)
-		return { code: current + 1, why: "couldn't tell what is published, so raised to be safe" };
+		return { code, why: "couldn't tell what is published, so raised to be safe" };
 	if (current > published)
 		return { code: current, why: `version ${current} isn't published yet, so reused` };
-	return { code: current + 1, why: `version ${current} is already published, so raised` };
+	return { code, why: `version ${current} is already published, so raised` };
 }
 
 /**
@@ -25,5 +27,5 @@ export function decideVersionCode({ current, published, keep = false, bump = fal
  * @returns {string}
  */
 export function versionNameFor(code) {
-	return code < 30 ? `1.${code - 1}` : `2.${code - 30}`;
+	return code < 30 ? `1.${code - 1}` : `2.${Math.ceil((code - 30) / 2)}`;
 }

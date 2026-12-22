@@ -141,7 +141,9 @@ writeFileSync(
 	releaseFile,
 	JSON.stringify({ android: { ...previous, version: versionName, versionCode } }, null, '\t') + '\n'
 );
-console.log(`Building version ${versionName} (code ${versionCode}): ${decision.why}`);
+console.log(
+	`Building version ${versionName} (code ${aabBuild ? versionCode + 1 : versionCode}): ${decision.why}`
+);
 
 const tools = buildTools();
 {
@@ -178,7 +180,10 @@ run('npm', ['run', 'cap:sync'], { env: { ...process.env, VITE_PLAY: aabBuild ? '
 const gradleEnv = { ...process.env, JAVA_HOME: jdk };
 
 if (aabBuild) {
-	run('./gradlew', ['bundleRelease', '--console=plain'], { cwd: android, env: gradleEnv });
+	run('./gradlew', ['bundleRelease', '-PplayBundle', '--console=plain'], {
+		cwd: android,
+		env: gradleEnv
+	});
 	const bundle = join(android, 'app/build/outputs/bundle/release/app-release.aab');
 	if (!existsSync(bundle)) {
 		console.error(`Expected the bundle at ${bundle}, but it isn't there.`);

@@ -81,6 +81,8 @@ open testing or production track.
 
 ## 4. Upload the first version
 
+From 2.1 onwards the website APK uses an odd version code (31 for 2.1), and the Play bundle uses the next even code (32). Both show the same version name. That lets Play update an APK installed from the website, including the one inviting people to test. The next website release skips the reserved Play code.
+
 ```bash
 npm run aab
 ```
