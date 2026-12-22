@@ -57,7 +57,9 @@ describe('the website, apart from the app', () => {
 			expect(home).toContain(`/site/${picture}.webp`);
 			expect(existsSync(new URL(`static/site/${picture}.webp`, root)), picture).toBe(true);
 		}
-		expect(JSON.parse(read('package.json')).scripts['build:native']).toContain('build/site');
+		const native = JSON.parse(read('package.json')).scripts['build:native'];
+		expect(native).toContain('build/site');
+		expect(native).toContain('scripts/prune-website.mjs');
 	});
 
 	it('keeps the choice of version on the get-the-app page, one button for each', () => {

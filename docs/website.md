@@ -21,7 +21,8 @@ its page zooms like any web page, while the app does not select text or zoom on 
 - **Adding a page to the website:** a folder with a `+page.svelte` in `src/routes/(site)` (the brackets only group pages; they are not in
   the address), a link in `SiteHeader` or `SiteFooter`, a scenario (`site-…` in `src/lib/scenarios.ts`) and a place on the flow map.
 - **The front page's pictures** (`static/site/*.webp`) are screenshots of the real app with made-up data: `npm run dev`, then
-  `npm run site:images`. `npm run build:native` leaves them out of the phone apps.
+  `npm run site:images`. `npm run build:native` leaves them out of the phone apps, and also deletes the website's own scripts and styles
+  (`scripts/prune-website.mjs`), so the apps carry only what `/app` needs. `npm run size` has a budget for the app and one for the front page.
 - **Returning visitors with data** see "Open the app" as the one button on the front page. The installed web app
   (`start_url` is `/app`), the Android app and the iPhone app (`server.appStartPath` is `/app` in `capacitor.config.ts`) open on
   `/app`. If one of them lands on `/` anyway, the front page sends it on to `/app` (`belongsInApp` in `src/lib/welcome.ts`).
