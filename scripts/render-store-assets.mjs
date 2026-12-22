@@ -7,7 +7,7 @@
 // Options (environment variables): STORE_URL (default http://localhost:5273), OUT_DIR, CHROME_PATH.
 //
 //   icon-512.png               the app icon, 512 x 512
-//   feature-graphic.jpg        the wide banner, 1024 x 500
+//   feature-graphic.jpg        the wide banner, 1024 x 500 (and the same as feature-graphic.png)
 //   phone-1-today.jpg ...      screenshots, 1170 x 2340 (2:1, the tallest Play allows)
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, unlinkSync } from 'node:fs';
@@ -251,5 +251,19 @@ if (IOS) {
 		});
 		unlinkSync(jpg);
 	}
+} else {
+	// Play takes the feature graphic as a JPEG or a PNG; a PNG without alpha is there for an uploader that insists on one
+	execFileSync(
+		'sips',
+		[
+			'-s',
+			'format',
+			'png',
+			join(OUT, 'feature-graphic.jpg'),
+			'--out',
+			join(OUT, 'feature-graphic.png')
+		],
+		{ stdio: 'ignore' }
+	);
 }
 console.log(`Wrote the store pictures to ${OUT}`);
