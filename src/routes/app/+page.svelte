@@ -161,7 +161,7 @@
 			{/if}
 			<div class="actions">
 				<button
-					class={['btn', { ghost: !!late }]}
+					class={['btn', { ghost: !!late || !!since?.recent }]}
 					onclick={() => store.start(nextSlot?.slot ?? null)}
 				>
 					{nextSlot ? `Start ${nextSlot.label.toLowerCase()} session` : 'Start an extra session'}
@@ -195,7 +195,7 @@
 		font-size: 0.9rem;
 		margin-top: 0.4rem;
 	}
-	/* the button says it too when the last session was only a short while ago */
+	/* the button says it too when the last session was only a short while ago, and is quiet then: it is not asking to be pressed */
 	.after {
 		display: block;
 		margin-top: 0.15rem;

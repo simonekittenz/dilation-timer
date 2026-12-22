@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { describeAgo, lastSessionEnd, sinceLastSession } from './sinceLast';
 import type { LogEntry } from './types';
@@ -71,5 +72,14 @@ describe('sinceLastSession', () => {
 		expect(recent(2 * H - 1)).toBe(true);
 		expect(recent(2 * H)).toBe(false);
 		expect(recent(9 * H)).toBe(false);
+	});
+});
+
+describe('the start button on Today right after a session', () => {
+	it('is quiet (the plain, outlined look) for as long as it says the last session was recent', () => {
+		const today = readFileSync(new URL('../routes/app/+page.svelte', import.meta.url), 'utf8');
+		expect(today).toContain('{ ghost: !!late || !!since?.recent }');
+		// and it is the same "recent" that puts the words on the button
+		expect(today).toContain('{#if since?.recent}');
 	});
 });
