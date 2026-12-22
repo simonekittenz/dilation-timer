@@ -12,7 +12,7 @@
 <header>
 	<a class="brand" href="/">
 		<img src="/icon.svg" alt="" width="36" height="36" />
-		Dilation Timer
+		<span class="wordmark">dilation<span class="tld">.site</span></span>
 	</a>
 	<nav aria-label="Website">
 		{#each links as link (link.href)}
@@ -38,6 +38,10 @@
 		font-weight: 900;
 		text-decoration: none;
 		white-space: nowrap;
+	}
+	.tld {
+		color: var(--muted);
+		font-weight: 800;
 	}
 	.brand img {
 		width: 2.25rem;

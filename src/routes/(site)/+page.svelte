@@ -46,6 +46,7 @@
 
 <section class="hero">
 	<div class="words">
+		<p class="eyebrow">Dilation Timer</p>
 		<h1>Stay on top of your dilation routine.</h1>
 		<p class="lead">
 			Less juggling timers and wondering if you pressed start. Keep track of your progress while you
@@ -109,6 +110,14 @@
 		gap: 2rem;
 		align-items: center;
 		padding-block: 1rem 2.5rem;
+	}
+	.eyebrow {
+		margin-bottom: 0.5rem;
+		color: var(--muted);
+		font-size: 1rem;
+		font-weight: 900;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
 	}
 	h1 {
 		font-size: clamp(2.1rem, 8vw, 3.5rem);

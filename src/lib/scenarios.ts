@@ -215,7 +215,7 @@ export const SCENARIOS: readonly Scenario[] = [
 		past: 5
 	}),
 	scenario('site-get', {
-		shows: 'It is the same timer everywhere',
+		shows: 'Download the app for the best experience',
 		title: 'Website: get the app',
 		path: '/get',
 		fresh: true

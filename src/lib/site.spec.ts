@@ -29,6 +29,14 @@ describe('the website, apart from the app', () => {
 		expect(read('src/routes/app/app.css')).toContain('user-select: none');
 	});
 
+	it('is called dilation.site in the header, and still names the app on the pages about it', () => {
+		const header = read('src/lib/site/SiteHeader.svelte');
+		expect(header).toContain('dilation<span class="tld">.site</span>');
+		expect(read(SITE_PAGES.home)).toContain('<p class="eyebrow">Dilation Timer</p>');
+		expect(read(SITE_PAGES.get)).toContain('<h1>Get Dilation Timer</h1>');
+		expect(read(SITE_PAGES.support)).toContain('Something broken in Dilation Timer');
+	});
+
 	it('links to its pages from the header and the footer, and to the support places', () => {
 		const header = read('src/lib/site/SiteHeader.svelte');
 		for (const href of ['/get', '/support']) expect(header).toContain(`href: '${href}'`);

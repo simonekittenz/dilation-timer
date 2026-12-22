@@ -35,10 +35,10 @@
 </svelte:head>
 
 <section class="intro">
-	<h1>Get the app</h1>
+	<h1>Get Dilation Timer</h1>
 	<p>
-		It is the same timer everywhere, so pick whatever suits your phone. The apps do a bit more with
-		alarms; the web version needs nothing installed.
+		Download the app for the best experience on your phone, or use the web version without
+		installing anything.
 	</p>
 </section>
 

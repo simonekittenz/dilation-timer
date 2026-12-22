@@ -36,8 +36,9 @@
 <section class="intro">
 	<h1>Support</h1>
 	<p>
-		I'm one person, so replies can take a day or two. Something broken, or something you wish it
-		did? Tell me on GitHub (it needs a free GitHub account), and I'll have a look.
+		I'm one person, so replies can take a day or two. Something broken in Dilation Timer, or
+		something you wish it did? Tell me on GitHub (it needs a free GitHub account), and I'll have a
+		look.
 	</p>
 </section>
 

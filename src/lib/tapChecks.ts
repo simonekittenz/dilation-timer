@@ -347,7 +347,7 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		name: 'get the app from the front page',
 		scenario: 'site-home',
 		taps: [{ css: '[data-testid="get-app"]' }],
-		shows: 'It is the same timer everywhere'
+		shows: 'Download the app for the best experience'
 	},
 	{
 		name: 'use the web version from the get-the-app page, and land on the first questions',
