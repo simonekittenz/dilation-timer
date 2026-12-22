@@ -527,7 +527,7 @@
 			</p>
 			{#if next?.diameterMm}
 				<p class="muted hint" data-testid="size">
-					{next.diameterMm} mm{#if swapSize}{' '}<span class="sizestep">({swapSize})</span>{/if}
+					{next.diameterMm} mm{swapSize ? ` (${swapSize})` : ''}
 				</p>
 			{/if}
 			{#if !store.swapCountdown}
@@ -906,11 +906,6 @@
 		from {
 			opacity: 0;
 		}
-	}
-	/* "26 mm (+3 mm)": how much wider the next dilator is, in the app's pink */
-	.sizestep {
-		color: var(--accent-strong);
-		font-weight: 800;
 	}
 	.startmascot {
 		position: relative;
