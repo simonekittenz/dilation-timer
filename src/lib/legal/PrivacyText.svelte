@@ -1,11 +1,14 @@
 <script lang="ts">
-	import LegalBack from '#lib/LegalBack.svelte';
-	import '#lib/legal.css';
+	import './legal.css';
+
+	/** The title is left out where the page already has one (inside the app). */
+	let { heading = true }: { heading?: boolean } = $props();
 </script>
 
 <div class="legal">
-	<LegalBack />
-	<h1>Privacy ✿</h1>
+	{#if heading}
+		<h1>Privacy ✿</h1>
+	{/if}
 	<p class="muted updated">Dilation timer · last updated 21 December 2026</p>
 
 	<section class="card">

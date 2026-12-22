@@ -1,5 +1,216 @@
 <script lang="ts">
-	import Landing from '#lib/Landing.svelte';
+	import { goto } from '$app/navigation';
+	import { onMount } from 'svelte';
+	import { isNative } from '#lib/platform.ts';
+	import PhoneShot from '#lib/site/PhoneShot.svelte';
+	import { APP_STORE_ID, belongsInApp, hasUsedWebApp, isStandalonePwa } from '#lib/welcome.ts';
+
+	// someone who already uses the web version gets a way straight back into it
+	const returning = hasUsedWebApp();
+
+	// The installed web app and the phone apps start here (the address they were made with), and belong in the app.
+	onMount(() => {
+		if (belongsInApp({ native: isNative(), standalone: isStandalonePwa() })) {
+			void goto('/app', { replace: true });
+		}
+	});
+
+	const points = [
+		{
+			icon: '🗓️',
+			title: 'Knows your schedule',
+			text: 'Enter your surgery date once. It works out which week you are in and what is on today. The WIH programs are built in, and every time can be changed.'
+		},
+		{
+			icon: '⏱️',
+			title: 'Counts each dilator',
+			text: 'It tells you when to swap, and the alarm still rings with your phone locked in the apps. Your music goes quieter for a moment instead of stopping.'
+		},
+		{
+			icon: '🌷',
+			title: 'Remembers how it went',
+			text: 'Your history, your streak and how long your swaps take. It stays on your phone, and you can keep two phones in step if you like.'
+		}
+	];
 </script>
 
-<Landing />
+<svelte:head>
+	<title>Dilation Timer · Stay on top of your dilation routine</title>
+	<meta
+		name="description"
+		content="Less juggling timers and wondering if you pressed start. A free dilation timer for iPhone, Android and the web, with your schedule, your dilator switches and your history."
+	/>
+	<!-- Safari on iPhone shows its own "Get / Open" bar at the top for the App Store app -->
+	<meta name="apple-itunes-app" content="app-id={APP_STORE_ID}" />
+</svelte:head>
+
+<section class="hero">
+	<div class="words">
+		<h1>Stay on top of your dilation routine.</h1>
+		<p class="lead">
+			Less juggling timers and wondering if you pressed start. Track your dilation routine while you
+			Netflix and chill. Bunny or kitty included for extra cuteness!
+		</p>
+		<div class="cta">
+			{#if returning}
+				<a class="btn big" href="/app" data-testid="open-app">Open the app</a>
+				<p class="fine"><a href="/get">Get it on your phone</a></p>
+			{:else}
+				<a class="btn big" href="/get" data-testid="get-app">Get the app</a>
+				<p class="fine">Free for iPhone, Android and the web. No accounts, no ads.</p>
+			{/if}
+		</div>
+	</div>
+	<div class="phones">
+		<div class="a">
+			<PhoneShot
+				src="/site/timer-bunny.webp"
+				alt="The timer counting down a dilator, with a smiling bunny in the middle"
+			/>
+		</div>
+		<div class="b">
+			<PhoneShot
+				src="/site/switch-kitty.webp"
+				alt="The switch screen, with a kitty saying it is time to swap to the next dilator"
+			/>
+		</div>
+	</div>
+</section>
+
+<section class="points" aria-label="What it does">
+	{#each points as point (point.title)}
+		<article class="card">
+			<span class="icon" aria-hidden="true">{point.icon}</span>
+			<h2>{point.title}</h2>
+			<p>{point.text}</p>
+		</article>
+	{/each}
+</section>
+
+<section class="card community" data-testid="community">
+	<h2>A project for the trans community 🌸</h2>
+	<p>
+		Hi there! I'm Simone, a trans girl like you. I had my PPV surgery at WIH in September 2026 and
+		started Dilation Timer for us. I use it myself, and it warms my heart to know it helps others. I
+		keep it free, and I try to make it nice and simple to use, because we deserve that.
+	</p>
+	<p class="disclaimer">
+		AI has been used to write the code for the app, but never in the app itself. Everything is
+		carefully reviewed, tested and used by me and some other girls.
+	</p>
+</section>
+
+<style>
+	.hero {
+		display: grid;
+		gap: 2rem;
+		align-items: center;
+		padding-block: 1rem 2.5rem;
+	}
+	h1 {
+		font-size: clamp(2.1rem, 8vw, 3.5rem);
+		font-weight: 900;
+		line-height: 1.05;
+		letter-spacing: -0.02em;
+		color: var(--accent-strong);
+		text-wrap: balance;
+	}
+	.lead {
+		margin-top: 1rem;
+		max-width: 34rem;
+		font-size: clamp(1.05rem, 3.2vw, 1.3rem);
+		line-height: 1.5;
+	}
+	.cta {
+		margin-top: 1.6rem;
+	}
+	.btn.big {
+		padding: 1rem 2.2rem;
+		font-size: 1.2rem;
+	}
+	.fine {
+		margin-top: 0.9rem;
+		color: var(--muted);
+		font-size: 0.95rem;
+	}
+	.phones {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
+		width: min(24rem, 100%);
+		margin-inline: auto;
+		max-height: 27rem;
+		overflow: hidden;
+		padding: 0 0.7rem 1rem;
+		-webkit-mask-image: linear-gradient(#000 75%, transparent);
+		mask-image: linear-gradient(#000 75%, transparent);
+	}
+	.phones .a {
+		transform: rotate(-3deg);
+	}
+	.phones .b {
+		margin-top: 2.2rem;
+		transform: rotate(3deg);
+	}
+	@media (min-width: 56rem) {
+		.hero {
+			grid-template-columns: 1.15fr 1fr;
+			gap: 3.5rem;
+			padding-block: 2.5rem 4rem;
+		}
+		.phones {
+			width: min(27rem, 100%);
+			max-height: 34rem;
+		}
+	}
+	.points {
+		display: grid;
+		gap: 1rem;
+	}
+	@media (min-width: 48rem) {
+		.points {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+	.points .card {
+		display: grid;
+		gap: 0.5rem;
+		align-content: start;
+		padding: 1.2rem;
+	}
+	.icon {
+		display: grid;
+		place-items: center;
+		width: 2.8rem;
+		height: 2.8rem;
+		border-radius: 50%;
+		background: var(--accent-soft);
+		font-size: 1.4rem;
+	}
+	h2 {
+		font-size: 1.2rem;
+		font-weight: 900;
+	}
+	.points p {
+		line-height: 1.5;
+	}
+	.community {
+		display: grid;
+		gap: 0.8rem;
+		max-width: 44rem;
+		margin: 2.5rem auto 0;
+		padding: 1.4rem;
+	}
+	.community h2 {
+		color: var(--accent-strong);
+	}
+	.community p {
+		line-height: 1.6;
+	}
+	.disclaimer {
+		padding-left: 0.8rem;
+		border-left: 4px solid var(--accent);
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+</style>

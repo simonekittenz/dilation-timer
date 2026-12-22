@@ -35,8 +35,8 @@ describe('the map of the app', () => {
 		for (const id of nodeIds) expect(touched, id).toContain(id);
 	});
 
-	it('can be reached from the start page', () => {
-		const reached = new Set(['welcome']);
+	it('can be reached from the front page of the website', () => {
+		const reached = new Set(['site-home']);
 		for (let again = true; again;) {
 			again = false;
 			for (const e of EDGES) {

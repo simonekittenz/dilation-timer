@@ -3,6 +3,8 @@
 // The budgets are the numbers when they were set, plus about 10%, so ordinary growth fits and a surprise (a heavy
 // new library, a picture where an icon was meant) does not. When something is meant to be bigger, change the number
 // here in the same commit, and say why.
+// Raised again on 22 December 2026 (JavaScript 165 to 178 KB, styles 18.5 to 22 KB, whole build 1.3 to 1.4 MB): the website became
+// its own frame with a front page, "Get the app" and Support pages and two phone pictures (the phone apps leave the pictures out).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -12,13 +14,13 @@ const build = join(root, 'build');
 
 const BUDGET = {
 	/** All the JavaScript the pages load, compressed as a server sends it. */
-	javascriptKB: 165,
+	javascriptKB: 178,
 	/** All the styles, compressed. */
-	stylesKB: 18.5,
+	stylesKB: 22,
 	/** The biggest single file, compressed: the first thing a slow phone has to wait for. */
 	biggestFileKB: 26,
 	/** Everything in the build, as it sits on disk (the sounds are most of it). */
-	wholeBuildMB: 1.3
+	wholeBuildMB: 1.4
 };
 
 function files(dir) {

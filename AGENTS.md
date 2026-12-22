@@ -14,13 +14,14 @@ SvelteKit + Capacitor (web, Android, iPhone). README has the map of the code. Sk
 - No `!` in source (lint): use `must(value, 'what')` or `at(list, i)`. Specs may.
 - Logic lives in plain `.ts` modules that do not import the store. The store only orchestrates.
 - Dev tools (flow map, scenarios, notes) reach the app only through dynamic imports (`npm run boundaries`).
+- The website (`src/routes/(site)`, `src/lib/site`) and the app (`src/routes/app`) are two frames that do not import each other (`npm run boundaries`). The website's text can be selected and its page zooms; the app's rules for that (no selecting, no double-tap zoom) live in `src/routes/app/app.css` under `.app-frame`. Shared text (privacy, terms) is in `src/lib/legal`.
 - Styles that calm animations go under `:global(html.calm)`, never `@media (prefers-reduced-motion)`: the Settings switch (Movement) and the phone's own setting both set that class (`src/lib/motion.ts`).
 - New screen: a scenario, a place on the flow map, and a tap check. A new shared control uses the existing look (e.g. the round ‹ back button).
 - Copy is warm and short, in the app's pink, cute voice.
 
 ## Before committing
 
-`npm run` each of `format:check`, `lint`, `knip`, `boundaries`, `secrets`, `check`, `coverage`, `scenarios:check`, then `build` and `size`. The size budgets were raised on purpose in December 2026 (JavaScript 165 KB, styles 18.5 KB, biggest file 26 KB, each about 10% above what it was; the last raises were for syncing between phones and, for the whole build, 1.3 MB when the website got more pages); raise them again only the same way, in the commit that needs it, with the reason. The pre-push hook and CI run the same.
+`npm run` each of `format:check`, `lint`, `knip`, `boundaries`, `secrets`, `check`, `coverage`, `scenarios:check`, then `build` and `size`. The size budgets were raised on purpose in December 2026 (JavaScript 178 KB, styles 22 KB, biggest file 26 KB, whole build 1.4 MB, each about 10% above what it was; the last raises were for the website becoming its own frame with more pages and two pictures); raise them again only the same way, in the commit that needs it, with the reason. The pre-push hook and CI run the same.
 
 ## Gotchas
 

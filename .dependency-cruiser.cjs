@@ -13,6 +13,11 @@ const DEV_ENTRANCES = '^src/(hooks\\.client\\.ts$|routes/dev/)';
 const PLATFORM_EDGE =
 	'^src/lib/(deviceHelp|files|googleAndroid|nativeAudio|icloud|notifications|purchases|sessionNotice)\\.ts$';
 
+// The website (front page, get the app, support, privacy, terms) and the app (everything under /app) are two separate
+// frames. The website knows only a few shared modules, so a visit to it loads none of the app, and the other way round.
+const SITE = '^src/(routes/\\(site\\)/|lib/site/)';
+const APP_ONLY = '^src/(lib/store\\.svelte\\.ts$|lib/[^/]+\\.svelte$|routes/app/)';
+
 // Plain TypeScript: the app's logic. (`.svelte.ts` files are Svelte's own kind, and may know about the store.)
 const LOGIC = '^src/.+\\.ts$';
 const NOT_LOGIC = '\\.svelte\\.ts$|\\.spec\\.ts$';
@@ -88,6 +93,22 @@ module.exports = {
 				'Capacitor plugins are used in the few modules that wrap the phone. Everything else asks one of them.',
 			from: { path: '^src', pathNot: [PLATFORM_EDGE, SPEC] },
 			to: { path: 'node_modules/@capacitor/' }
+		},
+		{
+			name: 'the-website-stays-out-of-the-app',
+			severity: 'error',
+			comment:
+				'The website must not load the store or any screen of the app: it stays small, and nothing on it can change how the app behaves.',
+			from: { path: SITE },
+			to: { path: APP_ONLY }
+		},
+		{
+			name: 'the-app-stays-out-of-the-website',
+			severity: 'error',
+			comment:
+				"The pieces of the website (header, footer, phone pictures) are the website's own. Shared text, like the privacy page, lives in src/lib/legal.",
+			from: { path: '^src', pathNot: [SITE, SPEC] },
+			to: { path: '^src/(lib/site/|routes/\\(site\\)/)' }
 		},
 		{
 			name: 'lib-does-not-know-routes',

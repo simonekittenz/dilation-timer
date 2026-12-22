@@ -89,6 +89,6 @@
 	{#if updates.available}
 		· <a href={updates.available.downloadUrl}>v{updates.available.version} is available</a>
 	{/if}
-	· <a href="/privacy">Privacy</a>
-	· <a href="/terms">Terms</a>
+	· <a href="/app/settings/privacy">Privacy</a>
+	· <a href="/app/settings/terms">Terms</a>
 </p>

@@ -52,9 +52,6 @@
 
 * {
 	box-sizing: border-box;
-	/* No double-tap zoom: a quick second tap that lands a little off a button must not zoom the page.
-	   Pinching still works. */
-	touch-action: manipulation;
 }
 
 html {
@@ -65,11 +62,6 @@ html {
 
 body {
 	margin: 0;
-	/* holding a finger on the page must not select text or pop up the callout: this is an app, not a document.
-	   Text boxes (and anything marked as code, like a checksum to copy) can still be selected. */
-	-webkit-user-select: none;
-	user-select: none;
-	-webkit-touch-callout: none;
 	min-height: 100dvh;
 	color: var(--ink);
 	font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Quicksand', system-ui, sans-serif;
@@ -90,7 +82,6 @@ body {
 		26px 26px,
 		auto;
 	background-attachment: fixed;
-	-webkit-tap-highlight-color: transparent;
 }
 
 button,
@@ -191,47 +182,4 @@ select {
 
 input:focus {
 	border-color: var(--accent);
-}
-
-/* A page header (back button and title) that stays at the top while you scroll, so going back never means
-   scrolling up first. It sits where it always did; the extra padding at the top covers the phone's status bar once
-   it is pinned, and the soft background only shows then (see stickyHead.ts). */
-.sticky-head {
-	position: sticky;
-	top: 0;
-	z-index: 5;
-	margin-top: calc(-0.5rem - env(safe-area-inset-top));
-	margin-left: -1rem;
-	margin-right: -1rem;
-	padding: calc(0.5rem + env(safe-area-inset-top)) 1rem 0.6rem;
-	transition:
-		background-color 0.15s ease,
-		box-shadow 0.15s ease;
-}
-.sticky-head.stuck {
-	background: color-mix(in srgb, var(--bg) 92%, transparent);
-	-webkit-backdrop-filter: blur(10px);
-	backdrop-filter: blur(10px);
-	box-shadow: 0 2px 0 var(--line);
-}
-
-input,
-textarea,
-select,
-code,
-[contenteditable='true'],
-.selectable {
-	-webkit-user-select: text;
-	user-select: text;
-	-webkit-touch-callout: default;
-}
-
-/* An iPhone zooms the whole page in when you tap a text box whose letters are smaller than 16px, and does not zoom
-   back. So on a touch screen, no text box is ever smaller than that. */
-@media (pointer: coarse) {
-	input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
-	select,
-	textarea {
-		font-size: 16px !important;
-	}
 }

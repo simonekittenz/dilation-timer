@@ -52,7 +52,8 @@ describe('the page never zooms in the apps', () => {
 });
 
 describe('the page styles that keep a phone from zooming or selecting text', () => {
-	const css = read('src/app.css');
+	const css = read('src/routes/app/app.css');
+	const shared = read('src/app.css');
 
 	it('never lets a text box be smaller than 16px on a touch screen (what makes an iPhone zoom in)', () => {
 		expect(css).toMatch(/@media \(pointer: coarse\) \{[^}]*font-size: 16px !important/s);
@@ -60,18 +61,20 @@ describe('the page styles that keep a phone from zooming or selecting text', () 
 
 	it('does not select text or show the callout when a finger is held on the page, but lets text boxes and code be selected', () => {
 		expect(css).toMatch(
-			/body \{[^}]*-webkit-user-select: none;[^}]*user-select: none;[^}]*-webkit-touch-callout: none/s
+			/\.app-frame \{[^}]*-webkit-user-select: none;[^}]*user-select: none;[^}]*-webkit-touch-callout: none/s
 		);
-		expect(css).toMatch(/input,\s*textarea,\s*select,\s*code,[^{]*\{[^}]*user-select: text/s);
+		expect(css).toMatch(
+			/\.app-frame input,\s*\.app-frame textarea,\s*\.app-frame select,\s*\.app-frame code,[^{]*\{[^}]*user-select: text/s
+		);
 	});
 
 	it('keeps the double tap fix, and does not let a turned phone make the text bigger', () => {
 		expect(css).toContain('touch-action: manipulation');
-		expect(css).toContain('-webkit-text-size-adjust: 100%');
+		expect(shared).toContain('-webkit-text-size-adjust: 100%');
 	});
 
 	it('locks the zoom in the apps and the installed web app, not in a browser tab', () => {
-		const layout = read('src/routes/+layout.svelte');
+		const layout = read('src/routes/app/+layout.svelte');
 		expect(layout).toContain('lockPageZoom');
 		expect(layout).toContain('isNative() || isStandalonePwa()');
 	});

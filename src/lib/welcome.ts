@@ -13,7 +13,7 @@ export function detectPlatform(userAgent: string, maxTouchPoints = 0): Platform 
 
 /**
  * The phone apps and the installed web app are opened at the front page's address, and belong in the app. Everyone else
- * who comes to the front page (dilation.site) sees the welcome page, whether or not they have used the app before.
+ * who comes to the front page (dilation.site) sees the website, whether or not they have used the app before.
  */
 export function belongsInApp(c: { native: boolean; standalone: boolean }): boolean {
 	return c.native || c.standalone;
@@ -24,6 +24,15 @@ const KEY = STORAGE_KEYS.welcome;
 export function hasSeenWelcome(): boolean {
 	try {
 		return localStorage.getItem(KEY) !== null;
+	} catch {
+		return false;
+	}
+}
+
+/** This browser has used the web version before: it has saved data, or a choice was made on the get-the-app page. */
+export function hasUsedWebApp(): boolean {
+	try {
+		return localStorage.getItem(STORAGE_KEYS.store) !== null || hasSeenWelcome();
 	} catch {
 		return false;
 	}

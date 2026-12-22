@@ -93,7 +93,7 @@ You need Node.js (a recent version) and npm.
 
 ```bash
 npm install
-npm run dev      # http://localhost:5273 is the welcome page; the app is at http://localhost:5273/app
+npm run dev      # http://localhost:5273 is the website; the app is at http://localhost:5273/app
 ```
 
 | Command                                   | What it does                                                                                                                                      |
@@ -135,7 +135,10 @@ iPhone app also has a small widget extension that draws the Live Activity.
 
 ```
 src/
-  routes/            the website's front page (/) and Privacy, and the app under /app: Today, History, Settings, Custom session
+  routes/(site)/     the website: front page (/), /get, /support, /privacy, /terms (its own frame: header, footer, text you can select)
+  routes/app/        the app under /app: Today, History, Settings, Custom session (its own frame: menu, no text selecting)
+  lib/site/          the pieces of the website only (header, footer, phone pictures)
+  lib/legal/         the privacy and terms text, shared by the website and the app's Settings
   lib/
     session.ts       the timer's rules (pure, driven by saved timestamps)
     schedule.ts      which phase and which sessions a date has

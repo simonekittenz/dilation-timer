@@ -188,7 +188,7 @@ describe('the Live Activity on the lock screen', () => {
 describe('the alarm stays out of the way of a tap on "I switched"', () => {
 	const plugin = read('ios/App/App/AudioDuckingPlugin.swift');
 	const timer = read('src/lib/Timer.svelte');
-	const layout = read('src/routes/+layout.svelte');
+	const layout = read('src/routes/app/+layout.svelte');
 
 	it('does its audio work off the main thread, where taps are handled', () => {
 		const withoutScreenLock = plugin.slice(0, plugin.indexOf('func keepAwake'));

@@ -201,10 +201,41 @@ const endOfStep = (index: number) =>
 const RUNNING_INTO = endOfStep(0) + SWAP_MS + 3 * MIN;
 
 export const SCENARIOS: readonly Scenario[] = [
-	scenario('welcome', {
-		shows: "Pick how you'd like to use it",
-		title: 'Front page (the welcome page) for a brand-new visitor',
+	scenario('site-home', {
+		shows: 'Stay on top of your dilation routine.',
+		title: 'Website: front page for a brand-new visitor',
 		path: '/',
+		fresh: true
+	}),
+	scenario('site-home-returning', {
+		shows: 'Open the app',
+		title: 'Website: front page for someone who uses the web version',
+		path: '/',
+		at: [9],
+		past: 5
+	}),
+	scenario('site-get', {
+		shows: 'It is the same timer everywhere',
+		title: 'Website: get the app',
+		path: '/get',
+		fresh: true
+	}),
+	scenario('site-support', {
+		shows: 'Quick answers',
+		title: 'Website: support',
+		path: '/support',
+		fresh: true
+	}),
+	scenario('site-privacy', {
+		shows: 'The short version',
+		title: 'Website: privacy',
+		path: '/privacy',
+		fresh: true
+	}),
+	scenario('site-terms', {
+		shows: 'It is not medical advice',
+		title: 'Website: terms of use',
+		path: '/terms',
 		fresh: true
 	}),
 	scenario('first-run', {
@@ -457,8 +488,16 @@ export const SCENARIOS: readonly Scenario[] = [
 		path: '/app/settings/about',
 		past: 5
 	}),
-	scenario('privacy', { shows: 'The short version', title: 'Privacy', path: '/privacy' }),
-	scenario('terms', { shows: 'It is not medical advice', title: 'Terms of use', path: '/terms' })
+	scenario('privacy', {
+		shows: 'The short version',
+		title: 'Privacy',
+		path: '/app/settings/privacy'
+	}),
+	scenario('terms', {
+		shows: 'It is not medical advice',
+		title: 'Terms of use',
+		path: '/app/settings/terms'
+	})
 ];
 
 export function getScenario(id: string): Scenario | undefined {

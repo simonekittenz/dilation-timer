@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
 	APP_STORE_ID,
 	APP_STORE_URL,
@@ -6,6 +6,7 @@ import {
 	describeDownload,
 	detectPlatform,
 	belongsInApp,
+	hasUsedWebApp,
 	playStoreUrl
 } from './welcome';
 
@@ -92,5 +93,29 @@ describe('App Store link', () => {
 	it("is this app's page, which sends people to their own country's store", () => {
 		expect(APP_STORE_ID).toBe('6828830828');
 		expect(APP_STORE_URL).toBe('https://apps.apple.com/app/id6828830828');
+	});
+});
+
+describe('hasUsedWebApp', () => {
+	afterEach(() => vi.unstubAllGlobals());
+	const storage = (items: Record<string, string>) =>
+		vi.stubGlobal('localStorage', { getItem: (key: string) => items[key] ?? null });
+
+	it('is true for a browser with saved data, or one that picked something on the get-the-app page', () => {
+		storage({ 'dilation-timer:v1': '{}' });
+		expect(hasUsedWebApp()).toBe(true);
+		storage({ 'dilation-timer:welcome': 'web' });
+		expect(hasUsedWebApp()).toBe(true);
+	});
+
+	it('is false for a brand-new visitor, and when storage is not there at all', () => {
+		storage({});
+		expect(hasUsedWebApp()).toBe(false);
+		vi.stubGlobal('localStorage', {
+			getItem: () => {
+				throw new Error('private mode');
+			}
+		});
+		expect(hasUsedWebApp()).toBe(false);
 	});
 });

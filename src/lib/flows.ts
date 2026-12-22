@@ -32,17 +32,17 @@ export const LANES: readonly FlowLane[] = [
 	{ row: 1, title: 'Today' },
 	{ row: 2, title: 'A session' },
 	{ row: 3, title: 'Settings' },
-	{ row: 4, title: 'Everything else' }
+	{ row: 4, title: 'Everything else' },
+	{ row: 5, title: 'The website' }
 ];
 
 export const NODES: readonly FlowNode[] = [
-	{ scenario: 'welcome', col: 0, row: 0 },
-	{ scenario: 'first-run', col: 1, row: 0 },
-	{ scenario: 'setup-dilators', col: 2, row: 0 },
-	{ scenario: 'setup-date', col: 3, row: 0 },
-	{ scenario: 'setup-streak', col: 4, row: 0 },
-	{ scenario: 'setup-confirm', col: 5, row: 0 },
-	{ scenario: 'setup-confirm-before-surgery', col: 6, row: 0 },
+	{ scenario: 'first-run', col: 0, row: 0 },
+	{ scenario: 'setup-dilators', col: 1, row: 0 },
+	{ scenario: 'setup-date', col: 2, row: 0 },
+	{ scenario: 'setup-streak', col: 3, row: 0 },
+	{ scenario: 'setup-confirm', col: 4, row: 0 },
+	{ scenario: 'setup-confirm-before-surgery', col: 5, row: 0 },
 
 	{ scenario: 'today-before-surgery', col: 0, row: 1 },
 	{ scenario: 'today-rest', col: 1, row: 1 },
@@ -79,12 +79,29 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'stats', col: 2, row: 4 },
 	{ scenario: 'privacy', col: 3, row: 4 },
 	{ scenario: 'terms', col: 5, row: 4 },
-	{ scenario: 'year', col: 4, row: 4 }
+	{ scenario: 'year', col: 4, row: 4 },
+
+	{ scenario: 'site-home', col: 0, row: 5 },
+	{ scenario: 'site-get', col: 1, row: 5 },
+	{ scenario: 'site-home-returning', col: 2, row: 5 },
+	{ scenario: 'site-support', col: 3, row: 5 },
+	{ scenario: 'site-privacy', col: 4, row: 5 },
+	{ scenario: 'site-terms', col: 5, row: 5 }
 ];
 
 export const EDGES: readonly FlowEdge[] = [
 	// first run
-	{ from: 'welcome', to: 'first-run', label: 'Use it on the web' },
+	{ from: 'site-home', to: 'site-get', label: 'Get the app' },
+	{ from: 'site-get', to: 'first-run', label: 'Use the web version' },
+	{
+		from: 'site-home',
+		to: 'site-home-returning',
+		label: 'Come back later, having used the web version'
+	},
+	{ from: 'site-home-returning', to: 'today-due', label: 'Open the app' },
+	{ from: 'site-home', to: 'site-support', label: 'Support' },
+	{ from: 'site-home', to: 'site-privacy', label: 'Privacy (in the footer)' },
+	{ from: 'site-home', to: 'site-terms', label: 'Terms (in the footer)' },
 	{ from: 'first-run', to: 'setup-dilators', label: 'Pick a program' },
 	{ from: 'setup-dilators', to: 'setup-date', label: 'Say which dilators you have' },
 	{ from: 'setup-date', to: 'setup-streak', label: 'Set the surgery date' },
@@ -176,7 +193,7 @@ export const EDGES: readonly FlowEdge[] = [
 		to: 'settings-schedule-mixed',
 		label: 'Add a set, then mix dilators in the schedule'
 	},
-	{ from: 'settings-data', to: 'welcome', label: 'Get the Android app' },
+	{ from: 'settings-data', to: 'site-get', label: 'Get the iPhone or Android app' },
 	{
 		from: 'settings-schedule',
 		to: 'today-three-sessions',

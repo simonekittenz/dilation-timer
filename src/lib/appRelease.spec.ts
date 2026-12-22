@@ -106,15 +106,17 @@ describe('the Android download', () => {
 	});
 
 	it('has a privacy page that Google Play and the apps can link to', () => {
-		const page = read('src/routes/privacy/+page.svelte').toString();
+		const page = read('src/lib/legal/PrivacyText.svelte').toString();
 		expect(page).toContain('no accounts');
 		// the page must tell the truth about the website's visit counter, and say the apps have none
 		expect(page).toContain('Vercel Web Analytics');
 		expect(page).toContain('no analytics or tracking at all');
 		expect(page).toContain('github.com/simonekittenz/dilation-timer/issues');
 		// reachable from inside the app and from the start page
-		expect(read('src/routes/app/settings/+page.svelte').toString()).toContain('href="/privacy"');
-		expect(read('src/lib/Landing.svelte').toString()).toContain('href="/privacy"');
+		expect(read('src/routes/app/settings/+page.svelte').toString()).toContain(
+			'href="/app/settings/privacy"'
+		);
+		expect(read('src/lib/site/SiteFooter.svelte').toString()).toContain('href="/privacy"');
 	});
 
 	it('can build the Google Play bundle, without the self-update notice and never for the website', () => {
@@ -140,9 +142,9 @@ describe('the Android download', () => {
 	});
 
 	it('keeps the session screen focused: no menu, a one-line dilator strip, round controls', () => {
-		const layout = read('src/routes/+layout.svelte').toString();
+		const layout = read('src/routes/app/+layout.svelte').toString();
 		expect(layout).toContain('path === TODAY && !!store.active');
-		expect(layout).toContain('(inApp || (legal && (isNative() || isStandalonePwa()))) && !focus');
+		expect(layout).toContain('{#if !focus}');
 		const timer = read('src/lib/Timer.svelte').toString();
 		expect(timer).toContain("class={['steps'");
 		expect(timer).toContain('class="round main"');
@@ -159,7 +161,7 @@ describe('the Android download', () => {
 		const timer = read('src/lib/Timer.svelte').toString();
 		expect(timer).toContain('@media (orientation: landscape) and (max-height: 540px)');
 		expect(timer).toContain("grid-template-areas: 'hint hint' 'top top' 'stage pad'");
-		expect(read('src/routes/+layout.svelte').toString()).toContain(
+		expect(read('src/routes/app/+layout.svelte').toString()).toContain(
 			'@media (orientation: landscape) and (max-height: 540px)'
 		);
 		// Today puts the routine and the schedule side by side
@@ -221,13 +223,16 @@ describe('the Android download', () => {
 			expect(text).not.toMatch(/confirm\(\s*['"`]/);
 			expect(text).toContain('ask({');
 		}
-		expect(read('src/routes/+layout.svelte').toString()).toContain('<ConfirmDialog />');
+		expect(read('src/routes/app/+layout.svelte').toString()).toContain('<ConfirmDialog />');
 	});
 
 	it('has no donation link on the start page or in the apps', () => {
 		for (const file of [
-			'src/lib/Landing.svelte',
-			'src/routes/+layout.svelte',
+			'src/routes/(site)/+page.svelte',
+			'src/routes/(site)/get/+page.svelte',
+			'src/routes/(site)/support/+page.svelte',
+			'src/lib/site/SiteFooter.svelte',
+			'src/routes/app/+layout.svelte',
 			'src/routes/app/+page.svelte',
 			'src/lib/Timer.svelte'
 		])

@@ -1,11 +1,15 @@
 <script lang="ts">
-	import LegalBack from '#lib/LegalBack.svelte';
-	import '#lib/legal.css';
+	import './legal.css';
+
+	/** The title is left out where the page already has one (inside the app). */
+	let { heading = true, privacyHref = '/privacy' }: { heading?: boolean; privacyHref?: string } =
+		$props();
 </script>
 
 <div class="legal">
-	<LegalBack />
-	<h1>Terms of use ✿</h1>
+	{#if heading}
+		<h1>Terms of use ✿</h1>
+	{/if}
 	<p class="muted updated">Dilation timer · last updated 21 December 2026</p>
 
 	<section class="card">
@@ -44,7 +48,8 @@
 		<ul>
 			<li>
 				Your history and settings are yours. They stay on your device, as explained in the
-				<a href="/privacy">privacy page</a>. Keeping a backup is up to you (Settings → Your data).
+				<a href={privacyHref}>privacy page</a>. Keeping a backup is up to you (Settings → Your
+				data).
 			</li>
 			<li>
 				If you turn on syncing, a copy lives in your own iCloud Drive or Google Drive. Their rules

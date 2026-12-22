@@ -1,0 +1,60 @@
+/* The rules that make the page behave like an app and not like a document. The website (src/routes/(site)) does not
+   have them: its text can be selected and it zooms like any web page. Everything under /app sits in `.app-frame`. */
+.app-frame {
+	/* holding a finger on the page must not select text or pop up the callout.
+	   Text boxes (and anything marked as code, like a checksum to copy) can still be selected. */
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* No double-tap zoom: a quick second tap that lands a little off a button must not zoom the page.
+   Pinching still works. */
+.app-frame,
+.app-frame * {
+	touch-action: manipulation;
+}
+
+/* A page header (back button and title) that stays at the top while you scroll, so going back never means
+   scrolling up first. It sits where it always did; the extra padding at the top covers the phone's status bar once
+   it is pinned, and the soft background only shows then (see stickyHead.ts). */
+.sticky-head {
+	position: sticky;
+	top: 0;
+	z-index: 5;
+	margin-top: calc(-0.5rem - env(safe-area-inset-top));
+	margin-left: -1rem;
+	margin-right: -1rem;
+	padding: calc(0.5rem + env(safe-area-inset-top)) 1rem 0.6rem;
+	transition:
+		background-color 0.15s ease,
+		box-shadow 0.15s ease;
+}
+.sticky-head.stuck {
+	background: color-mix(in srgb, var(--bg) 92%, transparent);
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+	box-shadow: 0 2px 0 var(--line);
+}
+
+.app-frame input,
+.app-frame textarea,
+.app-frame select,
+.app-frame code,
+.app-frame [contenteditable='true'],
+.app-frame .selectable {
+	-webkit-user-select: text;
+	user-select: text;
+	-webkit-touch-callout: default;
+}
+
+/* An iPhone zooms the whole page in when you tap a text box whose letters are smaller than 16px, and does not zoom
+   back. So on a touch screen, no text box is ever smaller than that. */
+@media (pointer: coarse) {
+	.app-frame input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
+	.app-frame select,
+	.app-frame textarea {
+		font-size: 16px !important;
+	}
+}

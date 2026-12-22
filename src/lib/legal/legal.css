@@ -1,6 +1,7 @@
 /* the privacy page and the terms of use look the same */
-.legal .backlink {
-	margin-bottom: 0.8rem;
+.legal {
+	max-width: 42rem;
+	margin-inline: auto;
 }
 .legal h1 {
 	margin-bottom: 0.2rem;

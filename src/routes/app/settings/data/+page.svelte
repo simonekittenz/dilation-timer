@@ -128,9 +128,9 @@
 		</div>
 	{/if}
 	{#if !isNative()}
-		<a class="item link" href="/">
+		<a class="item link" href="/get">
 			<span class="text">
-				<span class="label">Get the Android app</span>
+				<span class="label">Get the iPhone or Android app</span>
 				<span class="hint">or see what the web version can't do</span>
 			</span>
 			<span aria-hidden="true">→</span>

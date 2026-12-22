@@ -5,9 +5,11 @@ const root = new URL('../../', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), 'utf8');
 
 describe('where things live on the website (dilation.site)', () => {
-	it('shows the welcome page at the front page, sends /welcome there, and has the app at /app', () => {
-		expect(read('src/routes/+page.svelte')).toContain("import Landing from '#lib/Landing.svelte'");
-		expect(read('src/routes/welcome/+page.ts')).toContain("redirect(308, '/')");
+	it('has the website at the front page, sends /welcome there, and has the app at /app', () => {
+		for (const page of ['', 'get/', 'support/', 'privacy/', 'terms/']) {
+			expect(existsSync(new URL(`src/routes/(site)/${page}+page.svelte`, root)), page).toBe(true);
+		}
+		expect(read('src/routes/(site)/welcome/+page.ts')).toContain("redirect(308, '/')");
 		for (const page of [
 			'app/+page.svelte',
 			'app/history/+page.svelte',
@@ -20,7 +22,6 @@ describe('where things live on the website (dilation.site)', () => {
 		// nothing of the app is left at its old address
 		for (const old of ['history', 'settings', 'custom'])
 			expect(existsSync(new URL(`src/routes/${old}`, root)), old).toBe(false);
-		expect(existsSync(new URL('src/routes/privacy/+page.svelte', root))).toBe(true);
 	});
 
 	it('sends the old addresses of the app to the new ones, and www to the plain address', () => {
@@ -42,30 +43,34 @@ describe('where things live on the website (dilation.site)', () => {
 		expect(JSON.parse(read('vercel.json')).rewrites[0].source).toBe('/(.*)');
 	});
 
-	it('opens the installed web app and the phone apps on Today, not on the welcome page', () => {
+	it('opens the installed web app and the phone apps on Today, not on the website', () => {
 		expect(JSON.parse(read('static/manifest.webmanifest')).start_url).toBe('/app');
 		expect(read('capacitor.config.ts')).toMatch(/appStartPath: '\/app'/);
 		// and if one of them lands on the front page anyway, it goes on to the app
-		const landing = read('src/lib/Landing.svelte');
-		expect(landing).toContain('belongsInApp');
-		expect(landing).toContain("goto('/app', { replace: true })");
+		const home = read('src/routes/(site)/+page.svelte');
+		expect(home).toContain('belongsInApp');
+		expect(home).toContain("goto('/app', { replace: true })");
 	});
 
-	it('shows the privacy page and the terms as public pages: a way back on the website, the menu only in the apps', () => {
-		for (const page of ['src/routes/privacy/+page.svelte', 'src/routes/terms/+page.svelte']) {
-			expect(read(page), page).toContain('<LegalBack />');
-		}
-		const back = read('src/lib/LegalBack.svelte');
-		expect(back).toContain('{#if !inside}');
-		expect(back).toContain('belongsInApp');
-		expect(read('src/routes/+layout.svelte')).toContain(
-			'(inApp || (legal && (isNative() || isStandalonePwa()))) && !focus'
+	it('keeps the privacy page and the terms in two places: public pages on the website, and Settings pages in the app', () => {
+		expect(read('src/routes/(site)/privacy/+page.svelte')).toContain('<PrivacyText />');
+		expect(read('src/routes/(site)/terms/+page.svelte')).toContain('<TermsText />');
+		expect(read('src/routes/app/settings/privacy/+page.svelte')).toContain(
+			'<PrivacyText heading={false} />'
 		);
+		expect(read('src/routes/app/settings/terms/+page.svelte')).toContain(
+			'<TermsText heading={false}'
+		);
+		// the app never sends anyone out to the website for them
+		const menu = read('src/routes/app/settings/+page.svelte');
+		expect(menu).toContain('href="/app/settings/privacy"');
+		expect(menu).toContain('href="/app/settings/terms"');
+		expect(read('src/routes/app/+layout.svelte')).toContain('{#if !focus}');
 	});
 
 	it('has no link in the app that still points at an old address', () => {
 		for (const file of [
-			'src/routes/+layout.svelte',
+			'src/routes/app/+layout.svelte',
 			'src/routes/app/+page.svelte',
 			'src/routes/app/settings/+layout.svelte',
 			'src/lib/SessionOverview.svelte',

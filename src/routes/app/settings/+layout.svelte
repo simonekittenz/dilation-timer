@@ -15,7 +15,9 @@
 		alerts: 'Sessions & alerts',
 		encouragement: 'Encouragement',
 		schedule: 'Your schedule',
-		data: 'Your data'
+		data: 'Your data',
+		privacy: 'Privacy',
+		terms: 'Terms of use'
 	};
 	const section = $derived(routePath(page.url.pathname).split('/')[3] ?? '');
 </script>

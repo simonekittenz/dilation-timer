@@ -263,6 +263,6 @@ description.
 1. Later releases: `npm run apk` raises the version (and builds Android), then `npm run ios:testflight`,
    and pick the new build on the next version page. The App Store does the updating; the app never checks
    for updates on iPhone.
-2. The website's start page already has the App Store button (`APP_STORE_URL` in `src/lib/welcome.ts`).
+2. The website's "Get the app" page (`/get`) already has the App Store button (`APP_STORE_URL` in `src/lib/welcome.ts`).
 3. Each new version: write `docs/release-notes/<version>.md`, run `npm run apk` and then `npm run ios:testflight`,
    and in App Store Connect add the version, pick the build, paste the "What's new" text and press **Add for Review**.

@@ -23,7 +23,7 @@ const EFFECT_OWNERS = [
 	'src/lib/SessionOverview.svelte',
 	'src/lib/settingsForm.svelte.ts',
 	'src/lib/Timer.svelte',
-	'src/routes/+layout.svelte',
+	'src/routes/app/+layout.svelte',
 	'src/routes/app/custom/+page.svelte'
 ];
 

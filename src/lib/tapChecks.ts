@@ -335,6 +335,44 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		taps: ['Terms'],
 		shows: 'It is not medical advice'
 	},
+	{
+		name: 'open the privacy page from Settings',
+		scenario: 'settings',
+		taps: ['Privacy'],
+		shows: 'The short version'
+	},
+
+	// the website
+	{
+		name: 'get the app from the front page',
+		scenario: 'site-home',
+		taps: [{ css: '[data-testid="get-app"]' }],
+		shows: 'It is the same timer everywhere'
+	},
+	{
+		name: 'use the web version from the get-the-app page, and land on the first questions',
+		scenario: 'site-get',
+		taps: ['Use the web version'],
+		shows: 'Which schedule would you like?'
+	},
+	{
+		name: 'go straight back to the app from the front page when you already use it',
+		scenario: 'site-home-returning',
+		taps: [{ css: '[data-testid="open-app"]' }],
+		shows: 'Morning Ready when you are'
+	},
+	{
+		name: 'open an answer on the support page',
+		scenario: 'site-support',
+		taps: [{ css: 'summary', text: 'new phone' }],
+		shows: 'turn on "Sync between your phones"'
+	},
+	{
+		name: 'open the privacy page from the footer of the website',
+		scenario: 'site-home',
+		taps: [{ css: 'footer a', text: 'Privacy' }],
+		shows: 'The short version'
+	},
 
 	// the schedule
 	{

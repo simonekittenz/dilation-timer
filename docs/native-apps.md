@@ -325,11 +325,10 @@ form answers and the listing text are in [`play-store.md`](play-store.md).
 
 ## Offering the Android app on the website
 
-The website's front page (`/`; the old `/welcome` goes there) is where visitors choose between downloading the Android
-app, the iPhone app and using the web version, and where the limits of the web version are explained. Everyone
-who comes to the website sees it (people with saved data get an "Open the app" button on top); the Android and
-iPhone apps and the installed web app are opened on `/app` instead and never see it, and Settings has a link
-back to it. See [`website.md`](website.md).
+The website's "Get the app" page (`/get`) is where visitors choose between downloading the Android app, the iPhone app
+and using the web version, and where the limits of the web version are explained. The front page (`/`) has one button
+to it (or, for people with saved data, one to open the app). The Android and iPhone apps and the installed web app are
+opened on `/app` instead and never see the website, and Settings has a link to `/get`. See [`website.md`](website.md).
 
 To publish a new version of the Android app:
 

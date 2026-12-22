@@ -1,25 +1,34 @@
 # The website
 
-One site, three kinds of visitor: someone new, someone who already uses the web version, and the apps themselves.
+One site, two frames. **The website** (`src/routes/(site)`) is for people finding out about the app. **The app** (`src/routes/app`) is
+the timer itself. They share the colours and the buttons (`src/app.css`) and nothing else: the website's text can be selected and
+its page zooms like any web page, while the app does not select text or zoom on a double tap (`src/routes/app/app.css`, under
+`.app-frame`). The website's pieces are in `src/lib/site`; neither side imports the other (`npm run boundaries`).
 
 ## Addresses
 
-| Address                     | What it is                                                                                                                                                            |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dilation.site/`            | The welcome page, for everyone: get the iPhone or Android app, or use the web version                                                                                 |
-| `dilation.site/welcome`     | Goes to `dilation.site/` (the old address of the welcome page, kept so existing links keep working)                                                                   |
-| `dilation.site/app`         | The app (Today). Under it: `/app/history`, `/app/history/stats`, `/app/history/year`, `/app/settings/…`, `/app/custom`                                                |
-| `dilation.site/privacy`     | The privacy page (the store listings link to it)                                                                                                                      |
-| `www.dilation.site`         | Redirects to `dilation.site`                                                                                                                                          |
-| `dilation-timer.vercel.app` | The original address. It keeps serving the same site: people's history lives in their browser, tied to the address they used, so it must not stop working or redirect |
+| Address                     | What it is                                                                                                                                                                                                     |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dilation.site/`            | The front page: what it is, a screenshot or two, and one button (Get the app, or Open the app for someone who already uses the web version)                                                                    |
+| `dilation.site/get`         | Get the app: the iPhone app, the Android app and the web version, each with one button, and the limits of the web version                                                                                      |
+| `dilation.site/support`     | Support: report a problem or suggest a feature (GitHub issue forms in `.github/ISSUE_TEMPLATE`), and quick answers                                                                                             |
+| `dilation.site/privacy`     | The privacy page (the store listings link to it). `dilation.site/terms` is the terms of use                                                                                                                    |
+| `dilation.site/welcome`     | Goes to `dilation.site/` (the old address of the welcome page, kept so existing links keep working)                                                                                                            |
+| `dilation.site/app`         | The app (Today). Under it: `/app/history`, `/app/history/stats`, `/app/history/year`, `/app/settings/…` (the app's own privacy and terms are `/app/settings/privacy` and `/app/settings/terms`), `/app/custom` |
+| `www.dilation.site`         | Redirects to `dilation.site`                                                                                                                                                                                   |
+| `dilation-timer.vercel.app` | The original address. It keeps serving the same site: people's history lives in their browser, tied to the address they used, so it must not stop working or redirect                                          |
 
-- **Returning visitors with data** see the welcome page too, with a big "Open the app" button on top. The installed web app
+- **Adding a page to the website:** a folder with a `+page.svelte` in `src/routes/(site)` (the brackets only group pages; they are not in
+  the address), a link in `SiteHeader` or `SiteFooter`, a scenario (`site-…` in `src/lib/scenarios.ts`) and a place on the flow map.
+- **The front page's pictures** (`static/site/*.webp`) are screenshots of the real app with made-up data: `npm run dev`, then
+  `npm run site:images`. `npm run build:native` leaves them out of the phone apps.
+- **Returning visitors with data** see "Open the app" as the one button on the front page. The installed web app
   (`start_url` is `/app`), the Android app and the iPhone app (`server.appStartPath` is `/app` in `capacitor.config.ts`) open on
-  `/app`. If one of them lands on `/` anyway, the welcome page sends it on to `/app` (`belongsInApp` in `src/lib/welcome.ts`).
+  `/app`. If one of them lands on `/` anyway, the front page sends it on to `/app` (`belongsInApp` in `src/lib/welcome.ts`).
 - **Old addresses of the app** (`/history`, `/settings/…`, `/custom`, from before 21 December 2026) are redirected to `/app/…` by
   `vercel.json`, so bookmarks and home-screen shortcuts made before keep working.
-- **Development:** `npm run dev` shows the welcome page at `http://localhost:5273/` and the app at `/app`. Scenarios live under
-  `/app` too (`/app?scenario=timer-switch`). Restart the dev server after routes are moved.
+- **Development:** `npm run dev` shows the website at `http://localhost:5273/` and the app at `/app`. Scenarios live under
+  their own addresses too (`/app?scenario=timer-switch`, `/get?scenario=site-get`). Restart the dev server after routes are moved.
 - **Your data is per address.** `dilation.site` and `dilation-timer.vercel.app` are different places to a browser, so someone who
   starts using the web version on one does not see their history on the other. Settings → Your data → Save backup, then Restore
   backup on the other address, moves it.

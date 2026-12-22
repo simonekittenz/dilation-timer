@@ -61,8 +61,9 @@ describe('scenarios', () => {
 			.filter((file) => file.endsWith('+page.svelte'))
 			.filter((file) => !file.startsWith('dev/'))
 			// the old address of the front page: it shows the same page
-			.filter((file) => !file.startsWith('welcome/'))
-			.map((file) => '/' + file.replace(/\/?\+page\.svelte$/, ''));
+			.filter((file) => !file.startsWith('(site)/welcome/'))
+			// a folder in brackets only groups pages: it is not part of the address
+			.map((file) => '/' + file.replace(/\([^/]*\)\//g, '').replace(/\/?\+page\.svelte$/, ''));
 		const shown = new Set(SCENARIOS.map((s) => s.path));
 		for (const page of pages) expect(shown, `a scenario for ${page}`).toContain(page);
 	});
