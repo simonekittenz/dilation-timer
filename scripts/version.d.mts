@@ -4,3 +4,4 @@ export function decideVersionCode(input: {
 	keep?: boolean;
 	bump?: boolean;
 }): { code: number; why: string };
+export function versionNameFor(code: number): string;

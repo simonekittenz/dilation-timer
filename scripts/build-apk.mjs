@@ -27,7 +27,7 @@ import {
 } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { decideVersionCode } from './version.mjs';
+import { decideVersionCode, versionNameFor } from './version.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const android = join(root, 'android');
@@ -127,8 +127,7 @@ const decision = decideVersionCode({
 	bump
 });
 const versionCode = decision.code;
-/** Version 1 is "1.0", version 2 is "1.1", and so on. */
-const versionName = `1.${versionCode - 1}`;
+const versionName = versionNameFor(versionCode);
 writeFileSync(
 	gradleFile,
 	gradle

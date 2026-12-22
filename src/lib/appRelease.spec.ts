@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import release from './appRelease.json';
+import { versionNameFor } from '../../scripts/version.mjs';
 
 // The Android app is published as a GitHub release. The website only links to it, and publishes the
 // version information the installed apps compare against. These tests keep those honest, and keep the
@@ -50,7 +51,7 @@ describe('the Android download', () => {
 		expect(release.android.versionCode).toBeGreaterThanOrEqual(1);
 		expect(release.android.versionCode).toBe(code);
 		expect(/versionName "([^"]+)"/.exec(gradle)?.[1]).toBe(release.android.version);
-		expect(release.android.version).toBe(`1.${code - 1}`);
+		expect(release.android.version).toBe(versionNameFor(code));
 	});
 
 	it('is published where the app looks for it, readable from the app and never cached', () => {

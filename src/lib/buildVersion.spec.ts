@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decideVersionCode } from '../../scripts/version.mjs';
+import { decideVersionCode, versionNameFor } from '../../scripts/version.mjs';
 
 describe('which version npm run apk builds', () => {
 	it('raises the version once the current one has been published', () => {
@@ -25,5 +25,12 @@ describe('which version npm run apk builds', () => {
 	it('says why', () => {
 		expect(decideVersionCode({ current: 3, published: 2 }).why).toMatch(/isn't published yet/);
 		expect(decideVersionCode({ current: 2, published: 2 }).why).toMatch(/already published/);
+	});
+
+	it('names the versions 1.0 to 1.28 and then 2.0, 2.1 and on', () => {
+		expect(versionNameFor(1)).toBe('1.0');
+		expect(versionNameFor(29)).toBe('1.28');
+		expect(versionNameFor(30)).toBe('2.0');
+		expect(versionNameFor(31)).toBe('2.1');
 	});
 });

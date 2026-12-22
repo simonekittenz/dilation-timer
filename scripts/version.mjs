@@ -17,3 +17,13 @@ export function decideVersionCode({ current, published, keep = false, bump = fal
 		return { code: current, why: `version ${current} isn't published yet, so reused` };
 	return { code: current + 1, why: `version ${current} is already published, so raised` };
 }
+
+/**
+ * The name people see for a version code. Codes 1 to 29 were "1.0" to "1.28"; code 30 is "2.0" and the numbers go on from there.
+ *
+ * @param {number} code
+ * @returns {string}
+ */
+export function versionNameFor(code) {
+	return code < 30 ? `1.${code - 1}` : `2.${code - 30}`;
+}
