@@ -155,6 +155,7 @@ export function defaultSettings(today = new Date()): Settings {
 		lockScreenTimer: true,
 		ringLikeAlarm: true,
 		keepGoingOnLast: false,
+		swapCountdown: true,
 		smartTimer: true,
 		swapOverrides: {},
 		startScreen: true,

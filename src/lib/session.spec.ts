@@ -69,6 +69,16 @@ describe('session', () => {
 		expect('dilatorId' in at(plain.steps, 0)).toBe(false);
 	});
 
+	it('with no countdown between swaps, a slow swap is timed and never counts as nudged', () => {
+		const s = tick(startSession(steps, null, '2026-01-01', 0, 'x'), 60_000);
+		const slow = 60_000 + 3_600_000; // an hour later
+		expect(isEscalated(s, slow, Number.POSITIVE_INFINITY)).toBe(false);
+		const next = confirmSwitch(s, slow, Number.POSITIVE_INFINITY);
+		const record = at(next.records, 1);
+		expect(record.switchedAfterMs).toBe(3_600_000);
+		expect(record.switchNudged).toBeUndefined();
+	});
+
 	it('ignores confirmSwitch outside the switch phase', () => {
 		const s = startSession(steps, null, '2026-01-01', 0, 'x');
 		expect(confirmSwitch(s, 1000)).toBe(s);

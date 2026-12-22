@@ -136,6 +136,27 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: "No rush to swap, I'll nudge you louder in"
 	},
 	{
+		name: 'with the countdown off, the switch screen only counts up and has nothing to postpone',
+		scenario: 'timer-switch-counting-up',
+		taps: [{ css: '[data-testid="swap-timer"]' }],
+		shows: 'Swapping for',
+		gone: '+ 1 min'
+	},
+	{
+		name: 'with the countdown off, I switched still starts the next timer',
+		scenario: 'timer-switch-counting-up',
+		taps: ['I switched'],
+		shows: 'Next dilator',
+		gone: 'Swapping for'
+	},
+	{
+		name: 'turn off the countdown between swaps in Settings, and the settings that belong to it go',
+		scenario: 'settings-alerts',
+		taps: [{ css: '[aria-label="Countdown between swaps"]' }],
+		shows: 'I only count up how long the swap takes',
+		gone: 'Gentle switch window'
+	},
+	{
 		name: 'a minute more before the nudge',
 		scenario: 'timer-switch',
 		taps: ['Add one minute'],

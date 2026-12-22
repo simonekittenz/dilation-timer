@@ -8,6 +8,7 @@ import {
 	firstTimeExtraMs,
 	isNudging,
 	smartTimerOn,
+	swapCountdownOn,
 	swappingToNewDilator,
 	windowForStep,
 	windowLeftMs
@@ -32,6 +33,11 @@ describe('the numbers from Settings', () => {
 		);
 		expect(firstTimeExtraMs({ ...defaultSettings(), newDilatorExtraMinutes: 0 })).toBe(0);
 		expect(firstTimeExtraMs({ ...defaultSettings(), newDilatorExtraMinutes: -5 })).toBe(0);
+	});
+
+	it('has the countdown between swaps on unless it is switched off', () => {
+		expect(swapCountdownOn({ ...defaultSettings(), swapCountdown: undefined })).toBe(true);
+		expect(swapCountdownOn({ ...defaultSettings(), swapCountdown: false })).toBe(false);
 	});
 
 	it('has the smart timer on unless it is switched off', () => {
@@ -90,5 +96,23 @@ describe('the nudge', () => {
 		expect(
 			windowLeftMs(late.state.settings, lateHistory, late.state.active, late.now)
 		).toBeLessThanOrEqual(0);
+	});
+});
+
+describe('with the countdown between swaps turned off', () => {
+	const off = scenario('timer-switch-counting-up');
+
+	it('never runs out, so the swap is never nudged however long it takes', () => {
+		const history = learnSwitches(off.state.log);
+		expect(currentWindowMs(off.state.settings, history, off.state.active)).toBe(Infinity);
+		expect(isNudging(off.state.settings, history, off.state.active, off.now)).toBe(false);
+		expect(isNudging(off.state.settings, history, off.state.active, off.now + 3_600_000)).toBe(
+			false
+		);
+	});
+
+	it('still plans the end of the whole session from the usual window', () => {
+		const history = learnSwitches(off.state.log);
+		expect(windowForStep(off.state.settings, history, off.state.active, 2)).toBeLessThan(Infinity);
 	});
 });

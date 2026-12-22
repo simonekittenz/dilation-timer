@@ -27,6 +27,13 @@ describe('buildSettings', () => {
 		expect(out.swapOverrides).toEqual({ '#3': { ms: 240_000, since: 7 } });
 	});
 
+	it('keeps the choice to count up the swaps instead of counting down, which is on unless turned off', () => {
+		const { draft, text } = fresh();
+		expect(buildSettings(draft, text)!.swapCountdown).toBe(true);
+		draft.swapCountdown = false;
+		expect(buildSettings(draft, text)!.swapCountdown).toBe(false);
+	});
+
 	it('keeps the choice to ring like an alarm, which is on unless turned off', () => {
 		const { draft, text } = fresh();
 		expect(buildSettings(draft, text)!.ringLikeAlarm).toBe(true);

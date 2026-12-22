@@ -520,7 +520,11 @@
 				<strong><DilatorName label={next?.label ?? ''} nickname={next?.nickname} /></strong>
 			</p>
 			{#if next?.diameterMm}<p class="muted hint">{next.diameterMm} mm</p>{/if}
-			{#if escalated}
+			{#if !store.swapCountdown}
+				<!-- no countdown and no nudging: only how long the swap has taken, which goes into the statistics -->
+				<p class="muted hint">Swapping for</p>
+				<p class="countdown" data-testid="swap-timer">{formatClock(overtime)}</p>
+			{:else if escalated}
 				<p class="muted hint">Overtime</p>
 				<p class="countdown over">{formatClock(overtime)}</p>
 			{:else}
@@ -543,7 +547,9 @@
 			>
 				I switched ✓
 			</button>
-			{#if escalated}
+			{#if !store.swapCountdown}
+				<!-- nothing to postpone -->
+			{:else if escalated}
 				<button class="btn ghost more" onclick={() => store.chill()}>Chill out, I'm on it!</button>
 			{:else}
 				<button

@@ -15,6 +15,9 @@ export const configuredWindowMs = (settings: Settings): number =>
 export const firstTimeExtraMs = (settings: Settings): number =>
 	Math.max(0, settings.newDilatorExtraMinutes ?? 2) * 60_000;
 
+/** The countdown while swapping is on (it is, unless turned off in Settings). Off means counting up and no nudging. */
+export const swapCountdownOn = (settings: Settings): boolean => settings.swapCountdown !== false;
+
 /** The smart timer is on: nudges adapt to how long you usually take to swap. */
 export const smartTimerOn = (settings: Settings): boolean => settings.smartTimer !== false;
 
@@ -34,12 +37,16 @@ export function windowForStep(
 	);
 }
 
-/** The window for the swap that is happening (or about to happen) right now. */
+/**
+ * The window for the swap that is happening (or about to happen) right now, as far as nudging goes. With the countdown
+ * turned off it never runs out, so nothing escalates and no reminders are planned (the swap is only timed, for the stats).
+ */
 export function currentWindowMs(
 	settings: Settings,
 	history: SwitchHistory,
 	active: ActiveSession | null
 ): number {
+	if (!swapCountdownOn(settings)) return Number.POSITIVE_INFINITY;
 	return active
 		? windowForStep(settings, history, active, active.stepIndex + 1)
 		: configuredWindowMs(settings);

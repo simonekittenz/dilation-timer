@@ -82,6 +82,7 @@ import {
 	currentWindowMs,
 	isNudging,
 	smartTimerOn as isSmart,
+	swapCountdownOn,
 	swappingToNewDilator as isSwappingToNew,
 	windowForStep,
 	windowLeftMs
@@ -375,6 +376,11 @@ class Store {
 	 */
 	switchWindowFor = (step: number): number =>
 		windowForStep(this.settings, this.switchHistory, this.active, step);
+
+	/** The countdown and the nudging while swapping is on. Off, the swap is only counted up. */
+	get swapCountdown() {
+		return swapCountdownOn(this.settings);
+	}
 
 	/** The swap in progress is to a dilator you have never used before. */
 	get swappingToNewDilator(): boolean {

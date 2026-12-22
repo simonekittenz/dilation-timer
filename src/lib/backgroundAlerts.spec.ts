@@ -62,6 +62,15 @@ describe('planBackgroundAlerts', () => {
 		expect(plan).toHaveLength(MAX_NUDGES);
 	});
 
+	it('with no countdown between swaps, the timer ending is announced once and nothing nags after it', () => {
+		let s = startSession(steps, null, '2026-01-01', 0, 'x');
+		const plan = planBackgroundAlerts(s, MIN, Number.POSITIVE_INFINITY);
+		expect(plan).toHaveLength(1);
+		expect(plan[0]).toMatchObject({ kind: 'switch', at: 5 * MIN });
+		s = tick(s, 5 * MIN + 1000);
+		expect(planBackgroundAlerts(s, 20 * MIN, Number.POSITIVE_INFINITY)).toEqual([]);
+	});
+
 	it('already past the switch window: the first reminder comes almost straight away', () => {
 		let s = startSession(steps, null, '2026-01-01', 0, 'x');
 		s = tick(s, 5 * MIN + 1000);

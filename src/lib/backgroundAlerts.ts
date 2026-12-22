@@ -29,6 +29,7 @@ export interface BackgroundAlert {
 export const who = (step: SessionStep) => displayName(step.label, step.nickname);
 
 function nudges(next: SessionStep, firstAt: number, now: number): BackgroundAlert[] {
+	if (!Number.isFinite(firstAt)) return []; // no countdown: nothing nags
 	const alerts: BackgroundAlert[] = [];
 	for (let k = 0; k < MAX_NUDGES; k++) {
 		const at = firstAt + k * NUDGE_EVERY_MS;

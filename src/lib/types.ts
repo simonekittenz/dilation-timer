@@ -110,6 +110,9 @@ export interface Settings {
 	/** Android app: the alerts (timer ended, still waiting, all done) ring on the alarm volume, so they sound even
 	 * when the phone is on vibrate. Missing means yes. */
 	ringLikeAlarm?: boolean;
+	/** The countdown after a timer ends, and the blinking and beeping when it runs out. Missing means yes; off just counts
+	 * up how long the swap takes. */
+	swapCountdown?: boolean;
 	/** Adapt the nudge to how long you usually take to swap. Missing means yes; off nudges after the window only. */
 	smartTimer?: boolean;
 	/** Swap times you set yourself, by dilator name (see `SwapOverride`). */

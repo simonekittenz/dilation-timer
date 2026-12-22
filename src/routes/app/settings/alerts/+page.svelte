@@ -91,24 +91,53 @@
 <div class="panel">
 	<label class="item">
 		<span class="text">
-			<span class="label">Gentle switch window</span>
+			<span class="label">Countdown between swaps</span>
 			<span class="hint">
-				Minutes of quiet time to swap to the next dilator before the alarm starts blinking and
-				beeping. If you usually take longer to swap to that dilator, I wait that long instead
+				{#if draft.swapCountdown === false}
+					Off. After a timer ends I only count up how long the swap takes, for your statistics. No
+					countdown, no blinking, no beeping
+				{:else}
+					After a timer ends I count down a quiet window to swap, then blink and beep until you do.
+					Turn it off to just count up how long each swap takes, with no nagging
+				{/if}
 			</span>
 		</span>
-		<input type="number" min="0" step="0.5" class="num" bind:value={draft.switchWindowMinutes} />
+		<input
+			type="checkbox"
+			class="toggle"
+			checked={draft.swapCountdown !== false}
+			onchange={(e) => (draft.swapCountdown = e.currentTarget.checked)}
+			aria-label="Countdown between swaps"
+		/>
 	</label>
-	<label class="item">
-		<span class="text">
-			<span class="label">Extra time for a new dilator</span>
-			<span class="hint">
-				The first time you use a dilator I wait this many extra minutes before nudging, because it
-				usually takes a little longer
+	{#if draft.swapCountdown !== false}
+		<label class="item">
+			<span class="text">
+				<span class="label">Gentle switch window</span>
+				<span class="hint">
+					Minutes of quiet time to swap to the next dilator before the alarm starts blinking and
+					beeping. If you usually take longer to swap to that dilator, I wait that long instead
+				</span>
 			</span>
-		</span>
-		<input type="number" min="0" step="0.5" class="num" bind:value={draft.newDilatorExtraMinutes} />
-	</label>
+			<input type="number" min="0" step="0.5" class="num" bind:value={draft.switchWindowMinutes} />
+		</label>
+		<label class="item">
+			<span class="text">
+				<span class="label">Extra time for a new dilator</span>
+				<span class="hint">
+					The first time you use a dilator I wait this many extra minutes before nudging, because it
+					usually takes a little longer
+				</span>
+			</span>
+			<input
+				type="number"
+				min="0"
+				step="0.5"
+				class="num"
+				bind:value={draft.newDilatorExtraMinutes}
+			/>
+		</label>
+	{/if}
 	<label class="item">
 		<span class="text">
 			<span class="label">Keep timing the last dilator</span>
@@ -200,98 +229,106 @@
 			/>
 		</label>
 	{/if}
-	<div class="block" data-testid="smart-timer">
-		<div class="item-head">
-			<span class="label">Smart timer</span>
-			<input
-				type="checkbox"
-				class="toggle"
-				checked={draft.smartTimer !== false}
-				onchange={(e) => (draft.smartTimer = e.currentTarget.checked)}
-				aria-label="Smart timer"
-			/>
-		</div>
-		{#if draft.smartTimer === false}
-			<p class="hint">
-				Off. I nudge you after the gentle switch window above, for every dilator, whatever your
-				swaps have been like.
-			</p>
-		{:else}
-			<p class="hint">
-				I time how long you take to swap to each dilator, and nudge you when that time is up, never
-				sooner than the window above. Swaps where you only pressed the button after the nudge,
-				without asking for more time, don't count: that's most likely forgetting. The first swap to
-				a dilator doesn't count either, since that one is slow on purpose.
-			</p>
-			<ul class="smart">
-				{#each store.smartTimerRows as row (row.label)}
-					<li data-testid="smart-row">
-						<div class="top">
-							<span class="name">{row.label}</span>
-							<strong>nudge after {describeSwitch(row.nudgeMs)}</strong>
-						</div>
-						<p class="hint">
-							{#if row.state === 'learned'}
-								Learned from your last {Math.min(row.samples, 10)} swaps: you usually take {describeSwitch(
-									row.usualMs ?? 0
-								)}.
-							{:else if row.state === 'set'}
-								You set {describeSwitch(row.override?.ms ?? 0)} on {day(row.override?.since ?? 0)}.
-								Swaps from before then are ignored. {row.samples} of {row.needed} swaps since, then I
-								learn from them.
-							{:else if row.state === 'set-learned'}
-								Started from your {describeSwitch(row.override?.ms ?? 0)} (set {day(
-									row.override?.since ?? 0
-								)}), and now learned from the {row.samples} swaps since: you usually take {describeSwitch(
-									row.usualMs ?? 0
-								)}.
-							{:else if row.fromAll}
-								{row.samples} of {row.needed} swaps so far. Until then I use what you take over all dilators,
-								{describeSwitch(row.usualMs ?? 0)}.
-							{:else}
-								{row.samples} of {row.needed} swaps so far. Until then I nudge after the window only.
-							{/if}
-							{#if row.forgotten > 0 && row.state !== 'set'}
-								{row.forgotten} where you forgot to press were left out.
-							{/if}
-						</p>
-						{#if row.recent.length}
-							<p class="hint">
-								Latest swaps: {row.recent.map((ms) => describeSwitch(ms)).join(' · ')}
-							</p>
-						{/if}
-						<details class="own">
-							<summary>{row.override ? 'Change my own swap time' : 'Set my own swap time'}</summary>
-							<div class="edit">
-								<label>
-									<span class="hint">You usually take</span>
-									<input
-										type="number"
-										min="0.5"
-										step="0.5"
-										class="num"
-										value={shownMinutes(row)}
-										oninput={(e) => (typed[row.label] = e.currentTarget.value)}
-										aria-label={`Usual swap time for ${row.label}, in minutes`}
-									/>
-									<span class="hint">min</span>
-								</label>
-								<button class="pill strong" onclick={() => useMyValue(row)}>Use this</button>
-								{#if row.override}
-									<button class="pill" onclick={() => backToLearning(row)}>Back to learning</button>
-								{/if}
+	{#if draft.swapCountdown !== false}
+		<div class="block" data-testid="smart-timer">
+			<div class="item-head">
+				<span class="label">Smart timer</span>
+				<input
+					type="checkbox"
+					class="toggle"
+					checked={draft.smartTimer !== false}
+					onchange={(e) => (draft.smartTimer = e.currentTarget.checked)}
+					aria-label="Smart timer"
+				/>
+			</div>
+			{#if draft.smartTimer === false}
+				<p class="hint">
+					Off. I nudge you after the gentle switch window above, for every dilator, whatever your
+					swaps have been like.
+				</p>
+			{:else}
+				<p class="hint">
+					I time how long you take to swap to each dilator, and nudge you when that time is up,
+					never sooner than the window above. Swaps where you only pressed the button after the
+					nudge, without asking for more time, don't count: that's most likely forgetting. The first
+					swap to a dilator doesn't count either, since that one is slow on purpose.
+				</p>
+				<ul class="smart">
+					{#each store.smartTimerRows as row (row.label)}
+						<li data-testid="smart-row">
+							<div class="top">
+								<span class="name">{row.label}</span>
+								<strong>nudge after {describeSwitch(row.nudgeMs)}</strong>
 							</div>
 							<p class="hint">
-								I start from your value and ignore the swaps from before now. New swaps are still
-								learned from: once there are {row.needed} of them they take over. I still never nudge
-								sooner than the window above.
+								{#if row.state === 'learned'}
+									Learned from your last {Math.min(row.samples, 10)} swaps: you usually take {describeSwitch(
+										row.usualMs ?? 0
+									)}.
+								{:else if row.state === 'set'}
+									You set {describeSwitch(row.override?.ms ?? 0)} on {day(
+										row.override?.since ?? 0
+									)}. Swaps from before then are ignored. {row.samples} of {row.needed} swaps since, then
+									I learn from them.
+								{:else if row.state === 'set-learned'}
+									Started from your {describeSwitch(row.override?.ms ?? 0)} (set {day(
+										row.override?.since ?? 0
+									)}), and now learned from the {row.samples} swaps since: you usually take {describeSwitch(
+										row.usualMs ?? 0
+									)}.
+								{:else if row.fromAll}
+									{row.samples} of {row.needed} swaps so far. Until then I use what you take over all
+									dilators,
+									{describeSwitch(row.usualMs ?? 0)}.
+								{:else}
+									{row.samples} of {row.needed} swaps so far. Until then I nudge after the window only.
+								{/if}
+								{#if row.forgotten > 0 && row.state !== 'set'}
+									{row.forgotten} where you forgot to press were left out.
+								{/if}
 							</p>
-						</details>
-					</li>
-				{/each}
-			</ul>
-		{/if}
-	</div>
+							{#if row.recent.length}
+								<p class="hint">
+									Latest swaps: {row.recent.map((ms) => describeSwitch(ms)).join(' · ')}
+								</p>
+							{/if}
+							<details class="own">
+								<summary>
+									{row.override ? 'Change my own swap time' : 'Set my own swap time'}
+								</summary>
+								<div class="edit">
+									<label>
+										<span class="hint">You usually take</span>
+										<input
+											type="number"
+											min="0.5"
+											step="0.5"
+											class="num"
+											value={shownMinutes(row)}
+											oninput={(e) => (typed[row.label] = e.currentTarget.value)}
+											aria-label={`Usual swap time for ${row.label}, in minutes`}
+										/>
+										<span class="hint">min</span>
+									</label>
+									<button class="pill strong" onclick={() => useMyValue(row)}>Use this</button>
+									{#if row.override}
+										<button class="pill" onclick={() => backToLearning(row)}>
+											Back to learning
+										</button>
+									{/if}
+								</div>
+								<p class="hint">
+									I start from your value and ignore the swaps from before now. New swaps are still
+									learned from: once there are {row.needed} of them they take over. I still never nudge
+									sooner than the window above.
+								</p>
+							</details>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</div>
+	{/if}
 
 	<div class="block">
 		<div class="item-head">

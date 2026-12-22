@@ -64,6 +64,7 @@ export function buildSettings(draft: Settings, text: MessageText): Settings | nu
 		lockScreenTimer: draft.lockScreenTimer !== false,
 		ringLikeAlarm: draft.ringLikeAlarm !== false,
 		keepGoingOnLast: draft.keepGoingOnLast === true,
+		swapCountdown: draft.swapCountdown !== false,
 		smartTimer: draft.smartTimer !== false,
 		swapOverrides: cleanOverrides(draft.swapOverrides),
 		startScreen: draft.startScreen !== false,

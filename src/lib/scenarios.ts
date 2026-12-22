@@ -408,6 +408,15 @@ export const SCENARIOS: readonly Scenario[] = [
 		past: 5,
 		session: morning(endOfStep(1) + 100_000, 1)
 	}),
+	scenario('timer-switch-counting-up', {
+		shows: 'Swapping for',
+		title: 'Timer, time to switch with the countdown turned off: it only counts up',
+		past: 5,
+		session: morning(endOfStep(1) + 100_000, 1),
+		extra: (state) => {
+			state.settings = { ...state.settings, swapCountdown: false };
+		}
+	}),
 	scenario('timer-finished', {
 		shows: 'All done, you did it!',
 		title: 'Timer, the end screen',
