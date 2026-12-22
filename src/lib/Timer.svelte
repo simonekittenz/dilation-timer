@@ -522,7 +522,7 @@
 			</div>
 			<p class="title">{escalated ? 'Psst! Time to switch!' : 'Time to switch ♡'}</p>
 			<p class="big swap">
-				Swap to {#if next}<Swatch color={next.color} size={34} />{/if}
+				Swap to
 				<strong><DilatorName label={next?.label ?? ''} nickname={next?.nickname} /></strong>
 			</p>
 			{#if next?.diameterMm}
