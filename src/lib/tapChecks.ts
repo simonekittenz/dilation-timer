@@ -186,7 +186,7 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		name: 'a minute more before the nudge',
 		scenario: 'timer-switch',
 		taps: ['Add one minute'],
-		shows: 'nudge you louder in 03:'
+		shows: 'First time with this size. Take your time ♡ 03:'
 	},
 	{
 		name: 'one more minute on the timer',

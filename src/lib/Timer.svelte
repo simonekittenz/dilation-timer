@@ -544,8 +544,11 @@
 				<p class="countdown over">{formatClock(overtime)}</p>
 			{:else}
 				<p class="muted hint">
-					{#if store.swappingToNewDilator}A first time with this one, so take extra time ♡ I'll
-						nudge you louder in{:else}No rush to swap, I'll nudge you louder in{/if}
+					{#if store.swappingToNewDilator}
+						First time with this size. Take your time ♡
+					{:else}
+						No rush to swap, I'll nudge you louder in
+					{/if}
 				</p>
 				{#key lit}
 					<p class={['countdown', { lit: lit > 0 }]}>{formatClock(store.switchWindowLeft)}</p>
