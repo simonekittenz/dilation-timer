@@ -130,7 +130,7 @@
 			<li>Add it to your home screen to use it like an app</li>
 		</ul>
 		<button class="btn" onclick={useWeb}>
-			{returning ? 'Back to the app' : 'Use the web version'}
+			{returning ? 'Back to the web version' : 'Use the web version'}
 		</button>
 		<details>
 			<summary>Put it on my home screen</summary>

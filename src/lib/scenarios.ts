@@ -208,7 +208,7 @@ export const SCENARIOS: readonly Scenario[] = [
 		fresh: true
 	}),
 	scenario('site-home-returning', {
-		shows: 'Open the app',
+		shows: 'Open the web version',
 		title: 'Website: front page for someone who uses the web version',
 		path: '/',
 		at: [9],

@@ -54,7 +54,7 @@
 		</p>
 		<div class="cta">
 			{#if returning}
-				<a class="btn big" href="/app" data-testid="open-app">Open the app</a>
+				<a class="btn big" href="/app" data-testid="open-app">Open the web version</a>
 				<p class="fine"><a href="/get">Get it on your phone</a></p>
 			{:else}
 				<a class="btn big" href="/get" data-testid="get-app">Get the app</a>

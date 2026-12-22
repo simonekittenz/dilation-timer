@@ -9,7 +9,7 @@ its page zooms like any web page, while the app does not select text or zoom on 
 
 | Address                     | What it is                                                                                                                                                                                                     |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dilation.site/`            | The front page: what it is, a screenshot or two, and one button (Get the app, or Open the app for someone who already uses the web version)                                                                    |
+| `dilation.site/`            | The front page: what it is, a screenshot or two, and one button (Get the app, or Open the web version for someone who already uses the web version)                                                            |
 | `dilation.site/get`         | Get the app: the iPhone app, the Android app and the web version, each with one button, and the limits of the web version                                                                                      |
 | `dilation.site/support`     | Support: report a problem or suggest a feature (GitHub issue forms in `.github/ISSUE_TEMPLATE`), and quick answers                                                                                             |
 | `dilation.site/privacy`     | The privacy page (the store listings link to it). `dilation.site/terms` is the terms of use                                                                                                                    |
@@ -23,7 +23,7 @@ its page zooms like any web page, while the app does not select text or zoom on 
 - **The front page's pictures** (`static/site/*.webp`) are screenshots of the real app with made-up data: `npm run dev`, then
   `npm run site:images`. `npm run build:native` leaves them out of the phone apps, and also deletes the website's own scripts and styles
   (`scripts/prune-website.mjs`), so the apps carry only what `/app` needs. `npm run size` has a budget for the app and one for the front page.
-- **Returning visitors with data** see "Open the app" as the one button on the front page. The installed web app
+- **Returning visitors with data** see "Open the web version" as the one button on the front page. The installed web app
   (`start_url` is `/app`), the Android app and the iPhone app (`server.appStartPath` is `/app` in `capacitor.config.ts`) open on
   `/app`. If one of them lands on `/` anyway, the front page sends it on to `/app` (`belongsInApp` in `src/lib/welcome.ts`).
 - **Old addresses of the app** (`/history`, `/settings/…`, `/custom`, from before 21 December 2026) are redirected to `/app/…` by

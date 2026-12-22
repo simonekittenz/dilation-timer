@@ -102,7 +102,7 @@ export const EDGES: readonly FlowEdge[] = [
 		to: 'site-home-returning',
 		label: 'Come back later, having used the web version'
 	},
-	{ from: 'site-home-returning', to: 'today-due', label: 'Open the app' },
+	{ from: 'site-home-returning', to: 'today-due', label: 'Open the web version' },
 	{ from: 'site-home', to: 'site-support', label: 'Support' },
 	{ from: 'site-home', to: 'site-privacy', label: 'Privacy (in the footer)' },
 	{ from: 'site-home', to: 'site-terms', label: 'Terms (in the footer)' },
