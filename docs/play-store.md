@@ -109,6 +109,8 @@ Permissions the Play build asks for: notifications, exact alarms, wake lock, res
 
 ## 6. Closed test, then production
 
+For self-service signup, create a [Google Group](https://support.google.com/groups/answer/2464926) anyone can join. Restrict viewing members and member emails and posting to owners. In [Play Console](https://support.google.com/googleplay/android-developer/answer/9845334), choose Closed testing → Manage track → Testers → Google Groups and add the group address. Copy the opt-in link once the closed release is published. Give testers both links in order: join the group with their Play Store account, then opt in on Google Play with that same account. Group membership alone doesn't count. Keep feedback private; never ask testers to post emails in a public issue.
+
 1. **Closed testing → create a track → add testers** (a list of email addresses or a Google Group) and
    send them the opt-in link. They must **install it and stay opted in for 14 days in a row**; if one
    opts out the count restarts for them. Ask for 15 to be safe.
