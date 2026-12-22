@@ -400,22 +400,24 @@
 	{:else if s.phase === 'start'}
 		{const first = $derived(currentStep(s))}
 		<div class="stage startstage">
-			<span class="startmascot">
-				<Mascot mood="happy" size={110} />
-				{#if justStarted}<Twinkles radius={58} count={7} />{/if}
-			</span>
-			<!-- the first dilator glides in, twice, then rests (and waits for the ears, like the swap icon) -->
-			<div
-				class={['trade bringin', { hold: store.cueActive }]}
-				aria-hidden="true"
-				data-testid="bring-icon"
-			>
-				<span class="pill" style:--c={first.color}></span>
-				<span class="arrows">⇠</span>
+			<div class="hero">
+				<span class="startmascot">
+					<Mascot mood="happy" size={110} />
+					{#if justStarted}<Twinkles radius={58} count={7} />{/if}
+				</span>
+				<!-- the first dilator glides in, twice, then rests (and waits for the ears, like the swap icon) -->
+				<div
+					class={['trade bringin', { hold: store.cueActive }]}
+					aria-hidden="true"
+					data-testid="bring-icon"
+				>
+					<span class="pill" style:--c={first.color}></span>
+					<span class="arrows">⇠</span>
+				</div>
 			</div>
 			<p class="title">Let's get started ♡</p>
 			<p class="big swap">
-				Bring in <Swatch color={first.color} size={34} />
+				Bring in
 				<strong><DilatorName label={first.label} nickname={first.nickname} /></strong>
 			</p>
 			{#if first.diameterMm}<p class="muted hint">{first.diameterMm} mm</p>{/if}
@@ -499,21 +501,23 @@
 		</div>
 	{:else if s.phase === 'switch'}
 		<div class="stage">
-			<Mascot mood={escalated ? 'alert' : 'happy'} size={110} />
-			<!-- two dilators trade places, so this cannot be taken for a timer at a glance. They wait until the bunny's ears
+			<div class="hero">
+				<Mascot mood={escalated ? 'alert' : 'happy'} size={110} />
+				<!-- two dilators trade places, so this cannot be taken for a timer at a glance. They wait until the bunny's ears
 			     have gone back down, trade again when it turns urgent, and again after "Chill out", so the screen asks
 			     for a look every time it needs one -->
-			{#key escalated}
-				<div
-					class={['trade', { hold: store.cueActive }]}
-					aria-hidden="true"
-					data-testid="swap-icon"
-				>
-					<span class="pill a" style:--c={current.color}></span>
-					<span class="arrows">⇄</span>
-					<span class="pill b" style:--c={next?.color ?? current.color}></span>
-				</div>
-			{/key}
+				{#key escalated}
+					<div
+						class={['trade', { hold: store.cueActive }]}
+						aria-hidden="true"
+						data-testid="swap-icon"
+					>
+						<span class="pill a" style:--c={current.color}></span>
+						<span class="arrows">⇄</span>
+						<span class="pill b" style:--c={next?.color ?? current.color}></span>
+					</div>
+				{/key}
+			</div>
 			<p class="title">{escalated ? 'Psst! Time to switch!' : 'Time to switch ♡'}</p>
 			<p class="big swap">
 				Swap to {#if next}<Swatch color={next.color} size={34} />{/if}
@@ -901,6 +905,31 @@
 		position: relative;
 		display: grid;
 		place-items: center;
+	}
+	/* the dilator animation in the middle, and the bunny beside it, tilted and leaning in towards the dilators: it
+	   leaves the screen less of a tall stack. (It is mirrored, so the tilt goes the other way round.) */
+	.hero {
+		display: flex;
+		flex-direction: row-reverse;
+		/* the bunny stands a little higher than the dilators, looking down at them */
+		align-items: flex-end;
+		justify-content: center;
+		gap: 1.2rem;
+		width: 100%;
+	}
+	.hero .trade {
+		margin-bottom: 0.5rem;
+	}
+	.hero :global(svg.mascot) {
+		width: 6.8rem;
+		height: 6.8rem;
+		rotate: -14deg;
+		scale: -1 1;
+	}
+	@media (max-width: 380px) {
+		.hero {
+			gap: 0.5rem;
+		}
 	}
 	/* the glow breathes by fading a layer in and out, not by animating a big blurred shadow */
 	.timer.alert::after {
@@ -1539,7 +1568,7 @@
 		.startstage {
 			gap: 0.4rem;
 		}
-		.startmascot :global(svg) {
+		.hero :global(svg.mascot) {
 			width: 5.5rem;
 			height: 5.5rem;
 		}
@@ -1548,7 +1577,7 @@
 		}
 	}
 	@media (max-height: 700px) {
-		.startmascot :global(svg) {
+		.hero :global(svg.mascot) {
 			width: 4rem;
 			height: 4rem;
 		}
