@@ -24,6 +24,7 @@
 <style>
 	header {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.6rem;
@@ -81,6 +82,7 @@
 	}
 	nav {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.1rem;
 	}
 	nav a {
@@ -94,12 +96,18 @@
 	nav a[aria-current='page'] {
 		background: var(--accent-soft);
 	}
-	@media (max-width: 26rem) {
+	@media (max-width: 28rem) {
+		header {
+			gap: 0.25rem;
+		}
 		.brand {
+			gap: 0.3rem;
+			padding-right: 0.4rem;
 			font-size: 1rem;
 		}
 		nav a {
-			padding-inline: 0.55rem;
+			padding-inline: 0.3rem;
+			font-size: 0.875rem;
 		}
 	}
 </style>
