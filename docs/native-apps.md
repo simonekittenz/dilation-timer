@@ -135,7 +135,7 @@ the apps hand the job to the phone's alarm clock instead (`@capacitor/local-noti
   `USE_EXACT_ALARM` is declared so timing is exact without a settings detour.
 - A notification sound does not duck other audio the way the in-app alarm does; that is Android's
   normal behaviour for notifications.
-- **Ring like an alarm (Android, on by default; Settings → Sessions & alerts).** A notification sound follows
+- **Ring like an alarm (Android, on by default; Settings → Sound & alerts).** A notification sound follows
   the ringer switch, so on _vibrate_ the alerts only buzzed (reported by a tester with a Samsung phone). The
   alerts (timer ended, still waiting, all done; not the daily reminders) can instead use channels whose
   sound has the _alarm_ usage, which plays on the alarm volume like a clock. Two parts, both needed:
@@ -173,7 +173,7 @@ On **Android 16 and newer** it also asks to be promoted to a Live Update (`POST_
 `android.requestPromotedOngoing`): a chip in the status bar plus a card on the lock screen. On **Samsung**
 (One UI 8 and newer) the same request is what puts it in the Now Bar, but Samsung only lets apps it has not
 listed do that after turning on Settings → Developer options → _Live notifications for all apps_; on One UI 7 and
-older third-party apps cannot use the Now Bar at all. Older Android versions just show the notification. A switch under Settings → Sessions & alerts turns it off. Checked on the Android 15
+older third-party apps cannot use the Now Bar at all. Older Android versions just show the notification. A switch under Settings → Sound & alerts turns it off. Checked on the Android 15
 emulator (it appears when the app is left, ticks, and hands over to the alert). On the Android 16.1 emulator the
 system accepts it as a Live Update (`PROMOTED_ONGOING`): a card at the top of the shade and a chip in the status bar
 ("Swap!" once a timer has ended). **Not checked on a Samsung phone** (the Now Bar).
@@ -234,7 +234,7 @@ alarm didn't ring and alerts didn't arrive in the background): `DeviceHelpPlugin
 whether the system leaves the app out of its battery limits (`isIgnoringBatteryOptimizations`) and opens the
 app's own page in the system settings (no special permission, and not `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`,
 which Play restricts). `src/lib/deviceHelp.ts` has the steps in each maker's words (Samsung, Xiaomi/Redmi/Poco,
-Oppo/Realme/OnePlus, Huawei/Honor, Vivo/iQOO). They show under Settings → Sessions & alerts → Battery and
+Oppo/Realme/OnePlus, Huawei/Honor, Vivo/iQOO). They show under Settings → Sound & alerts → Battery and
 alerts, and as a one-time dismissible note on Today for those makers while the limits are still on. Samsung's
 "Sleeping apps" list can't be read by an app, so that step stays a written hint.
 
@@ -449,7 +449,7 @@ touches: ten taps 90 ms apart add ten minutes, none lost, and the page scale sta
 
 ## Sound packs (iPhone only)
 
-The iPhone app has two optional packs of alarm sounds, "Cute noises" and "Meow", chosen under Settings → Alerts ("Default" is the app's own sounds). They are
+The iPhone app has two optional packs of alarm sounds, "Cute noises" and "Meow", chosen under Settings → Sound & alerts ("Default" is the app's own sounds). They are
 made by Hio Uwu (credited in the app, `PACK_CREDIT` in `src/lib/soundPacks.ts`) and are meant to be sold, so **the files are not in this public repository**.
 
 - The files live in `native-sounds/<pack>/<sound>.caf` on the Mac that makes the iPhone build, with four sounds per pack:
@@ -484,7 +484,7 @@ entitlements (`ios/App/App/App.entitlements`).
 
 How it is built: `ios/App/App/PurchasesPlugin.swift` (StoreKit 2: products, owned, buy, restore) is called through
 `src/lib/purchases.ts`; `src/lib/packOffers.ts` has the product ids, which packs a purchase unlocks and what is offered; the
-store keeps `packsOwned` and only plays a pack that is owned (`usablePack`); the buttons are in Settings → Alerts. In the
+store keeps `packsOwned` and only plays a pack that is owned (`usablePack`); the buttons are in Settings → Sound & alerts. In the
 development server a pretend store stands in (nothing is bought). The product ids are `com.simonekittenz.dilationtimer.pack.cute`,
 `.meow` and `.both`, made in App Store Connect and never to be changed. Try it in TestFlight with a sandbox tester.
 

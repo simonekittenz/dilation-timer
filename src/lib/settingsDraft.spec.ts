@@ -32,6 +32,9 @@ describe('buildSettings', () => {
 		expect(buildSettings(draft, text)!.swapCountdown).toBe(true);
 		draft.swapCountdown = false;
 		expect(buildSettings(draft, text)!.swapCountdown).toBe(false);
+		expect(buildSettings(draft, text)!.showSwapTimer).toBe(true);
+		draft.showSwapTimer = false;
+		expect(buildSettings(draft, text)!.showSwapTimer).toBe(false);
 	});
 
 	it('keeps the choice to ring like an alarm, which is on unless turned off', () => {

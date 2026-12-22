@@ -150,10 +150,30 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		gone: 'Swapping for'
 	},
 	{
+		name: 'with the swap timer off as well, the switch screen shows no clock, only a kind word',
+		scenario: 'timer-switch-no-clock',
+		taps: [{ css: '[data-testid="no-swap-timer"]' }],
+		shows: 'Take your time',
+		gone: 'Swapping for'
+	},
+	{
+		name: 'with no clock either, I switched still starts the next timer',
+		scenario: 'timer-switch-no-clock',
+		taps: ['I switched'],
+		shows: 'Next dilator',
+		gone: 'Take your time'
+	},
+	{
+		name: 'turn the swap timer off too, once the countdown is off',
+		scenario: 'settings-swapping',
+		taps: [{ css: '[aria-label="Countdown between swaps"]' }, { css: '[aria-label="Swap timer"]' }],
+		shows: 'No clock while you swap'
+	},
+	{
 		name: 'turn off the countdown between swaps in Settings, and the settings that belong to it go',
-		scenario: 'settings-alerts',
+		scenario: 'settings-swapping',
 		taps: [{ css: '[aria-label="Countdown between swaps"]' }],
-		shows: 'I only count up how long the swap takes',
+		shows: 'I just time the swap',
 		gone: 'Gentle switch window'
 	},
 	{
@@ -355,6 +375,24 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		scenario: 'settings',
 		taps: ['Terms'],
 		shows: 'It is not medical advice'
+	},
+	{
+		name: 'open Session start & finish from Settings',
+		scenario: 'settings',
+		taps: ['Session start & finish'],
+		shows: 'Keep timing the last dilator'
+	},
+	{
+		name: 'open Swapping from Settings',
+		scenario: 'settings',
+		taps: ['Swapping'],
+		shows: 'Gentle switch window'
+	},
+	{
+		name: 'open Sound & alerts from Settings',
+		scenario: 'settings',
+		taps: ['Sound & alerts'],
+		shows: 'Alarm sound'
 	},
 	{
 		name: 'open the privacy page from Settings',

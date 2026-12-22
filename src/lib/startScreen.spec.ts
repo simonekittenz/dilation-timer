@@ -158,7 +158,7 @@ describe('the start screen: the first timer waits for "Ready"', () => {
 describe('the clock on the start screen can be switched off in Settings', () => {
 	const timer = readFileSync(new URL('./Timer.svelte', import.meta.url), 'utf8');
 	const alerts = readFileSync(
-		new URL('../routes/app/settings/alerts/+page.svelte', import.meta.url),
+		new URL('../routes/app/settings/session/+page.svelte', import.meta.url),
 		'utf8'
 	);
 
@@ -230,7 +230,7 @@ describe('starting a session with or without the start screen', () => {
 
 	it('is a switch in Settings, which also hides the clock row while it is off', () => {
 		const alerts = readFileSync(
-			new URL('../routes/app/settings/alerts/+page.svelte', import.meta.url),
+			new URL('../routes/app/settings/session/+page.svelte', import.meta.url),
 			'utf8'
 		);
 		expect(alerts).toContain('draft.startScreen');
@@ -243,7 +243,7 @@ describe('starting a session with or without the start screen', () => {
 
 describe('the smart timer in Settings', () => {
 	const alerts = readFileSync(
-		new URL('../routes/app/settings/alerts/+page.svelte', import.meta.url),
+		new URL('../routes/app/settings/swapping/+page.svelte', import.meta.url),
 		'utf8'
 	);
 

@@ -417,6 +417,16 @@ export const SCENARIOS: readonly Scenario[] = [
 			state.settings = { ...state.settings, swapCountdown: false };
 		}
 	}),
+	scenario('timer-switch-no-clock', {
+		shows: 'Take your time',
+		title:
+			'Timer, time to switch with the countdown and the swap timer both turned off: no clock at all',
+		past: 5,
+		session: morning(endOfStep(1) + 100_000, 1),
+		extra: (state) => {
+			state.settings = { ...state.settings, swapCountdown: false, showSwapTimer: false };
+		}
+	}),
 	scenario('timer-finished', {
 		shows: 'All done, you did it!',
 		title: 'Timer, the end screen',
@@ -448,7 +458,7 @@ export const SCENARIOS: readonly Scenario[] = [
 		past: 5
 	}),
 	scenario('settings', {
-		shows: 'Sessions & alerts',
+		shows: 'Sound & alerts',
 		title: 'Settings',
 		path: '/app/settings',
 		past: 5
@@ -473,9 +483,21 @@ export const SCENARIOS: readonly Scenario[] = [
 		past: 5,
 		extra: withSoulSourceAndOwn
 	}),
-	scenario('settings-alerts', {
+	scenario('settings-session', {
+		shows: 'Keep timing the last dilator',
+		title: 'Settings: session start and finish',
+		path: '/app/settings/session',
+		past: 5
+	}),
+	scenario('settings-swapping', {
 		shows: 'Gentle switch window',
-		title: 'Settings: sessions and alerts',
+		title: 'Settings: swapping',
+		path: '/app/settings/swapping',
+		past: 5
+	}),
+	scenario('settings-alerts', {
+		shows: 'Alarm sound',
+		title: 'Settings: sound and alerts',
 		path: '/app/settings/alerts',
 		past: 5
 	}),

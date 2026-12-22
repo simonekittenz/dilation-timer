@@ -65,6 +65,7 @@ export function buildSettings(draft: Settings, text: MessageText): Settings | nu
 		ringLikeAlarm: draft.ringLikeAlarm !== false,
 		keepGoingOnLast: draft.keepGoingOnLast === true,
 		swapCountdown: draft.swapCountdown !== false,
+		showSwapTimer: draft.showSwapTimer !== false,
 		smartTimer: draft.smartTimer !== false,
 		swapOverrides: cleanOverrides(draft.swapOverrides),
 		startScreen: draft.startScreen !== false,

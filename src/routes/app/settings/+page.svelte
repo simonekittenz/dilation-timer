@@ -26,10 +26,22 @@
 			hint: `Surgery date and ${draft.dilators.length} dilators`
 		},
 		{
+			href: '/app/settings/session',
+			icon: '🚦',
+			title: 'Session start & finish',
+			hint: 'Start screen, keep timing the last one'
+		},
+		{
+			href: '/app/settings/swapping',
+			icon: '🔄',
+			title: 'Swapping',
+			hint: 'Countdown, gentle window, smart timer'
+		},
+		{
 			href: '/app/settings/alerts',
 			icon: '🔔',
-			title: 'Sessions & alerts',
-			hint: isNative() ? 'Sound, alerts and reminders' : 'Switch window, sound, reminders'
+			title: 'Sound & alerts',
+			hint: isNative() ? 'Sound, alerts and reminders' : 'Sound and reminders'
 		},
 		{
 			href: '/app/settings/encouragement',

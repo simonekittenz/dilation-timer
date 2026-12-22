@@ -592,7 +592,8 @@
 	color: var(--accent-strong);
 	font-variant-numeric: tabular-nums;
 }
-.settings .smart .own summary {
+.settings .smart .own summary,
+.settings .block > .own summary {
 	padding: 0.2rem 0;
 	font-size: 0.85rem;
 	font-weight: 800;

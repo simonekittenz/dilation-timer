@@ -40,7 +40,7 @@ const CLOCK_READERS = [
 	'src/lib/update.ts',
 	'src/lib/updates.svelte.ts',
 	'flowNotesPlugin.ts',
-	'src/routes/app/settings/alerts/+page.svelte'
+	'src/routes/app/settings/swapping/+page.svelte'
 ];
 
 const NO_EFFECT = {

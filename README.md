@@ -33,11 +33,11 @@ version and keeps your data, and installed apps offer each new version themselve
   Activity with the Dynamic Island on iPhone. Settings can turn it off.
 - **A smart timer.** The nudge waits as long as you usually take to swap to that dilator (never less than
   the gentle window), worked out per dilator from your own history: the swap that three out of four were
-  quicker than, leaving out first swaps and ones you forgot. Settings → Sessions & alerts → Smart timer
+  quicker than, leaving out first swaps and ones you forgot. Settings → Swapping → Smart timer
   shows what it is doing for each dilator and why, lets you set your own swap time for one (it starts
   from that, ignores the history before the day you set it, and learns from the swaps after), and has a
   switch to turn it off.
-- **Stay longer on the last one.** A switch in Settings → Sessions & alerts, **Keep timing the last
+- **Stay longer on the last one.** A switch in Settings → Session start & finish, **Keep timing the last
   dilator**: when the last timer reaches zero, the clock does not stop, it counts up as extra time (with a
   soft ping and a gentle notice) until you press **Finish**. The extra time is part of the logged session.
 - **The last dilator needs no nagging.** A fanfare plays and the "all done" screen stays up until you tap

@@ -150,7 +150,7 @@ No account or login is needed. Everything works offline, and the history stays o
 This is a simple timer for a post-surgery routine. It does not diagnose, measure or give medical advice, and
 says so. It does not use HealthKit or any health data from the phone.
 
-In-app purchases: Settings → Alerts → "Sound packs" has two packs of alarm sounds, "Cute noises" and "Meow" (US$2.99 each, or both for
+In-app purchases: Settings → Sound & alerts → "Sound packs" has two packs of alarm sounds, "Cute noises" and "Meow" (US$2.99 each, or both for
 US$4.99). They are one-time purchases, and "Restore purchases" is on the same screen. The app is fully usable without them.
 
 Syncing (optional, off by default): Settings → Your data → "Sync between your phones" keeps the history and schedule in the person's own

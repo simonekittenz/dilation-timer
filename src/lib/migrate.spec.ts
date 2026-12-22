@@ -61,6 +61,8 @@ describe('migrate', () => {
 		expect(migrateSettings({ smartTimer: false }).smartTimer).toBe(false);
 		expect(migrateSettings({ startDate: '2026-01-01' }).swapCountdown).toBe(true);
 		expect(migrateSettings({ swapCountdown: false }).swapCountdown).toBe(false);
+		expect(migrateSettings({ startDate: '2026-01-01' }).showSwapTimer).toBe(true);
+		expect(migrateSettings({ showSwapTimer: false }).showSwapTimer).toBe(false);
 		expect(migrateSettings({ startDate: '2026-01-01' }).ringLikeAlarm).toBe(true);
 		expect(migrateSettings({ ringLikeAlarm: false }).ringLikeAlarm).toBe(false);
 		expect(migrateSettings({ startDate: '2026-01-01' }).keepGoingOnLast).toBe(false);

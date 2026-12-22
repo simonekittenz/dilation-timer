@@ -521,9 +521,14 @@
 			</p>
 			{#if next?.diameterMm}<p class="muted hint">{next.diameterMm} mm</p>{/if}
 			{#if !store.swapCountdown}
-				<!-- no countdown and no nudging: only how long the swap has taken, which goes into the statistics -->
-				<p class="muted hint">Swapping for</p>
-				<p class="countdown" data-testid="swap-timer">{formatClock(overtime)}</p>
+				<!-- no countdown and no nudging: only how long the swap has taken, which goes into the statistics,
+				     and not even that on screen when the clock is turned off too -->
+				{#if store.swapTimerShown}
+					<p class="muted hint">Swapping for</p>
+					<p class="countdown" data-testid="swap-timer">{formatClock(overtime)}</p>
+				{:else}
+					<p class="muted hint" data-testid="no-swap-timer">Take your time ♡</p>
+				{/if}
 			{:else if escalated}
 				<p class="muted hint">Overtime</p>
 				<p class="countdown over">{formatClock(overtime)}</p>

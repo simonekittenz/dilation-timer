@@ -65,10 +65,13 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'timer-finished', col: 7, row: 2 },
 	{ scenario: 'history-session-running', col: 8, row: 2 },
 	{ scenario: 'timer-switch-counting-up', col: 9, row: 2 },
+	{ scenario: 'timer-switch-no-clock', col: 10, row: 2 },
 
 	{ scenario: 'settings', col: 0, row: 3 },
 	{ scenario: 'settings-schedule', col: 1, row: 3 },
 	{ scenario: 'settings-alerts', col: 2, row: 3 },
+	{ scenario: 'settings-session', col: 8, row: 3 },
+	{ scenario: 'settings-swapping', col: 9, row: 3 },
 	{ scenario: 'settings-data', col: 3, row: 3 },
 	{ scenario: 'settings-encouragement', col: 4, row: 3 },
 	{ scenario: 'settings-about', col: 5, row: 3 },
@@ -172,11 +175,18 @@ export const EDGES: readonly FlowEdge[] = [
 	{ from: 'timer-switch', to: 'timer-running', label: 'I switched ✓' },
 	{ from: 'timer-switch-nudged', to: 'timer-running', label: 'I switched ✓' },
 	{
-		from: 'settings-alerts',
+		from: 'settings-swapping',
 		to: 'timer-switch-counting-up',
 		label: 'Turn off the countdown between swaps'
 	},
 	{ from: 'timer-switch-counting-up', to: 'timer-running', label: 'I switched ✓' },
+	{
+		from: 'timer-switch-counting-up',
+		to: 'timer-switch-no-clock',
+		label: 'Also turn off the swap timer (Settings → Swapping)',
+		passes: true
+	},
+	{ from: 'timer-switch-no-clock', to: 'timer-running', label: 'I switched ✓' },
 	{ from: 'timer-running', to: 'timer-last', label: 'On to the last dilator' },
 	{ from: 'timer-last', to: 'timer-finished', label: 'The last timer ends' },
 	{ from: 'timer-finished', to: 'today-done', label: 'Yay! (tap it away)' },
@@ -184,7 +194,9 @@ export const EDGES: readonly FlowEdge[] = [
 
 	// settings
 	{ from: 'settings', to: 'settings-schedule', label: 'Your schedule' },
-	{ from: 'settings', to: 'settings-alerts', label: 'Sessions & alerts' },
+	{ from: 'settings', to: 'settings-session', label: 'Session start & finish' },
+	{ from: 'settings', to: 'settings-swapping', label: 'Swapping' },
+	{ from: 'settings', to: 'settings-alerts', label: 'Sound & alerts' },
 	{ from: 'settings', to: 'settings-data', label: 'Your data' },
 	{ from: 'settings', to: 'settings-encouragement', label: 'Encouragement' },
 	{ from: 'settings', to: 'settings-about', label: 'About you' },

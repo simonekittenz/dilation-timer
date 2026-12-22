@@ -16,7 +16,7 @@
 		},
 		{
 			q: 'I bought a sound pack and it has gone',
-			a: 'Open Settings → Sessions & alerts and tap "Restore purchases". Sound packs are an iPhone feature, and a purchase belongs to your Apple ID, so it comes back on any iPhone you sign in to.'
+			a: 'Open Settings → Sound & alerts and tap "Restore purchases". Sound packs are an iPhone feature, and a purchase belongs to your Apple ID, so it comes back on any iPhone you sign in to.'
 		},
 		{
 			q: 'Can I change the schedule or the times?',

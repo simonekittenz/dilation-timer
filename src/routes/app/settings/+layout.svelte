@@ -12,7 +12,9 @@
 
 	const TITLES: Record<string, string> = {
 		about: 'About you',
-		alerts: 'Sessions & alerts',
+		alerts: 'Sound & alerts',
+		session: 'Session start & finish',
+		swapping: 'Swapping',
 		encouragement: 'Encouragement',
 		schedule: 'Your schedule',
 		data: 'Your data',

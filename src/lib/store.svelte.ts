@@ -83,6 +83,7 @@ import {
 	isNudging,
 	smartTimerOn as isSmart,
 	swapCountdownOn,
+	swapTimerShown,
 	swappingToNewDilator as isSwappingToNew,
 	windowForStep,
 	windowLeftMs
@@ -380,6 +381,11 @@ class Store {
 	/** The countdown and the nudging while swapping is on. Off, the swap is only counted up. */
 	get swapCountdown() {
 		return swapCountdownOn(this.settings);
+	}
+
+	/** With the countdown off: the clock counting up how long the swap takes is on screen. */
+	get swapTimerShown() {
+		return swapTimerShown(this.settings);
 	}
 
 	/** The swap in progress is to a dilator you have never used before. */

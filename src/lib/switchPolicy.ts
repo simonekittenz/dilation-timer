@@ -18,6 +18,10 @@ export const firstTimeExtraMs = (settings: Settings): number =>
 /** The countdown while swapping is on (it is, unless turned off in Settings). Off means counting up and no nudging. */
 export const swapCountdownOn = (settings: Settings): boolean => settings.swapCountdown !== false;
 
+/** The clock counting up how long the swap takes is shown: only when the countdown is off, and unless that is turned off too. */
+export const swapTimerShown = (settings: Settings): boolean =>
+	!swapCountdownOn(settings) && settings.showSwapTimer !== false;
+
 /** The smart timer is on: nudges adapt to how long you usually take to swap. */
 export const smartTimerOn = (settings: Settings): boolean => settings.smartTimer !== false;
 

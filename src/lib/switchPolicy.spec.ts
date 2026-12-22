@@ -9,6 +9,7 @@ import {
 	isNudging,
 	smartTimerOn,
 	swapCountdownOn,
+	swapTimerShown,
 	swappingToNewDilator,
 	windowForStep,
 	windowLeftMs
@@ -38,6 +39,13 @@ describe('the numbers from Settings', () => {
 	it('has the countdown between swaps on unless it is switched off', () => {
 		expect(swapCountdownOn({ ...defaultSettings(), swapCountdown: undefined })).toBe(true);
 		expect(swapCountdownOn({ ...defaultSettings(), swapCountdown: false })).toBe(false);
+	});
+
+	it('shows the clock counting up only with the countdown off, and unless that is switched off too', () => {
+		const off = { ...defaultSettings(), swapCountdown: false };
+		expect(swapTimerShown(off)).toBe(true);
+		expect(swapTimerShown({ ...off, showSwapTimer: false })).toBe(false);
+		expect(swapTimerShown({ ...defaultSettings(), showSwapTimer: true })).toBe(false); // the countdown is on
 	});
 
 	it('has the smart timer on unless it is switched off', () => {

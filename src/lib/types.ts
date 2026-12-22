@@ -113,6 +113,9 @@ export interface Settings {
 	/** The countdown after a timer ends, and the blinking and beeping when it runs out. Missing means yes; off just counts
 	 * up how long the swap takes. */
 	swapCountdown?: boolean;
+	/** With the countdown off, the clock counting up how long the swap takes. Missing means yes; off shows no clock at all
+	 * (the swap is still timed). */
+	showSwapTimer?: boolean;
 	/** Adapt the nudge to how long you usually take to swap. Missing means yes; off nudges after the window only. */
 	smartTimer?: boolean;
 	/** Swap times you set yourself, by dilator name (see `SwapOverride`). */
