@@ -80,24 +80,25 @@
 <section class="points" aria-label="What it does">
 	{#each points as point (point.title)}
 		<article class="card">
-			<span class="icon" aria-hidden="true">{point.icon}</span>
-			<h2>{point.title}</h2>
+			<h2><span class="icon" aria-hidden="true">{point.icon}</span>{point.title}</h2>
 			<p>{point.text}</p>
 		</article>
 	{/each}
 </section>
 
-<section class="card community" data-testid="community">
+<section class="community" data-testid="community">
 	<h2>A project for the trans community 🌸</h2>
-	<p>
-		Hi there! I'm Simone, a trans girl like you. I had my PPV surgery at WIH in September 2026 and
-		started Dilation Timer for us. I use it myself, and it warms my heart to know it helps others. I
-		keep it free, and I try to make it nice and simple to use, because we deserve that.
-	</p>
-	<p class="disclaimer">
-		AI has been used to write the code for the app, but never in the app itself. Everything is
-		carefully reviewed, tested and used by me and some other girls.
-	</p>
+	<div class="story">
+		<p>
+			Hi there! I'm Simone, a trans girl like you. I had my PPV surgery at WIH in September 2026 and
+			started Dilation Timer for us. I use it myself, and it warms my heart to know it helps others.
+			I keep it free, and I try to make it nice and simple to use, because we deserve that.
+		</p>
+		<p class="disclaimer">
+			AI has been used to write the code for the app, but never in the app itself. Everything is
+			carefully reviewed, tested and used by me and some other girls.
+		</p>
+	</div>
 </section>
 
 <style>
@@ -166,51 +167,67 @@
 	.points {
 		display: grid;
 		gap: 1rem;
+		margin-top: 0.5rem;
+	}
+	.points article {
+		display: grid;
+		gap: 0.6rem;
+		align-content: start;
+		padding: 1.3rem 1.3rem 1.4rem;
+		background: var(--surface);
+	}
+	.points h2 {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		font-size: 1.25rem;
+		font-weight: 900;
+		text-wrap: balance;
+	}
+	.icon {
+		font-size: 1.7rem;
+		line-height: 1;
+	}
+	.points p {
+		line-height: 1.55;
 	}
 	@media (min-width: 48rem) {
 		.points {
 			grid-template-columns: repeat(3, 1fr);
+			gap: 1.2rem;
 		}
-	}
-	.points .card {
-		display: grid;
-		gap: 0.5rem;
-		align-content: start;
-		padding: 1.2rem;
-	}
-	.icon {
-		display: grid;
-		place-items: center;
-		width: 2.8rem;
-		height: 2.8rem;
-		border-radius: 50%;
-		background: var(--accent-soft);
-		font-size: 1.4rem;
-	}
-	h2 {
-		font-size: 1.2rem;
-		font-weight: 900;
-	}
-	.points p {
-		line-height: 1.5;
 	}
 	.community {
 		display: grid;
-		gap: 0.8rem;
-		max-width: 44rem;
-		margin: 2.5rem auto 0;
-		padding: 1.4rem;
+		gap: 1rem 3rem;
+		margin-top: 3rem;
+		padding-top: 2rem;
+		border-top: 2px solid var(--line);
 	}
 	.community h2 {
+		font-size: 1.5rem;
+		font-weight: 900;
+		line-height: 1.2;
 		color: var(--accent-strong);
+		text-wrap: balance;
 	}
-	.community p {
-		line-height: 1.6;
+	.story {
+		display: grid;
+		gap: 1rem;
+		max-width: 40rem;
+		font-size: 1.05rem;
+		line-height: 1.65;
 	}
 	.disclaimer {
-		padding-left: 0.8rem;
-		border-left: 4px solid var(--accent);
 		color: var(--muted);
-		font-size: 0.9rem;
+		font-size: 0.92rem;
+		line-height: 1.55;
+	}
+	@media (min-width: 48rem) {
+		.community {
+			grid-template-columns: 1fr 1.7fr;
+			margin-top: 4rem;
+			padding-top: 2.5rem;
+		}
 	}
 </style>
