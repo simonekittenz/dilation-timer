@@ -56,6 +56,8 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'today-day-off', col: 9, row: 1 },
 	{ scenario: 'today-soon-again', col: 10, row: 1 },
 	{ scenario: 'today-complete', col: 11, row: 1 },
+	{ scenario: 'today-announcements', col: 12, row: 1 },
+	{ scenario: 'today-announcements-urgent', col: 13, row: 1 },
 
 	{ scenario: 'timer-start', col: 1, row: 2 },
 	{ scenario: 'timer-running', col: 2, row: 2 },
@@ -73,6 +75,7 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'settings-alerts', col: 2, row: 3 },
 	{ scenario: 'settings-session', col: 8, row: 3 },
 	{ scenario: 'settings-swapping', col: 9, row: 3 },
+	{ scenario: 'settings-announcements', col: 10, row: 3 },
 	{ scenario: 'settings-data', col: 3, row: 3 },
 	{ scenario: 'settings-encouragement', col: 4, row: 3 },
 	{ scenario: 'settings-about', col: 5, row: 3 },
@@ -131,6 +134,19 @@ export const EDGES: readonly FlowEdge[] = [
 	{ from: 'today-milestone', to: 'today-due', label: 'Dismiss the message ✕' },
 	{ from: 'today-due', to: 'history', label: 'History tab' },
 	{ from: 'today-due', to: 'settings', label: 'Settings tab' },
+	{
+		from: 'today-due',
+		to: 'today-announcements',
+		label: 'A new announcement arrives',
+		passes: true
+	},
+	{
+		from: 'today-due',
+		to: 'today-announcements-urgent',
+		label: 'An important notice arrives',
+		passes: true
+	},
+	{ from: 'settings', to: 'settings-announcements', label: 'Announcements' },
 
 	// time passing on Today
 	{ from: 'today-before-surgery', to: 'today-rest', label: 'Days pass', passes: true },

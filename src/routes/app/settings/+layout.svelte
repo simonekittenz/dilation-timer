@@ -18,6 +18,7 @@
 		encouragement: 'Encouragement',
 		schedule: 'Your schedule',
 		data: 'Your data',
+		announcements: 'Announcements',
 		privacy: 'Privacy',
 		terms: 'Terms of use'
 	};

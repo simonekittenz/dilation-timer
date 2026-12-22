@@ -28,6 +28,26 @@ const INTRO_SECOND_BUTTON: Tap = {
 };
 
 export const TAP_CHECKS: readonly TapCheck[] = [
+	{
+		name: 'dismiss an announcement and find it again in Settings',
+		scenario: 'today-announcements',
+		taps: [{ css: '[data-testid="dismiss-news"]' }, 'Settings', 'Announcements'],
+		shows: 'Want to test the Android app?'
+	},
+	{
+		name: 'an important announcement appears only once',
+		scenario: 'today-announcements-urgent',
+		taps: ['History', 'Today'],
+		shows: 'Start morning session',
+		gone: 'Want to test the Android app?'
+	},
+	{
+		name: 'read release notes separately from announcements',
+		scenario: 'settings-announcements',
+		taps: [{ css: '[data-testid="news-releases"]' }],
+		shows: 'One Start button on Today',
+		gone: 'Want to test the Android app?'
+	},
 	// Today says how long ago the last session was
 	{
 		name: 'Today says how long ago the last session was, above the start button',

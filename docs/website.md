@@ -34,6 +34,31 @@ its page zooms like any web page, while the app does not select text or zoom on 
   starts using the web version on one does not see their history on the other. Settings → Your data → Save backup, then Restore
   backup on the other address, moves it.
 
+## Posting an announcement or What's new
+
+Edit [`static/site/announcements.json`](../static/site/announcements.json), preview on `npm run dev` and run `npm run coverage` to check the file. Publish through the normal website deployment. Once people have a build with Announcements, new posts need only a website deployment. The app asks for the same public file on launch and on return after 30 minutes, or on Refresh in Settings → Announcements. The last good copy works offline. `build:native` drops `build/site`, including the feed.
+
+Example **draft** for Android (replace the example link before posting):
+
+```json
+{
+	"id": "android-test-1",
+	"kind": "announcement",
+	"date": "2026-12-22",
+	"title": "Want to test the Android app?",
+	"body": "Join the Google Play test, stay opted in for 14 days and use Dilation Timer as usual. Let me know if anything feels off ♡",
+	"platform": "android",
+	"url": "https://example.org/join",
+	"prompt": true
+}
+```
+
+- `kind`: `announcement` or `release` (What's new). Plain text; use `\n` for line breaks. Up to 100 posts, 100 characters per title and 3,000 per body.
+- Omit `prompt` for Settings only. Set `prompt` to `true` for a quiet Today card, and add `"urgent": true` for an Important card. One at a time, important first, newest first within each group. No push notification or timer interruption.
+- Keep the same `id` when correcting a post. Use a fresh one for a new prompt (1–80 lowercase letters, digits or hyphens). Seen IDs stay on that device, outside backups and sync.
+- `date` is the first day shown. Optional `until` is the last day shown, including in Settings. Both use local dates, `YYYY-MM-DD`. Remove an entry to withdraw it after refresh. Dates and platform filters do not make the public file private.
+- Optional `platform`: `android`, `ios` or `web` (the browser version on any device). Omit for everyone. Optional `url`: an HTTPS page for Learn more.
+
 ## Setting up dilation.site (21 December 2026)
 
 The domain was bought at Namecheap and added to the Vercel project `dilation-timer` (`vercel domains add dilation.site

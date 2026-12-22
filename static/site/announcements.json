@@ -1,0 +1,19 @@
+[
+	{
+		"id": "dilation-site",
+		"kind": "announcement",
+		"date": "2026-12-22",
+		"title": "Our new address is dilation.site",
+		"body": "Already using the web version at the old address? Your history is still there. To move it, save a backup in Settings → Your data, then restore it at dilation.site.",
+		"url": "https://dilation.site/",
+		"prompt": true,
+		"until": "2027-01-31"
+	},
+	{
+		"id": "today-schedule",
+		"kind": "release",
+		"date": "2026-12-22",
+		"title": "One Start button on Today",
+		"body": "Tap Morning, Afternoon or Evening to choose a session, then press Start. You can skip or undo a skip right in the schedule."
+	}
+]

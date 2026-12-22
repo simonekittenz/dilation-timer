@@ -60,6 +60,12 @@
 			icon: '💾',
 			title: 'Your data',
 			hint: 'Backup, restore and sync'
+		},
+		{
+			href: '/app/settings/announcements',
+			icon: '📣',
+			title: 'Announcements',
+			hint: "Notes and what's new"
 		}
 	]);
 </script>

@@ -1,5 +1,7 @@
 /** Everything the app keeps in `localStorage`, by name. */
 export const STORAGE_KEYS = {
+	news: 'dilation-timer:news',
+	seenNews: 'dilation-timer:seen-news',
 	/** Settings, history and a session that is running. */
 	store: 'dilation-timer:v1',
 	milestonesSeen: 'dilation-timer:milestones-seen',

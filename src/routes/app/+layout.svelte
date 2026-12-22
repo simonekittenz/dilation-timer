@@ -1,5 +1,7 @@
 <script lang="ts">
 	import './app.css';
+	import { onMount } from 'svelte';
+	import { news } from '#lib/news.svelte.ts';
 	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { page, updated } from '$app/state';
@@ -46,12 +48,12 @@
 		if (updated.current && !store.active && !isNative()) location.reload();
 	});
 
-	$effect(() => {
-		if (isNative()) return;
-		const check = () => document.visibilityState === 'visible' && void updated.check();
-		document.addEventListener('visibilitychange', check);
-		return () => document.removeEventListener('visibilitychange', check);
-	});
+	onMount(() => void news.refresh());
+	function foreground() {
+		if (document.visibilityState !== 'visible') return;
+		void news.refresh();
+		if (!isNative()) void updated.check();
+	}
 
 	// While a session is on screen there is nothing else to look at: no menu, just the timer.
 	const focus = $derived(path === TODAY && !!store.active);
@@ -62,6 +64,8 @@
 		{ href: '/app/settings', label: 'Settings', icon: '🎀' }
 	];
 </script>
+
+<svelte:document onvisibilitychange={foreground} />
 
 <div class="app-frame">
 	<ConfirmDialog />

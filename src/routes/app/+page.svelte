@@ -5,6 +5,8 @@
 	import Mascot from '#lib/Mascot.svelte';
 	import MilestoneCard from '#lib/MilestoneCard.svelte';
 	import NewDilatorCard from '#lib/NewDilatorCard.svelte';
+	import NewsCard from '#lib/NewsCard.svelte';
+	import { news } from '#lib/news.svelte.ts';
 	import PushBackNote from '#lib/PushBackNote.svelte';
 	import ReminderPrompt from '#lib/ReminderPrompt.svelte';
 	import Schedule from '#lib/Schedule.svelte';
@@ -31,6 +33,16 @@
 	import { resolveSteps } from '#lib/dilators.ts';
 
 	const phase = $derived(store.todayPhase);
+	// Pin the displayed prompt even after it is seen. Don't queue up the rest on dismissal.
+	let shownId = $state<string>();
+	let skipped = $state.raw<string[]>([]);
+	function dismissNews() {
+		skipped = news.visible.map((item) => item.id);
+		shownId = undefined;
+	}
+	const prompt = $derived(
+		shownId === undefined ? news.prompt(skipped) : news.visible.find((item) => item.id === shownId)
+	);
 	// first run: we don't know the surgery date yet, or haven't confirmed the week
 	const settingUp = $derived(isSettingUp(store.settings));
 	const day = $derived(dayNumber(store.settings.startDate, store.today));
@@ -70,6 +82,12 @@
 	const late = $derived(store.lateNight);
 	const lateSteps = $derived(late ? resolveSteps(store.settings.dilators, late.phase.steps) : []);
 </script>
+
+{#snippet announcement()}
+	{#if prompt}
+		<NewsCard item={prompt} shown={(id) => (shownId = id)} dismiss={dismissNews} />
+	{/if}
+{/snippet}
 
 {#if store.active && !settingUp}
 	<!-- a session is on screen: keep the top quiet, so the timer has the focus -->
@@ -199,6 +217,7 @@
 			</div>
 		</section>
 		<div class="side">
+			{@render announcement()}
 			<h2 class="sub">Schedule ♡</h2>
 			<Schedule {slots} selected={nextSlot?.slot} {select} />
 			<ReminderPrompt />
@@ -211,6 +230,10 @@
 			Settings
 		</a>.
 	</p>
+{/if}
+
+{#if !settingUp && !store.active && (!phase || isRestPhase(phase) || dayOff || intro)}
+	{@render announcement()}
 {/if}
 
 <style>

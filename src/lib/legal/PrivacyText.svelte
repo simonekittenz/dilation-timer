@@ -9,7 +9,7 @@
 	{#if heading}
 		<h1>Privacy ✿</h1>
 	{/if}
-	<p class="muted updated">Dilation timer · last updated 21 December 2026</p>
+	<p class="muted updated">Dilation timer · last updated 22 December 2026</p>
 
 	<section class="card">
 		<h2>The short version</h2>
@@ -58,6 +58,11 @@
 				app, including the Google Play version.
 			</li>
 			<li>
+				<strong>Announcements:</strong> on the website, Android and iPhone, the timer checks a public
+				file at dilation.site and saves a copy on your device. The host can see your IP address, but the
+				timer sends no history, settings or record of which notes you've seen.
+			</li>
+			<li>
 				<strong>The Android app</strong>, when downloaded from the website, asks GitHub (or, if that
 				fails, the website) whether a newer version exists. This is an ordinary request that sends
 				none of your information. The version from Google Play makes no such request, because Google
@@ -102,7 +107,9 @@
 			<li>
 				<strong>Keeping the screen awake:</strong> so the timer stays visible during a session.
 			</li>
-			<li><strong>Internet:</strong> for the update check above.</li>
+			<li>
+				<strong>Internet:</strong> for announcements, update checks and optional Google Drive sync.
+			</li>
 		</ul>
 		<p>The app does not ask for your location, contacts, camera, microphone, photos or files.</p>
 	</section>

@@ -66,11 +66,21 @@ export function isNewer(installed: string, latest: string): boolean {
 	return compareVersions(latest, installed) > 0;
 }
 
-async function getJson(url: string, fetchFn: typeof fetch, timeoutMs: number): Promise<unknown> {
+/** Public release and announcement feeds need neither cookies nor the address of the current page. */
+export async function getJson(
+	url: string,
+	fetchFn: typeof fetch,
+	timeoutMs: number
+): Promise<unknown> {
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), timeoutMs);
 	try {
-		const response = await fetchFn(url, { cache: 'no-store', signal: controller.signal });
+		const response = await fetchFn(url, {
+			cache: 'no-store',
+			credentials: 'omit',
+			referrerPolicy: 'no-referrer',
+			signal: controller.signal
+		});
 		return response.ok ? await response.json() : null;
 	} catch {
 		return null;

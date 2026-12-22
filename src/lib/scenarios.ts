@@ -290,6 +290,16 @@ export const SCENARIOS: readonly Scenario[] = [
 		at: [9],
 		past: 5
 	}),
+	scenario('today-announcements', {
+		shows: 'Want to test the Android app?',
+		title: 'Today: a new announcement',
+		past: 5
+	}),
+	scenario('today-announcements-urgent', {
+		shows: 'Important',
+		title: 'Today: an important announcement',
+		past: 5
+	}),
 	scenario('today-overdue', {
 		shows: 'Morning Overdue',
 		title: 'Today, the morning session is overdue',
@@ -473,6 +483,12 @@ export const SCENARIOS: readonly Scenario[] = [
 		shows: 'Sound & alerts',
 		title: 'Settings',
 		path: '/app/settings',
+		past: 5
+	}),
+	scenario('settings-announcements', {
+		shows: 'Want to test the Android app?',
+		title: 'Settings: announcements',
+		path: '/app/settings/announcements',
 		past: 5
 	}),
 	scenario('settings-schedule', {

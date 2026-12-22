@@ -1,4 +1,5 @@
 import { getScenario, storageEntries } from './scenarios';
+import { previewNews } from './announcements';
 
 /** A `localStorage` that lives only in this page: nothing the app saves leaves it, and nothing else can read it. */
 class MemoryStorage implements Storage {
@@ -60,6 +61,31 @@ function startClockAt(moment: number) {
 export function enterScenario(id: string): boolean {
 	const scenario = getScenario(id);
 	if (!scenario) return false;
+	previewNews(
+		id.includes('announcements')
+			? [
+					{
+						id: 'test-group',
+						kind: 'announcement',
+						date: '2026-12-15',
+						title: 'Want to test the Android app?',
+						body: 'Join the test for 14 days and use the app as usual. No special tasks ♡',
+						prompt: true,
+						urgent: id.endsWith('urgent'),
+						url: 'https://dilation.site/support'
+					},
+					{
+						id: 'release',
+						kind: 'release',
+						date: '2026-12-12',
+						title: 'One Start button on Today',
+						body: 'Tap a session to choose it, then press Start.',
+						prompt: false,
+						urgent: false
+					}
+				]
+			: []
+	);
 	const storage = new MemoryStorage(storageEntries(scenario));
 	Object.defineProperty(window, 'localStorage', { value: storage, configurable: true });
 	startClockAt(scenario.now);
