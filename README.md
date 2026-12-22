@@ -17,7 +17,8 @@ version and keeps your data, and installed apps offer each new version themselve
 ## What it does
 
 - **Follows your schedule.** Day 1 is your surgery date. Today shows the routine for that day, the
-  rest week, and a morning / evening schedule. Two ready-made programs, **WIH standard** and **WIH
+  rest week, and your sessions. Tap a session in the schedule to choose it, then press **Start**.
+  You can skip a session or undo a skip right in the list. Two ready-made programs, **WIH standard** and **WIH
   with size 5**, and everything in them (phases, days, dilators, minutes) can be edited.
 - **First-run setup.** Asks which program you follow and your surgery date, then shows the week you're
   in so you can check it looks right.

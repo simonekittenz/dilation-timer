@@ -29,7 +29,7 @@ export function describeAgo(ms: number): string {
 	return days < 7 && hours > 0 ? `${dayWord} ${hours} h ago` : `${dayWord} ago`;
 }
 
-/** A session this recently is worth saying more clearly, on the button that starts the next one. */
+/** Keep the start button quiet for two hours after finishing a session. */
 export const RECENT_MS = 2 * HOUR;
 
 /** How long it has been since the last session, in words, and whether that was only a short while ago. Null before the first. */

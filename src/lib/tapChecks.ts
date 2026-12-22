@@ -36,9 +36,38 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: 'Last session 11 h'
 	},
 	{
-		name: 'the start button says it too when the last session was less than two hours ago',
+		name: 'the quiet start button still works right after a session',
 		scenario: 'today-soon-again',
-		taps: ['Start afternoon session'],
+		taps: [{ css: '.routine button.ghost', text: 'Start afternoon session' }],
+		shows: "Let's get started"
+	},
+	{
+		name: 'select a later session without starting it',
+		scenario: 'today-due',
+		taps: [{ css: 'button[data-slot="evening"]' }],
+		shows: 'Start evening session',
+		gone: 'Start morning session'
+	},
+	{
+		name: 'skip the selected session and go back to the first open one',
+		scenario: 'today-due',
+		taps: [
+			{ css: 'button[data-slot="evening"]' },
+			{ css: '.slots li:last-child button', text: 'Skip' }
+		],
+		shows: 'Start morning session',
+		gone: 'Start evening session'
+	},
+	{
+		name: 'undo a skip to bring the morning session back',
+		scenario: 'today-due',
+		taps: ['Skip', 'Undo'],
+		shows: 'Start morning session'
+	},
+	{
+		name: 'start an extra session after finishing the schedule',
+		scenario: 'today-complete',
+		taps: ['Start an extra session'],
 		shows: "Let's get started"
 	},
 
@@ -424,7 +453,7 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		name: 'go straight back to the app from the front page when you already use it',
 		scenario: 'site-home-returning',
 		taps: [{ css: '[data-testid="open-app"]' }],
-		shows: 'Morning Ready when you are'
+		shows: 'Morning Up next'
 	},
 	{
 		name: 'open an answer on the support page',

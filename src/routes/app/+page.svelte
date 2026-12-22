@@ -13,7 +13,15 @@
 	import StreakCard from '#lib/StreakCard.svelte';
 	import YearCard from '#lib/YearCard.svelte';
 	import { describePattern } from '#lib/dayPattern.ts';
-	import { daysUntilDilation, isRestPhase, nextSessionDate, plannedPhase } from '#lib/schedule.ts';
+	import {
+		daysUntilDilation,
+		isOpen,
+		isRestPhase,
+		nextOpenSlot,
+		nextSessionDate,
+		plannedPhase
+	} from '#lib/schedule.ts';
+	import type { SlotId } from '#lib/types.ts';
 	import { isSettingUp } from '#lib/setup.ts';
 	import { store } from '#lib/store.svelte.ts';
 	import DilatorName from '#lib/DilatorName.svelte';
@@ -37,7 +45,16 @@
 	const sessionMeta = $derived(
 		[formatCompactDate(store.now), `Day ${day}`, phase?.label].filter(Boolean).join(' · ')
 	);
-	const nextSlot = $derived(store.nextSlot);
+	let pick = $state<{ date: string; slot: SlotId }>();
+	function select(slot?: SlotId) {
+		pick = slot ? { date: store.today, slot } : undefined;
+	}
+	const slots = $derived(store.todaySlots);
+	const nextSlot = $derived(
+		(pick?.date === store.today && slots.find((s) => s.slot === pick?.slot && isOpen(s))) ||
+			nextOpenSlot(slots)
+	);
+	const allDone = $derived(slots.length > 0 && slots.every((s) => s.status === 'done'));
 	const untilDilation = $derived(daysUntilDilation(store.settings.phases, day));
 	// a day off inside a phase with sessions ("every other day", "Mon, Wed, Fri"): no session today, and when the next is
 	const dayOff = $derived(
@@ -61,7 +78,7 @@
 	</p>
 {:else}
 	<header>
-		<h1>{dateLabel} <span class="sparkle">✿</span></h1>
+		<h1>{dateLabel}&nbsp;<span class="sparkle">✿</span></h1>
 		<!-- while setting up, "Day N" would just be a guess, so it isn't shown yet -->
 		<p class="muted">
 			{#if settingUp}
@@ -97,13 +114,19 @@
 				<li>
 					<span class="who">
 						<Swatch color={st.color} size={20} />
-						<DilatorName label={st.label} nickname={st.nickname} />
+						<span><DilatorName label={st.label} nickname={st.nickname} /></span>
 					</span>
 					<span class="mins">{st.minutes} min</span>
 				</li>
 			{/each}
 		</ol>
-		<button class="btn" onclick={() => store.startLateNight()}>
+		<button
+			class="btn"
+			onclick={() => {
+				select();
+				store.startLateNight();
+			}}
+		>
 			Start late-night session (yesterday evening)
 		</button>
 	</section>
@@ -144,37 +167,40 @@
 {:else if phase}
 	<div class="today">
 		<section class="routine card">
-			<h2>Today's routine 🎀</h2>
+			<h2>{allDone ? 'All done for today ♡' : "Today's routine 🎀"}</h2>
 			<ol class="steps">
 				{#each steps as st, i (i)}
 					<li>
 						<span class="who">
 							<Swatch color={st.color} size={20} />
-							<DilatorName label={st.label} nickname={st.nickname} />
+							<span><DilatorName label={st.label} nickname={st.nickname} /></span>
 						</span>
 						<span class="mins">{st.minutes} min</span>
 					</li>
 				{/each}
 			</ol>
-			{#if since && !since.recent}
+			{#if since}
 				<p class="muted since" data-testid="since-last">Last session {since.ago}</p>
 			{/if}
 			<div class="actions">
 				<button
-					class={['btn', { ghost: !!late || !!since?.recent }]}
-					onclick={() => store.start(nextSlot?.slot ?? null)}
+					class={[
+						'btn',
+						{ ghost: !!late || !!since?.recent || !nextSlot || nextSlot.status === 'upcoming' }
+					]}
+					onclick={() => {
+						store.start(nextSlot?.slot ?? null);
+						select();
+					}}
 				>
 					{nextSlot ? `Start ${nextSlot.label.toLowerCase()} session` : 'Start an extra session'}
-					{#if since?.recent}
-						<span class="after" data-testid="since-last">Last session {since.ago}</span>
-					{/if}
 				</button>
 				<a class="btn ghost" href="/app/custom">✨ Custom session</a>
 			</div>
 		</section>
 		<div class="side">
 			<h2 class="sub">Schedule ♡</h2>
-			<Schedule />
+			<Schedule {slots} selected={nextSlot?.slot} {select} />
 			<ReminderPrompt />
 			<BatteryHint />
 		</div>
@@ -194,14 +220,6 @@
 	.since {
 		font-size: 0.9rem;
 		margin-top: 0.4rem;
-	}
-	/* the button says it too when the last session was only a short while ago, and is quiet then: it is not asking to be pressed */
-	.after {
-		display: block;
-		margin-top: 0.15rem;
-		font-size: 0.82rem;
-		font-weight: 700;
-		opacity: 0.92;
 	}
 	/* the session screen eases in (a soft rise and fade) instead of being just there */
 	.come-in {
@@ -238,7 +256,7 @@
 		}
 	}
 	h1 {
-		font-size: 1.7rem;
+		font-size: clamp(1.35rem, 6vw, 1.7rem);
 		font-weight: 900;
 		color: var(--accent-strong);
 	}
@@ -270,9 +288,14 @@
 	/* the two ways to start sit together, the same width */
 	.actions {
 		display: grid;
+		grid-auto-rows: 1fr;
 		gap: 0.55rem;
 		width: 100%;
 		margin-top: 0.3rem;
+	}
+	.actions .btn {
+		display: grid;
+		place-items: center;
 	}
 	/* the dilators in two even columns (one on a narrow screen): names on the left, minutes lined up on the right */
 	.steps {
@@ -281,25 +304,28 @@
 		padding: 0;
 		width: 100%;
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
-		gap: 0.45rem 1.4rem;
+		grid-template-columns: repeat(auto-fill, minmax(clamp(45%, 8.4rem, 100%), 1fr));
+		gap: 0.5rem 0.85rem;
 		color: var(--muted);
+		font-size: 0.875rem;
 		font-weight: 600;
 	}
 	.steps li {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.6rem;
+		gap: 0.25rem;
 	}
 	.steps .who {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 0.3rem;
 		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 	.steps .mins {
 		flex: none;
+		font-weight: 800;
 		font-variant-numeric: tabular-nums;
 	}
 	/* a phone held sideways: today's routine on the left, the schedule beside it */

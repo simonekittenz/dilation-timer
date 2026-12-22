@@ -285,7 +285,7 @@ export const SCENARIOS: readonly Scenario[] = [
 		past: 0
 	}),
 	scenario('today-due', {
-		shows: 'Morning Ready when you are',
+		shows: 'Morning Up next',
 		title: 'Today, the morning session is due',
 		at: [9],
 		past: 5
@@ -305,8 +305,20 @@ export const SCENARIOS: readonly Scenario[] = [
 			state.log.unshift(completed(state.settings, now, 0, 'morning', 8));
 		}
 	}),
+	scenario('today-complete', {
+		shows: 'All done for today',
+		title: 'Today, all scheduled sessions finished',
+		at: [22],
+		past: 5,
+		extra: (state, now) => {
+			state.log.unshift(
+				completed(state.settings, now, 0, 'evening', 20),
+				completed(state.settings, now, 0, 'morning', 8)
+			);
+		}
+	}),
 	scenario('today-three-sessions', {
-		shows: 'Afternoon Ready when you are',
+		shows: 'Afternoon Up next',
 		title: 'Today, three sessions a day (the morning is done)',
 		at: [13],
 		past: 5,

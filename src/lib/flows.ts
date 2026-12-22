@@ -55,6 +55,7 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'today-three-sessions', col: 8, row: 1 },
 	{ scenario: 'today-day-off', col: 9, row: 1 },
 	{ scenario: 'today-soon-again', col: 10, row: 1 },
+	{ scenario: 'today-complete', col: 11, row: 1 },
 
 	{ scenario: 'timer-start', col: 1, row: 2 },
 	{ scenario: 'timer-running', col: 2, row: 2 },
@@ -190,6 +191,8 @@ export const EDGES: readonly FlowEdge[] = [
 	{ from: 'timer-running', to: 'timer-last', label: 'On to the last dilator' },
 	{ from: 'timer-last', to: 'timer-finished', label: 'The last timer ends' },
 	{ from: 'timer-finished', to: 'today-done', label: 'Yay! (tap it away)' },
+	{ from: 'timer-finished', to: 'today-complete', label: 'Finish the last session of the day' },
+	{ from: 'today-complete', to: 'timer-start', label: 'Start an extra session' },
 	{ from: 'timer-finished', to: 'stats', label: 'More statistics' },
 
 	// settings
