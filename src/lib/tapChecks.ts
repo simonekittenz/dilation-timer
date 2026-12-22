@@ -110,6 +110,12 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: 'Time to switch'
 	},
 	{
+		name: 'the switch screen says how much wider the next dilator is',
+		scenario: 'timer-switch',
+		taps: [{ css: '[data-testid="size"]' }],
+		shows: '26 mm (+3 mm)'
+	},
+	{
 		name: 'I switched starts the next timer',
 		scenario: 'timer-switch',
 		taps: ['I switched'],

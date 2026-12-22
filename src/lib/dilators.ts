@@ -37,6 +37,16 @@ export function dilatorLabel(d: Dilator): string {
 	return displayName(d.name, d.nickname);
 }
 
+/**
+ * How much wider the next dilator is than the one being swapped away from, like "+3 mm" (or "−3 mm" going down), for the
+ * swap screen. Nothing when either size is unknown or they are the same.
+ */
+export function sizeStep(from: number | undefined, to: number | undefined): string | null {
+	if (!from || !to || from === to) return null;
+	const change = Math.round((to - from) * 10) / 10;
+	return `${change > 0 ? '+' : '−'}${Math.abs(change)} mm`;
+}
+
 export function resolveSteps(dilators: Dilator[], steps: Step[]): SessionStep[] {
 	return steps.map((s) => {
 		const d = dilators.find((x) => x.id === s.dilatorId);

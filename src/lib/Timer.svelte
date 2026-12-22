@@ -9,7 +9,7 @@
 	import Swatch from './Swatch.svelte';
 	import { formatClock, formatClockTime } from './dates';
 	import { ask } from './dialog.svelte';
-	import { displayName } from './dilators';
+	import { displayName, sizeStep } from './dilators';
 	import { createHoldRepeat } from './holdRepeat';
 	import { pickMessage } from './messages';
 	import { must } from './must';
@@ -49,6 +49,8 @@
 	);
 	const current = $derived(currentStep(s));
 	const next = $derived(isLastStep(s) ? null : s.steps[s.stepIndex + 1]);
+	/** On the swap screen: how much wider the next dilator is than the one coming out, like "+3 mm". */
+	const swapSize = $derived(sizeStep(currentStep(s).diameterMm, next?.diameterMm));
 	const overtime = $derived(overtimeMs(s, store.now));
 	// the start screen, the swap screen and the end screen: nothing is being timed, it is waiting for you (to take the dilator
 	// out again, on the last one)
@@ -523,7 +525,11 @@
 				Swap to {#if next}<Swatch color={next.color} size={34} />{/if}
 				<strong><DilatorName label={next?.label ?? ''} nickname={next?.nickname} /></strong>
 			</p>
-			{#if next?.diameterMm}<p class="muted hint">{next.diameterMm} mm</p>{/if}
+			{#if next?.diameterMm}
+				<p class="muted hint" data-testid="size">
+					{next.diameterMm} mm{#if swapSize}{' '}<span class="sizestep">({swapSize})</span>{/if}
+				</p>
+			{/if}
 			{#if !store.swapCountdown}
 				<!-- no countdown and no nudging: only how long the swap has taken, which goes into the statistics,
 				     and not even that on screen when the clock is turned off too -->
@@ -900,6 +906,11 @@
 		from {
 			opacity: 0;
 		}
+	}
+	/* "26 mm (+3 mm)": how much wider the next dilator is, in the app's pink */
+	.sizestep {
+		color: var(--accent-strong);
+		font-weight: 800;
 	}
 	.startmascot {
 		position: relative;
