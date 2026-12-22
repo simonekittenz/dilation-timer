@@ -1,5 +1,15 @@
 [
 	{
+		"id": "android-test-group",
+		"kind": "announcement",
+		"date": "2026-12-22",
+		"platform": "android",
+		"title": "Want to test the Android app?",
+		"body": "Join the group with your Play Store account. I'll post the test link there when it's ready ♡\n\nOnce you opt in on Google Play, stay enrolled for 14 days and use Dilation Timer as usual. Let me know if anything feels off!",
+		"url": "https://groups.google.com/g/dilation-timer-testers",
+		"prompt": true
+	},
+	{
 		"id": "dilation-site",
 		"kind": "announcement",
 		"date": "2026-12-22",
