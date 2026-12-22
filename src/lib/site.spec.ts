@@ -32,6 +32,10 @@ describe('the website, apart from the app', () => {
 	it('is called dilation.site in the header, and still names the app on the pages about it', () => {
 		const header = read('src/lib/site/SiteHeader.svelte');
 		expect(header).toContain('dilation<span class="tld">.site</span>');
+		// a mouse and a keyboard can see it is a link, and calmer movement turns the tilt off
+		expect(header).toContain('.brand:hover');
+		expect(header).toContain('.brand:focus-visible');
+		expect(header).toContain(':global(html.calm) .brand:hover img');
 		expect(read(SITE_PAGES.home)).toContain('<p class="eyebrow">Dilation Timer</p>');
 		expect(read(SITE_PAGES.get)).toContain('<h1>Get Dilation Timer</h1>');
 		expect(read(SITE_PAGES.support)).toContain('Something broken in Dilation Timer');

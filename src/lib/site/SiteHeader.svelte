@@ -10,7 +10,7 @@
 </script>
 
 <header>
-	<a class="brand" href="/">
+	<a class="brand" href="/" title="Back to the front page">
 		<img src="/icon.svg" alt="" width="36" height="36" />
 		<span class="wordmark">dilation<span class="tld">.site</span></span>
 	</a>
@@ -33,6 +33,11 @@
 		display: flex;
 		align-items: center;
 		gap: 0.55rem;
+		/* room around it, so the highlight under a mouse is a pill and the icon still lines up with the page */
+		margin-left: -0.4rem;
+		padding: 0.3rem 0.8rem 0.3rem 0.4rem;
+		border-radius: 999px;
+		transition: background-color 0.15s ease;
 		color: var(--accent-strong);
 		font-size: 1.15rem;
 		font-weight: 900;
@@ -47,6 +52,32 @@
 		width: 2.25rem;
 		height: 2.25rem;
 		border-radius: 0.7rem;
+		transition: transform 0.15s ease;
+	}
+	/* a mouse or a keyboard: the pill lights up and the bunny tilts, so it is plain this is the way home */
+	@media (hover: hover) {
+		.brand:hover,
+		nav a:hover {
+			background: var(--surface);
+			box-shadow: 0 2px 0 var(--line);
+		}
+		.brand:hover img {
+			transform: rotate(-8deg) scale(1.08);
+		}
+	}
+	.brand:focus-visible,
+	nav a:focus-visible {
+		outline: 3px solid var(--accent-strong);
+		outline-offset: 2px;
+	}
+	.brand:focus-visible {
+		background: var(--surface);
+	}
+	:global(html.calm) .brand img {
+		transition: none;
+	}
+	:global(html.calm) .brand:hover img {
+		transform: none;
 	}
 	nav {
 		display: flex;
@@ -60,7 +91,6 @@
 		text-decoration: none;
 		white-space: nowrap;
 	}
-	nav a:hover,
 	nav a[aria-current='page'] {
 		background: var(--accent-soft);
 	}
