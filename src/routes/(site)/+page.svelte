@@ -16,20 +16,20 @@
 	});
 
 	const points = [
-		{
-			icon: '🗓️',
-			title: 'Knows your schedule',
-			text: 'Enter your surgery date once. It works out which week you are in and what is on today. The WIH programs are built in, and every time can be changed.'
+				{
+			icon: '😌',
+			title: 'Tap start and chill',
+			text: 'No more juggling timers or keeping track of what\'s next. Watch your favourite show, listen to music or get some work done while the app handles your timers.'
 		},
 		{
-			icon: '⏱️',
-			title: 'Counts each dilator',
-			text: 'It tells you when to swap, and the alarm still rings with your phone locked in the apps. Your music goes quieter for a moment instead of stopping.'
+			icon: '🗓️',
+			title: 'Your schedule taken care of',
+			text: 'Enter your surgery date and always know which week you\'re in and what\'s scheduled for today. Use a built-in program or customize, import and export your own.'
 		},
 		{
 			icon: '🌷',
-			title: 'Remembers how it went',
-			text: 'Your history, your streak and how long your swaps take. It stays on your phone, and you can keep two phones in step if you like.'
+			title: 'Stay on track',
+			text: 'Track your sessions, celebrate milestones and keep your streak going if you like. Look back at your progress and see how your routine evolves over time.'
 		}
 	];
 </script>
@@ -48,8 +48,9 @@
 	<div class="words">
 		<h1>Stay on top of your dilation routine.</h1>
 		<p class="lead">
-			Less juggling timers and wondering if you pressed start. Track your dilation routine while you
-			Netflix and chill. Bunny or kitty included for extra cuteness!
+			Less juggling timers and wondering if you pressed start.
+			Keep track of your progress while you Netflix and chill.
+			Bunny or kitty included for extra cuteness!
 		</p>
 		<div class="cta">
 			{#if returning}
