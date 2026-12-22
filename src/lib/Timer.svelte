@@ -912,30 +912,35 @@
 		display: grid;
 		place-items: center;
 	}
-	/* the dilator animation in the middle, and the bunny beside it, tilted and leaning in towards the dilators: it
-	   leaves the screen less of a tall stack. (It is mirrored, so the tilt goes the other way round.) */
+	/* The dilator animation sits in the middle of the page, and the bunny beside it on the right, higher than the dilators
+	   and tilted towards them, as if looking down at them. (It is mirrored, so the tilt goes the other way round.) */
 	.hero {
-		display: flex;
-		flex-direction: row-reverse;
-		/* the bunny stands a little higher than the dilators, looking down at them */
-		align-items: flex-end;
-		justify-content: center;
-		gap: 1.2rem;
+		--mascot-size: 6.8rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+		align-items: end;
 		width: 100%;
 	}
-	.hero .trade {
-		margin-bottom: 0.5rem;
+	.hero > .trade {
+		grid-column: 2;
+		grid-row: 1;
+	}
+	.hero > :global(svg.mascot),
+	.hero > .startmascot {
+		grid-column: 3;
+		grid-row: 1;
+		justify-self: start;
+		width: min(var(--mascot-size), 90%);
+		margin-left: 10%;
+		margin-bottom: 2rem;
+	}
+	.startmascot :global(svg.mascot) {
+		width: 100%;
 	}
 	.hero :global(svg.mascot) {
-		width: 6.8rem;
-		height: 6.8rem;
+		height: auto;
 		rotate: -14deg;
 		scale: -1 1;
-	}
-	@media (max-width: 380px) {
-		.hero {
-			gap: 0.5rem;
-		}
 	}
 	/* the glow breathes by fading a layer in and out, not by animating a big blurred shadow */
 	.timer.alert::after {
@@ -1574,18 +1579,16 @@
 		.startstage {
 			gap: 0.4rem;
 		}
-		.hero :global(svg.mascot) {
-			width: 5.5rem;
-			height: 5.5rem;
+		.hero {
+			--mascot-size: 5.5rem;
 		}
 		.startstage .countdown {
 			font-size: clamp(2.4rem, 12vw, 3rem);
 		}
 	}
 	@media (max-height: 700px) {
-		.hero :global(svg.mascot) {
-			width: 4rem;
-			height: 4rem;
+		.hero {
+			--mascot-size: 4rem;
 		}
 		.calmhint,
 		.menuhint {
