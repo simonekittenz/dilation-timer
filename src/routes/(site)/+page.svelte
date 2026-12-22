@@ -87,12 +87,14 @@
 </section>
 
 <section class="community" data-testid="community">
-	<h2>A project for the trans community 🌸</h2>
+	<h2>A project for the trans community.</h2>
 	<div class="story">
 		<p>
-			Hi there! I'm Simone, a trans girl like you. I had my PPV surgery at WIH in September 2026 and
-			started Dilation Timer for us. I use it myself, and it warms my heart to know it helps others.
-			I keep it free, and I try to make it nice and simple to use, because we deserve that.
+			Hi there! I'm Simone, a trans girl who had PPV surgery at WIH in September 2026. I originally
+			built Dilation Timer for myself because juggling timers was the last thing I wanted to worry
+			about during recovery. Seeing how much it helps other girls makes me incredibly happy. I want
+			to keep it free, easy to use and, of course, cute and pink. We've got enough to deal with
+			during recovery already.
 		</p>
 		<p class="disclaimer">
 			AI has been used to write the code for the app, but never in the app itself. Everything is
