@@ -16,15 +16,15 @@
 	});
 
 	const points = [
-				{
+		{
 			icon: '😌',
 			title: 'Tap start and chill',
-			text: 'No more juggling timers or keeping track of what\'s next. Watch your favourite show, listen to music or get some work done while the app handles your timers.'
+			text: "No more juggling timers or keeping track of what's next. Watch your favourite show, listen to music or get some work done while the app handles your timers."
 		},
 		{
 			icon: '🗓️',
 			title: 'Your schedule taken care of',
-			text: 'Enter your surgery date and always know which week you\'re in and what\'s scheduled for today. Use a built-in program or customize, import and export your own.'
+			text: "Enter your surgery date and always know which week you're in and what's scheduled for today. Use a built-in program or customize, import and export your own."
 		},
 		{
 			icon: '🌷',
@@ -48,9 +48,8 @@
 	<div class="words">
 		<h1>Stay on top of your dilation routine.</h1>
 		<p class="lead">
-			Less juggling timers and wondering if you pressed start.
-			Keep track of your progress while you Netflix and chill.
-			Bunny or kitty included for extra cuteness!
+			Less juggling timers and wondering if you pressed start. Keep track of your progress while you
+			Netflix and chill. Bunny or kitty included for extra cuteness!
 		</p>
 		<div class="cta">
 			{#if returning}
