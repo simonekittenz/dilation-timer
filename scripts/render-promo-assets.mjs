@@ -262,9 +262,9 @@ const SLIDES = [
 const post = `<div class="slide" style="width:1080px;height:1350px">${blobs(1)}
 	<div style="position:absolute;left:84px;top:96px;display:flex;align-items:center;gap:30px">
 		<div style="width:120px;height:120px">${icon}</div>
-		<div class="title" style="font-size:96px">Dilation timer</div>
+		<div class="title" style="font-size:96px">Dilation Timer</div>
 	</div>
-	<div class="sub" style="position:absolute;left:84px;top:290px;font-size:56px;max-width:880px">Your schedule, your timers, and a gentle nudge to switch.</div>
+	<div class="sub" style="position:absolute;left:84px;top:290px;font-size:56px;max-width:880px">Stay on top of your dilation routine.<br />Less juggling timers, more Netflix and chill.</div>
 	${phone(screens.timer, 500, 'left:60px;top:600px;transform:rotate(-4deg)')}
 	${phone(screens.switch, 500, 'left:520px;top:720px;transform:rotate(3deg)')}
 	<div class="pill" style="position:absolute;left:84px;top:468px;font-size:34px;padding:16px 34px">Free · iPhone &amp; Android</div>
@@ -272,9 +272,9 @@ const post = `<div class="slide" style="width:1080px;height:1350px">${blobs(1)}
 const square = `<div class="slide" style="width:1080px;height:1080px">${blobs(0.9)}
 	<div style="position:absolute;left:80px;top:64px;display:flex;align-items:center;gap:26px">
 		<div style="width:104px;height:104px">${icon}</div>
-		<div class="title" style="font-size:84px">Dilation timer</div>
+		<div class="title" style="font-size:84px">Dilation Timer</div>
 	</div>
-	<div class="sub" style="position:absolute;left:80px;top:200px;font-size:44px;max-width:900px">Your schedule, your timers, and a gentle nudge to switch.</div>
+	<div class="sub" style="position:absolute;left:80px;top:200px;font-size:44px;max-width:900px">Stay on top of your dilation routine.<br />Less juggling timers, more Netflix and chill.</div>
 	<div class="pill" style="position:absolute;left:80px;top:352px;font-size:30px;padding:14px 30px">Free · iPhone &amp; Android</div>
 	${phone(screens.timer, 430, 'left:90px;top:470px;transform:rotate(-3deg)')}
 	${phone(screens.switch, 430, 'left:560px;top:520px;transform:rotate(3deg)')}
@@ -282,9 +282,9 @@ const square = `<div class="slide" style="width:1080px;height:1080px">${blobs(0.
 const link = `<div class="slide" style="width:1200px;height:627px">${blobs(0.55)}
 	<div style="position:absolute;left:70px;top:64px;display:flex;align-items:center;gap:22px">
 		<div style="width:88px;height:88px">${icon}</div>
-		<div class="title" style="font-size:62px">Dilation timer</div>
+		<div class="title" style="font-size:62px">Dilation Timer</div>
 	</div>
-	<div class="sub" style="position:absolute;left:70px;top:206px;font-size:38px;max-width:500px">Your schedule, your timers, and a gentle nudge to switch.</div>
+	<div class="sub" style="position:absolute;left:70px;top:206px;font-size:38px;max-width:500px">Stay on top of your dilation routine.<br />Less juggling timers, more Netflix and chill.</div>
 	<div class="pill" style="position:absolute;left:70px;bottom:62px;font-size:28px;padding:14px 28px">Free · iPhone &amp; Android</div>
 	${phone(screens.timer, 300, 'left:650px;top:70px;transform:rotate(-3deg)')}
 	${phone(screens.switch, 300, 'left:890px;top:130px;transform:rotate(3deg)')}

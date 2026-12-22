@@ -59,9 +59,12 @@ async function banner(file, w, h, scale) {
 	<div style="position:absolute;right:${120 * u}px;bottom:${-150 * u}px;width:${300 * u}px;height:${300 * u}px;border-radius:50%;background:#ff4f9a22"></div>
 	<svg width="${300 * u}" height="${300 * u}" viewBox="0 0 512 500" style="flex:none;filter:drop-shadow(0 ${10 * u}px 0 #ff4f9a33)">${bunny}</svg>
 	<div style="position:relative">
-		<div style="font-size:${78 * u}px;font-weight:900;line-height:1;color:#ff3d8d;letter-spacing:${-u}px">Dilation timer</div>
-		<div style="margin-top:${22 * u}px;font-size:${32 * u}px;font-weight:600;line-height:1.3;color:#6b2a50">
-			Your schedule, your timers,<br />and a gentle nudge to switch.
+		<div style="font-size:${78 * u}px;font-weight:900;line-height:1;color:#ff3d8d;letter-spacing:${-u}px">Dilation Timer</div>
+		<div style="margin-top:${22 * u}px;font-size:${34 * u}px;font-weight:700;line-height:1.3;color:#6b2a50;text-wrap:balance">
+			Stay on top of your dilation routine.
+		</div>
+		<div style="margin-top:${14 * u}px;font-size:${30 * u}px;font-weight:500;line-height:1.3;color:#6b2a50;text-wrap:balance">
+			Less juggling timers, more Netflix and chill.
 		</div>
 	</div>
 </div></body></html>`);
