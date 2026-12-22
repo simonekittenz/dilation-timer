@@ -464,7 +464,7 @@ export const SCENARIOS: readonly Scenario[] = [
 		past: 5
 	}),
 	scenario('settings-schedule', {
-		shows: 'Each phase covers a range of days.',
+		shows: 'Each phase covers a range of days',
 		title: 'Settings: schedule',
 		path: '/app/settings/schedule',
 		past: 5

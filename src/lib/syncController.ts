@@ -40,8 +40,7 @@ export const SYNC_DELAY_MS = 8000;
 
 /** What to say after a sync, in words. */
 export function describeSync(merged: MergeResult, newer: number): string {
-	if (newer > 0)
-		return 'Another phone has a newer version of the app. Update this one to sync with it ♡';
+	if (newer > 0) return 'Another phone has a newer version. Update this one to sync with it ♡';
 	const parts: string[] = [];
 	if (merged.added > 0) parts.push(`${merged.added} new session${merged.added === 1 ? '' : 's'}`);
 	if (merged.removed > 0) parts.push(`${merged.removed} deleted`);
@@ -166,7 +165,7 @@ export class SyncController {
 			this.update({ lastAt: now, note: describeSync(outcome.merged, outcome.newer) });
 		} catch (error) {
 			if (error instanceof NeedsSignIn) {
-				this.update({ note: `Sign in to ${provider.label} again: press "Sync now" ♡` });
+				this.update({ note: `Sign in to ${provider.label} again, then press "Sync now" ♡` });
 			} else {
 				console.warn('Syncing did not work.', error);
 				this.update({ note: `Couldn't reach ${provider.label}. It will try again ♡` });

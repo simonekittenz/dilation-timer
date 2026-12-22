@@ -384,8 +384,8 @@
 	<div class="panel">
 		<div class="block intro">
 			<p class="hint">
-				Each phase covers a range of days. Today's schedule is picked from the phase the date falls
-				in. Your dilators are set up under About you.
+				Each phase covers a range of days, and Today follows the phase the date falls in. Your
+				dilators are under About you.
 			</p>
 		</div>
 		{#if pair !== null}
@@ -399,8 +399,8 @@
 				/>
 				{#if pair === 'mixed'}<p class="hint">Right now they differ from phase to phase.</p>{/if}
 				<p class="hint">
-					For every phase from now on that has two sessions a day. Rest weeks and once-a-day phases
-					stay as they are, and you can still change a single phase below.
+					Applies to every phase from now on with two sessions a day. Rest weeks and once-a-day
+					phases stay as they are; you can still change one phase below.
 				</p>
 			</div>
 		{/if}
@@ -442,8 +442,8 @@
 	{#if choosingProgram}
 		<div class="choose-program" data-testid="choose-program">
 			<p>
-				<strong>Which program?</strong> This replaces all your dilators, phases and messages, including
-				any changes you made.
+				<strong>Which program?</strong> This replaces your dilators, phases and messages, including any
+				changes you made.
 			</p>
 			{#each PROGRAMS as program (program.id)}
 				<button class="program" data-program={program.id} onclick={() => loadProgram(program.id)}>

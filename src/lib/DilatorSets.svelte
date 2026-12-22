@@ -133,9 +133,8 @@
 		</span>
 	</summary>
 	<p class="hint">
-		Open a set to add some or all of its dilators, with their names and sizes filled in, or to
-		remove it. Dilators you already have stay as they are. New ones go in by size, and you can move
-		them with the ▲ ▼ buttons below.
+		Open a set to add some or all of its dilators, or to remove it. Ones you already have stay as
+		they are; new ones go in by size.
 	</p>
 
 	{#each DILATOR_SETS as set (set.id)}
@@ -199,8 +198,8 @@
 						<span class="label small">Your schedule still uses these</span>
 						{#if staying.length === 0}
 							<p class="hint">
-								There is nothing else in your list for them to become. Add dilators from another set
-								first, then remove {set.label}.
+								Nothing else in your list can take their place. Add dilators from another set first,
+								then remove {set.label}.
 							</p>
 						{:else}
 							<p class="hint">Choose what takes the place of each, then they can go.</p>

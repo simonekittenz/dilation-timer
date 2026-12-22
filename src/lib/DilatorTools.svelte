@@ -99,15 +99,15 @@
 
 	<div class="body">
 		<p class="hint">
-			Only the phases from now on change, so the days you have done keep the dilators you really
-			used. You can undo it straight after.
+			Only phases from now on change, so days you've done keep the dilators you really used. You can
+			undo straight after.
 		</p>
 
 		<div class="part">
 			<span class="label small">Swap</span>
 			<p class="hint">
-				Pick what takes the place of each dilator you use. Leave it on "keep" to change nothing. If
-				two dilators become one in a phase, their minutes are added together.
+				Pick what takes the place of each dilator. "Keep" changes nothing. If two become one in a
+				phase, their minutes add up.
 			</p>
 			<div class="matches">
 				{#each DILATOR_SETS as set (set.id)}
@@ -153,8 +153,8 @@
 		<div class="part">
 			<span class="label small">Add one next to another</span>
 			<p class="hint">
-				Pick the dilator to add, whether it goes before or after another one, and which one. It goes
-				into every phase that uses that dilator, in the right place.
+				Pick the dilator to add, and whether it goes before or after which other one. It goes into
+				every phase that uses that one.
 			</p>
 			<select aria-label="Dilator to add" data-testid="add-dilator-select" bind:value={addId}>
 				<option value="">Choose a dilator to add</option>

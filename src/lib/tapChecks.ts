@@ -494,7 +494,7 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 			{ css: '[data-set="wih"] summary' },
 			'Remove WIH'
 		],
-		shows: 'nothing else in your list'
+		shows: 'Nothing else in your list'
 	},
 	{
 		name: 'remove a set you do not use',
@@ -582,13 +582,13 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		scenario: 'settings-data',
 		taps: ['Turn on sync with'],
 		shows: 'Everything is up to date',
-		gone: 'Nothing goes to me'
+		gone: 'I never see it'
 	},
 	{
 		name: 'turn syncing off again',
 		scenario: 'settings-data',
 		taps: ['Turn on sync with', 'Turn off'],
-		shows: 'Nothing goes to me',
+		shows: 'I never see it',
 		gone: 'Sync now'
 	},
 

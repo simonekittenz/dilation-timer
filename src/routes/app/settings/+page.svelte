@@ -59,7 +59,7 @@
 			href: '/app/settings/data',
 			icon: '💾',
 			title: 'Your data',
-			hint: 'Back up and restore'
+			hint: 'Backup, restore and sync'
 		}
 	]);
 </script>

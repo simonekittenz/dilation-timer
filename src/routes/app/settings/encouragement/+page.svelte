@@ -16,7 +16,7 @@
 		{
 			value: 'reduced',
 			label: 'Less movement',
-			hint: 'Nothing sways, sparkles or slides: the screens stay still and say it with colour instead.'
+			hint: 'Nothing sways, sparkles or slides. The screens stay still and use colour instead.'
 		},
 		{
 			value: 'full',
@@ -55,8 +55,8 @@
 		<span class="text">
 			<span class="label">Celebrate milestones</span>
 			<span class="hint">
-				A small, dismissible message on Today for each month of your first year and every
-				anniversary after, and a cheer on the end screen when you conquer a new dilator
+				A small message on Today each month of your first year and every anniversary, and a cheer
+				when you conquer a new dilator
 			</span>
 		</span>
 		<input
@@ -71,8 +71,8 @@
 		<span class="text">
 			<span class="label">Show my streak</span>
 			<span class="hint">
-				On Today, how many days in a row you did all of your sessions. Rest days don't break it, a
-				skipped session does.
+				Days in a row you did all your sessions, on Today. Rest days don't break it; a skipped
+				session does.
 			</span>
 		</span>
 		<input
@@ -87,8 +87,8 @@
 		<summary><span class="label">Encouraging messages</span></summary>
 		<div class="body">
 			<p class="hint">
-				One message per line. A random one pops up in a little bubble. Use <code>{'{name}'}</code>
-				to drop in the dilator's nickname (or name). Leave a box empty to turn those off.
+				One message per line; I pick one at random. Use <code>{'{name}'}</code>
+				for the dilator's nickname (or name). Leave a box empty to turn them off.
 			</p>
 			<label class="stack">
 				<span class="label small">While a timer runs (changes every minute)</span>

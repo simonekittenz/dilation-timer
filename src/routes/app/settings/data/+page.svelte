@@ -24,7 +24,7 @@
 		const yes = await ask({
 			title: 'Undo the last sync?',
 			message:
-				'Your history and settings go back to how they were on this phone before it. Syncing is turned off, so it does not happen again.',
+				'Your history and settings go back to how this phone had them before that sync, and syncing turns off.',
 			confirmLabel: 'Yes, undo it',
 			cancelLabel: 'Keep it',
 			danger: true
@@ -79,8 +79,8 @@
 	<div class="block">
 		<span class="label">Back up your data 💾</span>
 		<p class="hint">
-			Your history and settings live only on this device. Save a copy before switching phones, or
-			before moving to the app version.
+			Your history and settings live only on this device. Save a copy before you switch phones or
+			move to the app.
 		</p>
 		<div class="actions-row">
 			<button class="pill strong" onclick={saveBackup}>💾 Save backup</button>
@@ -98,8 +98,8 @@
 			<span class="label">Sync between your phones ☁️</span>
 			{#if store.sync.provider}
 				<p class="hint">
-					On, with {placeLabel}. Your history follows you to your other phones, and each phone keeps
-					its own volume, sounds and reminders.{syncedAt ? ` Last synced ${syncedAt}.` : ''}
+					On, with {placeLabel}. Your history and schedule follow you between phones. Volume, sounds
+					and reminders stay on each phone.{syncedAt ? ` Last synced ${syncedAt}.` : ''}
 				</p>
 				<div class="actions-row">
 					<button class="pill strong" disabled={store.sync.busy} onclick={() => store.syncNow()}>
@@ -112,9 +112,8 @@
 				</div>
 			{:else}
 				<p class="hint">
-					Keep your history and schedule on all your phones, through a place of your own. Nothing
-					goes to me: I never see it. Before a sync changes anything, a copy of what this phone had
-					is kept.
+					Keep your history and schedule the same on all your phones, in your own cloud drive. I
+					never see it, and this phone keeps a copy before anything changes.
 				</p>
 				<div class="actions-row">
 					{#each places as place (place.id)}

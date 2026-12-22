@@ -44,8 +44,8 @@
 		<span class="text">
 			<span class="label">Day 1 (your surgery date)</span>
 			<span class="hint">
-				The standard WIH program starts with 7 packing days, so dilation typically begins on day 8.
-				You can change that under Your schedule.
+				The standard WIH program starts with 7 packing days, so dilation usually begins on day 8.
+				You can change that in Your schedule.
 			</span>
 		</span>
 		<input
@@ -59,9 +59,8 @@
 	<div class="block">
 		<span class="label">Your dilators</span>
 		<p class="hint">
-			Set these up once. Phases in your schedule just pick a dilator and a time. Keep them in order,
-			smallest first, however you see that (tapered ones can feel smaller than their width). The ▲ ▼
-			buttons move one.
+			Set these up once; your schedule picks from them. Keep them in order, smallest first (a
+			tapered one can feel smaller than its width). Use ▲ ▼ to move one.
 		</p>
 	</div>
 	{#each draft.dilators as d, di (d.id)}

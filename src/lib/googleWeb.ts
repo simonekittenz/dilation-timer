@@ -72,7 +72,7 @@ export async function webToken(clientId: string, interactive: boolean): Promise<
 			scope: DRIVE_SCOPE,
 			callback: (response) => {
 				if (!response.access_token) {
-					return reject(new PlaceProblem('Google did not give access to the Drive folder ♡'));
+					return reject(new PlaceProblem("Google didn't give access to the Drive folder ♡"));
 				}
 				current = {
 					value: response.access_token,

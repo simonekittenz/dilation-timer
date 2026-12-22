@@ -171,7 +171,7 @@ describe('signing in again', () => {
 		await a.controller.start('test');
 		vi.spyOn(a.place, 'list').mockRejectedValue(new NeedsSignIn());
 		await a.controller.run();
-		expect(lastView(a).note).toBe('Sign in to the test place again: press "Sync now" ♡');
+		expect(lastView(a).note).toBe('Sign in to the test place again, then press "Sync now" ♡');
 	});
 
 	it('lets the place show its sign-in only when the person asked', async () => {
