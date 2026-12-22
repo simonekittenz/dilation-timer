@@ -1,22 +1,25 @@
-// How big the finished website (and the apps, which carry the same files) is, against a budget.
+// How big the finished build is, against a budget. The app and the website's front page each have their own numbers:
 //   npm run build && npm run size
 // The budgets are the numbers when they were set, plus about 10%, so ordinary growth fits and a surprise (a heavy
 // new library, a picture where an icon was meant) does not. When something is meant to be bigger, change the number
 // here in the same commit, and say why.
-// Raised again on 22 December 2026 (JavaScript 165 to 178 KB, styles 18.5 to 22 KB, whole build 1.3 to 1.4 MB): the website became
-// its own frame with a front page, "Get the app" and Support pages and two phone pictures (the phone apps leave the pictures out).
+// 22 December 2026: the website became a frame of its own, so the one budget for all the JavaScript and styles became one for
+// the app (what the phone apps carry: `npm run build:native` leaves the website out of them) and one for the front page.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { filesFor, isFrontPage, isWebsite, readBuild } from './build-graph.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const build = join(root, 'build');
 
 const BUDGET = {
-	/** All the JavaScript the pages load, compressed as a server sends it. */
-	javascriptKB: 178,
-	/** All the styles, compressed. */
-	stylesKB: 22,
+	/** The JavaScript and the styles of everything under /app, compressed as a server sends them. */
+	appJavascriptKB: 165,
+	appStylesKB: 18.5,
+	/** What a visitor to the front page (/) downloads. */
+	frontJavascriptKB: 54,
+	frontStylesKB: 3,
 	/** The biggest single file, compressed: the first thing a slow phone has to wait for. */
 	biggestFileKB: 26,
 	/** Everything in the build, as it sits on disk (the sounds are most of it). */
@@ -44,14 +47,24 @@ const sizes = app.map((path) => ({ path, kb: compressedKB(path) }));
 const sum = (list) => list.reduce((total, { kb }) => total + kb, 0);
 const biggest = sizes.reduce((a, b) => (b.kb > a.kb ? b : a));
 
+const graph = readBuild(root);
+/** What one part of the site needs, by kind of file. */
+function part(wanted) {
+	const needed = filesFor(graph.manifest, graph.sources, wanted);
+	const own = sizes.filter(({ path }) => needed.has(path.slice(build.length + 1)));
+	return {
+		js: sum(own.filter((s) => s.path.endsWith('.js'))),
+		css: sum(own.filter((s) => s.path.endsWith('.css')))
+	};
+}
+const theApp = part((source) => !isWebsite(source));
+const frontPage = part(isFrontPage);
+
 const measured = [
-	[
-		'JavaScript (compressed)',
-		sum(sizes.filter((s) => s.path.endsWith('.js'))),
-		BUDGET.javascriptKB,
-		'KB'
-	],
-	['Styles (compressed)', sum(sizes.filter((s) => s.path.endsWith('.css'))), BUDGET.stylesKB, 'KB'],
+	['The app, JavaScript (compressed)', theApp.js, BUDGET.appJavascriptKB, 'KB'],
+	['The app, styles (compressed)', theApp.css, BUDGET.appStylesKB, 'KB'],
+	['The front page, JavaScript (compressed)', frontPage.js, BUDGET.frontJavascriptKB, 'KB'],
+	['The front page, styles (compressed)', frontPage.css, BUDGET.frontStylesKB, 'KB'],
 	[`Biggest file (${biggest.path.split('/').pop()})`, biggest.kb, BUDGET.biggestFileKB, 'KB'],
 	[
 		'Whole build',
@@ -67,7 +80,7 @@ for (const [name, value, limit, unit] of measured) {
 	if (!fine) over++;
 	const percent = Math.round((value / limit) * 100);
 	console.log(
-		`${fine ? '✓' : '✗'} ${name.padEnd(42)} ${value.toFixed(1).padStart(7)} ${unit} of ${limit} ${unit} (${percent}%)`
+		`${fine ? '✓' : '✗'} ${name.padEnd(44)} ${value.toFixed(1).padStart(7)} ${unit} of ${limit} ${unit} (${percent}%)`
 	);
 }
 if (over) {
