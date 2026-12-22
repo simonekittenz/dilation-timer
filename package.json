@@ -71,7 +71,7 @@
 		"@capacitor/core": "^9.0.0",
 		"@capacitor/filesystem": "^9.0.0",
 		"@capacitor/ios": "^9.0.0",
-		"@capacitor/local-notifications": "^9.0.0",
+		"@capacitor/local-notifications": "^9.0.1",
 		"@capacitor/share": "^9.0.0",
 		"@vercel/analytics": "^2.0.1"
 	},
