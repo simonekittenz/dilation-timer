@@ -167,26 +167,28 @@ app is not made by, affiliated with or endorsed by the hospital, and the descrip
 
 ### Listing text (copy and paste)
 
-**Name** (max 30): `Dilation timer`
+**Name** (max 30): `Dilation Timer`
 
-**Subtitle** (max 30, 26 used): `Schedule and gentle alerts`
+**Subtitle** (max 30, 27 used): `Stay on top of your routine`
 
-**Promotional text** (max 170, can be changed any time):
-
-```
-A cute, calm timer for dilation sessions: your schedule, each dilator counted down, and a gentle nudge when it is time to switch.
-```
-
-**Keywords** (max 100, 96 used, separated by commas, no spaces):
+**Promotional text** (max 170, 170 used, can be changed any time):
 
 ```
-dilation,dilator,timer,aftercare,recovery,routine,schedule,reminder,session,vaginoplasty,post-op
+Stay on top of your dilation routine. Less juggling timers, more Netflix and chill. Your schedule and each dilator counted down, with a heads-up when it's time to switch.
+```
+
+**Keywords** (max 100, 97 used, separated by commas, no spaces). The name and subtitle are searched too, so "dilation", "timer" and "routine" are not repeated here:
+
+```
+dilator,aftercare,recovery,schedule,reminder,session,vaginoplasty,post-op,alarm,countdown,tracker
 ```
 
 **Description** (max 4000):
 
 ```
-Dilation timer is a cute, calm timer for dilation sessions. It knows the WIH International Hospital schedule, shows what is on for today, counts each dilator down, and gently tells you when it is time to switch.
+Stay on top of your dilation routine. Less juggling timers, more Netflix and chill.
+
+Dilation Timer knows the WIH International Hospital schedule, shows what is on for today, counts each dilator down, and tells you when it is time to switch.
 
 YOUR SCHEDULE
 - Enter your surgery date once and the app works out which week you are in.
