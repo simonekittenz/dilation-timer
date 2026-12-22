@@ -128,27 +128,33 @@ When TestFlight looks good, in App Store Connect → your app → the version pa
 
 ### The forms
 
-| Form                      | Answer                                                                                                                                                                                                                                               |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Price                     | Free, no in-app purchases                                                                                                                                                                                                                            |
-| Category                  | **Health & Fitness** (primary). Medical is possible but brings stricter review; the app is not a medical device                                                                                                                                      |
-| Privacy Policy URL        | https://dilation.site/privacy                                                                                                                                                                                                                        |
-| App Privacy ("nutrition") | **Data Not Collected.** Everything stays on the device and the app sends nothing about the person. Tracking: **No**. (The website's visit counter is not in the app.)                                                                                |
-| Age rating                | Answer the questionnaire truthfully: no violence, no sexual content or nudity, no gambling, no user-generated content, no web access beyond the app itself, no purchases. It is a personal timer for a medical routine; let Apple compute the rating |
-| Export compliance         | Already answered by `ITSAppUsesNonExemptEncryption = false`: no encryption of its own                                                                                                                                                                |
-| Content rights            | **No third-party content**: the app shows no one else's text, images or media. The schedule is a list of durations you can edit. The listing says the app is not affiliated with the hospital, in case App Review asks                               |
-| Sign in                   | Not needed. No account                                                                                                                                                                                                                               |
-| Copyright                 | `2026 <your name>`                                                                                                                                                                                                                                   |
-| Support URL               | A page where people can reach you: `https://github.com/simonekittenz/dilation-timer/issues` works (the privacy page links there too)                                                                                                                 |
-| Marketing URL (optional)  | https://dilation.site                                                                                                                                                                                                                                |
+| Form                      | Answer                                                                                                                                                                                                                                                                                  |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Price                     | Free, no in-app purchases                                                                                                                                                                                                                                                               |
+| Category                  | **Health & Fitness** (primary). Medical is possible but brings stricter review; the app is not a medical device                                                                                                                                                                         |
+| Privacy Policy URL        | https://dilation.site/privacy                                                                                                                                                                                                                                                           |
+| App Privacy ("nutrition") | **Data Not Collected.** The app sends nothing about the person to the developer. Syncing, if the person turns it on, uses their own iCloud Drive, which the developer cannot see; purchases go through Apple. Tracking: **No**. (The website's visit counter is not in the app.)        |
+| Age rating                | Answer the questionnaire truthfully: no violence, no sexual content or nudity, no gambling, no user-generated content, no web access beyond the app itself. The only purchases are the optional sound packs. It is a personal timer for a medical routine; let Apple compute the rating |
+| Export compliance         | Already answered by `ITSAppUsesNonExemptEncryption = false`: no encryption of its own                                                                                                                                                                                                   |
+| Content rights            | **No third-party content**: the app shows no one else's text, images or media. The schedule is a list of durations you can edit. The listing says the app is not affiliated with the hospital, in case App Review asks                                                                  |
+| Sign in                   | Not needed. No account                                                                                                                                                                                                                                                                  |
+| Copyright                 | `2026 <your name>`                                                                                                                                                                                                                                                                      |
+| Support URL               | A page where people can reach you: `https://github.com/simonekittenz/dilation-timer/issues` works (the privacy page links there too)                                                                                                                                                    |
+| Marketing URL (optional)  | https://dilation.site                                                                                                                                                                                                                                                                   |
 
 **App Review notes** (the box for the reviewer):
 
 ```
-No account or login is needed. Everything works offline and all data stays on the device.
+No account or login is needed. Everything works offline, and the history stays on the device unless the person chooses to turn on syncing.
 
 This is a simple timer for a post-surgery routine. It does not diagnose, measure or give medical advice, and
 says so. It does not use HealthKit or any health data from the phone.
+
+In-app purchases: Settings → Alerts → "Sound packs" has two packs of alarm sounds, "Cute noises" and "Meow" (US$2.99 each, or both for
+US$4.99). They are one-time purchases, and "Restore purchases" is on the same screen. The app is fully usable without them.
+
+Syncing (optional, off by default): Settings → Your data → "Sync between your phones" keeps the history and schedule in the person's own
+iCloud Drive, so two of their iPhones show the same sessions. It needs no account of ours, and the developer never receives the data.
 
 To try it: on first launch choose a program, enter any date as the surgery date (a date a few weeks ago shows
 a day with sessions), answer the short questions, then tap "Start morning session". When a timer ends the app
@@ -214,7 +220,7 @@ A LITTLE FRIEND
 Choose a bunny or a kitty to keep you company.
 
 PRIVATE BY DESIGN
-No accounts, no ads, no tracking. Everything stays on your phone.
+No accounts, no ads, no tracking. Your history stays on your phone, or in your own iCloud Drive if you choose to sync between your phones.
 
 This is a personal timer, not medical advice. Always follow the instructions of your own clinic. Not affiliated with or endorsed by WIH International Hospital.
 ```
