@@ -20,6 +20,14 @@
 		"until": "2027-01-31"
 	},
 	{
+		"id": "android-2-1",
+		"kind": "release",
+		"platform": "android",
+		"date": "2026-12-23",
+		"title": "2.1 · Quieter swaps",
+		"body": "In Settings → Swapping, turn off the countdown to stop repeated reminders. You can hide the clock too. Your swap times still go into Statistics.\n\nOn Today, tap a session to choose it, then press Start. When you switch dilators, you'll see the size difference in millimetres."
+	},
+	{
 		"id": "today-schedule",
 		"kind": "release",
 		"date": "2026-12-22",
