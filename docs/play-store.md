@@ -1,11 +1,10 @@
 # Dilation Timer on Google Play
 
-**23 December 2026 — first closed test submitted for review.** The Play bundle is **2.1 (32)**, package
+**23 December 2026 — closed test published (Alpha, 178 countries/regions).** The Play bundle is **2.1 (32)**, package
 `com.simonekittenz.dilationtimer`. The public download is still the [2.1 APK (31)](https://github.com/simonekittenz/dilation-timer/releases/tag/v2.1)
 from [dilation.site/get](https://dilation.site/get). Both were built from `5f7d9c7`.
 
-**Next:** [get the Play opt-in link](#closed-test-then-production) when the closed release is published. The
-[tester group](https://groups.google.com/g/dilation-timer-testers) is open for signups now. Joining the group doesn't start the 14 days.
+**Next:** [recruit testers](#closed-test-then-production). The 14 days start for each tester when they opt in on Play, not when they join the group.
 
 Google's rules change, so where a button or form below looks different, trust the Play Console.
 See [closed testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465) and
@@ -62,15 +61,12 @@ Permissions the Play build asks for: notifications, exact alarms, wake lock, res
 
 ## Closed test, then production
 
-The Android announcement `android-test-group` currently links to the [Google Group](https://groups.google.com/g/dilation-timer-testers).
-Keep the member list and email addresses private. The **Play opt-in link is still pending**.
-
-- [ ] Once Google publishes the closed release, open **Closed testing → Manage track → Testers**. Check that
-      `dilation-timer-testers@googlegroups.com` is selected and copy the [Play opt-in link](https://support.google.com/googleplay/android-developer/answer/9845334).
-- [ ] Create `https://dilation.site/testers` with both links in order: join the group, then opt in on Play with the same
-      Google account and install or update the app. Check that an existing website installation keeps its history.
-- [ ] Update the group welcome message and post the link there. Replace the signup notice in `static/site/announcements.json`
-      with a [new Android prompt](website.md#posting-an-announcement-or-whats-new) using a **fresh ID** so people who saw the first one see this one too.
+- [x] Configure the [Google Group](https://groups.google.com/g/dilation-timer-testers) for Alpha. Keep membership private.
+- [x] Confirm the [Play opt-in link](https://play.google.com/apps/testing/com.simonekittenz.dilationtimer) and
+      [Play Store listing](https://play.google.com/store/apps/details?id=com.simonekittenz.dilationtimer) work for an eligible account.
+- [x] Prepare `/testers` and replace `android-test-group` with `android-play-test-open` in the [announcement feed](website.md#posting-an-announcement-or-whats-new).
+- [ ] Deploy the website, check `https://dilation.site/testers`, then post it to the group and update the welcome message.
+- [ ] Confirm an update from the website APK keeps the existing session history.
 - [ ] Recruit **at least 12 testers** who stay opted in on Play for **14 consecutive days**. Ask them to use the app normally
       and report problems privately. Track eligibility in Play Console and keep notes on feedback and resulting changes.
 - [ ] When eligible, go to **Dashboard → Apply for production**. Describe the test, feedback, changes and readiness for release.

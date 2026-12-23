@@ -12,7 +12,7 @@ to switch to the next one.
 
 **Android app:** download it from the start page at <https://dilation.site>, or from the
 [GitHub releases](https://github.com/simonekittenz/dilation-timer/releases). It installs over the previous
-version and keeps your data, and installed apps offer each new version themselves. The first [Google Play closed test](docs/play-store.md) has been submitted for review.
+version and keeps your data, and installed apps offer each new version themselves. You can also [join the Google Play closed test](https://dilation.site/testers).
 
 ## What it does
 

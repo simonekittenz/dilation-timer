@@ -89,6 +89,7 @@
 			</a>
 		{/if}
 		<p class="muted small" data-testid="download-info">{describeDownload(android)}</p>
+		<a class="small" href="/testers">Join the Google Play test</a>
 		{#if platform === 'ios'}
 			<p class="note">This one is for Android phones only.</p>
 		{/if}

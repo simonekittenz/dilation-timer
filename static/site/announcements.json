@@ -1,12 +1,12 @@
 [
 	{
-		"id": "android-test-group",
+		"id": "android-play-test-open",
 		"kind": "announcement",
-		"date": "2026-12-22",
+		"date": "2026-12-23",
 		"platform": "android",
 		"title": "Want to test the Android app?",
-		"body": "Join the group with your Play Store account. I'll post the test link there when it's ready ♡\n\nOnce you opt in on Google Play, stay enrolled for 14 days and use Dilation Timer as usual. Let me know if anything feels off!",
-		"url": "https://groups.google.com/g/dilation-timer-testers",
+		"body": "The Google Play test is open! Already in the group? You still need to opt in on Play ♡\n\nStay opted in for 14 days and use Dilation Timer as usual. Tap Learn more for the links and how to keep your history.",
+		"url": "https://dilation.site/testers",
 		"prompt": true
 	},
 	{

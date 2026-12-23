@@ -220,6 +220,12 @@ export const SCENARIOS: readonly Scenario[] = [
 		path: '/get',
 		fresh: true
 	}),
+	scenario('site-testers', {
+		shows: 'Test Dilation Timer on Android',
+		title: 'Website: join the Google Play closed test',
+		path: '/testers',
+		fresh: true
+	}),
 	scenario('site-support', {
 		shows: 'Quick answers',
 		title: 'Website: support',

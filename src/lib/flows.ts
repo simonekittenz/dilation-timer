@@ -91,6 +91,7 @@ export const NODES: readonly FlowNode[] = [
 
 	{ scenario: 'site-home', col: 0, row: 5 },
 	{ scenario: 'site-get', col: 1, row: 5 },
+	{ scenario: 'site-testers', col: 6, row: 5 },
 	{ scenario: 'site-home-returning', col: 2, row: 5 },
 	{ scenario: 'site-support', col: 3, row: 5 },
 	{ scenario: 'site-privacy', col: 4, row: 5 },
@@ -101,6 +102,8 @@ export const EDGES: readonly FlowEdge[] = [
 	// first run
 	{ from: 'site-home', to: 'site-get', label: 'Get the app' },
 	{ from: 'site-get', to: 'first-run', label: 'Use the web version' },
+	{ from: 'site-get', to: 'site-testers', label: 'Join the Google Play test' },
+	{ from: 'today-announcements', to: 'site-testers', label: 'Learn more' },
 	{
 		from: 'site-home',
 		to: 'site-home-returning',

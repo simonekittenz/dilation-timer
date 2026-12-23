@@ -69,10 +69,10 @@ export function enterScenario(id: string): boolean {
 						kind: 'announcement',
 						date: '2026-12-15',
 						title: 'Want to test the Android app?',
-						body: "Join the group with your Play Store account. I'll post the test link there when it's ready ♡\n\nOnce you opt in on Google Play, stay enrolled for 14 days and use Dilation Timer as usual. Let me know if anything feels off!",
+						body: 'The Google Play test is open! Already in the group? You still need to opt in on Play ♡\n\nStay opted in for 14 days and use Dilation Timer as usual. Tap Learn more for the links and how to keep your history.',
 						prompt: true,
 						urgent: id.endsWith('urgent'),
-						url: 'https://groups.google.com/g/dilation-timer-testers'
+						url: 'https://dilation.site/testers'
 					},
 					{
 						id: 'release',
