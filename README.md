@@ -61,6 +61,11 @@ version and keeps your data, and installed apps offer each new version themselve
 - **When you finish.** History shows each session as start – finish (like 08:05 – 08:52), and Statistics has a
   **When you finish** card: the time you usually finish for each part of the day, how early and late it gets, and a
   little chart of the latest ones.
+- **Check-in (optional).** Settings → Check-in asks a few quick questions when a session ends: pain or discomfort
+  (a 0–10 scale), bleeding, how insertion and removal went, and a note. Every question can be switched off, renamed,
+  given another scale or other choices, and you can add your own. Answers are kept with the session (so they
+  are in backups and sync, and can be added or edited later in History), Statistics draws them as trends, and
+  **Share a summary** makes a page to save, print or send to a care team. It is a personal record, not medical advice.
 - **Rings like an alarm (Android).** The alerts for a timer ending use the alarm volume, so they still sound when
   the phone is on vibrate. The lock screen timer shows your bunny or kitty and changes to "Time to switch ♡"
   when a timer ends, like the iPhone's Live Activity, and can show in Samsung's Now Bar on One UI 8.
@@ -151,6 +156,7 @@ src/
     sessionNotice.ts what the lock screen timer says (the Live Activity and the Android notification)
     switchHistory.ts the smart timer: how long you usually take to swap
     stats.ts         the numbers on the Statistics page
+    checkin.ts       the optional check-in: its questions, answers and trends (checkinSummary.ts makes the page to share)
     syncMerge.ts     syncing between phones: merging the files (also syncEngine, syncController, syncMeta, syncProviders)
     yearInReview.ts  "Your 2026 in Bunny/Kitty Stretches": the look back on the year (December and January)
     update.ts        "is there a newer Android app?"

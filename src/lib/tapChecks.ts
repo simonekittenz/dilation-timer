@@ -185,6 +185,13 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	},
 
 	{
+		name: 'say how a session felt on the end screen, and it is filed with the session',
+		scenario: 'timer-finished-checkin',
+		taps: [{ css: '[aria-label="Pain or discomfort 3"]' }, 'Yay!'],
+		shows: 'Morning Done',
+		gone: 'How did that feel?'
+	},
+	{
 		name: 'chill out gives a fresh switch window',
 		scenario: 'timer-switch-nudged',
 		taps: ['Chill out'],
@@ -366,6 +373,28 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	},
 
 	// History
+	{
+		name: 'add a check-in to a session in the history',
+		scenario: 'history-checkin',
+		taps: [
+			'Add check-in',
+			{ css: '[aria-label="Pain or discomfort 2"]' },
+			{ css: '[data-testid="checkin-save"]' }
+		],
+		shows: '2/10'
+	},
+	{
+		name: 'look at the check-in trends over everything so far',
+		scenario: 'stats-checkin',
+		taps: [{ css: '[data-testid="checkin-range"] button', text: 'All' }],
+		shows: 'Pain or discomfort'
+	},
+	{
+		name: 'open the check-in settings',
+		scenario: 'settings',
+		taps: ['Check-in'],
+		shows: 'Ask after each session'
+	},
 	{
 		name: 'delete a session from the history',
 		scenario: 'history',

@@ -69,6 +69,7 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'history-session-running', col: 8, row: 2 },
 	{ scenario: 'timer-switch-counting-up', col: 9, row: 2 },
 	{ scenario: 'timer-switch-no-clock', col: 10, row: 2 },
+	{ scenario: 'timer-finished-checkin', col: 11, row: 2 },
 
 	{ scenario: 'settings', col: 0, row: 3 },
 	{ scenario: 'settings-schedule', col: 1, row: 3 },
@@ -76,6 +77,7 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'settings-session', col: 8, row: 3 },
 	{ scenario: 'settings-swapping', col: 9, row: 3 },
 	{ scenario: 'settings-announcements', col: 10, row: 3 },
+	{ scenario: 'settings-checkin', col: 11, row: 3 },
 	{ scenario: 'settings-data', col: 3, row: 3 },
 	{ scenario: 'settings-encouragement', col: 4, row: 3 },
 	{ scenario: 'settings-about', col: 5, row: 3 },
@@ -88,6 +90,8 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'privacy', col: 3, row: 4 },
 	{ scenario: 'terms', col: 5, row: 4 },
 	{ scenario: 'year', col: 4, row: 4 },
+	{ scenario: 'history-checkin', col: 6, row: 4 },
+	{ scenario: 'stats-checkin', col: 7, row: 4 },
 
 	{ scenario: 'site-home', col: 0, row: 5 },
 	{ scenario: 'site-get', col: 1, row: 5 },
@@ -224,6 +228,15 @@ export const EDGES: readonly FlowEdge[] = [
 	{ from: 'settings', to: 'settings-schedule', label: 'Your schedule' },
 	{ from: 'settings', to: 'settings-session', label: 'Session start & finish' },
 	{ from: 'settings', to: 'settings-swapping', label: 'Swapping' },
+	{ from: 'settings', to: 'settings-checkin', label: 'Check-in' },
+	{
+		from: 'settings-checkin',
+		to: 'timer-finished-checkin',
+		label: 'Turn it on, then finish a session'
+	},
+	{ from: 'timer-finished-checkin', to: 'today-done', label: 'Yay! (with how it felt)' },
+	{ from: 'timer-finished-checkin', to: 'history-checkin', label: 'Look back in History' },
+	{ from: 'history-checkin', to: 'stats-checkin', label: 'Statistics' },
 	{ from: 'settings', to: 'settings-alerts', label: 'Sound & alerts' },
 	{ from: 'settings', to: 'settings-data', label: 'Your data' },
 	{ from: 'settings', to: 'settings-encouragement', label: 'Encouragement' },

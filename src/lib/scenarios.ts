@@ -1,3 +1,4 @@
+import { defaultCheckin } from './checkin';
 import { addDays, addMonths, dateParts, dayNumber, toDateString } from './dates';
 import { defaultSettings } from './defaults';
 import { DILATOR_SETS, placeBySize, withSet } from './dilatorSets';
@@ -148,6 +149,24 @@ interface Options {
 	/** Builds the running session, `until` ms into the real time `now`. */
 	session?: (steps: SessionStep[], now: number, date: string) => ActiveSession;
 	extra?: (state: ScenarioState, now: number) => void;
+}
+
+/** The check-in switched on, with answers on every other session that get better the more recent they are. */
+function withCheckins(state: ScenarioState, answered = true) {
+	state.settings = { ...state.settings, checkin: { ...defaultCheckin(), on: true } };
+	if (!answered) return;
+	const bleeding = ['None', 'None', 'Spotting', 'None', 'More', 'Spotting'];
+	state.log = state.log.map((e, i) => {
+		if (i % 2 === 1 || e.skipped) return e;
+		const answers = {
+			pain: Math.min(9, 1 + 2 * Math.floor(i / 4)),
+			bleeding: bleeding[Math.floor(i / 4) % bleeding.length] ?? 'None',
+			insertion: i % 6 === 0 ? 'Easy' : 'OK',
+			removal: 'Easy',
+			...(i === 2 ? { notes: 'Felt easier today' } : {})
+		};
+		return { ...e, checkin: { at: e.finishedAt, answers } };
+	});
 }
 
 /** Soul Source added to the list, and a 28 mm dilator of your own among the others by size. */
@@ -473,6 +492,13 @@ export const SCENARIOS: readonly Scenario[] = [
 		session: morning(endOfStep(3) + 30_000)
 	}),
 
+	scenario('timer-finished-checkin', {
+		shows: 'How did that feel?',
+		title: 'Timer, the end screen with the check-in',
+		session: morning(endOfStep(3) + 30_000),
+		extra: (state) => withCheckins(state, false)
+	}),
+
 	scenario('history', {
 		shows: 'Statistics Time per dilator',
 		title: 'History',
@@ -484,6 +510,20 @@ export const SCENARIOS: readonly Scenario[] = [
 		title: 'Statistics',
 		path: '/app/history/stats',
 		past: 12
+	}),
+	scenario('history-checkin', {
+		shows: 'Edit check-in',
+		title: 'History, with check-ins',
+		path: '/app/history',
+		past: 12,
+		extra: (state) => withCheckins(state)
+	}),
+	scenario('stats-checkin', {
+		shows: "How it's been feeling",
+		title: 'Statistics, with the check-in trends',
+		path: '/app/history/stats',
+		past: 21,
+		extra: (state) => withCheckins(state)
 	}),
 	scenario('year', {
 		shows: 'a lot of looking after yourself',
@@ -502,6 +542,13 @@ export const SCENARIOS: readonly Scenario[] = [
 		title: 'Settings',
 		path: '/app/settings',
 		past: 5
+	}),
+	scenario('settings-checkin', {
+		shows: 'Ask after each session',
+		title: 'Settings: check-in',
+		path: '/app/settings/checkin',
+		past: 5,
+		extra: (state) => withCheckins(state, false)
 	}),
 	scenario('settings-announcements', {
 		shows: 'Want to test the Android app?',

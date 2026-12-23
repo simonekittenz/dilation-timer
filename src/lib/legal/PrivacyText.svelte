@@ -30,6 +30,13 @@
 			or clearing the browser's data for this website, removes it.
 		</p>
 		<p>
+			If you turn on the optional <strong>Settings → Check-in</strong>, what you say about how a
+			session felt (such as discomfort, bleeding or your own notes) is kept with that session in the
+			same place, and goes into your backup and your own sync like the rest of your history. The
+			<strong>Share a summary</strong> button makes a file that stays on your device until you choose
+			where to send it.
+		</p>
+		<p>
 			If you choose to move to dilation.site, your browser copies your data between two tabs.
 			Nothing is uploaded, and the original stays in your browser.
 		</p>

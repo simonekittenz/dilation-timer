@@ -21,7 +21,7 @@ SvelteKit + Capacitor (web, Android, iPhone). README has the map of the code. Sk
 
 ## Before committing
 
-`npm run` each of `format:check`, `lint`, `knip`, `boundaries`, `secrets`, `check`, `coverage`, `scenarios:check`, then `build` and `size`. The size budgets are about 10% above what each was when it was set. The app (what the phone apps carry) has its own: JavaScript 165 KB and styles 18.5 KB. The website's front page has its own (JavaScript 54 KB, styles 3 KB), and so do the biggest file (26 KB) and the whole build (1.5 MB, raised in December 2026 for the website's pages, pictures and release notes); raise them again only the same way, in the commit that needs it, with the reason. `npm run build:native` leaves the website's files out of the phone apps (`scripts/prune-website.mjs`). The pre-push hook and CI run the same.
+`npm run` each of `format:check`, `lint`, `knip`, `boundaries`, `secrets`, `check`, `coverage`, `scenarios:check`, then `build` and `size`. The size budgets are about 10% above what each was when it was set. The app (what the phone apps carry) has its own: JavaScript 188 KB and styles 21.5 KB (raised in December 2026 for the check-in). The website's front page has its own (JavaScript 54 KB, styles 3 KB), and so do the biggest file (26 KB) and the whole build (1.5 MB, raised in December 2026 for the website's pages, pictures and release notes); raise them again only the same way, in the commit that needs it, with the reason. `npm run build:native` leaves the website's files out of the phone apps (`scripts/prune-website.mjs`). The pre-push hook and CI run the same.
 
 ## Gotchas
 

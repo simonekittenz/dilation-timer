@@ -15,8 +15,8 @@ const build = join(root, 'build');
 
 const BUDGET = {
 	/** The JavaScript and the styles of everything under /app, compressed as a server sends them. */
-	appJavascriptKB: 165,
-	appStylesKB: 18.5,
+	appJavascriptKB: 188,
+	appStylesKB: 21.5,
 	/** What a visitor to the front page (/) downloads. */
 	frontJavascriptKB: 54,
 	frontStylesKB: 3,
