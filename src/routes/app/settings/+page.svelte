@@ -44,6 +44,14 @@
 			hint: isNative() ? 'Sound, alerts and reminders' : 'Sound and reminders'
 		},
 		{
+			href: '/app/settings/checkin',
+			icon: '🌷',
+			title: 'Check-in',
+			hint: draft.checkin?.on
+				? `${draft.checkin.fields.filter((f) => f.on).length} question${draft.checkin.fields.filter((f) => f.on).length === 1 ? '' : 's'} after each session`
+				: 'How each session felt'
+		},
+		{
 			href: '/app/settings/encouragement',
 			icon: '💌',
 			title: 'Encouragement',

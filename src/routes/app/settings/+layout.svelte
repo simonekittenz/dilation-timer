@@ -18,6 +18,7 @@
 		encouragement: 'Encouragement',
 		schedule: 'Your schedule',
 		data: 'Your data',
+		checkin: 'Check-in',
 		announcements: 'Announcements',
 		privacy: 'Privacy',
 		terms: 'Terms of use'
@@ -35,7 +36,7 @@
 			{#if form.status === 'saved'}
 				Saved ✓
 			{:else if form.status === 'waiting'}
-				Not saved yet, finish the empty date or day field
+				Not saved yet, finish the empty field
 			{/if}
 		</p>
 	</div>

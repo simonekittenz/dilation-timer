@@ -35,6 +35,8 @@ export function buildSettings(draft: Settings, text: MessageText): Settings | nu
 		return null;
 	}
 
+	if (draft.checkin?.fields.some((f) => !f.label.trim())) return null;
+
 	const dilators = draft.dilators.map((d) => ({
 		...d,
 		name: d.name.trim() || 'Dilator',
