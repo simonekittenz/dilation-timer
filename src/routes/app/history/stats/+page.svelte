@@ -1,8 +1,19 @@
 <script lang="ts">
+	import {
+		checkedIn,
+		notesFor,
+		questions,
+		seriesFor,
+		type CheckinField,
+		type Point,
+		type Range
+	} from '#lib/checkin.ts';
+	import { buildSummaryHtml } from '#lib/checkinSummary.ts';
 	import ConsistencyGrid from '#lib/ConsistencyGrid.svelte';
-	import { dayNumber, weekdayIndex } from '#lib/dates.ts';
+	import { addDays, dayNumber, formatShortDate, weekdayIndex } from '#lib/dates.ts';
 	import DayBars from '#lib/DayBars.svelte';
 	import DilatorName from '#lib/DilatorName.svelte';
+	import { saveTextFile } from '#lib/files.ts';
 	import Spark from '#lib/Spark.svelte';
 	import { stickyHead } from '#lib/stickyHead.ts';
 	import {
@@ -19,6 +30,7 @@
 	} from '#lib/stats.ts';
 	import { store } from '#lib/store.svelte.ts';
 	import { computeStreak } from '#lib/streak.ts';
+	import TrendChart from '#lib/TrendChart.svelte';
 
 	const WEEKS = 12;
 	const RECENT_DAYS = 14;
@@ -47,6 +59,56 @@
 	const streak = $derived(computeStreak(store.settings, log, today, store.lateNight?.date ?? null));
 	const showStreak = $derived(store.settings.streak !== false);
 	const mostTime = $derived(Math.max(1, ...holds.map((d) => d.totalSeconds)));
+
+	// how it has been feeling: the check-in answers over the chosen time
+	const RANGES: { label: string; value: Range }[] = [
+		{ label: '30 days', value: 30 },
+		{ label: '90 days', value: 90 },
+		{ label: 'All', value: null }
+	];
+	const NOTES_SHOWN = 3;
+	let range = $state<Range>(30);
+	let allNotes = $state(false);
+	let shareNote = $state<{ kind: 'ok' | 'error'; text: string } | null>(null);
+
+	const hasCheckins = $derived(checkedIn(log) > 0);
+	const rangeFrom = $derived(
+		range !== null
+			? addDays(today, -range + 1)
+			: log.reduce((a, e) => (!e.skipped && e.date < a ? e.date : a), today)
+	);
+	const feelings = $derived(
+		questions(store.settings).flatMap((field: CheckinField) => {
+			if (field.kind === 'note') {
+				const notes = notesFor(log, field, today, range);
+				return notes.length ? [{ field, points: [] as Point[], notes }] : [];
+			}
+			const points = seriesFor(log, field, today, range);
+			return points.length ? [{ field, points, notes: [] }] : [];
+		})
+	);
+	const manyNotes = $derived(feelings.some((f) => f.notes.length > NOTES_SHOWN));
+
+	async function shareSummary() {
+		shareNote = null;
+		try {
+			const html = buildSummaryHtml(
+				$state.snapshot(store.settings),
+				$state.snapshot(store.log),
+				today,
+				range
+			);
+			const result = await saveTextFile(
+				`dilation-check-in-summary-${today}.html`,
+				html,
+				'text/html',
+				'Share your summary'
+			);
+			if (result !== 'cancelled') shareNote = { kind: 'ok', text: 'Ready ♡' };
+		} catch {
+			shareNote = { kind: 'error', text: "Couldn't make the summary. Please try again." };
+		}
+	}
 </script>
 
 <svelte:head><title>Statistics · Dilation timer</title></svelte:head>
@@ -157,6 +219,52 @@
 			</div>
 		</dl>
 	</section>
+
+	{#if hasCheckins}
+		<section class="card" data-testid="stats-checkin">
+			<h2>How it's been feeling 🌷</h2>
+			<div class="ranges" role="group" aria-label="Time shown" data-testid="checkin-range">
+				{#each RANGES as r (r.label)}
+					<button class="pill" aria-pressed={range === r.value} onclick={() => (range = r.value)}>
+						{r.label}
+					</button>
+				{/each}
+			</div>
+			{#each feelings as f (f.field.id)}
+				<div class="feeling">
+					<h3>{f.field.label}</h3>
+					{#if f.field.kind === 'note'}
+						<ul class="notes">
+							{#each allNotes ? f.notes : f.notes.slice(0, NOTES_SHOWN) as n, i (i)}
+								<li><strong>{formatShortDate(n.date)}</strong> {n.text}</li>
+							{/each}
+						</ul>
+					{:else}
+						<TrendChart field={f.field} points={f.points} from={rangeFrom} to={today} />
+					{/if}
+				</div>
+			{:else}
+				<p class="muted">No check-ins in this time yet.</p>
+			{/each}
+			{#if manyNotes}
+				<button class="pill" onclick={() => (allNotes = !allNotes)}>
+					{allNotes ? 'Show fewer notes' : 'Show all notes'}
+				</button>
+			{/if}
+			<div class="share-row">
+				<button class="pill" data-testid="checkin-share" onclick={shareSummary}>
+					Share a summary
+				</button>
+				<p class="muted note">
+					A page to save, print or send to your care team. It stays on your phone until you send it.
+				</p>
+				{#if shareNote}
+					<p class={['note', shareNote.kind]} role="status">{shareNote.text}</p>
+				{/if}
+			</div>
+			<p class="muted note">Just for looking back, not medical advice.</p>
+		</section>
+	{/if}
 
 	<section class="card" data-testid="stats-finish">
 		<h2>When you finish</h2>
@@ -419,6 +527,60 @@
 		display: grid;
 		justify-items: end;
 		font-size: 0.85rem;
+	}
+	.ranges,
+	.share-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.share-row p {
+		flex-basis: 100%;
+	}
+	.pill {
+		appearance: none;
+		min-height: 2.75rem;
+		padding: 0.45rem 0.95rem;
+		border: 0;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--accent-soft) 75%, var(--surface));
+		color: var(--accent-strong);
+		font: inherit;
+		font-size: 0.88rem;
+		font-weight: 800;
+		cursor: pointer;
+	}
+	.pill[aria-pressed='true'] {
+		background: linear-gradient(180deg, var(--accent), var(--accent-strong));
+		color: var(--accent-ink);
+	}
+	.pill:active {
+		transform: scale(0.96);
+	}
+	.feeling {
+		display: grid;
+		gap: 0.3rem;
+	}
+	.notes {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.4rem;
+		font-size: 0.92rem;
+		overflow-wrap: anywhere;
+	}
+	.notes strong {
+		color: var(--accent-strong);
+	}
+	.ok {
+		color: var(--ok);
+		font-weight: 700;
+	}
+	.error {
+		color: var(--warn);
+		font-weight: 700;
 	}
 	.nums strong {
 		font-size: 1rem;
