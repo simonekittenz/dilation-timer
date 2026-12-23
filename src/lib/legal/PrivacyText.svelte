@@ -9,7 +9,7 @@
 	{#if heading}
 		<h1>Privacy ✿</h1>
 	{/if}
-	<p class="muted updated">Dilation timer · last updated 22 December 2026</p>
+	<p class="muted updated">Dilation timer · last updated 23 December 2026</p>
 
 	<section class="card">
 		<h2>The short version</h2>
@@ -30,8 +30,12 @@
 			or clearing the browser's data for this website, removes it.
 		</p>
 		<p>
-			<strong>Settings → Save backup</strong> writes a file with that information to a place you choose.
-			The app does not upload it anywhere; where it goes is up to you.
+			If you choose to move to dilation.site, your browser copies your data between two tabs.
+			Nothing is uploaded, and the original stays in your browser.
+		</p>
+		<p>
+			<strong>Settings → Your data → Save backup</strong> writes a file with that information to a place
+			you choose. The app does not upload it anywhere; where it goes is up to you.
 		</p>
 		<p>
 			Like any app, Android may include an app's data in your phone's own backup to your Google

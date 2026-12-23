@@ -214,6 +214,12 @@ export const SCENARIOS: readonly Scenario[] = [
 		at: [9],
 		past: 5
 	}),
+	scenario('site-move', {
+		shows: 'Move with a backup',
+		title: 'Website: move from the old address',
+		path: '/move',
+		past: 5
+	}),
 	scenario('site-get', {
 		shows: 'Download the app for the best experience',
 		title: 'Website: get the app',

@@ -14,9 +14,9 @@
 		"kind": "announcement",
 		"date": "2026-12-22",
 		"title": "Our new address is dilation.site",
-		"body": "Already using the web version at the old address? Your history is still there. To move it, save a backup in Settings → Your data, then restore it at dilation.site.",
-		"url": "https://dilation.site/",
-		"prompt": true,
+		"body": "Used the old web address? Open it in the same browser and choose Move to dilation.site. Your original history stays there.",
+		"url": "https://dilation-timer.vercel.app/",
+		"platform": "web",
 		"until": "2027-01-31"
 	},
 	{

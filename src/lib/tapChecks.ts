@@ -458,6 +458,12 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 
 	// the website
 	{
+		name: 'find the backup fallback when moving from the old site',
+		scenario: 'site-move',
+		taps: [{ css: 'main details summary' }],
+		shows: 'Restore backup'
+	},
+	{
 		name: 'the main Android button opens the Google Play test instructions',
 		scenario: 'site-get',
 		taps: [{ css: '#android a.btn', text: 'Join the Google Play test' }],

@@ -10,6 +10,7 @@ const TIMER_OWNERS = [
 	'src/lib/alarm.ts',
 	'src/lib/files.ts',
 	'src/lib/holdRepeat.ts',
+	'src/lib/move.ts', // expire a migration handshake if a browser blocks or closes the other tab
 	'src/lib/notifications.ts',
 	'src/lib/settingsForm.svelte.ts',
 	'src/lib/store.svelte.ts',

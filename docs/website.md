@@ -16,7 +16,7 @@ its page zooms like any web page, while the app does not select text or zoom on 
 | `dilation.site/welcome`     | Goes to `dilation.site/` (the old address of the welcome page, kept so existing links keep working)                                                                                                            |
 | `dilation.site/app`         | The app (Today). Under it: `/app/history`, `/app/history/stats`, `/app/history/year`, `/app/settings/…` (the app's own privacy and terms are `/app/settings/privacy` and `/app/settings/terms`), `/app/custom` |
 | `www.dilation.site`         | Redirects to `dilation.site`                                                                                                                                                                                   |
-| `dilation-timer.vercel.app` | The original address. It keeps serving the same site: people's history lives in their browser, tied to the address they used, so it must not stop working or redirect                                          |
+| `dilation-timer.vercel.app` | The old address: send new visitors to dilation.site and offer existing users a local move at `/move`                                                                                                           |
 
 - **Adding a page to the website:** a folder with a `+page.svelte` in `src/routes/(site)` (the brackets only group pages; they are not in
   the address), a link in `SiteHeader` or `SiteFooter`, a scenario (`site-…` in `src/lib/scenarios.ts`) and a place on the flow map.
@@ -30,9 +30,23 @@ its page zooms like any web page, while the app does not select text or zoom on 
   `vercel.json`, so bookmarks and home-screen shortcuts made before keep working.
 - **Development:** `npm run dev` shows the website at `http://localhost:5273/` and the app at `/app`. Scenarios live under
   their own addresses too (`/app?scenario=timer-switch`, `/get?scenario=site-get`). Restart the dev server after routes are moved.
-- **Your data is per address.** `dilation.site` and `dilation-timer.vercel.app` are different places to a browser, so someone who
-  starts using the web version on one does not see their history on the other. Settings → Your data → Save backup, then Restore
-  backup on the other address, moves it.
+
+## Moving from the old address
+
+Keep the original host and its service worker available. A blanket server redirect would hide the only copy of some people's
+data. `moveRoute.ts` checks browser storage before the app starts. With no save it changes the origin and keeps the path,
+query and fragment. A session in progress stays on the original host until finished or cancelled. Older Android clients can
+still use `/release.json` and `/downloads/Dilation-timer.apk` directly.
+
+Open the old address in the browser or installed web app that holds the history. Close other timer tabs first. **Move to
+dilation.site** opens a new tab at `/move`. The two tabs check the exact origin and window before exchanging a backup via
+`postMessage`. The new tab checks the save after writing it; only then is the old copy marked as moved. It is never deleted.
+Existing destination data requires confirmation. Keep its settings and add missing entries by ID, respecting known deletions.
+Sync connections do not move. After checking the new history, replace the old home screen shortcut.
+
+If the browser blocks the new tab or drops the connection, choose **Move with a backup**. Use **Restore backup** on the
+first web setup screen or in Settings → Your data. Unlike the automatic merge, restoring a backup replaces existing data.
+`/move?scenario=site-move` previews the old screen locally with sample data and the transfer disabled.
 
 ## Posting an announcement or What's new
 

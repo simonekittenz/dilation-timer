@@ -92,6 +92,7 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'site-home', col: 0, row: 5 },
 	{ scenario: 'site-get', col: 1, row: 5 },
 	{ scenario: 'site-testers', col: 6, row: 5 },
+	{ scenario: 'site-move', col: 7, row: 5 },
 	{ scenario: 'site-home-returning', col: 2, row: 5 },
 	{ scenario: 'site-support', col: 3, row: 5 },
 	{ scenario: 'site-privacy', col: 4, row: 5 },
@@ -110,6 +111,8 @@ export const EDGES: readonly FlowEdge[] = [
 		label: 'Come back later, having used the web version'
 	},
 	{ from: 'site-home-returning', to: 'today-due', label: 'Open the web version' },
+	{ from: 'site-home-returning', to: 'site-move', label: 'Open the old address with saved data' },
+	{ from: 'site-move', to: 'today-due', label: 'Move to dilation.site' },
 	{ from: 'site-home', to: 'site-support', label: 'Support' },
 	{ from: 'site-home', to: 'site-privacy', label: 'Privacy (in the footer)' },
 	{ from: 'site-home', to: 'site-terms', label: 'Terms (in the footer)' },

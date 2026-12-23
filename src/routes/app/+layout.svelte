@@ -6,6 +6,7 @@
 	import { goto } from '$app/navigation';
 	import { page, updated } from '$app/state';
 	import ConfirmDialog from '#lib/ConfirmDialog.svelte';
+	import { isLegacy } from '#lib/moveRoute.ts';
 	import { lockPageZoom } from '#lib/noZoom.ts';
 	import { isNative } from '#lib/platform.ts';
 	import { routePath } from '#lib/route.ts';
@@ -26,6 +27,11 @@
 		store.boot();
 		updates.start(); // the Android app only: is there a newer version to download?
 	}
+
+	const moving = $derived(browser && isLegacy() && !store.active);
+	$effect(() => {
+		if (moving) location.replace('/move');
+	});
 
 	// In the apps and the installed web app the page never zooms (a browser tab keeps its zoom, for anyone who needs it)
 	$effect(() => {
@@ -67,37 +73,39 @@
 
 <svelte:document onvisibilitychange={foreground} />
 
-<div class="app-frame">
-	<ConfirmDialog />
+{#if !moving}
+	<div class="app-frame">
+		<ConfirmDialog />
 
-	<div class={['shell', { alerting: store.escalated }]}>
-		{#if store.active && path !== TODAY}
-			{const b = $derived(runningBanner(store.active, store.now))}
-			<a class={['running', { urgent: b.urgent }]} href={TODAY} data-testid="session-banner">
-				<span class="what"><strong>{b.title}</strong> {b.detail}</span>
-				<span class="back">Back to session ›</span>
-			</a>
-		{/if}
-		<main class={{ focus, wide: path === TODAY }}>
-			{@render children()}
-		</main>
-		{#if !focus}
-			<nav>
-				{#each tabs as t (t.href)}
-					<a
-						href={t.href}
-						aria-current={path === t.href || (t.href !== TODAY && path.startsWith(`${t.href}/`))
-							? 'page'
-							: undefined}
-					>
-						<span aria-hidden="true">{t.icon}</span>
-						{t.label}
-					</a>
-				{/each}
-			</nav>
-		{/if}
+		<div class={['shell', { alerting: store.escalated }]}>
+			{#if store.active && path !== TODAY}
+				{const b = $derived(runningBanner(store.active, store.now))}
+				<a class={['running', { urgent: b.urgent }]} href={TODAY} data-testid="session-banner">
+					<span class="what"><strong>{b.title}</strong> {b.detail}</span>
+					<span class="back">Back to session ›</span>
+				</a>
+			{/if}
+			<main class={{ focus, wide: path === TODAY }}>
+				{@render children()}
+			</main>
+			{#if !focus}
+				<nav>
+					{#each tabs as t (t.href)}
+						<a
+							href={t.href}
+							aria-current={path === t.href || (t.href !== TODAY && path.startsWith(`${t.href}/`))
+								? 'page'
+								: undefined}
+						>
+							<span aria-hidden="true">{t.icon}</span>
+							{t.label}
+						</a>
+					{/each}
+				</nav>
+			{/if}
+		</div>
 	</div>
-</div>
+{/if}
 
 <style>
 	.app-frame {

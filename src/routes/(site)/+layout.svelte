@@ -1,17 +1,20 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { routePath } from '#lib/route.ts';
 	import SiteFooter from '#lib/site/SiteFooter.svelte';
 	import SiteHeader from '#lib/site/SiteHeader.svelte';
 
 	let { children } = $props();
+	const moving = $derived(routePath(page.url.pathname) === '/move');
 </script>
 
 <div class="site">
 	<a class="skip" href="#main">Skip to the content</a>
-	<div class="wrap"><SiteHeader /></div>
+	{#if !moving}<div class="wrap"><SiteHeader /></div>{/if}
 	<main id="main" class="wrap">
 		{@render children()}
 	</main>
-	<div class="wrap"><SiteFooter /></div>
+	{#if !moving}<div class="wrap"><SiteFooter /></div>{/if}
 </div>
 
 <style>
