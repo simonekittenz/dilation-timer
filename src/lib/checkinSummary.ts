@@ -20,7 +20,10 @@ const PAD = { left: 74, right: 14, top: 12, bottom: 24 };
 
 /** A small chart as plain SVG, so the summary file needs nothing else to open. Scales run 0..max, choices sit on their own rows. */
 export function chartSvg(field: CheckinField, points: Point[], from: string, to: string): string {
-	const top = topLevel(field);
+	const top = topLevel(
+		field,
+		points.map((p) => p.value)
+	);
 	const span = Math.max(1, dayNumber(from, to) - 1);
 	const x = (date: string) =>
 		PAD.left + ((dayNumber(from, date) - 1) / span) * (W - PAD.left - PAD.right);
@@ -43,7 +46,7 @@ export function chartSvg(field: CheckinField, points: Point[], from: string, to:
 		)
 		.join('');
 	const line =
-		field.kind === 'scale' && points.length > 1
+		field.kind !== 'choice' && points.length > 1
 			? `<polyline fill="none" stroke="#ff9ccb" stroke-width="2" points="${points.map((p) => `${x(p.date).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ')}"/>`
 			: '';
 	const ends =
@@ -79,10 +82,13 @@ function fieldBlock(
 		return `<section><h2>${esc(field.label)}</h2><p class="none">Not filled in during this time.</p></section>`;
 	}
 	const values = points.map((p) => p.value);
+	const days = `${points.length} day${points.length === 1 ? '' : 's'}`;
 	const facts =
 		field.kind === 'scale'
-			? `Lowest ${Math.min(...values)}, highest ${Math.max(...values)} (out of ${field.max ?? 10}), across ${points.length} day${points.length === 1 ? '' : 's'}.`
-			: `${points.length} day${points.length === 1 ? '' : 's'} noted. Most often: ${esc(mostOften(field, log, today, range))}.`;
+			? `Lowest ${Math.min(...values)}, highest ${Math.max(...values)} (out of ${field.max ?? 10}), across ${days}.`
+			: field.kind === 'measure'
+				? `Smallest ${esc(describeAnswer(field, Math.min(...values)))}, largest ${esc(describeAnswer(field, Math.max(...values)))}, across ${days}.`
+				: `${days} noted. Most often: ${esc(mostOften(field, log, today, range))}.`;
 	return `<section><h2>${esc(field.label)}</h2><p class="facts">${facts}</p>${chartSvg(field, points, from, today)}</section>`;
 }
 

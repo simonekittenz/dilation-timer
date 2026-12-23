@@ -77,6 +77,7 @@ describe('the check-in settings', () => {
 		expect(clean.fields.filter((f) => !f.on).map((f) => f.id)).toEqual([
 			'bleeding',
 			'insertion',
+			'depth',
 			'removal',
 			'notes'
 		]);
@@ -95,6 +96,24 @@ describe('the check-in settings', () => {
 			checkin
 		);
 		expect(migrateSettings({}).checkin).toBeUndefined();
+	});
+
+	it('measures something, like depth, in a unit of your choice', () => {
+		const depth = field('depth');
+		expect(depth).toMatchObject({ kind: 'measure', unit: 'in' });
+		expect(
+			cleanCheckin({ fields: [{ ...depth, unit: '  centimetres please  ' }] }).fields[0]?.unit
+		).toBe('centimet');
+		expect(cleanCheckin({ fields: [{ ...depth, unit: '' }] }).fields[0]?.unit).toBe('in');
+		expect(newField('measure')).toMatchObject({ kind: 'measure', unit: 'in', on: true });
+		expect(cleanAnswers({ depth: 5.256 }, fields)).toEqual({ depth: 5.26 });
+		expect(cleanAnswers({ depth: -3 }, fields)).toEqual({ depth: 0 });
+		expect(cleanAnswers({ depth: 5000 }, fields)).toEqual({ depth: 999 });
+		expect(cleanAnswers({ depth: '5' }, fields)).toEqual({});
+		expect(describeAnswer(depth, 5.5)).toBe('5.5 in');
+		expect(level(depth, 5.5)).toBe(5.5);
+		expect(topLevel(depth, [3.2, 5.5])).toBe(6);
+		expect(topLevel(depth)).toBe(1);
 	});
 
 	it('makes your own questions', () => {
@@ -154,8 +173,8 @@ describe('answers', () => {
 
 describe('trends', () => {
 	const log = [
-		entry('1', '2026-12-20', { pain: 4, bleeding: 'None', notes: 'tired' }),
-		entry('2', '2026-12-20', { pain: 5, bleeding: 'Spotting' }),
+		entry('1', '2026-12-20', { pain: 4, bleeding: 'None', notes: 'tired', depth: 4 }),
+		entry('2', '2026-12-20', { pain: 5, bleeding: 'Spotting', depth: 5.5 }),
 		entry('3', '2026-12-10', { pain: 8 }),
 		entry('4', '2026-09-01', { pain: 9, notes: 'long ago' }),
 		{ ...entry('5', '2026-12-21', { pain: 1 }), skipped: true },
@@ -169,6 +188,9 @@ describe('trends', () => {
 		]);
 		expect(seriesFor(log, field('bleeding'), '2026-12-23', 30)).toEqual([
 			{ date: '2026-12-20', value: 1 }
+		]);
+		expect(seriesFor(log, field('depth'), '2026-12-23', 30)).toEqual([
+			{ date: '2026-12-20', value: 4.75 }
 		]);
 		expect(seriesFor(log, field('pain'), '2026-12-23')).toHaveLength(3);
 		expect(seriesFor(log, field('pain'), '2026-12-23', 90)).toHaveLength(2);
@@ -228,7 +250,7 @@ describe('the summary to share', () => {
 		checkin: { ...defaultCheckin(), on: true }
 	};
 	const log = [
-		entry('1', '2026-12-20', { pain: 4, bleeding: 'None', notes: '<b>tired</b> & sore' }),
+		entry('1', '2026-12-20', { pain: 4, bleeding: 'None', depth: 6, notes: '<b>tired</b> & sore' }),
 		entry('2', '2026-12-10', { pain: 8, bleeding: 'Spotting', insertion: 'Hard' }),
 		entry('3', '2026-12-22')
 	];
@@ -239,6 +261,7 @@ describe('the summary to share', () => {
 		expect(html).toContain('3 sessions logged, 2 with a check-in.');
 		expect(html).toContain('<svg');
 		expect(html).toContain('Lowest 4, highest 8 (out of 10), across 2 days.');
+		expect(html).toContain('Smallest 6 in, largest 6 in, across 1 day.');
 		expect(html).toContain('Every check-in');
 		expect(html).toContain('4/10');
 		expect(html).toContain('&#60;b&#62;tired&#60;/b&#62; &#38; sore');

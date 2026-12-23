@@ -162,6 +162,7 @@ function withCheckins(state: ScenarioState, answered = true) {
 			pain: Math.min(9, 1 + 2 * Math.floor(i / 4)),
 			bleeding: bleeding[Math.floor(i / 4) % bleeding.length] ?? 'None',
 			insertion: i % 6 === 0 ? 'Easy' : 'OK',
+			depth: Math.round((6.5 - Math.min(9, Math.floor(i / 4)) * 0.25) * 4) / 4,
 			removal: 'Easy',
 			...(i === 2 ? { notes: 'Felt easier today' } : {})
 		};

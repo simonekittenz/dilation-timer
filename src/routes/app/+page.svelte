@@ -13,6 +13,7 @@
 	import Setup from '#lib/Setup.svelte';
 	import { sinceLastSession } from '#lib/sinceLast.ts';
 	import StreakCard from '#lib/StreakCard.svelte';
+	import CheckinOffer from '#lib/CheckinOffer.svelte';
 	import YearCard from '#lib/YearCard.svelte';
 	import { describePattern } from '#lib/dayPattern.ts';
 	import {
@@ -117,6 +118,7 @@
 {#if !settingUp && !store.active}<PushBackNote />{/if}
 {#if !settingUp && !store.active}<StreakCard />{/if}
 {#if !settingUp && !store.active}<YearCard />{/if}
+{#if !settingUp && !store.active}<CheckinOffer />{/if}
 {#if store.reminderNote}
 	<p class="card reminder-note" role="status">{store.reminderNote}</p>
 {/if}

@@ -384,10 +384,33 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: '2/10'
 	},
 	{
+		name: 'add a depth to a session in the history',
+		scenario: 'history-checkin',
+		taps: [
+			'Add check-in',
+			{ css: '[aria-label="Depth, in"]', value: '7,5' },
+			{ css: '[data-testid="checkin-save"]' }
+		],
+		shows: '7.5 in'
+	},
+	{
 		name: 'look at the check-in trends over everything so far',
 		scenario: 'stats-checkin',
 		taps: [{ css: '[data-testid="checkin-range"] button', text: 'All' }],
 		shows: 'Pain or discomfort'
+	},
+	{
+		name: 'take a look at the check-in from the offer on Today',
+		scenario: 'today-due',
+		taps: ['Want to note how sessions feel?'],
+		shows: 'Ask after each session'
+	},
+	{
+		name: 'put the check-in offer away for good',
+		scenario: 'today-due',
+		taps: [{ css: '[data-testid="checkin-offer"] button' }, 'Settings', 'Today'],
+		shows: 'Morning',
+		gone: 'Want to note how sessions feel?'
 	},
 	{
 		name: 'open the check-in settings',

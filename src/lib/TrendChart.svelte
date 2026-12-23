@@ -2,7 +2,7 @@
 	import { topLevel, type CheckinField, type Point } from '#lib/checkin.ts';
 	import { dayNumber, formatShortDate } from '#lib/dates.ts';
 
-	/** How one check-in question went over time: dots joined by a line on a scale, or on a row of their own for each choice. */
+	/** How one check-in question went over time: dots joined by a line on a scale or a measure, or on a row of their own for each choice. */
 	let {
 		field,
 		points,
@@ -14,7 +14,14 @@
 	const H = 150;
 	const PAD = { left: 66, right: 12, top: 12, bottom: 24 };
 
-	const top = $derived(topLevel(field));
+	const measure = $derived(field.kind === 'measure');
+	const unit = $derived(field.unit ?? 'in');
+	const top = $derived(
+		topLevel(
+			field,
+			points.map((p) => p.value)
+		)
+	);
 	const span = $derived(Math.max(1, dayNumber(from, to) - 1));
 	const x = (date: string) =>
 		PAD.left + ((dayNumber(from, date) - 1) / span) * (W - PAD.left - PAD.right);
@@ -24,16 +31,19 @@
 	const rows = $derived(
 		field.kind === 'choice'
 			? (field.choices ?? []).map((label, at) => ({ label: short(label), at }))
-			: [0, Math.round(top / 2), top].map((n) => ({ label: String(n), at: n }))
+			: [0, measure ? top / 2 : Math.round(top / 2), top].map((n) => ({
+					label: measure && n === top ? `${n} ${unit}` : String(n),
+					at: n
+				}))
 	);
 	const path = $derived(
-		field.kind === 'scale' && points.length > 1
+		field.kind !== 'choice' && points.length > 1
 			? points.map((p) => `${x(p.date).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ')
 			: ''
 	);
 	const days = $derived(dayNumber(from, to));
 	const summary = $derived(
-		`${field.label} over the last ${days} day${days === 1 ? '' : 's'}, ${points.length} day${points.length === 1 ? '' : 's'} noted`
+		`${field.label}${measure ? ` (${unit})` : ''} over the last ${days} day${days === 1 ? '' : 's'}, ${points.length} day${points.length === 1 ? '' : 's'} noted`
 	);
 </script>
 

@@ -6,7 +6,7 @@ import type { LogEntry, Settings } from './types';
  * can switch off, rename or give other choices, and they can add their own. It is a private record for looking back (and
  * showing a surgeon), never advice.
  */
-export type CheckinKind = 'scale' | 'choice' | 'note';
+export type CheckinKind = 'scale' | 'choice' | 'measure' | 'note';
 
 export interface CheckinField {
 	/** 'pain', 'bleeding', 'insertion', 'removal' and 'notes' are the ready-made ones; yours start with "c-". */
@@ -18,6 +18,8 @@ export interface CheckinField {
 	max?: number;
 	/** A choice lists its answers from the lowest to the highest. */
 	choices?: string[];
+	/** A measure is a number with a unit ("in", "cm"), like how deep. */
+	unit?: string;
 }
 
 export interface CheckinSettings {
@@ -39,6 +41,8 @@ export const MAX_FIELDS = 12;
 export const MAX_NOTE = 2000;
 const LABEL = 40;
 const CHOICE = 24;
+const UNIT = 8;
+export const MAX_MEASURE = 999;
 
 const EASY = ['Easy', 'OK', 'Hard'];
 
@@ -52,6 +56,7 @@ export const READY_MADE: readonly CheckinField[] = [
 		choices: ['None', 'Spotting', 'More']
 	},
 	{ id: 'insertion', label: 'Insertion', kind: 'choice', on: true, choices: EASY },
+	{ id: 'depth', label: 'Depth', kind: 'measure', on: true, unit: 'in' },
 	{ id: 'removal', label: 'Removal', kind: 'choice', on: true, choices: EASY },
 	{ id: 'notes', label: 'Notes', kind: 'note', on: true }
 ];
@@ -68,6 +73,7 @@ export function newField(kind: CheckinKind = 'scale'): CheckinField {
 	if (kind === 'choice')
 		return { id, label: 'New question', kind, on: true, choices: ['No', 'Yes'] };
 	if (kind === 'scale') return { id, label: 'New question', kind, on: true, max: 10 };
+	if (kind === 'measure') return { id, label: 'New measurement', kind, on: true, unit: 'in' };
 	return { id, label: 'New note', kind, on: true };
 }
 
@@ -84,11 +90,20 @@ function fresh(seen: Set<string>, value: string): boolean {
 	return true;
 }
 
+const KINDS: readonly CheckinKind[] = ['scale', 'choice', 'measure', 'note'];
+
+function cleanChoices(raw: unknown): string[] {
+	const seen = new Set<string>();
+	const choices = (Array.isArray(raw) ? raw : [])
+		.map((c) => words(c, CHOICE))
+		.filter((c) => c && fresh(seen, c));
+	return choices.length >= 2 ? choices.slice(0, 6) : ['No', 'Yes'];
+}
+
 function cleanField(raw: unknown): CheckinField | null {
 	if (!isRecord(raw) || typeof raw.id !== 'string' || !/^[a-z0-9-]{1,40}$/.test(raw.id))
 		return null;
-	const kind =
-		raw.kind === 'scale' || raw.kind === 'choice' || raw.kind === 'note' ? raw.kind : null;
+	const kind = KINDS.find((k) => k === raw.kind);
 	const label = words(raw.label, LABEL);
 	if (!kind || !label) return null;
 	const field: CheckinField = { id: raw.id, label, kind, on: raw.on !== false };
@@ -96,13 +111,8 @@ function cleanField(raw: unknown): CheckinField | null {
 		const max = Math.round(Number(raw.max));
 		field.max = Number.isFinite(max) ? Math.min(10, Math.max(2, max)) : 10;
 	}
-	if (kind === 'choice') {
-		const seen = new Set<string>();
-		const choices = (Array.isArray(raw.choices) ? raw.choices : [])
-			.map((c) => words(c, CHOICE))
-			.filter((c) => c && fresh(seen, c));
-		field.choices = choices.length >= 2 ? choices.slice(0, 6) : ['No', 'Yes'];
-	}
+	if (kind === 'measure') field.unit = words(raw.unit, UNIT) || 'in';
+	if (kind === 'choice') field.choices = cleanChoices(raw.choices);
 	return field;
 }
 
@@ -126,19 +136,28 @@ export const checkinOf = (settings: Settings): CheckinSettings =>
 export const questions = (settings: Settings): CheckinField[] =>
 	checkinOf(settings).fields.filter((f) => f.on);
 
-/** The answers the fields can hold: a number on its scale, one of its choices, a note. Anything else is left out. */
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const clamp = (n: number, top: number) => Math.min(top, Math.max(0, n));
+
+/** What one field makes of a value, or undefined when it cannot hold it. */
+function cleanAnswer(field: CheckinField, value: unknown): number | string | undefined {
+	if (field.kind === 'scale' && finite(value)) return clamp(Math.round(value), field.max ?? 10);
+	if (field.kind === 'measure' && finite(value))
+		return Math.round(clamp(value, MAX_MEASURE) * 100) / 100;
+	if (field.kind === 'choice' && typeof value === 'string' && value) return value.slice(0, CHOICE);
+	if (field.kind === 'note' && typeof value === 'string' && value.trim()) {
+		return value.trim().slice(0, MAX_NOTE);
+	}
+	return undefined;
+}
+
+/** The answers the fields can hold: a number on its scale, a measurement, one of its choices, a note. Anything else is left out. */
 export function cleanAnswers(raw: unknown, fields: readonly CheckinField[]): Answers {
 	const answers: Answers = {};
 	if (!isRecord(raw)) return answers;
 	for (const field of fields) {
-		const value = raw[field.id];
-		if (field.kind === 'scale' && typeof value === 'number' && Number.isFinite(value)) {
-			answers[field.id] = Math.min(field.max ?? 10, Math.max(0, Math.round(value)));
-		} else if (field.kind === 'choice' && typeof value === 'string' && value) {
-			answers[field.id] = value.slice(0, CHOICE);
-		} else if (field.kind === 'note' && typeof value === 'string' && value.trim()) {
-			answers[field.id] = value.trim().slice(0, MAX_NOTE);
-		}
+		const value = cleanAnswer(field, raw[field.id]);
+		if (value !== undefined) answers[field.id] = value;
 	}
 	return answers;
 }
@@ -159,7 +178,9 @@ export const hasAnswers = (answers: Answers | undefined) =>
 
 /** How high an answer sits on its field: a number as it is, a choice by its place in the list. Notes have none. */
 export function level(field: CheckinField, value: number | string | undefined): number | null {
-	if (field.kind === 'scale') return typeof value === 'number' ? value : null;
+	if (field.kind === 'scale' || field.kind === 'measure') {
+		return typeof value === 'number' ? value : null;
+	}
 	if (field.kind === 'choice' && typeof value === 'string') {
 		const at = (field.choices ?? []).indexOf(value);
 		return at < 0 ? null : at;
@@ -167,12 +188,15 @@ export function level(field: CheckinField, value: number | string | undefined): 
 	return null;
 }
 
-/** The highest level a field can reach, for drawing it. */
-export const topLevel = (field: CheckinField): number =>
-	field.kind === 'scale' ? (field.max ?? 10) : Math.max(1, (field.choices?.length ?? 2) - 1);
+/** The highest level a field can reach, for drawing it. A measure has no top, so it is the next whole number above what was measured. */
+export function topLevel(field: CheckinField, values: readonly number[] = []): number {
+	if (field.kind === 'measure') return Math.max(1, Math.ceil(Math.max(0, ...values)));
+	return field.kind === 'scale' ? (field.max ?? 10) : Math.max(1, (field.choices?.length ?? 2) - 1);
+}
 
 export function describeAnswer(field: CheckinField, value: number | string): string {
 	if (field.kind === 'scale') return `${value}/${field.max ?? 10}`;
+	if (field.kind === 'measure') return `${value} ${field.unit ?? 'in'}`;
 	return String(value);
 }
 
@@ -202,9 +226,9 @@ export function seriesFor(
 		.map(([date, values]) => ({
 			date,
 			value:
-				field.kind === 'scale'
-					? Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 10) / 10
-					: Math.max(...values)
+				field.kind === 'choice'
+					? Math.max(...values)
+					: Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 100) / 100
 		}))
 		.sort((a, b) => a.date.localeCompare(b.date));
 }

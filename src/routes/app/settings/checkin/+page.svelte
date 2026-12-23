@@ -36,22 +36,22 @@
 		};
 	}
 
-	function setKind(field: CheckinField, kind: 'scale' | 'choice') {
+	function setKind(field: CheckinField, kind: 'scale' | 'choice' | 'measure') {
 		if (field.kind === kind) return;
-		change(field.id, ({ id, label, on }) =>
-			kind === 'scale'
-				? { id, label, on, kind, max: 10 }
-				: {
-						id,
-						label,
-						on,
-						kind,
-						choices:
-							field.id === 'insertion' || field.id === 'removal'
-								? ['Easy', 'OK', 'Hard']
-								: ['No', 'Yes']
-					}
-		);
+		change(field.id, ({ id, label, on }) => {
+			if (kind === 'scale') return { id, label, on, kind, max: 10 };
+			if (kind === 'measure') return { id, label, on, kind, unit: 'in' };
+			return {
+				id,
+				label,
+				on,
+				kind,
+				choices:
+					field.id === 'insertion' || field.id === 'removal'
+						? ['Easy', 'OK', 'Hard']
+						: ['No', 'Yes']
+			};
+		});
 	}
 
 	function setChoice(field: CheckinField, at: number, text: string) {
@@ -97,6 +97,7 @@
 			field.label !== was.label ||
 			field.kind !== was.kind ||
 			field.max !== was.max ||
+			field.unit !== was.unit ||
 			JSON.stringify(field.choices) !== JSON.stringify(was.choices)
 		);
 	}
@@ -106,9 +107,15 @@
 	}
 
 	const kinds = [
-		{ value: 'scale', label: 'A number' },
-		{ value: 'choice', label: 'Pick one' }
+		{ value: 'scale', label: 'A rating' },
+		{ value: 'choice', label: 'Pick one' },
+		{ value: 'measure', label: 'A measurement' }
 	] as const;
+	const units = [
+		{ value: 'in', label: 'inches' },
+		{ value: 'cm', label: 'cm' },
+		{ value: 'mm', label: 'mm' }
+	];
 	const tops = [
 		{ value: '5', label: '0–5' },
 		{ value: '10', label: '0–10' }
@@ -183,6 +190,31 @@
 							onchange={(max) => change(field.id, (f) => ({ ...f, max: Number(max) }))}
 						/>
 					</div>
+				{:else if field.kind === 'measure'}
+					<div class="row">
+						<span class="hint">Unit</span>
+						<ChoiceChips
+							label="Unit"
+							value={field.unit ?? 'in'}
+							options={units}
+							onchange={(unit) => change(field.id, (f) => ({ ...f, unit }))}
+						/>
+					</div>
+					<div class="row">
+						<span class="hint">Other unit</span>
+						<input
+							class="grow"
+							type="text"
+							maxlength="8"
+							value={field.unit ?? 'in'}
+							oninput={(e) => {
+								const unit = e.currentTarget.value.trim();
+								if (unit) change(field.id, (f) => ({ ...f, unit }));
+							}}
+							onblur={(e) => (e.currentTarget.value = field.unit ?? 'in')}
+							aria-label="Unit"
+						/>
+					</div>
 				{:else if field.kind === 'choice'}
 					<div class="stack">
 						<span class="hint">Answers, from lowest to highest</span>
@@ -241,8 +273,11 @@
 	<div class="panel">
 		<div class="block">
 			<div class="row">
-				<button class="pill" onclick={() => addField('scale')} disabled={full}>A number</button>
+				<button class="pill" onclick={() => addField('scale')} disabled={full}>A rating</button>
 				<button class="pill" onclick={() => addField('choice')} disabled={full}>Pick one</button>
+				<button class="pill" onclick={() => addField('measure')} disabled={full}>
+					A measurement
+				</button>
 				<button class="pill" onclick={() => addField('note')} disabled={full}>A note</button>
 			</div>
 			{#if full}
