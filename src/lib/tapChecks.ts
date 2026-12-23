@@ -458,9 +458,9 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 
 	// the website
 	{
-		name: 'find the Google Play test from the Android download',
+		name: 'the main Android button opens the Google Play test instructions',
 		scenario: 'site-get',
-		taps: [{ css: '#android a[href="/testers"]' }],
+		taps: [{ css: '#android a.btn', text: 'Join the Google Play test' }],
 		shows: 'Test Dilation Timer on Android'
 	},
 	{

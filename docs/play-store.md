@@ -65,7 +65,8 @@ Permissions the Play build asks for: notifications, exact alarms, wake lock, res
 - [x] Confirm the [Play opt-in link](https://play.google.com/apps/testing/com.simonekittenz.dilationtimer) and
       [Play Store listing](https://play.google.com/store/apps/details?id=com.simonekittenz.dilationtimer) work for an eligible account.
 - [x] Prepare `/testers` and replace `android-test-group` with `android-play-test-open` in the [announcement feed](website.md#posting-an-announcement-or-whats-new).
-- [ ] Deploy the website, check `https://dilation.site/testers`, then post it to the group and update the welcome message.
+- [x] Deploy the website and verify the three links on `https://dilation.site/testers`.
+- [ ] Post the link to the group and update the welcome message.
 - [ ] Confirm an update from the website APK keeps the existing session history.
 - [ ] Recruit **at least 12 testers** who stay opted in on Play for **14 consecutive days**. Ask them to use the app normally
       and report problems privately. Track eligibility in Play Console and keep notes on feedback and resulting changes.
@@ -74,10 +75,10 @@ Permissions the Play build asks for: notifications, exact alarms, wake lock, res
 
 ## After the public release
 
-1. Retire the recruitment prompt. Put the Play link on `/get`: in `src/lib/appRelease.json` add to the `android` entry
+1. Retire the recruitment prompt. Replace the main Android testing invitation on `/get` by adding this to the `android` entry in `src/lib/appRelease.json`:
    `"playUrl": "https://play.google.com/store/apps/details?id=com.simonekittenz.dilationtimer"`. The page then shows
    **Get it on Google Play** first, with the file download as a quieter second choice.
-   (`npm run apk` keeps that line.) Commit and push.
+   (`npm run apk` keeps that line.) Update the tester tap check and flow map link for the public release.
 2. Later releases: raise the version with `npm run apk` (that also updates the downloadable file), then
    `npm run aab`, and upload the bundle to the **Production** track. Each upload must have a higher version
    code than the one before. Rebuilding the same version with `npm run aab` reuses its reserved Play code.

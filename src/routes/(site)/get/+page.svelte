@@ -12,7 +12,6 @@
 	} from '#lib/welcome.ts';
 
 	const android = release.android;
-	// set once the app is on Google Play; until then only the downloadable file is offered
 	const playUrl = playStoreUrl(android);
 
 	// the website is only ever drawn in the browser (ssr is off), so the device can be asked right away
@@ -64,12 +63,12 @@
 	<section class={['card choice', { recommended: platform === 'android' }]} id="android">
 		{#if platform === 'android'}<span class="badge">Best for your phone ♡</span>{/if}
 		<h2>📱 Android</h2>
-		<ul>
-			<li>Turns your <strong>music down</strong> for the alarm instead of stopping it</li>
-			<li>Sound just works, with no "tap to turn the sound on" step</li>
-			<li>Its own bunny icon on your home screen</li>
-		</ul>
 		{#if playUrl}
+			<ul>
+				<li>Turns your <strong>music down</strong> for the alarm instead of stopping it</li>
+				<li>Sound just works, with no "tap to turn the sound on" step</li>
+				<li>Its own bunny icon on your home screen</li>
+			</ul>
 			<a
 				class="btn"
 				href={playUrl}
@@ -78,31 +77,29 @@
 			>
 				Get it on Google Play
 			</a>
-			<p class="small">
-				<a href={android.file} download onclick={() => markWelcomeSeen('android')}>
-					Or download the app file directly
-				</a>
-			</p>
 		{:else}
-			<a class="btn" href={android.file} download onclick={() => markWelcomeSeen('android')}>
-				Download for Android
-			</a>
+			<p><strong>Help me get Dilation Timer on Google Play ♡</strong></p>
+			<p>
+				I need 12 testers to stay opted in for 14 days in a row. Just use the app as usual and tell
+				me if anything feels off.
+			</p>
+			<a class="btn" href="/testers">Join the Google Play test</a>
 		{/if}
-		<p class="muted small" data-testid="download-info">{describeDownload(android)}</p>
-		<a class="small" href="/testers">Join the Google Play test</a>
+		<div class="small">
+			<a class="apk" href={android.file} download onclick={() => markWelcomeSeen('android')}>
+				Download the APK directly
+			</a>
+			<p class="muted" data-testid="download-info">{describeDownload(android)}</p>
+		</div>
 		{#if platform === 'ios'}
 			<p class="note">This one is for Android phones only.</p>
 		{/if}
 		<details>
-			<summary>How do I install it?</summary>
+			<summary>How to install the APK</summary>
 			<ol>
 				<li>
-					Tap <strong>
-						{playUrl ? 'Or download the app file directly' : 'Download for Android'}
-					</strong>. If your browser warns that this kind of file can be harmful, choose
-					<strong>Download anyway</strong>.{playUrl
-						? ' (Installing from Google Play skips all of this.)'
-						: " The app isn't on the Play Store yet, which is why Android asks for a few extra taps."}
+					Tap <strong>Download the APK directly</strong>. If your browser warns that this kind of
+					file can be harmful, choose <strong>Download anyway</strong>.
 				</li>
 				<li>
 					Open the downloaded file. If asked, allow your browser to
@@ -253,6 +250,11 @@
 	}
 	.small {
 		font-size: 0.85rem;
+	}
+	.apk {
+		display: inline-block;
+		padding-block: 0.25rem;
+		text-decoration: underline;
 	}
 	.note {
 		padding: 0.5rem 0.8rem;
