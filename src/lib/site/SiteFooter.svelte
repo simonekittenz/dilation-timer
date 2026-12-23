@@ -6,6 +6,7 @@
 	<nav aria-label="More">
 		<a href="/privacy">Privacy</a>
 		<a href="/terms">Terms</a>
+		<a href="/whats-new">What's new</a>
 		<a href="/support">Support</a>
 		<a href={GITHUB_URL} rel="noopener noreferrer">GitHub</a>
 	</nav>

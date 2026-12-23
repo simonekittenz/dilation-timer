@@ -244,6 +244,12 @@ export const SCENARIOS: readonly Scenario[] = [
 		path: '/privacy',
 		fresh: true
 	}),
+	scenario('site-whats-new', {
+		shows: 'Version 2.1',
+		title: "Website: what's new",
+		path: '/whats-new',
+		fresh: true
+	}),
 	scenario('site-terms', {
 		shows: 'It is not medical advice',
 		title: 'Website: terms of use',

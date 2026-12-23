@@ -48,7 +48,11 @@ If the browser blocks the new tab or drops the connection, choose **Move with a 
 first web setup screen or in Settings → Your data. Unlike the automatic merge, restoring a backup replaces existing data.
 `/move?scenario=site-move` previews the old screen locally with sample data and the transfer disabled.
 
-## Posting an announcement or What's new
+## What's new
+
+[`/whats-new`](https://dilation.site/whats-new) lists every release, newest first. It and the app's Settings → Announcements → What's new tab both come from `docs/release-notes/<version>.md`: `npm run releases` turns those into `static/site/releases.json` (the date of a release is the day its note was first committed, and never changes afterwards). Commit the note and the JSON together; `npm run coverage` fails if they differ. The app fetches the JSON like the announcements, shows the latest 20 as short notices (a bold lead on each change is its title) and links each to its place on the website page.
+
+## Posting an announcement
 
 Edit [`static/site/announcements.json`](../static/site/announcements.json), preview on `npm run dev` and run `npm run coverage` to check the file. Publish through the normal website deployment. Once people have a build with Announcements, new posts need only a website deployment. The app asks for the same public file on launch and on return after 30 minutes, or on Refresh in Settings → Announcements. The last good copy works offline. `build:native` drops `build/site`, including the feed.
 
@@ -67,7 +71,7 @@ Example **draft** for Android (replace the example link before posting):
 }
 ```
 
-- `kind`: `announcement` or `release` (What's new). Plain text; use `\n` for line breaks. Up to 100 posts, 100 characters per title and 3,000 per body.
+- `kind`: `announcement` (release notes come from `releases.json`, not from here). Plain text; use `\n` for line breaks. Up to 100 posts, 100 characters per title and 3,000 per body.
 - Omit `prompt` for Settings only. Set `prompt` to `true` for a quiet Today card, and add `"urgent": true` for an Important card. One at a time, important first, newest first within each group. No push notification or timer interruption.
 - Keep the same `id` when correcting a post. Use a fresh one for a new prompt (1–80 lowercase letters, digits or hyphens). Seen IDs stay on that device, outside backups and sync.
 - `date` is the first day shown. Optional `until` is the last day shown, including in Settings. Both use local dates, `YYYY-MM-DD`. Remove an entry to withdraw it after refresh. Dates and platform filters do not make the public file private.

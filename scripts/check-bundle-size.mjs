@@ -22,8 +22,8 @@ const BUDGET = {
 	frontStylesKB: 3,
 	/** The biggest single file, compressed: the first thing a slow phone has to wait for. */
 	biggestFileKB: 26,
-	/** Everything in the build, as it sits on disk (the sounds are most of it). */
-	wholeBuildMB: 1.4
+	/** Everything in the build, as it sits on disk (the sounds are most of it). Raised to 1.5 in December 2026 for the website's What's new page and its release notes. */
+	wholeBuildMB: 1.5
 };
 
 function files(dir) {

@@ -488,6 +488,12 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: 'Morning Up next'
 	},
 	{
+		name: "open what's new from the footer of the website",
+		scenario: 'site-home',
+		taps: [{ css: 'footer a', text: "What's new" }],
+		shows: 'Version 2.1'
+	},
+	{
 		name: 'open an answer on the support page',
 		scenario: 'site-support',
 		taps: [{ css: 'summary', text: 'new phone' }],
