@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { describeBackup, parseBackup } from './backup';
+	import { ask } from './dialog.svelte';
+	import { isNative } from './platform';
 	import { formatDateRange, formatLongDate, formatScheduleDate, formatShortDate } from './dates';
 	import { PROGRAMS, programPhases } from './defaults';
 	import { DILATOR_SETS } from './dilatorSets';
@@ -70,6 +73,33 @@
 			: store.sync.note;
 	}
 
+	let backupNote = $state('');
+	async function restore(input: HTMLInputElement) {
+		const file = input.files?.[0];
+		input.value = '';
+		if (!file) return;
+		backupNote = '';
+		try {
+			const parsed = parseBackup(await file.text());
+			if (!parsed.ok) {
+				backupNote = parsed.error;
+				return;
+			}
+			const confirmed = await ask({
+				title: 'Replace everything with this backup?',
+				message: `${describeBackup(parsed)}\n\nThis can't be undone.`,
+				confirmLabel: 'Yes, restore it',
+				cancelLabel: 'Cancel',
+				danger: true
+			});
+			if (!confirmed) return;
+			const result = store.restoreBackup(parsed);
+			backupNote = result.ok ? 'Backup restored ♡' : result.error;
+		} catch {
+			backupNote = "Couldn't restore the backup. Please try again.";
+		}
+	}
+
 	function yes() {
 		store.finishSetup();
 	}
@@ -130,6 +160,18 @@
 				</button>
 				{#if elsewhere}<p class="muted" role="status">{elsewhere}</p>{/if}
 			</div>
+		{/if}
+		{#if !isNative()}
+			<label class="btn ghost file">
+				Restore backup
+				<input
+					type="file"
+					accept="application/json,.json"
+					disabled={store.sync.busy}
+					onchange={(e) => restore(e.currentTarget)}
+				/>
+			</label>
+			{#if backupNote}<p role="status">{backupNote}</p>{/if}
 		{/if}
 	</section>
 {:else if stage === 'ask-dilators'}
@@ -286,6 +328,20 @@
 {/if}
 
 <style>
+	.file {
+		position: relative;
+	}
+	.file:focus-within {
+		outline: 2px solid var(--accent-strong);
+	}
+	.file input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		opacity: 0;
+		cursor: pointer;
+	}
 	.setup {
 		display: grid;
 		justify-items: center;
