@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import Bubble from './Bubble.svelte';
+	import CheckinForm from './CheckinForm.svelte';
 	import Mascot from './Mascot.svelte';
 	import MascotEars from './MascotEars.svelte';
 	import DilatorName from './DilatorName.svelte';
 	import SessionOverview from './SessionOverview.svelte';
 	import Twinkles from './Twinkles.svelte';
 	import Swatch from './Swatch.svelte';
+	import { hasAnswers, questions, type Answers } from './checkin';
 	import { formatClock, formatClockTime } from './dates';
 	import { ask } from './dialog.svelte';
 	import { displayName, sizeStep } from './dilators';
@@ -121,7 +123,11 @@
 	const AUTO_CLOSE_MS = 10_000;
 	let autoClosing = $state(false);
 	let autoRun = $state(0);
-	const canAutoClose = $derived(s.phase === 'finished' && conquered.length === 0);
+	// a check-in being asked waits to be answered (or skipped with Yay), however long that takes
+	const asked = $derived(!!store.settings.checkin?.on && questions(store.settings).length > 0);
+	let answers = $state<Answers>({});
+	const canAutoClose = $derived(s.phase === 'finished' && conquered.length === 0 && !asked);
+	const finishNow = () => store.acknowledgeFinish(hasAnswers(answers) ? answers : undefined);
 
 	$effect(() => {
 		if (!canAutoClose) {
@@ -142,12 +148,12 @@
 	$effect(() => {
 		if (!autoClosing) return;
 		void autoRun;
-		const timer = setTimeout(() => store.acknowledgeFinish(), AUTO_CLOSE_MS);
+		const timer = setTimeout(() => finishNow(), AUTO_CLOSE_MS);
 		return () => clearTimeout(timer);
 	});
 
 	function moreStatistics() {
-		store.acknowledgeFinish();
+		finishNow();
 		void goto('/app/history/stats');
 	}
 
@@ -637,6 +643,13 @@
 					{#each praised as line (line)}<p class="praise">{line}</p>{/each}
 				</section>
 			{/if}
+			{#if asked}
+				<section class="checkin" data-testid="checkin-card" aria-label="How did that feel?">
+					<p class="ask">How did that feel? 🌷</p>
+					<p class="muted hint">Quick and optional. Skip it whenever</p>
+					<CheckinForm fields={questions(store.settings)} bind:answers />
+				</section>
+			{/if}
 		</div>
 		<div class="pad">
 			<button
@@ -644,7 +657,7 @@
 				data-testid="yay"
 				data-closing={autoClosing ? 'true' : undefined}
 				style:--auto-close="{AUTO_CLOSE_MS}ms"
-				onclick={() => store.acknowledgeFinish()}
+				onclick={finishNow}
 			>
 				{#if autoClosing}{#key autoRun}<span class="fill" aria-hidden="true"></span>{/key}{/if}
 				<span class="words">Yay! ♡</span>
@@ -1343,6 +1356,19 @@
 		border-radius: 20px;
 		background: var(--bg);
 		text-align: left;
+	}
+	.checkin {
+		width: 100%;
+		display: grid;
+		gap: 0.5rem;
+		padding: 0.8rem 0.9rem;
+		border-radius: 20px;
+		background: var(--bg);
+		text-align: left;
+	}
+	.ask {
+		font-weight: 900;
+		color: var(--accent-strong);
 	}
 	.facts {
 		margin: 0;

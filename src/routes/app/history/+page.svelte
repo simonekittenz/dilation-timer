@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { checkinOf, describeAnswer, hasAnswers, type Answers } from '#lib/checkin.ts';
+	import CheckinForm from '#lib/CheckinForm.svelte';
 	import { ask } from '#lib/dialog.svelte.ts';
 	import DilatorName from '#lib/DilatorName.svelte';
 	import Swatch from '#lib/Swatch.svelte';
@@ -20,6 +22,28 @@
 	const time = (ms: number) =>
 		new Date(ms).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 	const mins = (sec: number) => `${Math.round(sec / 60)} min`;
+
+	const checkin = $derived(checkinOf(store.settings));
+	/** What an entry answered, in the order of the questions; answers to questions that are gone are not shown. */
+	const answered = (answers: Answers | undefined) =>
+		checkin.fields.flatMap((field) => {
+			const value = answers?.[field.id];
+			return value === undefined ? [] : [{ field, value }];
+		});
+
+	// one entry at a time is open for its check-in
+	let editing = $state<string | null>(null);
+	let draft = $state<Answers>({});
+	const askedFor = (answers: Answers | undefined) =>
+		checkin.fields.filter((f) => f.on || answers?.[f.id] !== undefined);
+	function edit(id: string, answers: Answers | undefined) {
+		editing = id;
+		draft = { ...answers };
+	}
+	function save(id: string) {
+		store.saveCheckin(id, draft);
+		editing = null;
+	}
 </script>
 
 <h1>History 📖</h1>
@@ -54,7 +78,7 @@
 	</h2>
 	{#each entries as e (e.id)}
 		<div class="card entry">
-			<div>
+			<div class="main">
 				{#if e.skipped}
 					<strong>{e.slot ? SLOT_LABELS[e.slot] : 'Session'} skipped</strong>
 					<p class="muted">Marked as skipped at {time(e.startedAt)}</p>
@@ -89,6 +113,28 @@
 							Ready after {describeSwitch(e.steps[0].readySeconds * 1000)}
 						</p>
 					{/if}
+					{#if e.checkin && answered(e.checkin.answers).length > 0}
+						<p class="answers" data-testid="checkin-answers">
+							{#each answered(e.checkin.answers) as { field, value } (field.id)}
+								{#if field.kind === 'note'}
+									<em class="note">“{value}”</em>
+								{:else}
+									<span class="answer">
+										{field.label}: <strong>{describeAnswer(field, value)}</strong>
+									</span>
+								{/if}
+							{/each}
+						</p>
+					{/if}
+					{#if editing !== e.id && (checkin.on || hasAnswers(e.checkin?.answers))}
+						<button
+							class="btn ghost small edit"
+							data-testid="checkin-edit"
+							onclick={() => edit(e.id, e.checkin?.answers)}
+						>
+							{hasAnswers(e.checkin?.answers) ? 'Edit check-in' : 'Add check-in'}
+						</button>
+					{/if}
 				{/if}
 			</div>
 			<button
@@ -104,6 +150,17 @@
 			>
 				Delete
 			</button>
+			{#if editing === e.id}
+				<div class="panel">
+					<CheckinForm fields={askedFor(e.checkin?.answers)} bind:answers={draft} />
+					<div class="actions">
+						<button class="btn small" data-testid="checkin-save" onclick={() => save(e.id)}>
+							Save
+						</button>
+						<button class="btn ghost small" onclick={() => (editing = null)}>Cancel</button>
+					</div>
+				</div>
+			{/if}
 		</div>
 	{/each}
 {/each}
@@ -179,6 +236,47 @@
 		justify-content: space-between;
 		gap: 1rem;
 		align-items: center;
+		flex-wrap: wrap;
 		margin-bottom: 0.5rem;
+	}
+	.main {
+		flex: 1;
+		min-width: 0;
+	}
+	.answers {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.2rem 0.4rem;
+		margin-top: 0.3rem;
+		font-size: 0.85rem;
+	}
+	.answer {
+		padding: 0.1rem 0.55rem;
+		border-radius: 999px;
+		background: var(--accent-soft);
+		color: var(--ink);
+	}
+	.note {
+		flex-basis: 100%;
+		color: var(--muted);
+		overflow-wrap: anywhere;
+	}
+	.edit {
+		margin-top: 0.4rem;
+		min-height: 2.75rem;
+	}
+	.panel {
+		flex-basis: 100%;
+		display: grid;
+		gap: 0.8rem;
+		padding-top: 0.8rem;
+		border-top: 2px dashed var(--line);
+	}
+	.actions {
+		display: flex;
+		gap: 0.6rem;
+	}
+	.actions .btn {
+		min-height: 2.75rem;
 	}
 </style>
