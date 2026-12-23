@@ -6,7 +6,7 @@ import { resolve } from '$app/paths';
 const CACHE = `cache-${version}`;
 // The WAV alarm sounds and the Android app download are not needed by the web app itself, so its
 // offline cache must not fetch them.
-const SKIP = ['/sounds/', '/downloads/', '/site/announcements.json'];
+const SKIP = ['/sounds/', '/downloads/', '/site/announcements.json', '/site/releases.json'];
 const ASSETS = [
 	...immutable.map((a) => resolve(a.path)),
 	...assets.map((a) => resolve(a.path)).filter((f) => !SKIP.some((p) => f.startsWith(p))),

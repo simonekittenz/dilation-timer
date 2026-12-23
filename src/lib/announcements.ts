@@ -126,11 +126,41 @@ export function previewNews(items?: Announcement[]) {
 	preview = items;
 }
 
-const path = '/site/announcements.json';
+const host = import.meta.env.DEV ? '' : 'https://dilation.site';
+const clip = (line: string) => (line.length > 90 ? line.slice(0, 88).trimEnd() + '…' : line);
+
+/** The release notes the website publishes, as short notices: what changed, with a link to the details. */
+export function releaseNews(raw: unknown): Announcement[] | null {
+	if (!Array.isArray(raw)) return null;
+	const items: Announcement[] = [];
+	for (const entry of raw.slice(0, 20)) {
+		const { version, date, items: changes } = entry ?? {};
+		if (!/^\d+\.\d+$/.test(version) || !validDate(date) || !Array.isArray(changes)) return null;
+		const lines = changes.map((c) => (typeof c?.title === 'string' ? c.title : clip(`${c?.text}`)));
+		items.push({
+			id: `release-${version.replace('.', '-')}`,
+			kind: 'release',
+			title: `Version ${version}`,
+			body: lines.map((line) => `• ${line}`).join('\n'),
+			date,
+			url: `https://dilation.site/whats-new#v${version.replace('.', '-')}`,
+			urgent: false,
+			prompt: false
+		});
+	}
+	return parseNews(items);
+}
+
 export async function loadNews(request = fetch): Promise<Announcement[] | null> {
 	if (import.meta.env.DEV && preview) return preview;
-	const url = import.meta.env.DEV ? path : `https://dilation.site${path}`;
-	const items = parseNews(await getJson(url, request, 8000));
-	if (items) save(STORAGE_KEYS.news, items);
+	const [feed, releases] = await Promise.all(
+		['announcements', 'releases'].map((name) => getJson(`${host}/site/${name}.json`, request, 8000))
+	);
+	const notices = parseNews(feed);
+	if (!notices) return null;
+	// a failed check of the release notes keeps the ones from last time
+	const notes = releaseNews(releases) ?? cachedNews().filter((item) => item.kind === 'release');
+	const items = [...notices, ...notes];
+	save(STORAGE_KEYS.news, items);
 	return items;
 }
