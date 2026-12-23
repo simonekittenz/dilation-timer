@@ -1,3 +1,4 @@
+import { cleanCheckin, cleanStored } from './checkin';
 import { cleanPattern } from './dayPattern';
 import { cleanSoundPack } from './soundPacks';
 import { defaultSettings } from './defaults';
@@ -111,6 +112,7 @@ export function migrateSettings(saved: Partial<Settings> | undefined): Settings 
 		...rest,
 		...(pack ? { soundPack: pack } : {}),
 		...(motion === 'reduced' || motion === 'full' ? { motion } : {}),
+		...(saved.checkin ? { checkin: cleanCheckin(saved.checkin) } : {}),
 		switchWindowMinutes,
 		newDilatorExtraMinutes: Math.max(0, Number(saved.newDilatorExtraMinutes ?? 2) || 0),
 		dilators,
@@ -136,7 +138,10 @@ export function migrateSettings(saved: Partial<Settings> | undefined): Settings 
 /** The history in today's format. With the dilators it also ties every step to its dilator by id (see dilatorLinks.ts). */
 export function migrateLog(log: LogEntry[], dilators: readonly Dilator[] = []): LogEntry[] {
 	return alignLog(
-		log.map((e) => ({ ...e, slot: normalizeSlot(e.slot) })),
+		log.map(({ checkin, ...e }) => {
+			const stored = cleanStored(checkin);
+			return { ...e, slot: normalizeSlot(e.slot), ...(stored ? { checkin: stored } : {}) };
+		}),
 		dilators
 	);
 }

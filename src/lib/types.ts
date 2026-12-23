@@ -1,3 +1,5 @@
+import type { CheckinSettings, StoredCheckin } from './checkin';
+
 /** A part of the day rather than a clock time: 'daily' is a once-a-day session. */
 export type SlotId = 'morning' | 'afternoon' | 'evening' | 'daily';
 
@@ -103,6 +105,8 @@ export interface Settings {
 	mascot: MascotKind;
 	/** Show a small, dismissible message on each monthly and yearly milestone. Missing means yes. */
 	celebrations?: boolean;
+	/** The optional check-in after a session (see checkin.ts). Missing means it was never set up: off. */
+	checkin?: CheckinSettings;
 	/** Show the day streak on Today. Missing means yes. */
 	streak?: boolean;
 	/** Android app: keep the running session's timer on the lock screen. Missing means yes. */
@@ -195,6 +199,8 @@ export interface LogEntry {
 	finishedAt: number;
 	/** Set when the slot was skipped instead of done. */
 	skipped?: boolean;
+	/** How it felt, if they said (see checkin.ts). */
+	checkin?: StoredCheckin;
 	steps: {
 		/** The dilator's id in the settings, so the history follows it when it is renamed. Entries from before are linked by name when they load. */
 		dilatorId?: string;

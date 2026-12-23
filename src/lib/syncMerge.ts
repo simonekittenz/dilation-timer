@@ -1,3 +1,4 @@
+import { newerCheckin } from './checkin';
 import { migrateLog, migrateSettings } from './migrate';
 import { isSettingUp } from './setup';
 import type { LogEntry, Settings } from './types';
@@ -187,16 +188,30 @@ function mergeDeleted(
 /** Every entry anyone has, minus the deleted ones; the list itself is kept as it is when nothing changed. */
 function mergeLog(local: SyncState, remotes: readonly SyncFile[], deleted: Record<string, number>) {
 	const have = new Set(local.log.map((e) => e.id));
-	const kept = local.log.filter((e) => !(e.id in deleted));
 	const incoming: LogEntry[] = [];
-	for (const entry of remotes.flatMap((r) => r.log)) {
-		if (have.has(entry.id) || entry.id in deleted) continue;
+	const remoteEntries = remotes.flatMap((r) => r.log).filter((e) => !(e.id in deleted));
+	// a check-in changed on another phone after this one's version wins
+	const newest = new Map<string, LogEntry['checkin']>();
+	for (const entry of remoteEntries) {
+		if (have.has(entry.id)) newest.set(entry.id, newerCheckin(newest.get(entry.id), entry.checkin));
+	}
+	let updated = 0;
+	const kept = local.log
+		.filter((e) => !(e.id in deleted))
+		.map((e) => {
+			const best = newerCheckin(e.checkin, newest.get(e.id));
+			if (best === e.checkin) return e;
+			updated++;
+			return { ...e, checkin: best };
+		});
+	for (const entry of remoteEntries) {
+		if (have.has(entry.id)) continue;
 		have.add(entry.id);
 		incoming.push(entry);
 	}
-	const removed = local.log.length - kept.length;
+	const removed = local.log.length - local.log.filter((e) => !(e.id in deleted)).length;
 	const log =
-		incoming.length === 0 && removed === 0
+		incoming.length === 0 && removed === 0 && updated === 0
 			? local.log
 			: [...kept, ...incoming].sort((a, b) => newestFirst(b) - newestFirst(a));
 	return { log, added: incoming.length, removed };

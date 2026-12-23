@@ -14,6 +14,7 @@ import {
 	stopAlarm,
 	unlock
 } from './alarm';
+import { checkinOf, withCheckin, type Answers } from './checkin';
 import { toDateString, toTimeString } from './dates';
 import { planBackgroundAlerts } from './backgroundAlerts';
 import { alignLog, renamedKeys } from './dilatorLinks';
@@ -713,15 +714,17 @@ class Store {
 	}
 
 	/** The end screen's "Yay" button: files the session away and clears the screen. */
-	acknowledgeFinish() {
-		if (this.active?.phase === 'finished') this.complete();
+	acknowledgeFinish(answers?: Answers) {
+		if (this.active?.phase === 'finished') this.complete(answers);
 	}
 
 	/** The last dilator is done: log the session (ending when the timer ended) and clear it. */
-	private complete() {
+	private complete(answers?: Answers) {
 		const s = this.active;
 		if (!s) return;
 		this.log = alignLog(fileSession(this.log, s), this.settings.dilators);
+		if (answers)
+			this.log = withCheckin(this.log, s.id, answers, checkinOf(this.settings).fields, Date.now());
 		this.active = null;
 		stopAlarm();
 		void keepAwake(false);
@@ -899,6 +902,12 @@ class Store {
 
 	private answerSetup(next: Settings | null) {
 		if (next) this.updateSettings(next);
+	}
+
+	/** Adds, changes or (with no answers) removes how a logged session felt. */
+	saveCheckin(id: string, answers: Answers) {
+		this.log = withCheckin(this.log, id, answers, checkinOf(this.settings).fields, Date.now());
+		this.save();
 	}
 
 	removeLog(id: string) {

@@ -1,3 +1,4 @@
+import { cleanCheckin } from './checkin';
 import { cleanPattern } from './dayPattern';
 import { parseMessages } from './messages';
 import { cleanSoundPack } from './soundPacks';
@@ -58,6 +59,7 @@ export function buildSettings(draft: Settings, text: MessageText): Settings | nu
 		volume: clampVolume(draft.volume),
 		...(cleanSoundPack(draft.soundPack) ? { soundPack: cleanSoundPack(draft.soundPack) } : {}),
 		...(draft.motion === 'reduced' || draft.motion === 'full' ? { motion: draft.motion } : {}),
+		...(draft.checkin ? { checkin: cleanCheckin(draft.checkin) } : {}),
 		mascot: draft.mascot === 'kitty' ? 'kitty' : 'bunny',
 		celebrations: draft.celebrations !== false,
 		streak: draft.streak !== false,
