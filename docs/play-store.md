@@ -1,16 +1,17 @@
-# Putting the app on Google Play
+# Dilation Timer on Google Play
 
-**The app is not on Google Play (yet).** The Android app is distributed from the website and GitHub releases, which is
-what the README and `docs/native-apps.md` describe. This is the prepared checklist, for if it ever goes there.
+**23 December 2026 — first closed test submitted for review.** The Play bundle is **2.1 (32)**, package
+`com.simonekittenz.dilationtimer`. The public download is still the [2.1 APK (31)](https://github.com/simonekittenz/dilation-timer/releases/tag/v2.1)
+from [dilation.site/get](https://dilation.site/get). Both were built from `5f7d9c7`.
 
-Everything that can be prepared in the project is ready. What is left needs **your** Google account, so
-it is a checklist. The order matters in a few places (marked **before**).
+**Next:** [get the Play opt-in link](#closed-test-then-production) when the closed release is published. The
+[tester group](https://groups.google.com/g/dilation-timer-testers) is open for signups now. Joining the group doesn't start the 14 days.
 
 Google's rules change, so where a button or form below looks different, trust the Play Console.
-(Rules checked on 20 October 2026: [new personal accounts need a closed test](https://support.google.com/googleplay/android-developer/answer/14151465),
-[Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756).)
+See [closed testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465) and
+[Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756).
 
-## What is ready
+## Release files and links
 
 | Thing                                              | Where                                                                                                           |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -19,122 +20,75 @@ Google's rules change, so where a button or form below looks different, trust th
 | Privacy policy page                                | https://dilation.site/privacy                                                                                   |
 | Icon, feature graphic, 6 phone screenshots         | `npm run store:assets` writes them to `~/Desktop/Play-Store-assets` (start `npm run dev` first)                 |
 | Listing text and form answers                      | below                                                                                                           |
-| The start page's "Get it on Google Play" button    | add `"playUrl"` to `src/lib/appRelease.json` once the app is live (see the end)                                 |
+| The `/get` page's "Get it on Google Play" button   | add `"playUrl"` to `src/lib/appRelease.json` only after the public production release                           |
 
-## Why Google Play matters now: developer verification
+## Account and signing — complete
 
-Checked on 17 December 2026 ([Android Developers](https://developer.android.com/developer-verification/guides),
-[its FAQ](https://developer.android.com/developer-verification/guides/faq)).
+The developer account is verified, the free app is registered and the first listing and declarations have been submitted.
+Public support and tester feedback: **support@dilation.site**.
 
-- Since **30 September 2026**, an app installed from Google Play (and a few other stores) on a certified Android phone in
-  **Thailand, Brazil, Indonesia and Singapore** must belong to a **verified developer**. Our testers in Thailand are in
-  this group.
-- A file downloaded from the website or sent in a chat is **not checked yet**, anywhere. Google says verification goes
-  **global in 2027** for all apps on certified phones. After that an unverified app can only be installed or updated
-  through a one-time "advanced flow" with a 24-hour wait, so the website download would stop being easy.
-- Having a Play Console account verifies you, and apps you publish there are registered automatically. For the website
-  download to keep working, register the package name `com.simonekittenz.dilationtimer` too, by proving ownership with the
-  APK signed with the **release key**. The Console asks for this; hand Google the same key as in step 3 and the two
-  channels stay one app.
-- There is also a free account type for hobbyists that needs no ID but limits an app to 50 devices. That is not enough once
-  people share the app, so the normal route (verified identity) is the plan.
+Play App Signing uses the **existing website APK signing key**, imported with Google's PEPK tool. A separate upload
+certificate is registered. Both SHA-256 fingerprints in Play Console were checked against the local certificates on
+23 December. No new signing setup is needed for later releases.
 
 The keys are in `~/.dilation-timer-signing` (back it up; see [`native-apps.md`](native-apps.md#signing)):
 `release.keystore` is the app's real signing key, `upload.keystore` is only the key that proves an
 upload is from you.
 
-## 1. The developer account
-
-1. Go to <https://play.google.com/console/signup>, choose **Personal** and pay the one-time **US$25**.
-2. Verify your identity (ID document). Google also lists a device verification step for new accounts;
-   you have an Android phone for that.
-3. **Think about what is public.** The _developer name_ and the _developer email_ you give are shown on the
-   store page. Google says your legal address is only shown for paid apps and in-app purchases. For the
-   EU you may be asked whether you are a "trader"; a free hobby app normally is not, but read the
-   question. Use an email address you are happy to share, not your main one.
-
-New personal accounts must run a **closed test with at least 12 testers who stay opted in for 14 days in
-a row** before they can apply for production (see step 6).
-
-## 2. Create the app
-
-**Create app**: name `Dilation timer`, default language English (United Kingdom or Netherlands, as you
-like), **App**, **Free**, and accept the declarations. The package name is
-`com.simonekittenz.dilationtimer` (it is fixed by the app and cannot be changed later).
-
-## 3. Hand Google the app's signing key (before the first release)
-
-This makes Google sign what it delivers with the **same key as the downloadable app**, so people can
-switch between the two and keep their data. It has to be done **before** the first release reaches the
-open testing or production track.
-
-1. In the app: **Test and release → App integrity → Play app signing** (called **Protected with Play**
-   in newer consoles) and choose **Change the app signing key → Provide a copy of your app signing key**.
-2. The page shows a command using Google's **PEPK tool** and an encryption key file. Download both. Run
-   the command with the keystore `~/.dilation-timer-signing/release.keystore` and the alias
-   `dilation-timer`. When it asks for the key password, it is the contents of
-   `~/.dilation-timer-signing/password.txt`. Upload the `.zip` it makes.
-3. If the Console asks for your **upload key certificate**, use
-   `~/Desktop/Play-Store-assets/upload_certificate.pem` (public information only; it is made from
-   `upload.keystore`). If you ever need it again:
-   `keytool -export -rfc -keystore ~/.dilation-timer-signing/upload.keystore -alias upload -file upload_certificate.pem -storepass:file ~/.dilation-timer-signing/upload-password.txt`
-
-## 4. Upload the first version
+## Android version codes
 
 From 2.1 onwards the website APK uses an odd version code (31 for 2.1), and the Play bundle uses the next even code (32). Both show the same version name. That lets Play update an APK installed from the website, including the one inviting people to test. The next website release skips the reserved Play code.
 
-```bash
-npm run aab
-```
+The submitted bundle was copied to `~/Desktop/Play-Store-assets/Dilation-Timer-2.1-32.aab`.
 
-Upload `Dilation-timer-play.aab` (path above) under **Internal testing** first, install it from the test
-link on your phone and check it, then use the same file for **Closed testing**.
+## The forms (App content)
 
-## 5. The forms (App content)
+Reference for future reviews, not a transcript of the submitted answers. Check the current build and Play Console before updating the forms.
 
-Answer these truthfully; below is how the app actually behaves.
-
-| Form                                  | Answer                                                                                                                                                                                                                                                                                                                                    |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Privacy policy                        | https://dilation.site/privacy                                                                                                                                                                                                                                                                                                             |
-| App access                            | All functionality is available without logging in                                                                                                                                                                                                                                                                                         |
-| Ads                                   | No ads                                                                                                                                                                                                                                                                                                                                    |
-| Target audience                       | **18 and over** only. Not designed for children or families                                                                                                                                                                                                                                                                               |
-| Content rating (questionnaire)        | No violence, no sexual content or nudity, no user-generated content, no gambling, no purchases, no location sharing. It is a medical-type timer, so say so in the category question                                                                                                                                                       |
-| Data safety                           | **No data collected, no data shared.** Everything stays on the device; the app sends nothing about the user. (The website's visit counter is not in the app, so it is not part of this answer.) (The app declares the Internet permission only for an update check that the Play version does not make.) No account, so nothing to delete |
-| Health apps                           | The app is a personal timer for a post-surgery routine. It does not diagnose, measure or give medical advice, and says so. Tick only the features it really has                                                                                                                                                                           |
-| Exact alarms                          | The Console will ask why the app uses `USE_EXACT_ALARM`: the app's core function is a **timer** that must alert at the exact second a dilator's time is up                                                                                                                                                                                |
-| Category                              | **Health & Fitness** (Medical is also possible, but it brings stricter rules; the app is not a medical device)                                                                                                                                                                                                                            |
-| Government / financial / news / COVID | No                                                                                                                                                                                                                                                                                                                                        |
+| Form                                  | Answer                                                                                                                                                                                                                                                                                                |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Privacy policy                        | https://dilation.site/privacy                                                                                                                                                                                                                                                                         |
+| App access                            | No app login. Optional sync uses the user's Google account.                                                                                                                                                                                                                                           |
+| Ads                                   | No ads                                                                                                                                                                                                                                                                                                |
+| Target audience                       | **18 and over** only. Not designed for children or families                                                                                                                                                                                                                                           |
+| Content rating (questionnaire)        | No violence, no sexual content or nudity, no user-generated content, no gambling, no purchases, no location sharing. It is a medical-type timer, so say so in the category question                                                                                                                   |
+| Data safety                           | History and settings are local by default. Optional sync writes to the user's own Google Drive. The app fetches public announcements from dilation.site without sending history or settings. No website analytics or APK update checks in the Play build. See [sync](sync.md) and the privacy policy. |
+| Health apps                           | Personal timer for post-surgery aftercare. Review Medication and Treatment Management and Physical Therapy and Rehabilitation against the actual features. The app tracks a schedule; it does not diagnose or prescribe treatment.                                                                    |
+| Exact alarms                          | The Console will ask why the app uses `USE_EXACT_ALARM`: the app's core function is a **timer** that must alert at the exact second a dilator's time is up                                                                                                                                            |
+| Category                              | **Health & Fitness** (Medical is also possible, but it brings stricter rules; the app is not a medical device)                                                                                                                                                                                        |
+| Government / financial / news / COVID | No                                                                                                                                                                                                                                                                                                    |
 
 Permissions the Play build asks for: notifications, exact alarms, wake lock, restart-reschedule, internet.
 
-## 6. Closed test, then production
+## Closed test, then production
 
-For self-service signup, create a [Google Group](https://support.google.com/groups/answer/2464926) anyone can join. Restrict viewing members and member emails and posting to owners. In [Play Console](https://support.google.com/googleplay/android-developer/answer/9845334), choose Closed testing → Manage track → Testers → Google Groups and add the group address. Copy the opt-in link once the closed release is published. Give testers both links in order: join the group with their Play Store account, then opt in on Google Play with that same account. Group membership alone doesn't count. Keep feedback private; never ask testers to post emails in a public issue.
+The Android announcement `android-test-group` currently links to the [Google Group](https://groups.google.com/g/dilation-timer-testers).
+Keep the member list and email addresses private. The **Play opt-in link is still pending**.
 
-1. **Closed testing → create a track → add testers** (a list of email addresses or a Google Group) and
-   send them the opt-in link. They must **install it and stay opted in for 14 days in a row**; if one
-   opts out the count restarts for them. Ask for 15 to be safe.
-2. When 12 testers have been opted in for 14 days, **Dashboard → Apply for production**. Answer the three
-   short question sets (how testing went, about the app, production readiness). Review usually takes up
-   to about seven days.
-3. Tip: a short message to testers helps: "Please install, open it now and then, and stay opted in
-   for two weeks. Tell me if anything is odd."
+- [ ] Once Google publishes the closed release, open **Closed testing → Manage track → Testers**. Check that
+      `dilation-timer-testers@googlegroups.com` is selected and copy the [Play opt-in link](https://support.google.com/googleplay/android-developer/answer/9845334).
+- [ ] Create `https://dilation.site/testers` with both links in order: join the group, then opt in on Play with the same
+      Google account and install or update the app. Check that an existing website installation keeps its history.
+- [ ] Update the group welcome message and post the link there. Replace the signup notice in `static/site/announcements.json`
+      with a [new Android prompt](website.md#posting-an-announcement-or-whats-new) using a **fresh ID** so people who saw the first one see this one too.
+- [ ] Recruit **at least 12 testers** who stay opted in on Play for **14 consecutive days**. Ask them to use the app normally
+      and report problems privately. Track eligibility in Play Console and keep notes on feedback and resulting changes.
+- [ ] When eligible, go to **Dashboard → Apply for production**. Describe the test, feedback, changes and readiness for release.
+      Once access is granted, submit the production release.
 
-## 7. After it is live
+## After the public release
 
-1. Put the link on the start page: in `src/lib/appRelease.json` add to the `android` entry
+1. Retire the recruitment prompt. Put the Play link on `/get`: in `src/lib/appRelease.json` add to the `android` entry
    `"playUrl": "https://play.google.com/store/apps/details?id=com.simonekittenz.dilationtimer"`. The page then shows
    **Get it on Google Play** first, with the file download as a quieter second choice.
    (`npm run apk` keeps that line.) Commit and push.
 2. Later releases: raise the version with `npm run apk` (that also updates the downloadable file), then
    `npm run aab`, and upload the bundle to the **Production** track. Each upload must have a higher version
-   code than the one before; `npm run aab` never raises it by itself, so both channels share one number.
+   code than the one before. Rebuilding the same version with `npm run aab` reuses its reserved Play code.
 
 ## Listing text (copy and paste)
 
-**App name** (max 30): `Dilation timer`
+**App name** (max 30): `Dilation Timer`
 
 **Short description** (max 80, 80 used):
 
@@ -180,7 +134,7 @@ Look back at your sessions, and save or restore a backup file whenever you like.
 Choose a bunny or a kitty to keep you company.
 
 🔒 PRIVATE BY DESIGN
-No accounts, no ads, no tracking in the app. Everything stays on your phone.
+No app account, no ads, no tracking. Your history stays on your phone unless you choose to sync through your own Google Drive or export a backup.
 
 This is a personal timer, not medical advice. Always follow the instructions of your own clinic. Not affiliated with or endorsed by WIH International Hospital.
 ```
@@ -191,7 +145,7 @@ This is a personal timer, not medical advice. Always follow the instructions of 
 First release on Google Play. Includes your schedule, session timers with gentle switch alerts, custom sessions, and alerts that work when your phone is locked.
 ```
 
-**Contact:** an email you are happy to show; **website** `https://dilation.site`; **privacy
+**Contact:** `support@dilation.site`; **website** `https://dilation.site`; **privacy
 policy** `https://dilation.site/privacy`.
 
 Note the last line of the description: the app uses WIH's published schedule but is not made by or
@@ -204,7 +158,7 @@ connected to the hospital, and the listing should say so.
 | File                                        | Size        | Used for                              |
 | ------------------------------------------- | ----------- | ------------------------------------- |
 | `icon-512.png`                              | 512 × 512   | App icon                              |
-| `feature-graphic.jpg`                       | 1024 × 500  | Feature graphic                       |
+| `feature-graphic.png` or `.jpg`             | 1024 × 500  | Feature graphic                       |
 | `phone-1-today.jpg` … `phone-6-history.jpg` | 1170 × 2340 | Phone screenshots (2 to 8 are needed) |
 
 They are taken of the real app with made-up demo data, so check them over before uploading.

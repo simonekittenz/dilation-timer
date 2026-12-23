@@ -12,7 +12,7 @@ to switch to the next one.
 
 **Android app:** download it from the start page at <https://dilation.site>, or from the
 [GitHub releases](https://github.com/simonekittenz/dilation-timer/releases). It installs over the previous
-version and keeps your data, and installed apps offer each new version themselves. (It is not on Google Play.)
+version and keeps your data, and installed apps offer each new version themselves. The first [Google Play closed test](docs/play-store.md) has been submitted for review.
 
 ## What it does
 
@@ -181,7 +181,7 @@ page sleeps or the app is closed and reopened.
 - **Release notes:** write `docs/release-notes/<version>.md` before building: a short list of what a person
   would notice, grouped by feature, not one line per commit. `npm run apk:publish` uses it for the GitHub release,
   and it is the start of the App Store's "What's new".
-- **Google Play (not published yet):** `npm run aab` builds the bundle to upload, signed with a separate upload key. The
+- **Google Play (closed testing):** `npm run aab` builds the bundle to upload, signed with a separate upload key. The
   account steps, form answers and listing text are in [`docs/play-store.md`](docs/play-store.md). The
   privacy policy the listing needs is the app's own `/privacy` page.
 - **Signing key:** the release key lives **outside** this folder, in `~/.dilation-timer-signing`. Keep a
