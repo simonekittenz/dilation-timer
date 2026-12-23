@@ -15,6 +15,6 @@
 	"ignoreBinaries": ["sips", "afconvert", "gitleaks"],
 	// the native projects use these through `cap sync`, not through an import
 	"ignoreDependencies": ["@capacitor/android", "@capacitor/ios"],
-	// the type descriptions of scripts/version.mjs and scripts/build-graph.mjs, picked up by TypeScript without an import
-	"ignore": ["scripts/version.d.mts", "scripts/build-graph.d.mts"]
+	// the type descriptions of scripts/version.mjs, scripts/build-graph.mjs and scripts/release-notes.mjs, picked up by TypeScript without an import
+	"ignore": ["scripts/version.d.mts", "scripts/build-graph.d.mts", "scripts/release-notes.d.mts"]
 }

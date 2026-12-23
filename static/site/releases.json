@@ -1,0 +1,307 @@
+[
+	{
+		"version": "2.1",
+		"date": "2026-12-23",
+		"items": [
+			{
+				"title": "One Start button on Today",
+				"text": "Tap a session in the schedule to choose it, then press Start. You can skip or undo a skip right there. After a session the button goes quiet, and when you finish the last one, Today says “All done for today ♡”"
+			},
+			{
+				"title": "Take your time between swaps",
+				"text": "In Settings → Swapping, turn off the countdown to stop the repeated reminders. The clock counts up instead, or you can hide it too. Your swap times still go into Statistics."
+			},
+			{
+				"title": "A little more room on the start and switch screens",
+				"text": "Bunny or kitty leans in beside the animation. When you switch sizes, you can see the difference in millimetres."
+			},
+			{
+				"title": "Shorter Settings pages",
+				"text": "Session start & finish, Swapping and Sound & alerts each have their own page."
+			},
+			{
+				"title": "Announcements and What's new",
+				"text": "Look back at notices and release notes in Settings → Announcements, even after you dismiss them on Today."
+			}
+		]
+	},
+	{
+		"version": "2.0",
+		"date": "2026-12-22",
+		"items": [
+			{
+				"title": "Sound packs for your alarms (iPhone)",
+				"text": "Settings → Alerts → Sound packs has two packs of cute alarm sounds by Hio Uwu: \"Cute noises\" and \"Meow\" (US$2.99 each, or both for US$4.99). They are one-time purchases that you can restore on a new phone, and the app keeps working as before without them. The sounds play for the start, ten seconds left, time to switch and finish, and on the locked screen too"
+			},
+			{
+				"title": "Your 2026 in Bunny Stretches (or Kitty Stretches)",
+				"text": "In December and January a card on Today and a row in History open a look back on your year, in big pastel pages: your sessions, your time, the days you showed up, your longest streak, your busiest month and your top dilators. It is worked out on your phone, and nothing is shared or sent anywhere"
+			},
+			{
+				"title": "Keep your history on all your iPhones (iCloud Drive)",
+				"text": "In Settings → Your data, \"Sync between your phones\" keeps your history and schedule in your own iCloud Drive. It is off until you turn it on, I never see your data, and a copy is kept before a sync changes anything (\"Undo the last sync\")"
+			},
+			{
+				"text": "Statistics: time between sessions, with the usual gap, the shortest and longest, and a little chart of the latest ones"
+			},
+			{
+				"text": "Today says how long ago your last session was"
+			},
+			{
+				"text": "The start, swap and end screens have their own warm pink-to-peach look, so it is plain at a glance that no timer is running. The swap screen shows two little dilators trading places"
+			},
+			{
+				"title": "Movement setting",
+				"text": "Settings → Encouragement → Movement: like your phone, less movement, or all the movement"
+			},
+			{
+				"text": "Renaming a dilator no longer splits it in your history"
+			},
+			{
+				"title": "Terms of use",
+				"text": "and an updated privacy page, linked in Settings"
+			}
+		]
+	},
+	{
+		"version": "1.28",
+		"date": "2026-12-21",
+		"items": [
+			{
+				"title": "Keep your history on all your phones with Google Drive (Android and the website)",
+				"text": "In Settings → Your data, \"Sync between your phones\" can now keep your history and schedule in a hidden folder of your own Google Drive that only Dilation timer can reach. It is off until you turn it on, I never see your data, and a copy of what a phone had is kept before a sync changes anything (\"Undo the last sync\"). On a new phone the first screen asks \"Already use Dilation timer on another phone?\" and brings everything over. iPhones sync through iCloud Drive, as before"
+			},
+			{
+				"title": "Terms of use",
+				"text": "A short, plain page (linked in Settings) that says what the app is, that it is not medical advice, and that your information stays yours. The privacy page now also explains Google Drive sync"
+			},
+			{
+				"title": "A new home on the web: dilation.site",
+				"text": "The welcome page is the front page, the web version lives at dilation.site/app, and the old addresses keep working. The apps open straight on Today"
+			}
+		]
+	},
+	{
+		"version": "1.27",
+		"date": "2026-12-21",
+		"items": [
+			{
+				"title": "Statistics: time between sessions",
+				"text": "How long there is from one session ending to the next one starting, for each part of the day (morning to evening, evening to the next morning...), with the usual gap, the shortest and longest, and a little chart of the latest ones. Breaks of more than a week are left out"
+			},
+			{
+				"title": "The start, swap and end screens have their own warm pink-to-peach look",
+				"text": "(rose to plum in dark mode), so it is plain at a glance that no timer is running and it is time to handle the dilator"
+			},
+			{
+				"text": "The start screen shows the first dilator gliding in, matching the two dilators trading places on the swap screen. The swap screen's dilators now wait until the bunny's ears have gone back down before they start"
+			}
+		]
+	},
+	{
+		"version": "1.26",
+		"date": "2026-12-20",
+		"items": [
+			{
+				"title": "Keep your history on all your iPhones (iCloud Drive)",
+				"text": "In Settings → Your data, \"Sync between your phones\" keeps your history and schedule in your own iCloud Drive, so an old phone by the bed and your daily phone show the same sessions. It is off until you turn it on, I never see your data, and before a sync changes anything the app keeps a copy you can go back to (\"Undo the last sync\"). Each phone keeps its own volume, sounds and reminders. On a new iPhone the first screen asks \"Already use Dilation timer on another phone?\" and brings everything over"
+			},
+			{
+				"title": "Today says how long ago your last session was",
+				"text": "Just above the start button, and on the button itself when it was less than two hours ago"
+			},
+			{
+				"title": "The swap screen is easier to tell apart from a running timer",
+				"text": "It has its own warm pink-to-peach look, and two little dilators trade places (again when it turns urgent, and after \"Chill out\")"
+			},
+			{
+				"text": "Dilators are drawn with a rounded tip and a flat base, everywhere"
+			},
+			{
+				"title": "Movement setting",
+				"text": "Settings → Encouragement → Movement: like your phone (the default), less movement, or all the movement"
+			},
+			{
+				"title": "Renaming a dilator no longer splits it in your history",
+				"text": "Sessions are tied to the dilator itself, not its name, so Dilator 0 becoming Dilator #0 is still one dilator in your statistics. Older histories are linked by name when they open, so nothing is lost. Swap times you set by hand follow the new name too"
+			},
+			{
+				"text": "The privacy page now says what syncing keeps and where"
+			}
+		]
+	},
+	{
+		"version": "1.25",
+		"date": "2026-12-18",
+		"items": [
+			{
+				"title": "Your 2026 in Bunny Stretches (or Kitty Stretches)",
+				"text": "In December and January a card on Today and a row in History open a look back on your year, in big pastel pages: how many sessions and how much time you spent with your dilators, the days you showed up, your longest streak, your busiest month, your earliest and latest session, the dilators you met this year, your top dilators and how much quicker your swaps got. It is worked out on your phone from your history, and nothing is shared or sent anywhere"
+			},
+			{
+				"text": "The privacy page now says that anything bought in the iPhone app goes through Apple, which keeps the record and never tells the app who you are"
+			}
+		]
+	},
+	{
+		"version": "1.24",
+		"date": "2026-12-17",
+		"items": [
+			{
+				"title": "Look at History, Statistics or Settings during a session",
+				"text": "Tap the top row of the timer (it now has a little ▾, and a hint the first time) to open the overview, which has three buttons for them. Your timer keeps running, and a strip at the top of the other pages shows where it is and takes you back with one tap"
+			},
+			{
+				"title": "Add a dilator before or after another one",
+				"text": "In Settings → About you or Your schedule, \"Add one next to another\" now says what you mean: add SS 1 before Dilator 3, or SS 4 after Dilator 5. It goes into every phase from now on that uses that dilator, including at the very start or end of a phase. It no longer depends on the order of your list"
+			},
+			{
+				"title": "Days off inside a schedule",
+				"text": "Each phase can now have sessions every day, every other day, or on chosen days of the week (Your schedule, \"On which days\"). On a day off Today says so and when the next session is. Your streak, History and reminders all understand days off, and a day off never breaks your streak"
+			},
+			{
+				"title": "Easier to build your own schedule",
+				"text": "\"Add phase\" starts as a copy of your last phase, every phase has \"Copy after it\", and there is a + 1 month next to + 1 week"
+			},
+			{
+				"text": "A dilator the same size as another one goes before it when you add a set, because a tapered dilator counts as the smaller one"
+			}
+		]
+	},
+	{
+		"version": "1.23",
+		"date": "2026-12-16",
+		"items": [
+			{
+				"title": "Use dilators from other sets",
+				"text": "Soul Source (P1, P2 and 1 to 4) and B-Arm (0 to 5) now come with their names, sizes and colours filled in, next to the WIH ones. In Settings → About you, open \"Sets of dilators\" to add all of a set or just the ones you pick, or to remove a set you don't use. Each dilator says which set it is from"
+			},
+			{
+				"title": "Mix them into your schedule",
+				"text": "Swap one dilator for another in every phase from now on (or match a whole set by size, so WIH 3 becomes SS 1), or add a dilator in between two others, like a 28 mm one between 2 and 3. Days you have already done keep the dilators you really used, and there is an Undo straight after. You will find it in Your schedule and in About you"
+			},
+			{
+				"title": "Removing a set that your schedule still uses",
+				"text": "asks what takes the place of each dilator first, with the nearest size already chosen"
+			},
+			{
+				"title": "Your dilators, in your order",
+				"text": "Move any dilator up or down with ▲ ▼, because tapered ones can feel smaller than their width says. New dilators go in by size to begin with, and nothing is sorted behind your back. \"Add one in between\" follows your order"
+			},
+			{
+				"title": "Reorder the dilators inside a phase",
+				"text": "with ▲ ▼ on each row, in your schedule and in a custom session"
+			},
+			{
+				"title": "Three sessions a day",
+				"text": "A phase can now be morning, afternoon and evening"
+			},
+			{
+				"title": "A better first run",
+				"text": "You now choose which dilators you have (WIH, Soul Source, B-Arm, or any mix), and if you don't have the WIH ones your schedule is switched to the nearest sizes of yours, which you can change. You can look at each program's whole schedule before you pick it, there is a \"Something else\" for a schedule that isn't listed, and every question has a back button"
+			},
+			{
+				"text": "The choices when a new dilator appears are easier to understand"
+			}
+		]
+	},
+	{
+		"version": "1.22",
+		"date": "2026-12-01",
+		"items": [
+			{
+				"text": "Tapping + 1 min or − 1 min again and again no longer zooms the page. More generally, the page no longer zooms by accident in the apps: text boxes are never smaller than 16px (what makes an iPhone zoom in when you tap one), pinching is switched off in the apps and the installed web app, and the text no longer grows by itself when you turn the phone"
+			},
+			{
+				"text": "Holding a finger on the screen no longer selects text or pops up a menu (text boxes still work as usual)"
+			}
+		]
+	},
+	{
+		"version": "1.21",
+		"date": "2026-12-01",
+		"items": [
+			{
+				"text": "Starting a session now settles in quietly: a soft sheen glides across the card, a few small stars twinkle around your bunny or kitty, and the dial draws itself in when your first timer begins (this replaces the burst of sparkles from 1.20)"
+			},
+			{
+				"text": "A dilator with a nickname is now shown as \"#1 bigger boi\" instead of \"Dilator 1 “bigger boi”\", with no quotes and no slanted letters, on the timer, in History and Statistics, on the lock screen and in alerts"
+			},
+			{
+				"text": "Android: the little sounds for starting a session, Go! and I switched now play on the media volume, so you hear them even when the phone's system sounds are turned down or it is on vibrate"
+			}
+		]
+	},
+	{
+		"version": "1.20",
+		"date": "2026-12-01",
+		"items": [
+			{
+				"text": "A fresher timer screen: the dial has a softly lit arc and a gently sunken face, the page and cards catch a little light from above, and your bunny or kitty is a bit bigger. Starting a session now comes in softly with a burst of sparkles, and starting, Go! and I switched each have a cute little sound (they follow your volume setting and stay quiet on silent)"
+			},
+			{
+				"text": "The encouragement under the timer keeps the same size whether a message is one line or two, and changes with a quiet fade"
+			},
+			{
+				"text": "Hold + 1 min or − 1 min to add or remove time in steps of 5 minutes. A quick tap is still one minute"
+			},
+			{
+				"text": "Choose your two sessions a day for the whole schedule at once (morning & evening, morning & afternoon, or afternoon & evening), in Settings → Schedule, with tappable choices instead of dropdowns"
+			},
+			{
+				"text": "Settings pages are easier to use: the back button and title stay at the top as you scroll, and \"Saved ✓\" only shows right after you change something"
+			}
+		]
+	},
+	{
+		"version": "1.19",
+		"date": "2026-11-29",
+		"items": [
+			{
+				"text": "Android: the alerts now ring like an alarm (on the alarm volume), so a timer ending still sounds when your phone is on vibrate. There is a switch for it under Settings → Sessions & alerts"
+			},
+			{
+				"text": "Android: the lock screen timer (and Live Update on Android 16, which Samsung can show in its Now Bar) now shows your bunny or kitty, and changes to \"Time to switch ♡\" with a clock counting up when a timer ends"
+			},
+			{
+				"text": "Choose when you do your sessions: morning & evening (as before), morning & afternoon, or afternoon & evening, for each phase of your schedule"
+			},
+			{
+				"text": "History shows when each session started and finished, and Statistics has a new card with the time you usually finish"
+			},
+			{
+				"text": "Fixed: after Chill out, + 1 min on the switch screen now really gives you the extra minute"
+			}
+		]
+	},
+	{
+		"version": "1.18",
+		"date": "2026-11-19",
+		"items": [
+			{
+				"text": "iPhone: on the lock screen the timer no longer falls off the card when a dilator has a long name (the name wraps or is shortened instead)"
+			},
+			{
+				"text": "iPhone: the lock screen card and the Dynamic Island are back to how they were in 1.16 (the roomier card from 1.17 showed up empty on the lock screen, and the Dynamic Island went black after unlocking)"
+			}
+		]
+	},
+	{
+		"version": "1.17",
+		"date": "2026-11-18",
+		"items": [
+			{
+				"text": "New setting, Keep timing the last dilator (Settings → Sessions & alerts): when the last timer reaches zero, the clock keeps going as extra time until you press Finish, instead of the session ending right away. The screen shows the planned time with the extra time counting up under it, a soft ping and a gentle notification tell you the planned time is up, and the extra time is part of the logged session"
+			},
+			{
+				"text": "Android: buttons no longer sometimes need a second tap (like + 1 min on the switch screen). The moving bunny and pulsing buttons now settle after a few seconds, and the alarm button keeps its glow without growing and shrinking"
+			},
+			{
+				"text": "iPhone: the alarm stops the moment you tap I switched, and the alarm screen is lighter on older iPhones"
+			},
+			{
+				"text": "iPhone: a roomier lock screen card with your bunny or kitty and the words on top, and a big clock with a progress bar that fills as the countdown runs. Long dilator names wrap instead of being cut off"
+			}
+		]
+	}
+]

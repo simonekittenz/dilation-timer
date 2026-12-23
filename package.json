@@ -40,6 +40,7 @@
 		"store:assets": "node scripts/render-store-assets.mjs",
 		"store:assets:ios": "STORE_PLATFORM=ios node scripts/render-store-assets.mjs",
 		"promo:assets": "node scripts/render-promo-assets.mjs",
+		"releases": "node scripts/release-notes.mjs",
 		"site:images": "node scripts/render-site-images.mjs"
 	},
 	"devDependencies": {
