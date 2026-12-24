@@ -541,7 +541,7 @@
 				     and not even that on screen when the clock is turned off too -->
 				{#if store.swapTimerShown}
 					<p class="muted hint">Swapping for</p>
-					<p class="countdown" data-testid="swap-timer">{formatClock(overtime)}</p>
+					<p class="countdown quiet" data-testid="swap-timer">{formatClock(overtime)}</p>
 				{:else}
 					<p class="muted hint" data-testid="no-swap-timer">Take your time ♡</p>
 				{/if}
@@ -1428,9 +1428,10 @@
 		font-variant-numeric: tabular-nums;
 		line-height: 1;
 	}
-	/* the start screen's clock: big, but in the soft grey of secondary text so Go! is what stands out;
-	   fainter still while paused */
-	.startstage .countdown {
+	/* the start screen's clock, and the swap clock that only counts up: big, but in the soft grey of secondary text since
+	   nothing is running out; the start screen's is fainter still while paused */
+	.startstage .countdown,
+	.countdown.quiet {
 		color: var(--muted);
 	}
 	.countdown.dim {
