@@ -41,14 +41,16 @@ it('shows the latest releases in the app as short notices that link to the websi
 	expect(news).not.toBeNull();
 	expect(news?.length).toBe(Math.min(20, published.length));
 	expect(parseNews(news)).not.toBeNull();
+	const latest = published[0];
+	const slug = latest.version.replace('.', '-');
 	expect(news?.[0]).toMatchObject({
-		id: 'release-2-1',
+		id: `release-${slug}`,
 		kind: 'release',
-		title: 'Version 2.1',
-		url: 'https://dilation.site/whats-new#v2-1',
+		title: `Version ${latest.version}`,
+		url: `https://dilation.site/whats-new#v${slug}`,
 		prompt: false
 	});
-	expect(news?.[0]?.body).toContain('• One Start button on Today\n');
+	expect(news?.[0]?.body).toContain(`• ${latest.items[0].title}\n`);
 	const long = releaseNews([
 		{ version: '9.9', date: '2026-12-23', items: [{ text: 'word '.repeat(40) }] }
 	]);

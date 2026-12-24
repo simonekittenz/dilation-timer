@@ -1,5 +1,51 @@
 [
 	{
+		"version": "2.2",
+		"date": "2026-12-24",
+		"items": [
+			{
+				"title": "A check-in after each session (optional)",
+				"text": "Settings → Check-in asks a few quick questions when you finish: how it felt, bleeding, how insertion and removal went, how deep, and a note. Every question can be switched off or renamed, scales and answers can be changed, and you can add your own. Answers are coloured from good to not-so-good, stay on your phone, and show up as trends in Statistics. Share a summary makes a page you can save, print or send to your care team"
+			},
+			{
+				"title": "Streak savers",
+				"text": "Every seven days with everything done earns a streak saver (you can keep two). One is used by itself to cover a day with a missed session, so one hard day or a long flight doesn't end your streak"
+			},
+			{
+				"title": "I did one that isn't here",
+				"text": "In History, put in a session you did but never logged: pick the day, the part of the day and the time. It counts for your streak and says \"added by hand\""
+			},
+			{
+				"title": "Your date comes first",
+				"text": "The first question when you start is now your date, past or future, and before it Today shows your bunny or kitty holding a countdown sign. Rest days and days without a session get the same cute card"
+			},
+			{
+				"title": "iPad",
+				"text": "The iPhone app now fills the iPad instead of sitting in a small window, in any direction"
+			},
+			{
+				"title": "Sound packs on iPhone",
+				"text": "Packs are only offered once the App Store has told the app the real price, with a Try again if it can't, and the little Start, Go! and I switched sounds now play even when the ringer is on silent"
+			},
+			{
+				"title": "Works on more phones",
+				"text": "If an older phone can't open the timer, you get a short page that says what to update, instead of a blank screen. Small screens, big text and landscape fit better"
+			},
+			{
+				"title": "Help me fix bugs",
+				"text": "The apps now send me error messages and a few anonymous counts so I can find problems faster. Never your history, notes or anything you typed. Settings → Your data turns it off, and the privacy page says exactly what is sent"
+			},
+			{
+				"title": "Android",
+				"text": "If you installed from the website, the update notice now invites you to the Google Play test, so updates arrive by themselves"
+			},
+			{
+				"title": "Little things",
+				"text": "The swap clock is calmer when it only counts up, and What's new now lives on dilation.site too"
+			}
+		]
+	},
+	{
 		"version": "2.1",
 		"date": "2026-12-23",
 		"items": [
