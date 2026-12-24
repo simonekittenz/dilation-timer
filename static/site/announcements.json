@@ -4,6 +4,7 @@
 		"kind": "announcement",
 		"date": "2026-12-23",
 		"platform": "android",
+		"channel": "apk",
 		"title": "Want to test the Android app?",
 		"body": "The Google Play test is open! Already in the group? You still need to opt in on Play ♡\n\nStay opted in for 14 days and use Dilation Timer as usual. Tap Learn more for the links and how to keep your history.",
 		"url": "https://dilation.site/testers",

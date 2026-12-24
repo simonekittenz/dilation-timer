@@ -22,6 +22,7 @@ const post = {
 afterEach(() => {
 	previewNews();
 	vi.unstubAllGlobals();
+	vi.unstubAllEnvs();
 });
 
 it('can read the feed that will be deployed', () => {
@@ -42,6 +43,8 @@ it('rejects malformed feeds, duplicate IDs and links other than public HTTPS add
 		{ body: 2 },
 		{ until: '2026-12-21' },
 		{ platform: 'other' },
+		{ platform: 'android', channel: 'other' },
+		{ platform: 'ios', channel: 'apk' },
 		{ prompt: 'false' },
 		{ urgent: 1 },
 		{ url: 'javascript:alert(1)' },
@@ -65,6 +68,21 @@ it('filters locally by platform and inclusive day, newest first; posts default t
 	expect(visibleNews(list, day(24), 'android')).toMatchObject([
 		{ id: 'older', prompt: false, urgent: false }
 	]);
+});
+
+it('hides cached recruitment on Play and keeps general Android announcements on both channels', () => {
+	const android = { ...post, platform: 'android' };
+	const list = parseNews([
+		android,
+		{ ...android, id: 'old', url: 'https://dilation.site/testers', prompt: true },
+		{ ...android, id: 'direct', channel: 'apk' },
+		{ ...android, id: 'store', channel: 'play' }
+	])!;
+	const ids = () => visibleNews(list, new Date(2026, 11, 23).getTime(), 'android').map((a) => a.id);
+	vi.stubEnv('VITE_PLAY', '0');
+	expect(ids()).toEqual(['test', 'old', 'direct']);
+	vi.stubEnv('VITE_PLAY', '1');
+	expect(ids()).toEqual(['test', 'store']);
 });
 
 it('keeps a good copy on failure and remembers a prompt across refreshes', async () => {

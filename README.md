@@ -176,8 +176,8 @@ page sleeps or the app is closed and reopened.
   never committed. `npm run apk` builds the release app, signs it and checks it, and updates
   `src/lib/appRelease.json` and the version in `android/app/build.gradle`. Commit those two and push,
   then `npm run apk:publish` creates the release with the app file attached. The version goes up once
-  per release (the script works out whether the current one is already published). Installed apps then
-  offer the update themselves once the website has deployed.
+  per release (the script works out whether the current one is already published). Direct installs offer
+  the Google Play test first and the APK as an alternative. Play builds link to the store for updates.
 - **iPhone app:** `npm run apk` first (it raises the version for both apps), then `npm run ios:testflight`
   signs the app and uploads it to App Store Connect. In App Store Connect, add the new version, pick the build,
   paste the "What's new" text and press **Add for Review**; the App Store does the updating. The account steps

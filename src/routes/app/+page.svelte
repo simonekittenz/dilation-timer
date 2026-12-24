@@ -38,6 +38,8 @@
 	import Swatch from '#lib/Swatch.svelte';
 	import Timer from '#lib/Timer.svelte';
 	import UpdateBanner from '#lib/UpdateBanner.svelte';
+	import { updates } from '#lib/updates.svelte.ts';
+	import { PLAY_TEST_URL } from '#lib/welcome.ts';
 	import { resolveSteps } from '#lib/dilators.ts';
 
 	const phase = $derived(store.todayPhase);
@@ -92,7 +94,7 @@
 </script>
 
 {#snippet announcement()}
-	{#if prompt}
+	{#if prompt && !(updates.showBanner && prompt.url === PLAY_TEST_URL)}
 		<NewsCard item={prompt} shown={(id) => (shownId = id)} dismiss={dismissNews} />
 	{/if}
 {/snippet}

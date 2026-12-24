@@ -76,6 +76,7 @@ Example **draft** for Android (replace the example link before posting):
 - Keep the same `id` when correcting a post. Use a fresh one for a new prompt (1–80 lowercase letters, digits or hyphens). Seen IDs stay on that device, outside backups and sync.
 - `date` is the first day shown. Optional `until` is the last day shown, including in Settings. Both use local dates, `YYYY-MM-DD`. Remove an entry to withdraw it after refresh. Dates and platform filters do not make the public file private.
 - Optional `platform`: `android`, `ios` or `web` (the browser version on any device). Omit for everyone. Optional `url`: an HTTPS page for Learn more.
+- For `platform: "android"`, set `channel: "apk"` for the direct download or `channel: "play"` for Google Play. Omit for both. Builds through 2.1 ignore this field.
 
 ## Setting up dilation.site (21 December 2026)
 

@@ -40,6 +40,10 @@ From 2.1 onwards the website APK uses an odd version code (31 for 2.1), and the 
 
 The submitted bundle was copied to `~/Desktop/Play-Store-assets/Dilation-Timer-2.1-32.aab`.
 
+The direct APK checks for a new version and offers `/testers` first, with the APK download still available.
+The Play build skips that check, links Settings to the Play listing and hides recruitment notices. Once production
+is open, replace the test invitation in the banner and Settings with the store listing and retire the feed invitation.
+
 ## The forms (App content)
 
 Reference for future reviews, not a transcript of the submitted answers. Check the current build and Play Console before updating the forms.

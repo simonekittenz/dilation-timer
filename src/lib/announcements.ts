@@ -2,6 +2,7 @@ import { toDateString } from './dates';
 import { nativePlatform } from './platform';
 import { STORAGE_KEYS } from './storageKeys';
 import { getJson } from './update';
+import { PLAY_TEST_URL } from './welcome';
 
 type Platform = ReturnType<typeof nativePlatform>;
 export interface Announcement {
@@ -12,6 +13,7 @@ export interface Announcement {
 	date: string;
 	until?: string;
 	platform?: Platform;
+	channel?: 'apk' | 'play';
 	urgent: boolean;
 	prompt: boolean;
 	url?: string;
@@ -37,11 +39,13 @@ function text(value: unknown, limit: number) {
 	return typeof value === 'string' && value.trim().length > 0 && value.length <= limit;
 }
 
-function validOptions({ date, until, platform, url, urgent, prompt }: Announcement) {
+function validOptions({ date, until, platform, channel, url, urgent, prompt }: Announcement) {
 	return (
 		validDate(date) &&
 		(until === undefined || (validDate(until) && until >= date)) &&
 		(platform === undefined || ['web', 'android', 'ios'].includes(platform)) &&
+		(channel === undefined ||
+			(platform === 'android' && (channel === 'apk' || channel === 'play'))) &&
 		typeof urgent === 'boolean' &&
 		typeof prompt === 'boolean' &&
 		(url === undefined || validLink(url))
@@ -63,11 +67,12 @@ export function parseNews(raw: unknown): Announcement[] | null {
 			date,
 			until,
 			platform,
+			channel,
 			url,
 			urgent = false,
 			prompt = false
 		} = item;
-		const post = { id, kind, title, body, date, until, platform, url, urgent, prompt };
+		const post = { id, kind, title, body, date, until, platform, channel, url, urgent, prompt };
 		if (
 			typeof id !== 'string' ||
 			!/^[a-z0-9-]{1,80}$/.test(id) ||
@@ -87,7 +92,14 @@ export function parseNews(raw: unknown): Announcement[] | null {
 /** Publication dates are local calendar days. Today's notices are prioritised separately from the archive. */
 export function visibleNews(items: Announcement[], now: number, platform = nativePlatform()) {
 	const day = toDateString(new Date(now));
+	const channel = import.meta.env.VITE_PLAY === '1' ? 'play' : 'apk';
 	return items
+		.filter((item) => {
+			if (platform !== 'android') return true;
+			// Existing installs may still have the original invitation cached without a channel.
+			if (channel === 'play' && item.url === PLAY_TEST_URL) return false;
+			return !item.channel || item.channel === channel;
+		})
 		.filter(
 			(a) =>
 				(!a.platform || a.platform === platform) && a.date <= day && (!a.until || day <= a.until)

@@ -67,7 +67,9 @@ export const APP_STORE_ID = '6828830828';
 /** This app's page on the App Store. This short form sends people to their own country's store. */
 export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
 
-/** "5.7 MB · v1.0 · 18 Oct 2026" */
+/** Joining the closed test requires the group and the Play opt-in, in that order. */
+export const PLAY_TEST_URL = 'https://dilation.site/testers';
+
 /** This app's page on Google Play, once it has been published. */
 export const PLAY_STORE_URL =
 	'https://play.google.com/store/apps/details?id=com.simonekittenz.dilationtimer';
