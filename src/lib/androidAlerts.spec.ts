@@ -85,7 +85,7 @@ describe('the small happy sounds in the apps', () => {
 		const ios = read('ios/App/App/AudioDuckingPlugin.swift');
 		expect(ios).toContain('CAPPluginMethod(name: "cue", returnType: CAPPluginReturnPromise)');
 		const swift = ios.slice(ios.indexOf('@objc func cue'), ios.indexOf('private func cancelLoop'));
-		expect(swift).toContain('.ambient'); // follows the silent switch and mixes with other audio
+		expect(swift).toContain('setCategory(.playback, mode: .default, options: [.mixWithOthers])');
 		expect(swift).not.toContain('duckOthers');
 	});
 

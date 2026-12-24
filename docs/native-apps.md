@@ -414,8 +414,8 @@ Edit the notes in `src/lib/sounds.ts`, run `npm run sounds:render`, commit the n
 
 Pressing **Start session**, **Go!** and **I switched** each play a short cue (`cueStart`, `cueGo`, `cueSwitched` in
 `alarm.ts`). In the apps they do **not** go through the alarm player (which lowers other apps' music and rings
-through the silent switch). They use the plugin's own `cue` call: on iPhone an `.ambient` audio session
-(follows the silent switch, mixes with other audio), on Android the `USAGE_GAME` usage with no
+through the silent switch). They use the plugin's own `cue` call: on iPhone a `.playback` audio session
+with `.mixWithOthers` (plays through silent mode without lowering music), on Android the `USAGE_GAME` usage with no
 audio focus request (plays on the media volume like the rest of the app's sounds; the first version used the
 "system sounds" volume, which Samsung phones often keep turned down and which the vibrate mode mutes, so a tester heard
 nothing). They follow the

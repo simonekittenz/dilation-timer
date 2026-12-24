@@ -141,7 +141,7 @@ function sound(name: SoundName, web: () => void) {
 
 /**
  * Like `sound`, for the small happy sounds of the big buttons: in the app they are played as a quiet cue (see
- * AudioDuckingPlugin.cue), so they do not lower anyone's music and keep to the phone's silent mode.
+ * AudioDuckingPlugin.cue), so they follow media volume without lowering anyone's music.
  */
 function cue(name: SoundName, web: () => void) {
 	if (volume <= 0 || !appActive) return;

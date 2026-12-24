@@ -46,7 +46,9 @@ public class AudioDuckingPlugin: CAPPlugin, CAPBridgedPlugin {
     /// The small cue sound, kept until it has played (a player that nothing holds on to stops at once).
     private var cuePlayer: AVAudioPlayer?
     private var loopTimer: DispatchSourceTimer?
-    private let finishObserver = FinishObserver()
+    private lazy var finishObserver = FinishObserver { [weak self] in
+        self?.audioQueue.async { [weak self] in self?.releaseAudioIfIdle() }
+    }
 
     private struct Request {
         let url: URL
@@ -102,7 +104,7 @@ public class AudioDuckingPlugin: CAPPlugin, CAPBridgedPlugin {
             self.cancelLoop()
             self.player?.stop()
             self.player = nil
-            self.endDucking()
+            self.releaseAudioIfIdle()
             call.resolve()
         }
     }
@@ -156,21 +158,13 @@ public class AudioDuckingPlugin: CAPPlugin, CAPBridgedPlugin {
         let next = try AVAudioPlayer(contentsOf: request.url)
         next.volume = request.volume
         next.delegate = finishObserver
-        finishObserver.onFinish = { [weak self] in
-            // hand the audio back as soon as a sound ends; the next repeat asks for it again
-            self?.audioQueue.async {
-                // a newer sound may have started meanwhile: then the audio is still needed
-                if self?.player?.isPlaying != true { self?.endDucking() }
-            }
-        }
         next.prepareToPlay()
         player?.stop()
         player = next
         next.play()
     }
 
-    /// A small happy sound for a button press. It does not lower other apps' audio, does not touch a ringing alarm, and
-    /// uses the "ambient" session, which follows the silent switch (unlike the alarm, which rings through it).
+    /// Button sounds play through silent mode like Test sound, without lowering other apps' audio.
     @objc func cue(_ call: CAPPluginCall) {
         guard let request = request(from: call) else { return }
         audioQueue.async {
@@ -185,34 +179,49 @@ public class AudioDuckingPlugin: CAPPlugin, CAPBridgedPlugin {
 
     /// Call it on `audioQueue`.
     private func playCue(_ request: Request) throws {
-        let session = AVAudioSession.sharedInstance()
-        // an alarm that is ringing keeps its own session
-        if player?.isPlaying != true {
-            try session.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
-            try session.setActive(true)
-        }
         let next = try AVAudioPlayer(contentsOf: request.url)
         next.volume = request.volume
-        next.prepareToPlay()
+        next.delegate = finishObserver
+        let session = AVAudioSession.sharedInstance()
+        // An alarm that is ringing keeps its own session until it finishes.
+        if player?.isPlaying != true {
+            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            try session.setActive(true)
+        }
+        guard next.prepareToPlay(), next.play() else {
+            releaseAudioIfIdle()
+            throw PlaybackError.cueFailed
+        }
         cuePlayer = next
-        next.play()
     }
+
+    private enum PlaybackError: Error { case cueFailed }
 
     private func cancelLoop() {
         loopTimer?.cancel()
         loopTimer = nil
     }
 
-    /// Lets the other app's audio return to normal volume. Call it on `audioQueue`.
-    private func endDucking() {
-        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+    /// The swap alarm can finish while the “I switched” sound is playing. Restore music without cutting off the cue.
+    private func releaseAudioIfIdle() {
+        guard player?.isPlaying != true else { return }
+        let session = AVAudioSession.sharedInstance()
+        if cuePlayer?.isPlaying == true {
+            try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        } else {
+            try? session.setActive(false, options: [.notifyOthersOnDeactivation])
+        }
     }
 }
 
 private final class FinishObserver: NSObject, AVAudioPlayerDelegate {
-    var onFinish: (() -> Void)?
+    private let onFinish: () -> Void
+
+    init(onFinish: @escaping () -> Void) {
+        self.onFinish = onFinish
+    }
 
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-        onFinish?()
+        onFinish()
     }
 }

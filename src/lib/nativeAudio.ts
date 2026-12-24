@@ -13,7 +13,7 @@ export interface AudioDuckingPlugin {
 	play(options: PackOptions & { sound: SoundName; volume: number }): Promise<void>;
 	/**
 	 * A small happy sound for a button press: it plays on its own, does not lower other apps' music, does not touch
-	 * an alarm that is ringing, and follows the phone's silent mode (unlike the alarm, which does not).
+	 * an alarm that is ringing, and follows media volume even when the ringer is silent.
 	 */
 	cue(options: PackOptions & { sound: SoundName; volume: number }): Promise<void>;
 	/** Plays a sound now and again every `intervalMs` until stop(). */

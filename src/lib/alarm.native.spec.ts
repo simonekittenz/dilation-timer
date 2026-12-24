@@ -352,7 +352,9 @@ describe('a sound pack in the iPhone app', () => {
 		alarm.chime();
 		alarm.ping();
 		alarm.celebrate();
+		alarm.cueStart();
 		alarm.cueGo();
+		alarm.cueSwitched();
 		alarm.startAlarm('Switch');
 		await settle();
 		expect(plugin.play.mock.calls.map(([o]) => [o.sound, o.pack, o.packSound])).toEqual([
@@ -361,7 +363,9 @@ describe('a sound pack in the iPhone app', () => {
 			['fanfare', 'meow', 'finish']
 		]);
 		expect(plugin.cue.mock.calls.map(([o]) => [o.sound, o.pack, o.packSound])).toEqual([
-			['go', 'meow', 'start']
+			['start', 'meow', 'start'],
+			['go', 'meow', 'start'],
+			['switched', 'meow', 'start']
 		]);
 		expect(plugin.loop.mock.calls.map(([o]) => [o.sound, o.pack, o.packSound])).toEqual([
 			['nudge', 'meow', 't10']
