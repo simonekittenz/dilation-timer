@@ -267,6 +267,20 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 
 	// the first run
 	{
+		name: 'finish setup the day before surgery and see the countdown',
+		scenario: 'first-run',
+		taps: [
+			{ css: 'input[type="date"]', value: '2026-12-17' },
+			'Continue',
+			'WIH standard',
+			'Continue',
+			'Yes, show my streak',
+			'Yes, that looks right'
+		],
+		shows: 'Surgery tomorrow',
+		gone: 'No routine covers today'
+	},
+	{
 		name: 'pick a program',
 		scenario: 'setup-program',
 		taps: ['WIH standard'],

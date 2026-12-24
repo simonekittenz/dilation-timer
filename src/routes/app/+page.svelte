@@ -1,6 +1,12 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { addDays, dayNumber, formatCompactDate, formatShortDate } from '#lib/dates.ts';
+	import {
+		addDays,
+		dayNumber,
+		formatCompactDate,
+		formatLongDate,
+		formatShortDate
+	} from '#lib/dates.ts';
 	import BatteryHint from '#lib/BatteryHint.svelte';
 	import Mascot from '#lib/Mascot.svelte';
 	import MilestoneCard from '#lib/MilestoneCard.svelte';
@@ -101,10 +107,8 @@
 		<h1>{dateLabel}&nbsp;<span class="sparkle">✿</span></h1>
 		<!-- while setting up, "Day N" would just be a guess, so it isn't shown yet -->
 		<p class="muted">
-			{#if settingUp}
+			{#if settingUp || day < 1}
 				&nbsp;
-			{:else if day < 1}
-				Starts in {1 - day} day{1 - day === 1 ? '' : 's'}
 			{:else if phase}
 				Day {day} · {phase.label}
 			{:else}
@@ -158,6 +162,15 @@
 	<Setup />
 {:else if store.active}
 	<div class="come-in"><Timer /></div>
+{:else if day < 1}
+	<section class="countdown">
+		<Mascot size={144} />
+		<div class="sign rest card">
+			<h2>{day === 0 ? 'Surgery tomorrow' : `Surgery in ${1 - day} days`}</h2>
+			<time datetime={store.settings.startDate}>{formatLongDate(store.settings.startDate)}</time>
+			<a class="btn ghost small" href="/app/settings/about">Change surgery date</a>
+		</div>
+	</section>
 {:else if phase && isRestPhase(phase)}
 	<section class="rest card">
 		<Mascot size={96} />
@@ -296,6 +309,35 @@
 		gap: 0.5rem;
 		text-align: center;
 		padding: 1.5rem 1rem;
+	}
+	.countdown {
+		display: grid;
+		justify-items: center;
+		margin-bottom: 1.4rem;
+	}
+	.sign {
+		position: relative;
+		width: min(100%, 23rem);
+		margin-top: -21px;
+	}
+	/* Two little paws curl over the edge just below the mascot's smile. */
+	.sign::before,
+	.sign::after {
+		content: '';
+		position: absolute;
+		top: -11px;
+		left: calc(50% - 51px);
+		width: 26px;
+		height: 21px;
+		border: 3px solid var(--bunny-line);
+		border-radius: 50%;
+		background: var(--bunny);
+		transform: rotate(12deg);
+	}
+	.sign::after {
+		left: auto;
+		right: calc(50% - 51px);
+		transform: rotate(-12deg);
 	}
 	.late {
 		display: grid;

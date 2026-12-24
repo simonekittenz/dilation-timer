@@ -163,6 +163,7 @@ export const EDGES: readonly FlowEdge[] = [
 
 	// time passing on Today
 	{ from: 'today-before-surgery', to: 'today-rest', label: 'Days pass', passes: true },
+	{ from: 'today-before-surgery', to: 'settings-about', label: 'Change surgery date' },
 	{
 		from: 'today-rest',
 		to: 'today-new-dilator',

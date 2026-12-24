@@ -313,7 +313,7 @@ export const SCENARIOS: readonly Scenario[] = [
 	}),
 
 	scenario('today-before-surgery', {
-		shows: 'Starts in 10 days',
+		shows: 'Surgery in 10 days',
 		title: 'Today, before the surgery',
 		day: -9
 	}),
