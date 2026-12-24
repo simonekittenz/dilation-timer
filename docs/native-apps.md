@@ -450,7 +450,7 @@ touches: ten taps 90 ms apart add ten minutes, none lost, and the page scale sta
 ## Sound packs (iPhone only)
 
 The iPhone app has two optional packs of alarm sounds, "Cute noises" and "Meow", chosen under Settings → Sound & alerts ("Default" is the app's own sounds). They are
-made by Hio Uwu (credited in the app, `PACK_CREDIT` in `src/lib/soundPacks.ts`) and are meant to be sold, so **the files are not in this public repository**.
+made by Hio uwu (credited in the app, `PACK_CREDIT` in `src/lib/soundPacks.ts`) and are meant to be sold, so **the files are not in this public repository**.
 
 - The files live in `native-sounds/<pack>/<sound>.caf` on the Mac that makes the iPhone build, with four sounds per pack:
   `start`, `t10` (ten seconds left), `swap` (time to switch) and `finish`. The originals the friend sent are in

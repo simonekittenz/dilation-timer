@@ -50,7 +50,7 @@ describe('where the files are in the app', () => {
 
 describe('the packs', () => {
 	it('say who made the sounds', () => {
-		expect(PACK_CREDIT).toBe('Hio Uwu');
+		expect(PACK_CREDIT).toBe('Hio uwu');
 	});
 
 	it('are listed once each, with a name and a line about them', () => {

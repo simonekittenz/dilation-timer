@@ -13,7 +13,7 @@ export interface SoundPack {
 }
 
 /** Who made the sounds, shown under the packs. */
-export const PACK_CREDIT = 'Hio Uwu';
+export const PACK_CREDIT = 'Hio uwu';
 
 export const SOUND_PACKS: readonly SoundPack[] = [
 	{ id: 'cute', label: 'Cute noises', blurb: 'Little squeaks and pops' },
