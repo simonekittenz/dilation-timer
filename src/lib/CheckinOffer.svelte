@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { store } from './store.svelte';
+	import { canShareReports, NOTICE_HINT } from './telemetry';
 
 	const HINT = 'checkin-offer';
 	const SETTLED_IN = 3;
@@ -7,6 +8,9 @@
 	const show = $derived(
 		!store.settings.checkin &&
 			!store.seenHints.includes(HINT) &&
+			(store.seenHints.includes(NOTICE_HINT) ||
+				!canShareReports() ||
+				store.settings.diagnostics === false) &&
 			store.log.filter((e) => !e.skipped).length >= SETTLED_IN
 	);
 </script>

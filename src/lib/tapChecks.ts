@@ -402,15 +402,36 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	{
 		name: 'take a look at the check-in from the offer on Today',
 		scenario: 'today-due',
-		taps: ['Want to note how sessions feel?'],
+		taps: [
+			{ css: '[data-testid="diagnostics-notice"] button', text: 'Got it' },
+			'Want to note how sessions feel?'
+		],
 		shows: 'Ask after each session'
 	},
 	{
 		name: 'put the check-in offer away for good',
 		scenario: 'today-due',
-		taps: [{ css: '[data-testid="checkin-offer"] button' }, 'Settings', 'Today'],
+		taps: [
+			{ css: '[data-testid="diagnostics-notice"] button', text: 'Got it' },
+			{ css: '[data-testid="checkin-offer"] button' },
+			'Settings',
+			'Today'
+		],
 		shows: 'Morning',
 		gone: 'Want to note how sessions feel?'
+	},
+	{
+		name: 'read the heads-up about error reports on Today, then put it away',
+		scenario: 'today-due',
+		taps: [{ css: '[data-testid="diagnostics-notice"] button', text: 'Got it' }],
+		shows: 'Want to note how sessions feel?',
+		gone: 'A small heads-up'
+	},
+	{
+		name: 'turn off sharing error reports in Your data',
+		scenario: 'settings-data',
+		taps: [{ css: '[data-testid="diagnostics-toggle"]' }],
+		shows: 'Off. Nothing is sent.'
 	},
 	{
 		name: 'open the check-in settings',

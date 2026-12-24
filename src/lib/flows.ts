@@ -229,6 +229,7 @@ export const EDGES: readonly FlowEdge[] = [
 	{ from: 'settings', to: 'settings-session', label: 'Session start & finish' },
 	{ from: 'settings', to: 'settings-swapping', label: 'Swapping' },
 	{ from: 'settings', to: 'settings-checkin', label: 'Check-in' },
+	{ from: 'today-due', to: 'settings-data', label: 'A small heads-up about error reports' },
 	{ from: 'today-due', to: 'settings-checkin', label: 'Want to note how sessions feel?' },
 	{
 		from: 'settings-checkin',

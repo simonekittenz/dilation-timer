@@ -5,6 +5,7 @@
 	import { isNative } from '#lib/platform.ts';
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
 	import { store } from '#lib/store.svelte.ts';
+	import { canShareReports } from '#lib/telemetry.ts';
 
 	const form = useSettingsForm();
 
@@ -136,3 +137,33 @@
 		</a>
 	{/if}
 </div>
+
+{#if canShareReports()}
+	<div class="panel" data-testid="diagnostics">
+		<div class="block">
+			<span class="label">Help me fix bugs 🔧</span>
+			<label class="item">
+				<span class="text">
+					<span class="label">Share errors and basic counts</span>
+					<span class="hint">
+						{#if form.draft.diagnostics !== false}
+							On. If something goes wrong, the error message comes to me, plus counts like “a
+							session finished”. Never your history, schedule, dates or notes.
+						{:else}
+							Off. Nothing is sent.
+						{/if}
+					</span>
+				</span>
+				<input
+					type="checkbox"
+					class="toggle"
+					checked={form.draft.diagnostics !== false}
+					onchange={(e) => (form.draft.diagnostics = e.currentTarget.checked)}
+					aria-label="Share errors and basic counts"
+					data-testid="diagnostics-toggle"
+				/>
+			</label>
+			<a class="hint" href="/app/settings/privacy">What's sent</a>
+		</div>
+	</div>
+{/if}
