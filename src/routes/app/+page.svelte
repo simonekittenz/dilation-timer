@@ -177,7 +177,7 @@
 				{:else if day > -7}
 					Almost time. Rest up and be gentle with yourself.
 				{:else}
-					There's nothing to do yet. I'll be here when you're ready.
+					For now, just take care of yourself. I'll be here when it's time.
 				{/if}
 			</p>
 		</div>
