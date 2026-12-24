@@ -73,12 +73,14 @@
 				<strong>Errors and counts (the Android and iPhone apps only):</strong> when something goes
 				wrong in the app, such as the App Store not answering, the error's message, the part of the
 				app it came from, the app version and your system (like iOS 18.2, or Android 15 and the
-				phone model) are sent to me through Sentry. The app also counts a few things, such as the
-				app being opened, a session starting or finishing and a purchase going through, through
-				TelemetryDeck. Each count is only its name, the version, your system and a random number
-				made on your phone, so installs can be counted without knowing who anyone is. It never
-				includes your schedule, dates, history, check-in answers, notes, dilators or anything you
-				typed, and it is not used to track you or to advertise. It is on until you turn it off in
+				phone model) are sent to me through Sentry. For a problem with a purchase that also includes
+				whether your phone may make purchases, the App Store's country and whether the app came from
+				the App Store or TestFlight. The app also counts a few things, such as the app being opened,
+				a session starting or finishing and a purchase going through, through TelemetryDeck. Each
+				count is only its name, the version, your system and a random number made on your phone, so
+				installs can be counted without knowing who anyone is. It never includes your schedule,
+				dates, history, check-in answers, notes, dilators or anything you typed, and it is not used
+				to track you or to advertise. It is on until you turn it off in
 				<strong>Settings → Your data</strong>, which also forgets the random number. It is not part
 				of the website or the web version.
 			</li>

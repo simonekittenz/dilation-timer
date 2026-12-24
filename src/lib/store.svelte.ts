@@ -20,9 +20,9 @@ import { planBackgroundAlerts } from './backgroundAlerts';
 import { alignLog, renamedKeys } from './dilatorLinks';
 import { applyMotion } from './motion';
 import { nativeAudioAvailable, soundPacksAvailable, stopNative } from './nativeAudio';
-import { packsOwned, usablePack, type ProductId } from './packOffers';
+import { packsOwned, unlocked, usablePack, type ProductId } from './packOffers';
 import { applyTelemetry, signal } from './telemetry';
-import { buyProduct, loadOwned, loadPrices, restoreOwned } from './purchases';
+import { buyProduct, loadOwned, loadPrices, reportNotOwned, restoreOwned } from './purchases';
 import {
 	armAlerts,
 	clearReminderNotifications,
@@ -474,6 +474,7 @@ class Store {
 		const result = await buyProduct(product);
 		if (result === 'purchased') {
 			await this.refreshPacks();
+			if (!unlocked(product, this.packsOwned)) void reportNotOwned(product);
 			this.packNote = 'Yay, it is yours now ♡';
 		} else if (result === 'pending') {
 			this.packNote = 'Waiting for approval. It will unlock by itself once it is approved ♡';

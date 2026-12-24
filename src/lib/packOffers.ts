@@ -50,3 +50,7 @@ export function offersFor(owned: readonly SoundPackId[]): Offer[] {
 		? [...single, { product: PRODUCT_IDS.both, label: 'Both packs' }]
 		: single;
 }
+
+/** Whether everything this product unlocks is among the packs that are owned. */
+export const unlocked = (product: ProductId, owned: readonly SoundPackId[]): boolean =>
+	UNLOCKS[product].every((pack) => owned.includes(pack));

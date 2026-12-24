@@ -12,11 +12,13 @@ export interface PurchasesPlugin {
 	/** The products with the price as the store shows it for this person ("$2.99", "€2,99"). */
 	products(options: { ids: string[] }): Promise<{ products: { id: string; price: string }[] }>;
 	/** The products owned right now (also works without a connection). */
-	owned(): Promise<{ ids: string[] }>;
+	owned(): Promise<{ ids: string[]; skipped?: string[] }>;
 	/** `pending` is an "Ask to Buy" that a parent has not answered yet. */
 	buy(options: { id: string }): Promise<{ result: 'purchased' | 'cancelled' | 'pending' }>;
 	/** Asks the App Store about everything this Apple account has bought, and returns what is owned. */
-	restore(): Promise<{ ids: string[] }>;
+	restore(): Promise<{ ids: string[]; skipped?: string[] }>;
+	/** What the phone says about its App Store, for an error report. Older builds of the app don't have it. */
+	diagnose?(): Promise<Diagnosis>;
 }
 
 let injected: PurchasesPlugin | null | undefined;
@@ -66,6 +68,38 @@ function getPlugin(): Promise<{ plugin: PurchasesPlugin }> {
 
 const known = (ids: string[]): ProductId[] => ALL_PRODUCTS.filter((p) => ids.includes(p));
 
+/** What the iPhone says about itself that tells one kind of purchase problem from another. */
+interface Diagnosis {
+	canMakePayments?: boolean;
+	/** The App Store's country, like "NL". */
+	storefront?: string;
+	/** "production", "sandbox" (TestFlight) or "xcode". */
+	environment?: string;
+	appVersion?: string;
+}
+
+async function diagnosis(): Promise<Record<string, string | number>> {
+	try {
+		const { plugin } = await getPlugin();
+		const d = (await plugin.diagnose?.()) ?? {};
+		return Object.fromEntries(
+			Object.entries({
+				canMakePayments: d.canMakePayments === undefined ? undefined : String(d.canMakePayments),
+				storefront: d.storefront,
+				environment: d.environment,
+				appStoreVersion: d.appVersion
+			}).filter((e): e is [string, string] => typeof e[1] === 'string')
+		);
+	} catch {
+		return {};
+	}
+}
+
+/** Tells the developer, with what the phone says about its App Store (it is asked only when something is wrong). */
+async function report(error: unknown, where: string, extra: Record<string, string | number> = {}) {
+	reportError(error, `purchases.${where}`, { ...(await diagnosis()), ...extra });
+}
+
 /** Never throws: when the store can't be reached, nothing is for sale and nothing new is owned. */
 async function ask<T>(
 	where: string,
@@ -78,8 +112,22 @@ async function ask<T>(
 		return await task(plugin);
 	} catch (error) {
 		console.warn('The App Store could not be reached.', error);
-		reportError(error, `purchases.${where}`);
+		signal(`Purchase.${where}Failed`);
+		await report(error, where);
 		return fallback;
+	}
+}
+
+/** Purchases the App Store lists but the app can't use: ones it does not know, refunded ones, ones that did not verify. */
+async function noteOddOnes(where: string, ids: string[], skipped: string[] = []) {
+	const unknown = ids.filter((id) => !known([id]).length);
+	if (unknown.length) {
+		await report(new Error('The App Store lists products this app does not know'), where, {
+			unknown: unknown.join(',')
+		});
+	}
+	if (skipped.length) {
+		await report(new Error(`Some purchases do not count: ${skipped.join('; ')}`), where);
 	}
 }
 
@@ -88,11 +136,14 @@ export const loadPrices = (): Promise<Partial<Record<ProductId, string>>> =>
 		const { products } = await p.products({ ids: [...ALL_PRODUCTS] });
 		// the App Store answering with fewer products than asked for is what a product that is not on sale yet looks like
 		if (products.length < ALL_PRODUCTS.length) {
-			reportError(
+			signal('Packs.unavailable');
+			await report(
 				new Error(`The App Store knows ${products.length} of ${ALL_PRODUCTS.length} products`),
-				'purchases.products',
+				'products',
 				{ missing: ALL_PRODUCTS.filter((id) => !products.some((x) => x.id === id)).join(',') }
 			);
+		} else {
+			signal('Packs.shown');
 		}
 		return Object.fromEntries(
 			products.filter((x) => known([x.id]).length > 0 && x.price).map((x) => [x.id, x.price])
@@ -101,16 +152,38 @@ export const loadPrices = (): Promise<Partial<Record<ProductId, string>>> =>
 
 /** The products owned, or `null` when the store could not be asked (so what was known before stays). */
 export const loadOwned = (): Promise<ProductId[] | null> =>
-	ask<ProductId[] | null>('owned', null, async (p) => known((await p.owned()).ids));
+	ask<ProductId[] | null>('owned', null, async (p) => {
+		const { ids, skipped } = await p.owned();
+		await noteOddOnes('owned', ids, skipped);
+		return known(ids);
+	});
 
 export const restoreOwned = (): Promise<ProductId[] | null> =>
-	ask<ProductId[] | null>('restore', null, async (p) => known((await p.restore()).ids));
+	ask<ProductId[] | null>('restore', null, async (p) => {
+		const { ids, skipped } = await p.restore();
+		await noteOddOnes('restore', ids, skipped);
+		signal(known(ids).length ? 'Purchase.restored' : 'Purchase.restoreEmpty');
+		return known(ids);
+	});
 
 export type BuyResult = 'purchased' | 'cancelled' | 'pending' | 'failed';
 
 export const buyProduct = (id: ProductId): Promise<BuyResult> =>
 	ask<BuyResult>('buy', 'failed', async (p) => {
+		signal('Purchase.started');
 		const { result } = await p.buy({ id });
-		if (result === 'purchased') signal('Purchase.completed');
+		signal(
+			{
+				purchased: 'Purchase.completed',
+				cancelled: 'Purchase.cancelled',
+				pending: 'Purchase.pending'
+			}[result]
+		);
 		return result;
+	});
+
+/** A purchase went through but the product is not among what the App Store says is owned afterwards. */
+export const reportNotOwned = (product: ProductId): Promise<void> =>
+	report(new Error('Purchased, but the App Store does not list it as owned'), 'afterBuy', {
+		product
 	});

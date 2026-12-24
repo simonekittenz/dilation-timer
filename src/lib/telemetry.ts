@@ -10,7 +10,7 @@ import { APP_VERSION } from './version';
  *
  * What may leave the phone is small and fixed: for an error, its message, the names of the code files and line numbers where
  * it happened, which part of the app it came from, the app version and the system (iOS 18.2, Android 15 and the phone model
- * Android reports). For a count, only its name ("Session.finished"), the same version and system, and a random number made
+ * Android reports). For a purchase problem also what the phone says about its App Store (may it buy, which country's store, production or TestFlight). For a count, only its name ("Session.finished"), the same version and system, and a random number made
  * on this phone, so installs can be counted without knowing anyone. Never a schedule, a date, the history, a check-in
  * answer, a note, a dilator or anything typed. Keep it that way: nothing here takes the app's data as input.
  *

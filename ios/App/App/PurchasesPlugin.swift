@@ -11,7 +11,8 @@ public class PurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "products", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "owned", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "buy", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "diagnose", returnType: CAPPluginReturnPromise)
     ]
 
     private var updates: Task<Void, Never>?
@@ -47,7 +48,30 @@ public class PurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func owned(_ call: CAPPluginCall) {
         Task {
-            call.resolve(["ids": await ownedIds()])
+            let (ids, skipped) = await ownedIds()
+            call.resolve(["ids": ids, "skipped": skipped])
+        }
+    }
+
+    /// What an error report needs to tell a purchase problem apart from another: whether this phone may buy at all (Screen
+    /// Time and parental limits can say no), which country's App Store it is, and which App Store the app came from
+    /// (production, TestFlight's sandbox, or Xcode). None of it says who the person is.
+    @objc func diagnose(_ call: CAPPluginCall) {
+        Task {
+            var result: [String: Any] = ["canMakePayments": AppStore.canMakePayments]
+            if let storefront = await Storefront.current {
+                result["storefront"] = storefront.countryCode
+            }
+            do {
+                switch try await AppTransaction.shared {
+                case .verified(let app), .unverified(let app, _):
+                    result["environment"] = app.environment.rawValue
+                    result["appVersion"] = app.appVersion
+                }
+            } catch {
+                result["environment"] = "unknown: \(why(error))"
+            }
+            call.resolve(result)
         }
     }
 
@@ -82,7 +106,8 @@ public class PurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
         Task {
             do {
                 try await AppStore.sync()
-                call.resolve(["ids": await ownedIds()])
+                let (ids, skipped) = await ownedIds()
+                call.resolve(["ids": ids, "skipped": skipped])
             } catch {
                 call.reject("Couldn't reach the App Store: \(why(error))", nil, error)
             }
@@ -95,13 +120,22 @@ public class PurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
         return "\(e.localizedDescription) [\(e.domain) \(e.code)]"
     }
 
-    private func ownedIds() async -> [String] {
+    /// The products owned, and the ones the App Store lists but that don't count (not verified, or refunded), with why.
+    private func ownedIds() async -> ([String], [String]) {
         var ids: [String] = []
+        var skipped: [String] = []
         for await entitlement in Transaction.currentEntitlements {
-            if case .verified(let transaction) = entitlement, transaction.revocationDate == nil {
-                ids.append(transaction.productID)
+            switch entitlement {
+            case .verified(let transaction):
+                if transaction.revocationDate == nil {
+                    ids.append(transaction.productID)
+                } else {
+                    skipped.append("\(transaction.productID): refunded")
+                }
+            case .unverified(let transaction, let error):
+                skipped.append("\(transaction.productID): not verified (\(why(error)))")
             }
         }
-        return ids
+        return (ids, skipped)
     }
 }

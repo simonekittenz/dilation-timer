@@ -22,10 +22,32 @@ include StoreKit's own error, like `[SKErrorDomain 2]`), and anything nobody cau
 Store answers with fewer products than the app asks for (what a product that is not yet for sale looks like) that is
 reported too, with the ids that are missing.
 
+## Chasing a purchase problem
+
+Everything that can go wrong around the sound packs is visible, so start with these (Sentry tag `where`, or the TelemetryDeck
+funnel):
+
+| You see                                                             | It usually means                                                                                                |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `purchases.products` "knows 0 of 3 products", `missing` ids         | The In-App Purchases are not attached to this version, not approved, or their ids differ from `packOffers.ts`   |
+| `purchases.buy` "doesn't know this product yet"                     | The same, found at the moment of buying                                                                         |
+| `purchases.buy` / `.restore` / `.products` with `[SKErrorDomain n]` | StoreKit's own error: the domain and number say which one                                                       |
+| tag `canMakePayments: false`                                        | Screen Time or a parental limit blocks purchases on that phone                                                  |
+| tag `environment`: `sandbox` / `production` / `xcode`               | Where the app came from. A product that works in `sandbox` (TestFlight) and not in `production` is not live yet |
+| tag `storefront`                                                    | The country's App Store: a product has to be available there (Pricing and Availability in App Store Connect)    |
+| `purchases.afterBuy` "Purchased, but ... not owned"                 | The App Store took the payment but the entitlement did not show: the app asks again when the screen next opens  |
+| `purchases.owned` "products this app does not know"                 | The App Store lists a product id this build does not recognise (`unknown` tag)                                  |
+| `purchases.owned` / `.restore` "Some purchases do not count"        | A refunded purchase, or one that failed Apple's signature check                                                 |
+
+TelemetryDeck counts the same path, so the drop-off is visible: `Packs.shown` (all three products found) or `Packs.unavailable`,
+then `Purchase.started` → `Purchase.completed` / `.cancelled` / `.pending` / `.buyFailed`, and `Purchase.restored` /
+`.restoreEmpty` / `.restoreFailed`. A big gap between `Packs.shown` and `Purchase.started` is a screen nobody finds; between
+`started` and `completed` is the store saying no.
+
 ## Setting it up (once)
 
 1. **Sentry** (sentry.io, free plan): create a project (platform: Browser JavaScript). Copy its DSN (Project settings →
-   Client Keys) into `SENTRY_DSN` in `src/lib/telemetryConfig.ts`. It is a public identifier, not a secret. Errors show
+   Client Keys) into `SENTRY_DSN` in `src/lib/telemetryConfig.ts`. Then turn on **Settings → Security & Privacy → Prevent Storing of IP Addresses** for the project, so Sentry does not keep anyone's IP address. It is a public identifier, not a secret. Errors show
    under Issues, with the `where`, `platform` and `code` tags. They are minified, so a stack shows chunk files and lines;
    the message and `where` are what matter.
 2. **TelemetryDeck** (telemetrydeck.com): create an app. Put the organization's namespace and the app's ID in `TELEMETRYDECK`
