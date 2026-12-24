@@ -5,5 +5,5 @@
  *  - Sentry: the project's DSN, `https://<key>@<host>/<project id>` (Sentry → Project settings → Client Keys).
  *  - TelemetryDeck: the organization's namespace and the app's ID (dashboard.telemetrydeck.com).
  */
-export const SENTRY_DSN = '';
+export const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN ?? '';
 export const TELEMETRYDECK = { namespace: '', appID: '' };

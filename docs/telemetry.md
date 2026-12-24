@@ -2,8 +2,8 @@
 
 The iPhone and Android apps (not the website, not the web version) send the developer **error messages** and a few
 **anonymous counts**, so a bug someone hits can be found. It is on unless the person turns it off in **Settings → Your
-data → Help me fix bugs** (`Settings.diagnostics`, kept on the phone, never synced), and it does nothing until the two
-services below are filled in. The code is `src/lib/telemetry.ts`. It uses plain web requests, no SDK, so no code from
+data → Help me fix bugs** (`Settings.diagnostics`, kept on the phone, never synced). Each service works independently
+once configured. The code is `src/lib/telemetry.ts`. It uses plain web requests, no SDK, so no code from
 either service runs in the app and there is no new dependency.
 
 ## What leaves the phone
@@ -47,11 +47,12 @@ then `Purchase.started` → `Purchase.completed` / `.cancelled` / `.pending` / `
 ## Setting it up (once)
 
 1. **Sentry** (sentry.io, free plan): create a project (platform: Browser JavaScript). Copy its DSN (Project settings →
-   Client Keys) into `SENTRY_DSN` in `src/lib/telemetryConfig.ts`. Then turn on **Settings → Security & Privacy → Prevent Storing of IP Addresses** for the project, so Sentry does not keep anyone's IP address. It is a public identifier, not a secret. Errors show
+   Client Keys) into `VITE_SENTRY_DSN` in the ignored root `.env` on each build machine. Turn on **Prevent Storing of IP Addresses**
+   and add the Advanced Data Scrubbing rule `[Remove] [Anything] from [$user.geo.**]` to remove inferred locations too. Errors show
    under Issues, with the `where`, `platform` and `code` tags. They are minified, so a stack shows chunk files and lines;
    the message and `where` are what matter.
 2. **TelemetryDeck** (telemetrydeck.com): create an app. Put the organization's namespace and the app's ID in `TELEMETRYDECK`
-   in the same file. Signals appear under the app's dashboard (events use the Ingest API v3).
+   in `src/lib/telemetryConfig.ts`. Signals appear under the app's dashboard (events use the Ingest API v3).
 3. Release as usual. Look at both dashboards a few days after.
 
 ## The store forms
