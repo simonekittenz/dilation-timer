@@ -96,7 +96,7 @@ describe('the streak, with days off', () => {
 	it('is not broken by a day off, and does not grow on it', () => {
 		const settings = plan();
 		const log = [...both(onDay(1)), ...both(onDay(3)), ...both(onDay(5))];
-		expect(computeStreak(settings, log, onDay(6))).toEqual({
+		expect(computeStreak(settings, log, onDay(6))).toMatchObject({
 			current: 3,
 			best: 3,
 			todayPending: false
@@ -110,7 +110,7 @@ describe('the streak, with days off', () => {
 	});
 
 	it('has nothing pending on a day off', () => {
-		expect(computeStreak(plan(), both(onDay(1)), onDay(2))).toEqual({
+		expect(computeStreak(plan(), both(onDay(1)), onDay(2))).toMatchObject({
 			current: 1,
 			best: 1,
 			todayPending: false

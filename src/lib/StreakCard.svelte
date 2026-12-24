@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dayNumber, formatShortDate } from './dates';
 	import { computeStreak } from './streak';
 	import { store } from './store.svelte';
 
@@ -6,6 +7,12 @@
 	const today = $derived(store.today);
 	const grace = $derived(store.lateNight?.date ?? null);
 	const streak = $derived(computeStreak(store.settings, store.log, today, grace));
+	// a streak saver that covered a day in the last 3 days is worth a mention
+	const covered = $derived(
+		streak.lastSaved !== null && dayNumber(streak.lastSaved, today) - 1 <= 3
+			? streak.lastSaved
+			: null
+	);
 	const show = $derived(store.settings.streak !== false && streak.current > 0);
 </script>
 
@@ -23,6 +30,16 @@
 					That's your best yet ♡
 				{/if}
 			</p>
+			{#if streak.savers > 0}
+				<p class="line small" data-testid="streak-savers">
+					🛡️ {streak.savers} streak saver{streak.savers === 1 ? '' : 's'} ready
+				</p>
+			{/if}
+			{#if covered}
+				<p class="line small" data-testid="streak-saved">
+					🛡️ A streak saver covered {formatShortDate(covered)}
+				</p>
+			{/if}
 		</div>
 	</aside>
 {/if}
@@ -53,5 +70,11 @@
 		font-size: 0.85rem;
 		font-weight: 600;
 		color: var(--muted);
+	}
+	.line.small {
+		font-size: 0.78rem;
+	}
+	.words {
+		min-width: 0;
 	}
 </style>

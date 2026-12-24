@@ -50,6 +50,11 @@ visible and the screen awake for web alerts. See [device checks](docs/native-app
   shows how long you stay with each dilator, your sessions day by day (the last two weeks as bars, the
   last twelve as a calendar of squares, and how many planned sessions you did), your current and longest
   streak, and your shortest, longest and typical swap times, overall and per dilator, and time to Ready.
+- **Streak savers, and putting a session in afterwards.** The day streak is forgiving: every seven days with
+  everything done earns a streak saver (up to two), and one is used by itself to cover a day with a missed or
+  skipped session, so the streak keeps going. History has **I did one that isn't here** for a session that was
+  done but never logged (a flight, a dead phone): pick the day, the part of the day and the time, and it is
+  added from that day's schedule, marked "added by hand", and left out of the finish times and gaps in Statistics.
 - **Custom session.** Short on time? Pick a length with a slider (or **1 hour** / **2 hours**) and the
   dilators to use. Today's routine is stretched or squeezed to fit, in blocks of 5 minutes (dilators
   already at 5 minutes stay at 5), and you can edit it before you start.

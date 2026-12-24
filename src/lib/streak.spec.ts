@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSettings } from './defaults';
-import { computeStreak } from './streak';
+import { MAX_SAVERS, SAVER_EVERY, computeStreak } from './streak';
 import type { LogEntry, SlotId } from './types';
 
 // 2026-01-15 onwards is week 2: a morning and an evening session every day
@@ -54,7 +54,9 @@ describe('computeStreak', () => {
 		expect(computeStreak(settings, [], '2026-01-16')).toEqual({
 			current: 0,
 			best: 0,
-			todayPending: true
+			todayPending: true,
+			savers: 0,
+			lastSaved: null
 		});
 	});
 
@@ -63,7 +65,9 @@ describe('computeStreak', () => {
 		expect(computeStreak(settings, log, '2026-01-17')).toEqual({
 			current: 3,
 			best: 3,
-			todayPending: false
+			todayPending: false,
+			savers: 0,
+			lastSaved: null
 		});
 	});
 
@@ -72,7 +76,9 @@ describe('computeStreak', () => {
 		expect(computeStreak(settings, log, '2026-01-17')).toEqual({
 			current: 2,
 			best: 2,
-			todayPending: true
+			todayPending: true,
+			savers: 0,
+			lastSaved: null
 		});
 	});
 
@@ -106,7 +112,9 @@ describe('computeStreak', () => {
 		expect(computeStreak(rest, [], '2026-01-03')).toEqual({
 			current: 0,
 			best: 0,
-			todayPending: false
+			todayPending: false,
+			savers: 0,
+			lastSaved: null
 		});
 	});
 
@@ -127,5 +135,62 @@ describe('computeStreak', () => {
 	it('counts a late-night session logged on the previous day', () => {
 		const log = [...full('2026-01-15'), ...full('2026-01-16')];
 		expect(computeStreak(settings, log, '2026-01-17', null)).toMatchObject({ current: 2 });
+	});
+});
+
+describe('streak savers', () => {
+	const week = (from: string, days: number) =>
+		Array.from({ length: days }, (_, i) => {
+			const d = new Date(`${from}T12:00:00Z`);
+			d.setUTCDate(d.getUTCDate() + i);
+			return full(d.toISOString().slice(0, 10));
+		}).flat();
+
+	it('earns one for every seven days with everything done, and keeps at most two', () => {
+		expect(SAVER_EVERY).toBe(7);
+		expect(computeStreak(settings, week('2026-01-15', 6), '2026-01-21').savers).toBe(0);
+		expect(computeStreak(settings, week('2026-01-15', 7), '2026-01-21')).toMatchObject({
+			current: 7,
+			savers: 1
+		});
+		expect(computeStreak(settings, week('2026-01-15', 21), '2026-02-04').savers).toBe(MAX_SAVERS);
+	});
+
+	it('covers a missed day: the streak stays, the saver is used up, and the day is remembered', () => {
+		const log = [...week('2026-01-15', 7), ...week('2026-01-23', 2)]; // the 22nd is missing
+		expect(computeStreak(settings, log, '2026-01-24')).toMatchObject({
+			current: 9,
+			best: 9,
+			savers: 0,
+			lastSaved: '2026-01-22'
+		});
+	});
+
+	it('does not count the covered day itself, and a skipped session is covered too', () => {
+		const log = [
+			...week('2026-01-15', 7),
+			entry('2026-01-22', 'morning'),
+			entry('2026-01-22', 'evening', true),
+			...week('2026-01-23', 1)
+		];
+		expect(computeStreak(settings, log, '2026-01-23')).toMatchObject({ current: 8, savers: 0 });
+	});
+
+	it('ends the streak when a second day is missed with no saver left', () => {
+		const log = [...week('2026-01-15', 7), ...week('2026-01-23', 1), ...week('2026-01-25', 1)];
+		// the 22nd is covered by the saver, the 24th is not
+		expect(computeStreak(settings, log, '2026-01-25')).toMatchObject({ current: 1, best: 8 });
+	});
+
+	it('never holds today against you, and a day still open as a late-night one waits', () => {
+		const log = week('2026-01-15', 7);
+		expect(computeStreak(settings, log, '2026-01-22')).toMatchObject({
+			savers: 1,
+			todayPending: true
+		});
+		expect(computeStreak(settings, log, '2026-01-23', '2026-01-22')).toMatchObject({
+			current: 7,
+			savers: 1
+		});
 	});
 });

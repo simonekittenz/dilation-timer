@@ -345,6 +345,16 @@ export const SCENARIOS: readonly Scenario[] = [
 		title: 'Today: an important announcement',
 		past: 5
 	}),
+	scenario('today-streak-saved', {
+		shows: 'A streak saver covered',
+		title: 'Today: a streak saver covered a missed day',
+		past: 9,
+		extra: (state, now) => {
+			// a week and more of everything done, then one evening missed two days ago
+			const missed = addDays(today(now), -2);
+			state.log = state.log.filter((e) => !(e.date === missed && e.slot === 'evening'));
+		}
+	}),
 	scenario('today-overdue', {
 		shows: 'Morning Overdue',
 		title: 'Today, the morning session is overdue',

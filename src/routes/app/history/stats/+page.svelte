@@ -29,7 +29,7 @@
 		totals
 	} from '#lib/stats.ts';
 	import { store } from '#lib/store.svelte.ts';
-	import { computeStreak } from '#lib/streak.ts';
+	import { computeStreak, MAX_SAVERS, SAVER_EVERY } from '#lib/streak.ts';
 	import TrendChart from '#lib/TrendChart.svelte';
 
 	const WEEKS = 12;
@@ -183,6 +183,10 @@
 					<dt>Days with everything done</dt>
 					<dd>{allTime.perfectDays}</dd>
 				</div>
+				<div>
+					<dt>Streak savers</dt>
+					<dd>{streak.savers} <small>of {MAX_SAVERS}</small></dd>
+				</div>
 			</dl>
 			<p class="muted note">
 				{#if streak.current === 0}
@@ -198,6 +202,10 @@
 				{:else}
 					That's your longest yet ♡
 				{/if}
+			</p>
+			<p class="muted note">
+				You earn a streak saver for every {SAVER_EVERY} days with everything done, and can keep {MAX_SAVERS}.
+				One covers a day you miss so your streak keeps going.
 			</p>
 		</section>
 	{/if}
