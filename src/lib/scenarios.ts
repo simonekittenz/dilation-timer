@@ -345,6 +345,17 @@ export const SCENARIOS: readonly Scenario[] = [
 		title: 'Today: an important announcement',
 		past: 5
 	}),
+	scenario('today-nicknames', {
+		shows: 'Speedbump',
+		title: 'Today with nicknames on the dilators',
+		past: 5,
+		extra: (state) => {
+			const names = ['Speedbump', 'The Beast'];
+			state.settings.dilators = state.settings.dilators.map((d, i) =>
+				i >= 2 && names[i - 2] ? { ...d, nickname: names[i - 2] } : d
+			);
+		}
+	}),
 	scenario('today-streak-saved', {
 		shows: 'A streak saver covered',
 		title: 'Today: a streak saver covered a missed day',

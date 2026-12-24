@@ -50,6 +50,7 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'today-due', col: 2, row: 1 },
 	{ scenario: 'today-overdue', col: 3, row: 1 },
 	{ scenario: 'today-streak-saved', col: 14, row: 1 },
+	{ scenario: 'today-nicknames', col: 15, row: 1 },
 	{ scenario: 'today-done', col: 4, row: 1 },
 	{ scenario: 'today-new-dilator', col: 5, row: 1 },
 	{ scenario: 'today-milestone', col: 6, row: 1 },
@@ -142,6 +143,7 @@ export const EDGES: readonly FlowEdge[] = [
 
 	// today
 	{ from: 'today-due', to: 'timer-start', label: 'Start morning session' },
+	{ from: 'today-due', to: 'today-nicknames', label: 'Give dilators nicknames', passes: true },
 	{
 		from: 'today-due',
 		to: 'today-streak-saved',

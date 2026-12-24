@@ -40,7 +40,7 @@
 	import UpdateBanner from '#lib/UpdateBanner.svelte';
 	import { updates } from '#lib/updates.svelte.ts';
 	import { PLAY_TEST_URL } from '#lib/welcome.ts';
-	import { resolveSteps } from '#lib/dilators.ts';
+	import { displayName, resolveSteps } from '#lib/dilators.ts';
 
 	const phase = $derived(store.todayPhase);
 	// Pin the displayed prompt even after it is seen. Don't queue up the rest on dismissal.
@@ -90,6 +90,9 @@
 	const steps = $derived(phase ? resolveSteps(store.settings.dilators, phase.steps) : []);
 	const since = $derived(sinceLastSession(store.log, store.now));
 	const late = $derived(store.lateNight);
+	// a long name or a nickname needs the whole row: two to a row would break words in half
+	const roomy = (list: typeof steps) =>
+		list.some((st) => displayName(st.label, st.nickname).length > 10);
 	const lateSteps = $derived(late ? resolveSteps(store.settings.dilators, late.phase.steps) : []);
 </script>
 
@@ -137,7 +140,7 @@
 		<p class="muted">
 			Yesterday's evening session is still open. A session now can count as that late-night one.
 		</p>
-		<ol class="steps">
+		<ol class={['steps', { roomy: roomy(lateSteps) }]}>
 			{#each lateSteps as st, i (i)}
 				<li>
 					<span class="who">
@@ -218,7 +221,7 @@
 	<div class="today">
 		<section class="routine card">
 			<h2>{allDone ? 'All done for today ♡' : "Today's routine 🎀"}</h2>
-			<ol class="steps">
+			<ol class={['steps', { roomy: roomy(steps) }]}>
 				{#each steps as st, i (i)}
 					<li>
 						<span class="who">
@@ -399,6 +402,9 @@
 		font-size: 0.875rem;
 		font-weight: 600;
 	}
+	.steps.roomy {
+		grid-template-columns: minmax(0, 1fr);
+	}
 	.steps li {
 		display: flex;
 		align-items: center;
@@ -410,7 +416,7 @@
 		align-items: center;
 		gap: 0.3rem;
 		min-width: 0;
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 	}
 	.steps .mins {
 		flex: none;

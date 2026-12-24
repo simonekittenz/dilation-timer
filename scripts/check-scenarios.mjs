@@ -37,6 +37,7 @@ const failures = [];
 const compact = new Set([
 	'first-run',
 	'today-due',
+	'today-nicknames',
 	'timer-start',
 	'timer-running',
 	'timer-switch',
