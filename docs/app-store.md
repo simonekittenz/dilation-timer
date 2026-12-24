@@ -16,7 +16,7 @@ Apple's pages change often, so where a button below looks different, trust App S
 | A dry run without an account      | `npm run ios:archive -- --unsigned` makes the archive without signing, to prove that part works                         |
 | The app's version                 | The same as Android (`src/lib/appRelease.json`). The build number is the number of commits, so it always goes up        |
 | Privacy manifest, encryption flag | `ios/App/App/PrivacyInfo.xcprivacy` (no tracking, no data collected) and `ITSAppUsesNonExemptEncryption = false`        |
-| iPhone only                       | The app is for iPhone (an iPad runs it in the iPhone's size). That means no iPad screenshots are needed                 |
+| iPhone and iPad                   | The app is universal: on an iPad it fills the screen, in every orientation. Apple asks for **13-inch iPad screenshots** |
 | Privacy policy page               | https://dilation.site/privacy                                                                                           |
 | Screenshots                       | `npm run store:assets:ios` (with `npm run dev` running) writes six 1320 × 2868 pictures to `~/Desktop/App-Store-assets` |
 | Listing text and the form answers | below                                                                                                                   |
@@ -242,6 +242,7 @@ First release on the App Store. Includes your schedule, session timers with gent
 | ------------------------------------ | ----------- | -------------------------------------------------------------------------------------------------------- |
 | `phone-1-today.png` … `phone-6-…`    | 1320 × 2868 | Screenshots, **6.9-inch** iPhone class                                                                   |
 | `6.3-inch/phone-1-today.png` … `6-…` | 1206 × 2622 | The same screenshots for the **6.3-inch** class (App Store Connect asks for whichever class is required) |
+| `iPad-13-inch/phone-1-today.png` …   | 2064 × 2752 | The same six screenshots for the **13-inch iPad** class (the app runs on iPad, so Apple requires them)   |
 | `header-3840x1646.png`               | 3840 × 1646 | Optional **product page header** (21:9), at the top of the page                                          |
 | `search-1920x1280.png`               | 1920 × 1280 | Optional **search results** image (3:2)                                                                  |
 

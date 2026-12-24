@@ -25,11 +25,16 @@ describe('the iPhone app files', () => {
 		expect(info).toMatch(/<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/);
 	});
 
-	it('requires a 64-bit iPhone (not the old armv7), and is for iPhone only', () => {
+	it('requires a 64-bit iPhone (not the old armv7), and runs on iPhone and iPad', () => {
 		expect(info).toContain('<string>arm64</string>');
 		expect(info).not.toContain('armv7');
 		const families = [...project.matchAll(/TARGETED_DEVICE_FAMILY = ([^;]+);/g)].map((m) => m[1]);
-		expect(new Set(families)).toEqual(new Set(['1']));
+		expect(new Set(families)).toEqual(new Set(['"1,2"']));
+		// every orientation on iPad, so it can share the screen with other apps
+		expect(info).not.toContain('UIRequiresFullScreen');
+		expect(info).toMatch(
+			/UISupportedInterfaceOrientations~ipad<\/key>(\s*<array>(\s*<string>UIInterfaceOrientation\w+<\/string>){4}\s*<\/array>)/
+		);
 	});
 
 	it('has a privacy manifest that is part of the app: no tracking, and only the anonymous data the apps declare', () => {

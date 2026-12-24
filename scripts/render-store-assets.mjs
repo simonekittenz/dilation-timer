@@ -2,7 +2,7 @@
 //   npm run dev                      (in one terminal: the screenshots are taken of the running app)
 //   npm run store:assets             (in another; writes to ~/Desktop/Play-Store-assets)
 //   npm run store:assets:ios         the App Store's pictures, written to ~/Desktop/App-Store-assets: screenshots
-//                                    at 1320 x 2868 (6.9-inch) and, in 6.3-inch/, 1206 x 2622; header-3840x1646.jpg
+//                                    at 1320 x 2868 (6.9-inch), in 6.3-inch/ 1206 x 2622 and in iPad-13-inch/ 2064 x 2752; header-3840x1646.jpg
 //                                    (product page header) and search-1920x1280.jpg (search results)
 // Options (environment variables): STORE_URL (default http://localhost:5273), OUT_DIR, CHROME_PATH.
 //
@@ -232,6 +232,11 @@ if (IOS) {
 	outDir = join(OUT, '6.3-inch');
 	mkdirSync(outDir, { recursive: true });
 	await takeAll();
+	// iPad, 13-inch: 1032 x 1376 at 2x = 2064 x 2752
+	view = { width: 1032, height: 1376, deviceScaleFactor: 2 };
+	outDir = join(OUT, 'iPad-13-inch');
+	mkdirSync(outDir, { recursive: true });
+	await takeAll();
 } else {
 	await takeAll();
 }
@@ -240,7 +245,7 @@ await browser.close();
 
 // The App Store takes PNG (no transparency) but not JPEG. sips turns the opaque JPEGs into PNGs without alpha.
 if (IOS) {
-	const jpgs = [OUT, join(OUT, '6.3-inch')].flatMap((dir) =>
+	const jpgs = [OUT, join(OUT, '6.3-inch'), join(OUT, 'iPad-13-inch')].flatMap((dir) =>
 		readdirSync(dir)
 			.filter((f) => f.endsWith('.jpg'))
 			.map((f) => join(dir, f))
