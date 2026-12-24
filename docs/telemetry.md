@@ -13,6 +13,9 @@ either service runs in the app and there is no new dependency.
 | An error | Sentry        | Its message (cleaned of addresses with queries, e-mail addresses and long numbers, 300 characters), the code file names and line numbers, which part of the app (`where`, like `purchases.buy`), app version, platform, system (iOS 18.2; Android 15 and the phone model). Once per launch for the same error, at most ten a launch |
 | A count  | TelemetryDeck | Only its name (`App.opened`, `Session.started`, `Session.finished`, `Purchase.completed`), the app version, platform, system, and a random install number made on the phone                                                                                                                                                         |
 
+On Android, errors also include the WebView major version when available. The raw user agent isn't copied into the report.
+On iPhone, use the iOS version for WebKit compatibility. The standalone compatibility page sends no reports.
+
 Never: the schedule, dates, history, check-in answers or notes, dilators, anything typed, location. Turning sharing off
 stops everything at once and deletes the random install number (turning it on again makes a new one). Nothing is stored
 offline or retried: a report made without a connection is lost.

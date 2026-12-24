@@ -154,6 +154,9 @@ export function sentryEnvelope(
 ): string {
 	const id = hex(16);
 	const system = systemOf(c.userAgent);
+	// Only the engine major, never the raw user agent. WKWebView ships with iOS.
+	const webView =
+		c.platform === 'android' ? /\bChrome\/(\d{2,3})\./.exec(c.userAgent)?.[1] : undefined;
 	const event = {
 		event_id: id,
 		timestamp: now.getTime() / 1000,
@@ -178,6 +181,7 @@ export function sentryEnvelope(
 		},
 		contexts: {
 			os: { name: system.os },
+			...(webView ? { browser: { name: 'Android WebView', version: webView } } : {}),
 			...(system.model ? { device: { model: system.model } } : {})
 		}
 	};

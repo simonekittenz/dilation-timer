@@ -113,6 +113,19 @@ describe('what an error report says', () => {
 		});
 	});
 
+	it('includes the Android engine major in error reports without sending the full user agent', () => {
+		configureTelemetry({
+			...context,
+			platform: 'android',
+			userAgent: PIXEL.replace('Chrome/120', 'Chrome/120.0.12.34')
+		});
+		reportError(new Error('Test'), 'uncaught');
+		const body = String(requests[0]?.init.body);
+		expect(body).toContain('"browser":{"name":"Android WebView","version":"120"}');
+		expect(body).not.toContain('120.0.12.34');
+		expect(body).not.toContain('Mozilla');
+	});
+
 	it('only accepts a DSN that points somewhere secure', () => {
 		expect(parseDsn('https://k@o1.ingest.sentry.io/42')?.url).toBe(
 			'https://o1.ingest.sentry.io/api/42/envelope/?sentry_key=k&sentry_version=7'
