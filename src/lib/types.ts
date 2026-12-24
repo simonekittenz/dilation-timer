@@ -107,6 +107,8 @@ export interface Settings {
 	celebrations?: boolean;
 	/** The optional check-in after a session (see checkin.ts). Missing means it was never set up: off. */
 	checkin?: CheckinSettings;
+	/** The iPhone and Android apps tell the developer about errors and count basic things (see telemetry.ts). Missing means yes. */
+	diagnostics?: boolean;
 	/** Show the day streak on Today. Missing means yes. */
 	streak?: boolean;
 	/** Android app: keep the running session's timer on the lock screen. Missing means yes. */

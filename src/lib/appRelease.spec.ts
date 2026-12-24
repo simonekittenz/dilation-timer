@@ -108,9 +108,12 @@ describe('the Android download', () => {
 	it('has a privacy page that Google Play and the apps can link to', () => {
 		const page = read('src/lib/legal/PrivacyText.svelte').toString();
 		expect(page).toContain('no accounts');
-		// the page must tell the truth about the website's visit counter, and say the apps have none
+		// the page must tell the truth about the website's visit counter, and about what the apps send
 		expect(page).toContain('Vercel Web Analytics');
-		expect(page).toContain('no analytics or tracking at all');
+		expect(page).toContain('Errors and counts (the Android and iPhone apps only)');
+		expect(page).toContain('Settings → Your data');
+		expect(page).toContain('Sentry');
+		expect(page).toContain('TelemetryDeck');
 		expect(page).toContain('github.com/simonekittenz/dilation-timer/issues');
 		// reachable from inside the app and from the start page
 		expect(read('src/routes/app/settings/+page.svelte').toString()).toContain(

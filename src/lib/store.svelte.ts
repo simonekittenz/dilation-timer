@@ -21,6 +21,7 @@ import { alignLog, renamedKeys } from './dilatorLinks';
 import { applyMotion } from './motion';
 import { nativeAudioAvailable, soundPacksAvailable, stopNative } from './nativeAudio';
 import { packsOwned, usablePack, type ProductId } from './packOffers';
+import { applyTelemetry, signal } from './telemetry';
 import { buyProduct, loadOwned, loadPrices, restoreOwned } from './purchases';
 import {
 	armAlerts,
@@ -559,6 +560,7 @@ class Store {
 		}
 		const { hasData, saved } = readSaved(raw);
 		this.hasSavedData = hasData;
+		applyTelemetry(saved?.settings ?? this.settings, localStorage, true);
 		if (!saved) return;
 		this.settings = saved.settings;
 		this.applySound(this.settings);
@@ -755,6 +757,7 @@ class Store {
 		this.active = session;
 		void keepAwake(true);
 		this.save();
+		signal('Session.started');
 		if (beginCue(session) === 'sparkle') cueStart();
 		else cueGo();
 	}
@@ -846,6 +849,7 @@ class Store {
 		this.log = alignLog(this.log, settings.dilators);
 		if (moved) this.settingsRevision++;
 		this.applySound(settings);
+		applyTelemetry(settings, localStorage);
 		this.save();
 	}
 
@@ -866,6 +870,7 @@ class Store {
 		this.settings = backup.settings;
 		this.log = backup.log;
 		this.applySound(backup.settings);
+		applyTelemetry(backup.settings, localStorage);
 		this.save();
 		return { ok: true };
 	}

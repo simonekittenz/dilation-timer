@@ -3,6 +3,8 @@ import { createBackup, parseBackup } from './backup';
 import {
 	READY_MADE,
 	checkedIn,
+	checkinOf,
+	isReadyMade,
 	cleanAnswers,
 	cleanCheckin,
 	cleanStored,
@@ -114,6 +116,12 @@ describe('the check-in settings', () => {
 		expect(level(depth, 5.5)).toBe(5.5);
 		expect(topLevel(depth, [3.2, 5.5])).toBe(6);
 		expect(topLevel(depth)).toBe(1);
+	});
+
+	it('knows its own questions from the ready-made ones, and starts from the default when never set up', () => {
+		expect(isReadyMade(field('pain'))).toBe(true);
+		expect(isReadyMade(newField('note'))).toBe(false);
+		expect(checkinOf(defaultSettings())).toEqual(defaultCheckin());
 	});
 
 	it('makes your own questions', () => {

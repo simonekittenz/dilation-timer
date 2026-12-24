@@ -21,7 +21,8 @@ export const DEVICE_ONLY = [
 	'soundPack',
 	'reminders',
 	'lockScreenTimer',
-	'ringLikeAlarm'
+	'ringLikeAlarm',
+	'diagnostics'
 ] as const satisfies readonly (keyof Settings)[];
 
 type DeviceOnlyKey = (typeof DEVICE_ONLY)[number];

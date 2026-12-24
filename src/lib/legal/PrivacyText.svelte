@@ -9,15 +9,16 @@
 	{#if heading}
 		<h1>Privacy ✿</h1>
 	{/if}
-	<p class="muted updated">Dilation timer · last updated 23 December 2026</p>
+	<p class="muted updated">Dilation timer · last updated 24 December 2026</p>
 
 	<section class="card">
 		<h2>The short version</h2>
 		<p>
 			Your information stays on your phone or computer. There are no accounts and no ads. Nothing
 			you enter (your surgery date, schedule, sessions or history) is ever sent to me or to anyone
-			else. The Android and iPhone apps contain no analytics or tracking at all. The website counts
-			visits anonymously, as explained below.
+			else. The Android and iPhone apps send me error messages and a few anonymous counts so I can
+			fix bugs (you can turn that off), and nothing else about you. The website counts visits
+			anonymously. Both are explained below.
 		</p>
 	</section>
 
@@ -67,6 +68,19 @@
 				tell who you are, and it is not used for anything but counting. It is switched off for browsers
 				that send "Do Not Track" or "Global Privacy Control", and it is not part of the Android or iPhone
 				app, including the Google Play version.
+			</li>
+			<li>
+				<strong>Errors and counts (the Android and iPhone apps only):</strong> when something goes
+				wrong in the app, such as the App Store not answering, the error's message, the part of the
+				app it came from, the app version and your system (like iOS 18.2, or Android 15 and the
+				phone model) are sent to me through Sentry. The app also counts a few things, such as the
+				app being opened, a session starting or finishing and a purchase going through, through
+				TelemetryDeck. Each count is only its name, the version, your system and a random number
+				made on your phone, so installs can be counted without knowing who anyone is. It never
+				includes your schedule, dates, history, check-in answers, notes, dilators or anything you
+				typed, and it is not used to track you or to advertise. It is on until you turn it off in
+				<strong>Settings → Your data</strong>, which also forgets the random number. It is not part
+				of the website or the web version.
 			</li>
 			<li>
 				<strong>Announcements:</strong> on the website, Android and iPhone, the timer checks a public
@@ -119,7 +133,8 @@
 				<strong>Keeping the screen awake:</strong> so the timer stays visible during a session.
 			</li>
 			<li>
-				<strong>Internet:</strong> for announcements, update checks and optional Google Drive sync.
+				<strong>Internet:</strong> for announcements, update checks, optional Google Drive sync, and the
+				error messages and counts above.
 			</li>
 		</ul>
 		<p>The app does not ask for your location, contacts, camera, microphone, photos or files.</p>

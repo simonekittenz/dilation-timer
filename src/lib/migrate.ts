@@ -122,6 +122,7 @@ export function migrateSettings(saved: Partial<Settings> | undefined): Settings 
 		streak: saved.streak !== false,
 		lockScreenTimer: saved.lockScreenTimer !== false,
 		ringLikeAlarm: saved.ringLikeAlarm !== false,
+		diagnostics: saved.diagnostics !== false,
 		keepGoingOnLast: saved.keepGoingOnLast === true,
 		swapCountdown: saved.swapCountdown !== false,
 		showSwapTimer: saved.showSwapTimer !== false,

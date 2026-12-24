@@ -38,6 +38,7 @@ const CLOCK_READERS = [
 	'src/lib/notifications.ts',
 	'src/lib/stats.ts',
 	'src/lib/store.svelte.ts',
+	'src/lib/telemetry.ts',
 	'src/lib/update.ts',
 	'src/lib/updates.svelte.ts',
 	'flowNotesPlugin.ts',

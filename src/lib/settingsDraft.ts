@@ -65,6 +65,7 @@ export function buildSettings(draft: Settings, text: MessageText): Settings | nu
 		mascot: draft.mascot === 'kitty' ? 'kitty' : 'bunny',
 		celebrations: draft.celebrations !== false,
 		streak: draft.streak !== false,
+		diagnostics: draft.diagnostics !== false,
 		lockScreenTimer: draft.lockScreenTimer !== false,
 		ringLikeAlarm: draft.ringLikeAlarm !== false,
 		keepGoingOnLast: draft.keepGoingOnLast === true,

@@ -154,6 +154,7 @@ export function defaultSettings(today = new Date()): Settings {
 		streak: true,
 		lockScreenTimer: true,
 		ringLikeAlarm: true,
+		diagnostics: true,
 		keepGoingOnLast: false,
 		swapCountdown: true,
 		showSwapTimer: true,

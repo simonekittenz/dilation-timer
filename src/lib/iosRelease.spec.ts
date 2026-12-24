@@ -32,10 +32,16 @@ describe('the iPhone app files', () => {
 		expect(new Set(families)).toEqual(new Set(['1']));
 	});
 
-	it('has a privacy manifest that is part of the app: no tracking, no data collected', () => {
+	it('has a privacy manifest that is part of the app: no tracking, and only the anonymous data the apps declare', () => {
 		const manifest = read('ios/App/App/PrivacyInfo.xcprivacy');
 		expect(manifest).toMatch(/<key>NSPrivacyTracking<\/key>\s*<false\/>/);
-		expect(manifest).toMatch(/<key>NSPrivacyCollectedDataTypes<\/key>\s*<array\/>/);
+		// what telemetry.ts sends (docs/telemetry.md), none of it linked to the person or used for tracking
+		const types = [
+			...manifest.matchAll(/<string>NSPrivacyCollectedDataType(?!Purpose)(\w+)<\/string>/g)
+		].map((m) => m[1]);
+		expect(types.sort()).toEqual(['DeviceID', 'OtherDiagnosticData', 'ProductInteraction']);
+		expect(manifest).not.toMatch(/NSPrivacyCollectedDataTypeLinked<\/key>\s*<true\/>/);
+		expect(manifest).not.toMatch(/NSPrivacyCollectedDataTypeTracking<\/key>\s*<true\/>/);
 		expect(project).toContain('PrivacyInfo.xcprivacy in Resources');
 	});
 

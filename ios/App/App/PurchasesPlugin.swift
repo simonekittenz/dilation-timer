@@ -2,7 +2,7 @@ import Capacitor
 import StoreKit
 
 /// Sells the sound packs: three one-time In-App Purchases, handled with StoreKit 2. The app keeps no record of
-/// who bought what and sends nothing anywhere: the phone asks the App Store what it owns (which also works offline).
+/// who bought what and sends no purchase details anywhere (only failures, to be fixed): the phone asks the App Store what it owns (which also works offline).
 @objc(PurchasesPlugin)
 public class PurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "PurchasesPlugin"
@@ -40,7 +40,7 @@ public class PurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
                 let found = try await Product.products(for: ids)
                 call.resolve(["products": found.map { ["id": $0.id, "price": $0.displayPrice] }])
             } catch {
-                call.reject("Couldn't reach the App Store", nil, error)
+                call.reject("Couldn't reach the App Store: \(why(error))", nil, error)
             }
         }
     }
@@ -56,7 +56,7 @@ public class PurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
         Task {
             do {
                 guard let product = try await Product.products(for: [id]).first else {
-                    return call.reject("The App Store doesn't know this product yet")
+                    return call.reject("The App Store doesn't know this product yet: \(id)")
                 }
                 switch try await product.purchase() {
                 case .success(let verification):
@@ -70,10 +70,10 @@ public class PurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
                 case .pending:
                     call.resolve(["result": "pending"])
                 @unknown default:
-                    call.reject("The purchase did not go through")
+                    call.reject("The purchase did not go through (unknown result)")
                 }
             } catch {
-                call.reject("The purchase did not go through", nil, error)
+                call.reject("The purchase did not go through: \(why(error))", nil, error)
             }
         }
     }
@@ -84,9 +84,15 @@ public class PurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
                 try await AppStore.sync()
                 call.resolve(["ids": await ownedIds()])
             } catch {
-                call.reject("Couldn't reach the App Store", nil, error)
+                call.reject("Couldn't reach the App Store: \(why(error))", nil, error)
             }
         }
+    }
+
+    /// What went wrong, in words an error report can use (the kind of error and its number tell StoreKit's errors apart).
+    private func why(_ error: Error) -> String {
+        let e = error as NSError
+        return "\(e.localizedDescription) [\(e.domain) \(e.code)]"
     }
 
     private func ownedIds() async -> [String] {

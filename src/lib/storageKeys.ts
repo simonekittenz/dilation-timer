@@ -15,6 +15,8 @@ export const STORAGE_KEYS = {
 	beforeSync: 'dilation-timer:before-sync',
 	/** The pretend shared place used while developing (see syncProviders.ts). */
 	devCloud: 'dilation-timer:dev-cloud',
+	/** A random number for counting installs without knowing anyone (see telemetry.ts). Removed when sharing is turned off. */
+	telemetryId: 'dilation-timer:telemetry-id',
 	/** Which option was picked on the start page. */
 	welcome: 'dilation-timer:welcome'
 } as const;

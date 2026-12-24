@@ -1,11 +1,12 @@
 import { nativePlatform } from './platform';
+import { reportError, signal } from './telemetry';
 import type { ProductId } from './packOffers';
 import { ALL_PRODUCTS } from './packOffers';
 
 /**
  * The small native plugin that talks to the App Store (StoreKit 2) about the sound packs. It only exists inside the iPhone
- * app; nowhere else is anything sold. The app collects nothing about purchases: Apple keeps the record, and the phone is
- * asked what it owns.
+ * app; nowhere else is anything sold. The app keeps no record of purchases: Apple does, and the phone is asked what it owns. When
+ * the store fails, the error's words are reported (see telemetry.ts), and a finished purchase is counted without saying what.
  */
 export interface PurchasesPlugin {
 	/** The products with the price as the store shows it for this person ("$2.99", "€2,99"). */
@@ -66,20 +67,33 @@ function getPlugin(): Promise<{ plugin: PurchasesPlugin }> {
 const known = (ids: string[]): ProductId[] => ALL_PRODUCTS.filter((p) => ids.includes(p));
 
 /** Never throws: when the store can't be reached, nothing is for sale and nothing new is owned. */
-async function ask<T>(fallback: T, task: (p: PurchasesPlugin) => Promise<T>): Promise<T> {
+async function ask<T>(
+	where: string,
+	fallback: T,
+	task: (p: PurchasesPlugin) => Promise<T>
+): Promise<T> {
 	if (!purchasesAvailable()) return fallback;
 	try {
 		const { plugin } = await getPlugin();
 		return await task(plugin);
 	} catch (error) {
 		console.warn('The App Store could not be reached.', error);
+		reportError(error, `purchases.${where}`);
 		return fallback;
 	}
 }
 
 export const loadPrices = (): Promise<Partial<Record<ProductId, string>>> =>
-	ask({}, async (p) => {
+	ask('products', {}, async (p) => {
 		const { products } = await p.products({ ids: [...ALL_PRODUCTS] });
+		// the App Store answering with fewer products than asked for is what a product that is not on sale yet looks like
+		if (products.length < ALL_PRODUCTS.length) {
+			reportError(
+				new Error(`The App Store knows ${products.length} of ${ALL_PRODUCTS.length} products`),
+				'purchases.products',
+				{ missing: ALL_PRODUCTS.filter((id) => !products.some((x) => x.id === id)).join(',') }
+			);
+		}
 		return Object.fromEntries(
 			products.filter((x) => known([x.id]).length > 0 && x.price).map((x) => [x.id, x.price])
 		);
@@ -87,12 +101,16 @@ export const loadPrices = (): Promise<Partial<Record<ProductId, string>>> =>
 
 /** The products owned, or `null` when the store could not be asked (so what was known before stays). */
 export const loadOwned = (): Promise<ProductId[] | null> =>
-	ask<ProductId[] | null>(null, async (p) => known((await p.owned()).ids));
+	ask<ProductId[] | null>('owned', null, async (p) => known((await p.owned()).ids));
 
 export const restoreOwned = (): Promise<ProductId[] | null> =>
-	ask<ProductId[] | null>(null, async (p) => known((await p.restore()).ids));
+	ask<ProductId[] | null>('restore', null, async (p) => known((await p.restore()).ids));
 
 export type BuyResult = 'purchased' | 'cancelled' | 'pending' | 'failed';
 
 export const buyProduct = (id: ProductId): Promise<BuyResult> =>
-	ask<BuyResult>('failed', async (p) => (await p.buy({ id })).result);
+	ask<BuyResult>('buy', 'failed', async (p) => {
+		const { result } = await p.buy({ id });
+		if (result === 'purchased') signal('Purchase.completed');
+		return result;
+	});

@@ -12,6 +12,7 @@
 	import { routePath } from '#lib/route.ts';
 	import { runningBanner } from '#lib/runningBanner.ts';
 	import { store } from '#lib/store.svelte.ts';
+	import { watchForErrors } from '#lib/telemetry.ts';
 	import { updates } from '#lib/updates.svelte.ts';
 	import { isStandalonePwa } from '#lib/welcome.ts';
 
@@ -54,7 +55,11 @@
 		if (updated.current && !store.active && !isNative()) location.reload();
 	});
 
-	onMount(() => void news.refresh());
+	onMount(() => {
+		void news.refresh();
+		// errors nobody caught go to the developer (the apps only, and only unless turned off in Settings → Your data)
+		if (isNative()) return watchForErrors(window);
+	});
 	function foreground() {
 		if (document.visibilityState !== 'visible') return;
 		void news.refresh();
