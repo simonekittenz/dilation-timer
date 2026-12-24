@@ -170,7 +170,16 @@
 		<div class="sign rest card">
 			<h2>{day === 0 ? 'Surgery tomorrow' : `Surgery in ${1 - day} days`}</h2>
 			<time datetime={store.settings.startDate}>{formatLongDate(store.settings.startDate)}</time>
-			<a class="btn ghost small" href="/app/settings/about">Change surgery date</a>
+			<p class="excited">So excited for you ♡</p>
+			<p class="muted small-note">
+				{#if day === 0}
+					Tomorrow's the day. You've got this, and I'm right here with you.
+				{:else if day > -7}
+					Almost time. Rest up and be gentle with yourself.
+				{:else}
+					There's nothing to do yet. I'll be here when you're ready.
+				{/if}
+			</p>
 		</div>
 	</section>
 {:else if phase && isRestPhase(phase)}
@@ -337,6 +346,14 @@
 		left: auto;
 		right: calc(50% - 51px);
 		transform: rotate(-12deg);
+	}
+	.excited {
+		margin-top: 0.4rem;
+		font-weight: 800;
+		color: var(--accent-strong);
+	}
+	.small-note {
+		font-size: 0.9rem;
 	}
 	.late {
 		display: grid;
