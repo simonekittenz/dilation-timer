@@ -39,10 +39,9 @@ funnel):
 | `purchases.owned` "products this app does not know"                 | The App Store lists a product id this build does not recognise (`unknown` tag)                                  |
 | `purchases.owned` / `.restore` "Some purchases do not count"        | A refunded purchase, or one that failed Apple's signature check                                                 |
 
-TelemetryDeck counts the same path, so the drop-off is visible: `Packs.shown` (all three products found) or `Packs.unavailable`,
+TelemetryDeck counts product lookups: `Packs.shown` (all three products found) or `Packs.unavailable`,
 then `Purchase.started` → `Purchase.completed` / `.cancelled` / `.pending` / `.buyFailed`, and `Purchase.restored` /
-`.restoreEmpty` / `.restoreFailed`. A big gap between `Packs.shown` and `Purchase.started` is a screen nobody finds; between
-`started` and `completed` is the store saying no.
+`.restoreEmpty` / `.restoreFailed`. Lookups also happen at launch and after a purchase. `Packs.shown` is not a screen view.
 
 ## Setting it up (once)
 
@@ -51,8 +50,8 @@ then `Purchase.started` → `Purchase.completed` / `.cancelled` / `.pending` / `
    and add the Advanced Data Scrubbing rule `[Remove] [Anything] from [$user.geo.**]` to remove inferred locations too. Errors show
    under Issues, with the `where`, `platform` and `code` tags. They are minified, so a stack shows chunk files and lines;
    the message and `where` are what matter.
-2. **TelemetryDeck** (telemetrydeck.com): create an app. Put the organization's namespace and the app's ID in `TELEMETRYDECK`
-   in `src/lib/telemetryConfig.ts`. Signals appear under the app's dashboard (events use the Ingest API v3).
+2. **TelemetryDeck** (telemetrydeck.com): create an app. Set `VITE_TELEMETRYDECK_NAMESPACE` and `VITE_TELEMETRYDECK_APP_ID`
+   in the same `.env` before building. Development events appear in Test Mode on the app's dashboard (Ingest API v3).
 3. Release as usual. Look at both dashboards a few days after.
 
 ## The store forms

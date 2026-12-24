@@ -6,4 +6,7 @@
  *  - TelemetryDeck: the organization's namespace and the app's ID (dashboard.telemetrydeck.com).
  */
 export const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN ?? '';
-export const TELEMETRYDECK = { namespace: '', appID: '' };
+export const TELEMETRYDECK = {
+	namespace: import.meta.env.VITE_TELEMETRYDECK_NAMESPACE ?? '',
+	appID: import.meta.env.VITE_TELEMETRYDECK_APP_ID ?? ''
+};
