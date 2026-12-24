@@ -38,8 +38,8 @@ export const LANES: readonly FlowLane[] = [
 
 export const NODES: readonly FlowNode[] = [
 	{ scenario: 'first-run', col: 0, row: 0 },
-	{ scenario: 'setup-dilators', col: 1, row: 0 },
-	{ scenario: 'setup-date', col: 2, row: 0 },
+	{ scenario: 'setup-program', col: 1, row: 0 },
+	{ scenario: 'setup-dilators', col: 2, row: 0 },
 	{ scenario: 'setup-streak', col: 3, row: 0 },
 	{ scenario: 'setup-confirm', col: 4, row: 0 },
 	{ scenario: 'setup-confirm-before-surgery', col: 5, row: 0 },
@@ -123,9 +123,9 @@ export const EDGES: readonly FlowEdge[] = [
 	{ from: 'site-home', to: 'site-terms', label: 'Terms (in the footer)' },
 	{ from: 'site-home', to: 'site-whats-new', label: "What's new (in the footer)" },
 	{ from: 'settings-announcements', to: 'site-whats-new', label: 'Learn more' },
-	{ from: 'first-run', to: 'setup-dilators', label: 'Pick a program' },
-	{ from: 'setup-dilators', to: 'setup-date', label: 'Say which dilators you have' },
-	{ from: 'setup-date', to: 'setup-streak', label: 'Set the surgery date' },
+	{ from: 'first-run', to: 'setup-program', label: 'Set the surgery date' },
+	{ from: 'setup-program', to: 'setup-dilators', label: 'Pick a program' },
+	{ from: 'setup-dilators', to: 'setup-streak', label: 'Say which dilators you have' },
 	{ from: 'setup-streak', to: 'setup-confirm', label: 'Streak yes or no' },
 	{ from: 'setup-streak', to: 'setup-confirm-before-surgery', label: 'Surgery is still ahead' },
 	{ from: 'setup-confirm', to: 'today-due', label: 'Yes, that looks right ✓' },

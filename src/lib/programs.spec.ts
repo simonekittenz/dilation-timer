@@ -110,7 +110,7 @@ describe('the two WIH programs', () => {
 
 	it('a new install starts from the standard schedule until a program is chosen', () => {
 		const s = defaultSettings();
-		expect(s.setup).toBe('ask-program');
+		expect(s.setup).toBe('ask-date');
 		expect(s.phases).toEqual(WIH_PHASES);
 	});
 

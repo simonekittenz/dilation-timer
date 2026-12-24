@@ -130,7 +130,7 @@ export function planDilators(settings: Settings, owned: readonly DilatorSet[]): 
 /**
  * They said which sets they have, and what takes the place of each dilator of the schedule that is not theirs.
  * Their sets are put in the list, the schedule is swapped, and a set's dilators that no phase uses any more are
- * dropped, so the list is theirs. Next comes the surgery date.
+ * dropped, so the list is theirs. Next comes the streak question.
  */
 export function chooseDilators(
 	settings: Settings,
@@ -143,13 +143,18 @@ export function chooseDilators(
 	const used = dilatorsUsed(phases, () => true);
 	const theirs = new Set(owned.flatMap((set) => set.dilators.map((d) => d.id)));
 	const dilators = list.filter((d) => theirs.has(d.id) || used.has(d.id) || !setOf(d));
-	return { ...settings, dilators, phases, setup: 'ask-date' };
+	return { ...settings, dilators, phases, setup: 'ask-streak' };
 }
 
-/** The surgery date, as YYYY-MM-DD. Next comes the question about the streak. */
+/** Older saves already at the date question have picked their program and dilators. */
 export function chooseSurgeryDate(settings: Settings, date: string): Settings | null {
-	if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-	return { ...settings, startDate: date, setup: 'ask-streak' };
+	if (settings.setup !== 'ask-date' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+	return {
+		...settings,
+		startDate: date,
+		setupDateChosen: true,
+		setup: settings.setupProgram ? 'ask-streak' : 'ask-program'
+	};
 }
 
 /** Whether they want the day streak. Next comes "does this look right?". */
@@ -160,13 +165,15 @@ export function chooseStreak(settings: Settings, on: boolean): Settings | null {
 
 /** They answered "does this look right?" (yes, or "no, I'll fix it in Settings"). */
 export function finishSetup(settings: Settings): Settings | null {
-	return isSettingUp(settings) ? { ...settings, setup: 'done', setupProgram: undefined } : null;
+	return isSettingUp(settings)
+		? { ...settings, setup: 'done', setupProgram: undefined, setupDateChosen: undefined }
+		: null;
 }
 
 const QUESTION_BEFORE: Partial<Record<SetupStage, SetupStage>> = {
+	'ask-program': 'ask-date',
 	'ask-dilators': 'ask-program',
-	'ask-date': 'ask-dilators',
-	'ask-streak': 'ask-date',
+	'ask-streak': 'ask-dilators',
 	confirm: 'ask-streak'
 };
 
@@ -179,10 +186,12 @@ export function goBack(settings: Settings): Settings | null {
 	const stage = settings.setup ?? 'done';
 	const before = QUESTION_BEFORE[stage];
 	if (!before) return null;
-	if (stage !== 'ask-date') return { ...settings, setup: before };
+	if (stage === 'ask-program') return { ...settings, setupProgram: undefined, setup: before };
+	if (stage !== 'ask-streak') return { ...settings, setup: before };
 	return {
 		...settings,
 		phases: programPhases(settings.setupProgram),
+		setupDateChosen: true,
 		dilators: wihDilators(),
 		setup: before
 	};

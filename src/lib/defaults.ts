@@ -147,7 +147,7 @@ export function defaultSettings(today = new Date()): Settings {
 		switchWindowMinutes: 1,
 		newDilatorExtraMinutes: 2,
 		// a brand-new install knows neither the program nor the surgery date: Today asks, instead of assuming
-		setup: 'ask-program',
+		setup: 'ask-date',
 		volume: 100,
 		mascot: 'bunny',
 		celebrations: true,

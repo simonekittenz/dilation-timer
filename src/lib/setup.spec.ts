@@ -20,8 +20,8 @@ import type { Settings, SetupStage } from './types';
 const settingsFor = (surgery: string) => ({ ...defaultSettings(), startDate: surgery });
 
 describe('a brand-new install does not assume a surgery date', () => {
-	it('starts by asking which program, before anything else', () => {
-		expect(defaultSettings().setup).toBe('ask-program');
+	it('asks for the surgery date first', () => {
+		expect(defaultSettings().setup).toBe('ask-date');
 	});
 
 	it('but anything saved before setup existed counts as already set up', () => {
@@ -38,10 +38,22 @@ describe('a brand-new install does not assume a surgery date', () => {
 		expect(migrateSettings({ startDate: '2026-01-01', setup: 'ask-streak' }).setup).toBe(
 			'ask-streak'
 		);
-		expect(migrateSettings({ startDate: '2026-01-01', setup: 'ask-program' }).setup).toBe(
-			'ask-program'
-		);
-		expect(migrateSettings(undefined).setup).toBe('ask-program');
+		expect(migrateSettings(undefined).setup).toBe('ask-date');
+	});
+
+	it('never assumes an old placeholder was chosen, but keeps a future date through reloads', () => {
+		for (const setup of ['ask-program', 'ask-dilators'] as const) {
+			const old = migrateSettings({ setup, startDate: '2026-01-01' });
+			expect(old.setup).toBe('ask-date');
+			const dated = chooseSurgeryDate(old, '2030-05-01')!;
+			const saved = buildSettings(dated, messagesToText(dated.messages))!;
+			expect(migrateSettings(saved)).toMatchObject({
+				setup: 'ask-program',
+				startDate: '2030-05-01'
+			});
+		}
+		const oldDate = migrateSettings({ setup: 'ask-date', setupProgram: 'size5' });
+		expect(chooseSurgeryDate(oldDate, '2030-05-01')?.setup).toBe('ask-streak');
 	});
 
 	it('survives the Settings form (autosave must not lose or finish it)', () => {
@@ -200,7 +212,7 @@ describe('the first-run question about dilators', () => {
 		const plan = planDilators(start, [set('soul-source')]);
 		const out = chooseDilators(start, [set('soul-source')], plan.swap);
 		if (!out) throw new Error('not allowed');
-		expect(out.setup).toBe('ask-date');
+		expect(out.setup).toBe('ask-streak');
 		expect(out.dilators.map((d) => d.name)).toEqual([
 			'SS P1',
 			'SS P2',
@@ -262,7 +274,7 @@ describe('going back in the first run', () => {
 	const at = (setup: SetupStage): Settings => ({ ...defaultSettings(), setup });
 
 	it('goes to the question before, keeping what was answered', () => {
-		const dated = { ...at('ask-streak'), startDate: '2026-11-04' };
+		const dated = { ...at('ask-program'), startDate: '2026-11-04' };
 		expect(goBack(dated)).toMatchObject({ setup: 'ask-date', startDate: '2026-11-04' });
 		expect(goBack({ ...at('confirm'), streak: false })).toMatchObject({
 			setup: 'ask-streak',
@@ -272,7 +284,7 @@ describe('going back in the first run', () => {
 	});
 
 	it('has nowhere to go from the first question, or once setup is over', () => {
-		expect(goBack(at('ask-program'))).toBeNull();
+		expect(goBack(at('ask-date'))).toBeNull();
 		expect(goBack(at('done'))).toBeNull();
 		expect(goBack({ ...defaultSettings(), setup: undefined })).toBeNull();
 	});
@@ -293,10 +305,10 @@ describe('going back in the first run', () => {
 	it('uses the program they picked, and the standard one if it is not known', () => {
 		const own = chooseProgram(at('ask-program'), 'own');
 		expect(own?.setupProgram).toBe('own');
-		expect(goBack({ ...at('ask-date'), setupProgram: 'own' })?.phases).toEqual(
+		expect(goBack({ ...at('ask-streak'), setupProgram: 'own' })?.phases).toEqual(
 			programPhases('own')
 		);
-		expect(goBack(at('ask-date'))?.phases).toEqual(programPhases('standard'));
+		expect(goBack(at('ask-streak'))?.phases).toEqual(programPhases('standard'));
 	});
 
 	it('forgets the program once setup is finished', () => {
@@ -314,14 +326,15 @@ describe('the first-run questions', () => {
 		expect(isSettingUp(asking(undefined))).toBe(false);
 	});
 
-	it('goes program, then surgery date, then streak, then "does this look right?"', () => {
-		const program = chooseProgram(asking('ask-program'), 'size5');
+	it('goes date, program, dilators, streak, then "does this look right?"', () => {
+		const date = chooseSurgeryDate(defaultSettings(), '2026-11-04')!;
+		expect(date).toMatchObject({ setup: 'ask-program', startDate: '2026-11-04' });
+		const program = chooseProgram(date, 'size5');
 		expect(program?.setup).toBe('ask-dilators');
 		expect(program?.phases).toEqual(programPhases('size5'));
-		expect(chooseDilators(asking('ask-dilators'), [wih], {})?.setup).toBe('ask-date');
-		const date = chooseSurgeryDate(asking('ask-date'), '2026-11-04');
-		expect(date).toMatchObject({ setup: 'ask-streak', startDate: '2026-11-04' });
-		expect(chooseStreak(asking('ask-streak'), false)).toMatchObject({
+		const dilators = chooseDilators(program!, [wih], {})!;
+		expect(dilators.setup).toBe('ask-streak');
+		expect(chooseStreak(dilators, false)).toMatchObject({
 			setup: 'confirm',
 			streak: false
 		});

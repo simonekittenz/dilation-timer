@@ -66,14 +66,14 @@ export type MascotKind = 'bunny' | 'kitty';
 
 /**
  * First-run setup, shown on the Today screen. Saves from before this existed count as `done`.
+ *  - ask-date: choose a surgery date, past or future
  *  - ask-program: which ready-made schedule to start from
  *  - ask-dilators: a program was chosen; which dilators they have is still to be answered
- *  - ask-date: we don't know the surgery date yet
  *  - ask-streak: a date was chosen; the day streak on/off question is still to be answered
  *  - confirm: the streak question was answered; "does this look right?" is still to be answered
  */
 export type SetupStage =
-	'ask-program' | 'ask-dilators' | 'ask-date' | 'ask-streak' | 'confirm' | 'done';
+	'ask-date' | 'ask-program' | 'ask-dilators' | 'ask-streak' | 'confirm' | 'done';
 
 /** The ready-made schedules (two WIH programs, and a simple one to build your own from). Everything can still be edited afterwards. */
 export type ProgramId = 'standard' | 'size5' | 'own';
@@ -94,6 +94,8 @@ export interface Settings {
 	newDilatorExtraMinutes?: number;
 	/** Where the first-run setup is up to. Missing means done. */
 	setup?: SetupStage;
+	/** Distinguishes a chosen date from the placeholder during setup, including on older installs. */
+	setupDateChosen?: boolean;
 	/** The program picked in the first run, so going back a step can undo what came after it. Only while setting up. */
 	setupProgram?: ProgramId;
 	/** Alarm volume, 0 (silent) to 100. */

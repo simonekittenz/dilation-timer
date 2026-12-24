@@ -106,10 +106,14 @@ export function migrateSettings(saved: Partial<Settings> | undefined): Settings 
 	};
 	const pack = cleanSoundPack(soundPack);
 	const switchWindowMinutes = migrateSwitchWindow(saved, base, leewayMinutes);
-	const setup = migrateSetup(saved.setup);
+	// Old installs asked for the program and dilators before collecting a date.
+	const needsDate =
+		!saved.setupDateChosen && (saved.setup === 'ask-program' || saved.setup === 'ask-dilators');
+	const setup = needsDate ? 'ask-date' : migrateSetup(saved.setup);
 	return {
 		...base,
 		...rest,
+		...(needsDate ? { setupProgram: undefined } : {}),
 		...(pack ? { soundPack: pack } : {}),
 		...(motion === 'reduced' || motion === 'full' ? { motion } : {}),
 		...(saved.checkin ? { checkin: cleanCheckin(saved.checkin) } : {}),

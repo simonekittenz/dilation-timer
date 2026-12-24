@@ -16,7 +16,7 @@
 	import type { Dilator } from './types';
 	import { store } from './store.svelte';
 
-	let picked = $state('');
+	let picked = $derived(store.settings.setupDateChosen ? store.settings.startDate : '');
 	const valid = $derived(/^\d{4}-\d{2}-\d{2}$/.test(picked));
 
 	const stage = $derived(store.settings.setup);
@@ -116,8 +116,47 @@
 	</button>
 {/snippet}
 
-{#if stage === 'ask-program'}
+{#if stage === 'ask-date'}
+	<section class="card setup" data-testid="ask-date">
+		<Mascot size={96} />
+		<h2>When is your surgery? 🌸</h2>
+		<p class="muted">
+			Your date can be in the future or the past. That day is Day 1 of your schedule. You can change
+			it any time in Settings.
+		</p>
+		<label class="field">
+			<span>Surgery date</span>
+			<input type="date" bind:value={picked} aria-label="Surgery date" />
+			<small class="muted">Tap the box to choose the date</small>
+		</label>
+		<button class="btn" disabled={!valid} onclick={() => store.chooseSurgeryDate(picked)}>
+			Continue →
+		</button>
+		{#if place}
+			<div class="elsewhere" data-testid="bring-over">
+				<p class="muted">Already use Dilation timer on another phone?</p>
+				<button class="btn ghost" disabled={store.sync.busy} onclick={() => bringOver(place.id)}>
+					☁️ Bring my history and schedule from {place.label}
+				</button>
+				{#if elsewhere}<p class="muted" role="status">{elsewhere}</p>{/if}
+			</div>
+		{/if}
+		{#if !isNative()}
+			<label class="btn ghost file">
+				Restore backup
+				<input
+					type="file"
+					accept="application/json,.json"
+					disabled={store.sync.busy}
+					onchange={(e) => restore(e.currentTarget)}
+				/>
+			</label>
+			{#if backupNote}<p role="status">{backupNote}</p>{/if}
+		{/if}
+	</section>
+{:else if stage === 'ask-program'}
 	<section class="card setup" data-testid="ask-program">
+		{@render back()}
 		<Mascot size={96} />
 		<h2>Which schedule would you like? 🌸</h2>
 		<p class="muted">
@@ -152,27 +191,6 @@
 				</div>
 			{/each}
 		</div>
-		{#if place}
-			<div class="elsewhere" data-testid="bring-over">
-				<p class="muted">Already use Dilation timer on another phone?</p>
-				<button class="btn ghost" disabled={store.sync.busy} onclick={() => bringOver(place.id)}>
-					☁️ Bring my history and schedule from {place.label}
-				</button>
-				{#if elsewhere}<p class="muted" role="status">{elsewhere}</p>{/if}
-			</div>
-		{/if}
-		{#if !isNative()}
-			<label class="btn ghost file">
-				Restore backup
-				<input
-					type="file"
-					accept="application/json,.json"
-					disabled={store.sync.busy}
-					onchange={(e) => restore(e.currentTarget)}
-				/>
-			</label>
-			{#if backupNote}<p role="status">{backupNote}</p>{/if}
-		{/if}
 	</section>
 {:else if stage === 'ask-dilators'}
 	<section class="card setup" data-testid="ask-dilators">
@@ -238,24 +256,6 @@
 			disabled={owned.length === 0}
 			onclick={() => store.chooseDilators(owned, swap)}
 		>
-			Continue →
-		</button>
-	</section>
-{:else if stage === 'ask-date'}
-	<section class="card setup">
-		{@render back()}
-		<Mascot size={96} />
-		<h2>When was your surgery? 🌸</h2>
-		<p class="muted">
-			That day is Day 1. I'll use it to work out where you are in your schedule. You can change it
-			any time in Settings.
-		</p>
-		<label class="field">
-			<span>Surgery date</span>
-			<input type="date" bind:value={picked} aria-label="Surgery date" />
-			<small class="muted">Tap the box to choose the date</small>
-		</label>
-		<button class="btn" disabled={!valid} onclick={() => store.chooseSurgeryDate(picked)}>
 			Continue →
 		</button>
 	</section>

@@ -877,7 +877,7 @@ class Store {
 		return { ok: true };
 	}
 
-	/** First run: which ready-made WIH schedule to start from. Next comes the surgery date. */
+	/** First run: which ready-made WIH schedule to start from. Next come the dilators. */
 	chooseProgram(program: ProgramId) {
 		this.answerSetup(withProgram($state.snapshot(this.settings), program));
 	}
@@ -892,7 +892,7 @@ class Store {
 		this.answerSetup(withStepBack($state.snapshot(this.settings)));
 	}
 
-	/** First run: the surgery date the user just told us. Next comes the streak question. */
+	/** First run: the surgery date the user just told us. */
 	chooseSurgeryDate(date: string) {
 		this.answerSetup(withSurgeryDate($state.snapshot(this.settings), date));
 	}

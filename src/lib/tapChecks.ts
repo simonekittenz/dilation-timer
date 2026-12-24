@@ -268,19 +268,19 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	// the first run
 	{
 		name: 'pick a program',
-		scenario: 'first-run',
+		scenario: 'setup-program',
 		taps: ['WIH standard'],
 		shows: 'Which dilators do you have?'
 	},
 	{
 		name: 'pick a schedule that is not listed',
-		scenario: 'first-run',
+		scenario: 'setup-program',
 		taps: ['Something else'],
 		shows: 'Which dilators do you have?'
 	},
 	{
 		name: 'look at a program before choosing it',
-		scenario: 'first-run',
+		scenario: 'setup-program',
 		taps: [{ css: 'details.preview summary' }],
 		shows: 'Days 1 to 7'
 	},
@@ -291,16 +291,16 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: 'Which schedule would you like?'
 	},
 	{
-		name: 'back from the date to the dilators',
-		scenario: 'setup-date',
+		name: 'back from the program to the date',
+		scenario: 'setup-program',
 		taps: ['Back'],
-		shows: 'Which dilators do you have?'
+		shows: 'When is your surgery?'
 	},
 	{
-		name: 'back from the streak to the date',
+		name: 'back from the streak to the dilators',
 		scenario: 'setup-streak',
 		taps: ['Back'],
-		shows: 'When was your surgery?'
+		shows: 'Which dilators do you have?'
 	},
 	{
 		name: 'back from "does this look right?" to the streak',
@@ -312,7 +312,7 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		name: 'keep the WIH dilators',
 		scenario: 'setup-dilators',
 		taps: ['Continue'],
-		shows: 'When was your surgery?'
+		shows: 'Would you like a streak?'
 	},
 	{
 		name: 'have only Soul Source: see what takes the place of the WIH dilators, and carry on',
@@ -322,7 +322,7 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 			{ css: 'input[aria-label="WIH"]' },
 			'Continue'
 		],
-		shows: 'When was your surgery?'
+		shows: 'Would you like a streak?'
 	},
 	{
 		name: 'unticking the last set stops you carrying on',
@@ -332,9 +332,9 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	},
 	{
 		name: 'give the surgery date',
-		scenario: 'setup-date',
+		scenario: 'first-run',
 		taps: [{ css: 'input[type="date"]', value: '2026-11-04' }, 'Continue'],
-		shows: 'Would you like a streak?'
+		shows: 'Which schedule would you like?'
 	},
 	{
 		name: 'say yes to the streak',
@@ -552,7 +552,7 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		name: 'use the web version from the get-the-app page, and land on the first questions',
 		scenario: 'site-get',
 		taps: ['Use the web version'],
-		shows: 'Which schedule would you like?'
+		shows: 'When is your surgery?'
 	},
 	{
 		name: 'go straight back to the app from the front page when you already use it',

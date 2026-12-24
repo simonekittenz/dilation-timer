@@ -184,6 +184,7 @@ function scenario(id: string, o: Options): Scenario {
 	const now = clock(...(o.at ?? [10, 30]));
 	const base = settingsFor(now, o.day ?? EVERYDAY, { setup: o.setup ?? 'done' });
 	const settings = o.slots ? withSlots(base, o.slots) : base;
+	if (o.setup && o.setup !== 'ask-date' && o.setup !== 'done') settings.setupDateChosen = true;
 	const date = today(now);
 	const state: ScenarioState = {
 		settings,
@@ -277,6 +278,12 @@ export const SCENARIOS: readonly Scenario[] = [
 		fresh: true
 	}),
 	scenario('first-run', {
+		shows: 'When is your surgery?',
+		title: 'First run: surgery date',
+		setup: 'ask-date',
+		day: 1
+	}),
+	scenario('setup-program', {
 		shows: 'Which schedule would you like?',
 		title: 'First run: which schedule?',
 		setup: 'ask-program',
@@ -286,12 +293,6 @@ export const SCENARIOS: readonly Scenario[] = [
 		shows: 'Which dilators do you have?',
 		title: 'First run: which dilators?',
 		setup: 'ask-dilators',
-		day: 1
-	}),
-	scenario('setup-date', {
-		shows: 'When was your surgery?',
-		title: 'First run: surgery date',
-		setup: 'ask-date',
 		day: 1
 	}),
 	scenario('setup-streak', {

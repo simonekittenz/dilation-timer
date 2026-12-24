@@ -20,8 +20,8 @@ version and keeps your data, and installed apps offer each new version themselve
   rest week, and your sessions. Tap a session in the schedule to choose it, then press **Start**.
   You can skip a session or undo a skip right in the list. Two ready-made programs, **WIH standard** and **WIH
   with size 5**, and everything in them (phases, days, dilators, minutes) can be edited.
-- **First-run setup.** Asks which program you follow and your surgery date, then shows the week you're
-  in so you can check it looks right.
+- **First-run setup.** Pick your surgery date (past or future), schedule and dilators, then choose whether
+  to show your streak and check the plan.
 - **Session timer.** You start each session yourself: a start screen shows which dilator to bring in
   first, with a clock counting up (no nudges; Pause and Reset are there, and Settings can hide it), and
   the first timer starts when you press **Go!** How long that took is saved with the session. Pause, add or remove a minute, or skip ahead
