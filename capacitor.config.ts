@@ -5,7 +5,10 @@ const config: CapacitorConfig = {
 	appName: 'Dilation timer',
 	// the output of `npm run build:native`
 	webDir: 'build',
+	android: { minWebViewVersion: 111 },
 	server: {
+		// Local HTML: an older WebView may not even parse the JavaScript bundle.
+		errorPath: 'compatibility.html',
 		// the app opens on Today; the front page (/) is the website's welcome page
 		appStartPath: '/app'
 	},

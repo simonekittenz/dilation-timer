@@ -29,6 +29,12 @@ const INTRO_SECOND_BUTTON: Tap = {
 
 export const TAP_CHECKS: readonly TapCheck[] = [
 	{
+		name: 'find requirements without loading the timer',
+		scenario: 'compatibility',
+		taps: [{ css: 'details summary' }],
+		shows: 'WebView 111'
+	},
+	{
 		name: 'dismiss an announcement and find it again in Settings',
 		scenario: 'today-announcements',
 		taps: [{ css: '[data-testid="dismiss-news"]' }, 'Settings', 'Announcements'],

@@ -7,6 +7,8 @@ import { flowNotes } from './flowNotesPlugin.ts';
 const native = process.env.VITE_NATIVE === '1';
 
 export default defineConfig({
+	// Both native WebViews load the client bundle. Don't let Vite's moving baseline drop iOS 16.0.
+	build: { target: ['ios16', 'safari16', 'chrome111', 'edge111', 'firefox114'] },
 	plugins: [
 		flowNotes(),
 		sveltekit({

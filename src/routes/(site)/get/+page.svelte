@@ -28,7 +28,7 @@
 	<title>Get the app · Dilation Timer</title>
 	<meta
 		name="description"
-		content="Dilation Timer is free for iPhone and Android, and works in any browser too. Pick what fits your phone."
+		content="Dilation Timer is free for iPhone and Android, and works in modern browsers too. Pick what fits your phone."
 	/>
 	<meta name="apple-itunes-app" content="app-id={APP_STORE_ID}" />
 </svelte:head>
@@ -45,6 +45,7 @@
 	<section class={['card choice', { recommended: platform === 'ios' }]} id="ios">
 		{#if platform === 'ios'}<span class="badge">Best for your phone ♡</span>{/if}
 		<h2>🍎 iPhone</h2>
+		<p class="muted small">iOS 16 or newer</p>
 		<ul>
 			<li>Free on the App Store, with its own bunny icon on your home screen</li>
 			<li>Alerts that still reach you when your phone is locked</li>
@@ -63,6 +64,9 @@
 	<section class={['card choice', { recommended: platform === 'android' }]} id="android">
 		{#if platform === 'android'}<span class="badge">Best for your phone ♡</span>{/if}
 		<h2>📱 Android</h2>
+		<p class="muted small">
+			Android 8 or newer with an up-to-date Android System WebView (Chrome 111+ engine)
+		</p>
 		{#if playUrl}
 			<ul>
 				<li>Turns your <strong>music down</strong> for the alarm instead of stopping it</li>
@@ -123,8 +127,9 @@
 	<section class={['card choice', { recommended: platform === 'desktop' }]} id="web">
 		{#if platform === 'desktop'}<span class="badge">Best for your device ♡</span>{/if}
 		<h2>🌐 In your browser</h2>
+		<p class="muted small">Use an up-to-date browser and keep your screen on for the alarm.</p>
 		<ul>
-			<li>Nothing to install. It works on any phone or computer</li>
+			<li>Nothing to install on your phone or computer</li>
 			<li>Add it to your home screen to use it like an app</li>
 		</ul>
 		<button class="btn" onclick={useWeb}>

@@ -16,7 +16,10 @@
 		Can you help me get Dilation Timer onto Google Play? I need <strong>12 testers</strong> to stay
 		opted in for <strong>14 days in a row</strong>. Just use the timer as you normally would ♡
 	</p>
-	<p>Use the same Google account you use for the Play Store on your phone for all three steps.</p>
+	<p>
+		You'll need Android 8 or newer with an up-to-date Android System WebView. Use your phone's Play
+		Store account for all three steps.
+	</p>
 	<div class="card">
 		<a
 			class="btn"

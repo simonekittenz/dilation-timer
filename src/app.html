@@ -11,6 +11,17 @@
 		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="/icon.svg" />
 		<script>
+			// Check before loading the timer: setup clones the schedule and sessions need unique IDs.
+			if (
+				!window.structuredClone ||
+				!window.crypto ||
+				!window.crypto.randomUUID ||
+				!Array.prototype.at
+			) {
+				document.documentElement.classList.add('needs-update');
+				if (/^\/app(?:\/|$)/.test(location.pathname)) location.replace('/compatibility.html');
+			}
+
 			// less movement, before the first paint: the setting in Settings, else what the phone asks for (see motion.ts)
 			try {
 				var m = (JSON.parse(localStorage.getItem('dilation-timer:v1') || '{}').settings || {})

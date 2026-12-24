@@ -3,6 +3,10 @@
 
 	const questions = [
 		{
+			q: 'Will it work on my phone?',
+			a: 'You’ll need iOS 16 or newer, or Android 8 or newer with Android System WebView (Chrome 111+ engine). On Android, update Chrome and Android System WebView in the Play Store. You can follow the timer on your lock screen with Live Activities on iOS 16.2+ or Live Updates on supported phones running Android 16+. Older phones still get regular notifications.'
+		},
+		{
 			q: "The alarm didn't ring when my phone was locked",
 			a: "The web version can't ring while a phone is locked, because phones pause web pages when the screen goes off. The iPhone and Android apps can. If you're already using the app, check that notifications are allowed for it, and on Android that battery saving isn't switching it off."
 		},

@@ -9,6 +9,22 @@ ring like an alarm (`AlarmAlertsPlugin` and `AlarmChannels`, Android), help with
 Android), and the iPhone's `SessionWidget` extension that draws the Live Activity. The sections below say more about
 each. The iPhone app is on the App Store; the Android app is distributed from the website and GitHub.
 
+## Device checks
+
+- **Android 8 (API 26) or newer**, with WebView 111 or newer. The APK and Play build use the same minimum.
+  Update Android System WebView and Chrome on older phones. Stock emulator images often include an older engine.
+  Capacitor's `android.minWebViewVersion` and `server.errorPath` load `static/compatibility.html` locally before
+  starting the timer. The web entry also checks the APIs needed for saved schedules and session IDs.
+- **iPhone, iOS 16.0 or newer**. Live Activities need 16.2. The widget is a separate target. Keep `vite.config.ts`
+  in step with the oldest supported WebKit and Android engine. Transpilation doesn't provide missing browser APIs.
+- **Before shipping**, run `npm run scenarios:check` (also runs in CI). This includes the unsupported browser path,
+  320×568 and 568×320 layouts, and 150% text on representative screens. These are Chrome checks, not native emulation.
+- On clean devices, use `npm run apk:debug` and `npm run ios:check`. Cover Android 8, 10, 12, 14 and 16, and the oldest
+  available iOS 16 and current iOS. Record OS and engine versions. Check initial launch, setup, a short custom session,
+  background alerts and reopening History. Check light/dark, landscape, large text and reduced motion. When the engine
+  is too old, verify the help page rather than counting it as a working timer. Test a WebView update without uninstalling.
+  Note unavailable runtimes and any checks still needed on hardware in the release report.
+
 ## What lives where
 
 | Thing                        | Where                                                                                                                  |

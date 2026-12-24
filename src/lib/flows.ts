@@ -43,6 +43,7 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'setup-streak', col: 3, row: 0 },
 	{ scenario: 'setup-confirm', col: 4, row: 0 },
 	{ scenario: 'setup-confirm-before-surgery', col: 5, row: 0 },
+	{ scenario: 'compatibility', col: 6, row: 0 },
 
 	{ scenario: 'today-before-surgery', col: 0, row: 1 },
 	{ scenario: 'today-rest', col: 1, row: 1 },
@@ -108,6 +109,8 @@ export const EDGES: readonly FlowEdge[] = [
 	// first run
 	{ from: 'site-home', to: 'site-get', label: 'Get the app' },
 	{ from: 'site-get', to: 'first-run', label: 'Use the web version' },
+	{ from: 'site-get', to: 'compatibility', label: 'Open with an outdated WebView' },
+	{ from: 'compatibility', to: 'first-run', label: 'Update and try again' },
 	{ from: 'site-get', to: 'site-testers', label: 'Join the Google Play test' },
 	{ from: 'today-announcements', to: 'site-testers', label: 'Learn more' },
 	{

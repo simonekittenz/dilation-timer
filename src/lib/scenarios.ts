@@ -222,6 +222,12 @@ const endOfStep = (index: number) =>
 const RUNNING_INTO = endOfStep(0) + SWAP_MS + 3 * MIN;
 
 export const SCENARIOS: readonly Scenario[] = [
+	scenario('compatibility', {
+		shows: "Can't open the timer yet",
+		title: 'Help opening the timer on an older phone',
+		path: '/compatibility.html',
+		fresh: true
+	}),
 	scenario('site-home', {
 		shows: 'Stay on top of your dilation routine.',
 		title: 'Website: front page for a brand-new visitor',

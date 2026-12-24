@@ -8,11 +8,14 @@ to switch to the next one.
 
 **Use it:** <https://dilation.site> (in the browser, or added to your home screen; the app itself is at <https://dilation.site/app>)
 
-**iPhone app:** [get it on the App Store](https://apps.apple.com/app/id6828830828).
+**iPhone app:** [get it on the App Store](https://apps.apple.com/app/id6828830828). Requires iOS 16 or later.
 
-**Android app:** download it from the start page at <https://dilation.site>, or from the
+**Android app:** Android 8 or later with Android System WebView 111 or newer. Download it from <https://dilation.site>, or from the
 [GitHub releases](https://github.com/simonekittenz/dilation-timer/releases). It installs over the previous
 version and keeps your data, and installed apps offer each new version themselves. You can also [join the Google Play closed test](https://dilation.site/testers).
+
+**Browser:** use a current Safari, Chrome, Edge or Firefox with JavaScript and local storage enabled. Keep the timer
+visible and the screen awake for web alerts. See [device checks](docs/native-apps.md#device-checks) for the test matrix.
 
 ## What it does
 
