@@ -183,30 +183,34 @@
 		</div>
 	</section>
 {:else if phase && isRestPhase(phase)}
-	<section class="rest card">
-		<Mascot size={96} />
-		<h2>Rest day 🌸</h2>
-		<p class="muted">
-			No dilation today.
-			{#if untilDilation !== null}
-				Dilation starts in {untilDilation} day{untilDilation === 1 ? '' : 's'}.
-			{/if}
-		</p>
-		<a class="btn ghost small" href="/app/custom">✨ Do a custom session anyway</a>
+	<section class="countdown">
+		<Mascot size={144} />
+		<div class="sign rest card">
+			<h2>Rest day 🌸</h2>
+			<p class="muted">
+				No dilation today.
+				{#if untilDilation !== null}
+					Dilation starts in {untilDilation} day{untilDilation === 1 ? '' : 's'}.
+				{/if}
+			</p>
+			<a class="btn ghost small" href="/app/custom">✨ Do a custom session anyway</a>
+		</div>
 	</section>
 {:else if dayOff}
-	<section class="rest card" data-testid="day-off">
-		<Mascot size={96} />
-		<h2>No session today 🌸</h2>
-		<p class="muted">
-			This part of your schedule has sessions {describePattern(phase?.days)}.
-			{#if untilNext !== null && nextSession}
-				{untilNext === 1
-					? 'The next one is tomorrow.'
-					: `The next one is in ${untilNext} days, on ${formatShortDate(nextSession)}.`}
-			{/if}
-		</p>
-		<a class="btn ghost small" href="/app/custom">✨ Do a custom session anyway</a>
+	<section class="countdown" data-testid="day-off">
+		<Mascot size={144} />
+		<div class="sign rest card">
+			<h2>No session today 🌸</h2>
+			<p class="muted">
+				This part of your schedule has sessions {describePattern(phase?.days)}.
+				{#if untilNext !== null && nextSession}
+					{untilNext === 1
+						? 'The next one is tomorrow.'
+						: `The next one is in ${untilNext} days, on ${formatShortDate(nextSession)}.`}
+				{/if}
+			</p>
+			<a class="btn ghost small" href="/app/custom">✨ Do a custom session anyway</a>
+		</div>
 	</section>
 {:else if intro}
 	<NewDilatorCard />
