@@ -732,6 +732,7 @@ class Store {
 		stopAlarm();
 		void keepAwake(false);
 		this.save();
+		signal('Session.finished');
 	}
 
 	start(slot: SlotId | null) {
