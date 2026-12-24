@@ -144,20 +144,16 @@ describe('the Android download', () => {
 		expect(doc).toContain('Not affiliated with or endorsed by WIH International Hospital');
 	});
 
-	it('keeps the session screen focused: no menu, a one-line dilator strip, round controls', () => {
+	it('keeps the session screen focused: no menu, a dilator strip and round controls', () => {
 		const layout = read('src/routes/app/+layout.svelte').toString();
 		expect(layout).toContain('path === TODAY && !!store.active');
 		expect(layout).toContain('{#if !focus}');
 		const timer = read('src/lib/Timer.svelte').toString();
 		expect(timer).toContain("class={['steps'");
 		expect(timer).toContain('class="round main"');
-		// the finish estimate is a pill on the same row as the dilator chips, and no diameter on the ring
+		// The browser checks the strip and estimate together at normal and enlarged text sizes.
 		expect(timer).toContain('data-testid="eta"');
 		expect(timer).not.toContain('current.diameterMm');
-		// the strip's own rule must not wrap onto a second line
-		const strip = /\t\.steps \{[^}]*\}/.exec(timer)?.[0] ?? '';
-		expect(strip).toContain('display: flex');
-		expect(strip).not.toContain('flex-wrap');
 	});
 
 	it('has a sideways layout for a phone held in landscape, so a session never needs scrolling', () => {

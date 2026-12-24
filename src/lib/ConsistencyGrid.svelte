@@ -42,6 +42,7 @@
 
 <style>
 	.grid {
+		container-type: inline-size;
 		display: flex;
 		gap: 4px;
 		justify-content: center;
@@ -64,7 +65,7 @@
 	.cell {
 		display: grid;
 		place-items: center;
-		width: clamp(0.8rem, 5.4vw, 1.5rem);
+		width: min(1.5rem, 5.4vw, calc((100cqw - 1rem - 50px) / 12));
 		aspect-ratio: 1;
 		border-radius: 6px;
 		border: 2px solid transparent;

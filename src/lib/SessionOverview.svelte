@@ -117,8 +117,13 @@
 		display: grid;
 		align-items: end;
 		justify-items: center;
-		background: color-mix(in srgb, var(--ink) 35%, transparent);
+		background: rgba(60, 30, 50, 0.35);
 		animation: fade 0.15s ease-out;
+	}
+	@supports (color: color-mix(in srgb, red, blue)) {
+		.backdrop {
+			background: color-mix(in srgb, var(--ink) 35%, transparent);
+		}
 	}
 	.sheet {
 		width: min(520px, 100%);

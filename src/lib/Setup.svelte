@@ -462,13 +462,17 @@
 	}
 	.field {
 		display: grid;
+		width: 100%;
+		container-type: inline-size;
 		gap: 0.3rem;
 		justify-items: center;
 		font-weight: 700;
 	}
 	.field input {
-		font-size: 1.1rem;
-		padding: 0.6rem 0.9rem;
+		min-width: 0;
+		max-width: 100%;
+		font-size: clamp(16px, 9cqi, 1.1rem);
+		padding: 0.6rem min(0.9rem, 5cqi);
 	}
 	.here {
 		display: grid;

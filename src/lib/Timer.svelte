@@ -251,10 +251,7 @@
 							y2="0"
 						>
 							<stop offset="0" style="stop-color: var(--accent-soft)" />
-							<stop
-								offset="1"
-								style="stop-color: color-mix(in srgb, var(--accent-soft) 55%, var(--surface))"
-							/>
+							<stop offset="1" class="track-end" />
 						</linearGradient>
 					</defs>
 					<circle class="track" cx="100" cy="100" r={R} pathLength="1" />
@@ -681,7 +678,7 @@
 		align-items: center;
 		gap: 0.9rem;
 		text-align: center;
-		padding: 1.1rem 1rem 1.4rem;
+		padding: 1.1rem min(1rem, 5vw) 1.4rem;
 		border-radius: 36px;
 		background: linear-gradient(
 			180deg,
@@ -971,6 +968,7 @@
 	}
 	.top {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.5rem;
@@ -1032,27 +1030,30 @@
 	}
 	.pad {
 		width: 100%;
+		container-type: inline-size;
 		display: grid;
 		justify-items: center;
 		gap: 1rem;
 	}
 	.steps {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.3rem;
 		justify-content: flex-start;
-		min-width: 0;
+		max-width: 100%;
 		list-style: none;
 		margin: 0;
 		padding: 0;
 	}
 	.steps .chip {
+		flex: none;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		gap: 0.3rem;
 		min-width: 1.9rem;
 		height: 1.9rem;
-		padding: 0 0.45rem;
+		padding: 0 min(0.45rem, 2vw);
 		border-radius: 999px;
 		border: 2px solid var(--line);
 		color: var(--muted);
@@ -1101,6 +1102,14 @@
 	.track {
 		stroke: url(#ring-track);
 	}
+	.track-end {
+		stop-color: var(--accent-soft);
+	}
+	@supports (color: color-mix(in srgb, red, blue)) {
+		.track-end {
+			stop-color: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+		}
+	}
 	.prog {
 		stroke: url(#ring-fill);
 		stroke-linecap: round;
@@ -1121,6 +1130,19 @@
 		box-shadow:
 			inset 0 6px 12px var(--shade),
 			inset 0 -3px 0 var(--hilite);
+	}
+	@supports not (color: color-mix(in srgb, red, blue)) {
+		.timer,
+		.ring::before {
+			background: var(--surface);
+		}
+		.timer.waiting {
+			background: var(--accent-soft);
+			border-color: var(--accent);
+		}
+		.trade .pill {
+			background: var(--c);
+		}
 	}
 	.ring svg {
 		position: relative;
@@ -1358,6 +1380,7 @@
 		text-align: left;
 	}
 	.checkin {
+		grid-template-columns: minmax(0, 1fr);
 		width: 100%;
 		display: grid;
 		gap: 0.5rem;
@@ -1633,10 +1656,10 @@
 			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 			grid-template-areas: 'hint hint' 'top top' 'stage pad';
 			align-items: center;
-			column-gap: 1.5rem;
+			column-gap: min(1.5rem, 3vw);
 			row-gap: 0;
 			min-height: calc(100dvh - 2.4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-			padding: 0.6rem 1.2rem 0.7rem;
+			padding: 0.6rem min(1.2rem, 3.5vw) 0.7rem;
 			border-radius: 28px;
 		}
 		.soundhint {
@@ -1716,6 +1739,31 @@
 		}
 		.conquered {
 			padding: 0.4rem 0.8rem;
+		}
+	}
+	/* The pad may share a short screen with the clock. Size its buttons to the column. */
+	@container (width < 14rem) {
+		.row {
+			gap: 9cqw;
+		}
+		.row.second {
+			gap: 23cqw;
+		}
+		.round {
+			height: 33cqw;
+		}
+		.round .disc,
+		.round.small,
+		.round.small .disc {
+			width: 23cqw;
+			height: 23cqw;
+		}
+		.round.main .disc {
+			width: 33cqw;
+			height: 33cqw;
+		}
+		.cap {
+			font-size: min(0.78rem, 6.6cqw);
 		}
 	}
 	:global(html.calm) .timer.sheen::before,

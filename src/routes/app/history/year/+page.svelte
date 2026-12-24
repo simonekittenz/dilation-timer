@@ -217,6 +217,7 @@
 		transform: scale(0.94);
 	}
 	.slide {
+		container-type: inline-size;
 		display: grid;
 		align-content: center;
 		gap: 0.35rem;
@@ -261,7 +262,7 @@
 		text-align: center;
 	}
 	.goodbye .word {
-		font-size: 2.6rem;
+		font-size: min(2.6rem, 16cqw);
 	}
 	.twinkle {
 		position: absolute;
@@ -302,13 +303,13 @@
 		color: var(--muted);
 	}
 	.giant {
-		font-size: 5.5rem;
+		font-size: min(5.5rem, 28cqw);
 		font-weight: 900;
 		line-height: 1;
 		color: var(--accent-strong);
 	}
 	.word {
-		font-size: 2.6rem;
+		font-size: min(2.6rem, 16cqw);
 		line-height: 1.1;
 	}
 	.line {
@@ -322,7 +323,7 @@
 	.bars,
 	.months {
 		display: flex;
-		gap: 0.3rem;
+		gap: min(0.3rem, 1cqw);
 	}
 	.bars {
 		align-items: flex-end;
@@ -345,12 +346,11 @@
 	}
 	.pair {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
 		gap: 1rem;
 	}
 	.pair .word {
-		font-size: 2.1rem;
-		white-space: nowrap;
+		font-size: min(2.1rem, 16cqw);
 	}
 	.top {
 		display: grid;

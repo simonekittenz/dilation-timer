@@ -80,6 +80,7 @@
 <style>
 	.stepper {
 		display: inline-flex;
+		max-width: 100%;
 		align-items: center;
 		gap: 0.2rem;
 	}
@@ -113,7 +114,9 @@
 		min-width: 3.6rem;
 	}
 	.val.shown {
-		min-width: 5.6rem;
+		width: 5.6rem;
+		min-width: 0;
+		text-align: center;
 		font-size: 1rem;
 		font-weight: 800;
 		color: var(--ink);

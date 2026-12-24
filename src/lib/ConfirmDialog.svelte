@@ -47,8 +47,13 @@
 		display: grid;
 		place-items: center;
 		padding: 1rem;
-		background: color-mix(in srgb, var(--ink) 40%, transparent);
+		background: rgba(60, 30, 50, 0.4);
 		animation: fade 0.15s ease-out;
+	}
+	@supports (color: color-mix(in srgb, red, blue)) {
+		.backdrop {
+			background: color-mix(in srgb, var(--ink) 40%, transparent);
+		}
 	}
 	.card {
 		width: min(380px, 100%);

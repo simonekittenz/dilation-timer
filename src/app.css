@@ -154,17 +154,23 @@ a.btn {
 }
 
 .card {
-	background: linear-gradient(
-		180deg,
-		var(--surface),
-		color-mix(in srgb, var(--accent-soft) 26%, var(--surface))
-	);
+	background: var(--surface);
 	border: 2px solid var(--line);
 	border-radius: var(--radius);
 	padding: 1rem 1.2rem;
 	box-shadow:
 		0 4px 0 var(--line),
 		inset 0 2px 0 var(--hilite);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+	.card {
+		background: linear-gradient(
+			180deg,
+			var(--surface),
+			color-mix(in srgb, var(--accent-soft) 26%, var(--surface))
+		);
+	}
 }
 
 .muted {

@@ -1,6 +1,8 @@
 /* The rules that make the page behave like an app and not like a document. The website (src/routes/(site)) does not
    have them: its text can be selected and it zooms like any web page. Everything under /app sits in `.app-frame`. */
 .app-frame {
+	/* Keep long headings and user-entered names inside their cards at large text sizes. */
+	overflow-wrap: anywhere;
 	/* holding a finger on the page must not select text or pop up the callout.
 	   Text boxes (and anything marked as code, like a checksum to copy) can still be selected. */
 	-webkit-user-select: none;
@@ -36,6 +38,12 @@
 	-webkit-backdrop-filter: blur(10px);
 	backdrop-filter: blur(10px);
 	box-shadow: 0 2px 0 var(--line);
+}
+
+@supports not (color: color-mix(in srgb, red, blue)) {
+	.sticky-head.stuck {
+		background: var(--bg);
+	}
 }
 
 .app-frame input,

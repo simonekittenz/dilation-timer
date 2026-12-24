@@ -124,6 +124,7 @@
 	}
 	/* a session is on while you look at something else: where it is, and the way back */
 	.running {
+		flex-wrap: wrap;
 		position: sticky;
 		top: 0.4rem;
 		z-index: 5;
@@ -155,7 +156,7 @@
 		flex: 1;
 		width: min(560px, 100%);
 		margin: 0 auto;
-		padding: 1.2rem 1rem 7rem;
+		padding: 1.2rem 1rem calc(7rem + env(safe-area-inset-bottom));
 	}
 	main.focus {
 		padding-top: 0.6rem;
@@ -166,8 +167,8 @@
 	@media (orientation: landscape) and (max-height: 540px) {
 		main {
 			width: min(660px, 100%);
-			padding: 0.8rem max(1rem, env(safe-area-inset-right)) 4.6rem
-				max(1rem, env(safe-area-inset-left));
+			padding: 0.8rem max(1rem, env(safe-area-inset-right))
+				calc(4.6rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 		}
 		main.wide {
 			width: min(900px, 100%);
@@ -177,16 +178,10 @@
 			padding: 0.3rem max(1rem, env(safe-area-inset-right))
 				calc(0.5rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 		}
-		nav {
-			bottom: calc(0.4rem + env(safe-area-inset-bottom));
-			padding: 0.25rem;
-		}
-		nav a {
-			padding: 0.35rem 0.8rem;
-			font-size: 0.9rem;
-		}
 	}
 	nav {
+		width: min(22rem, calc(100% - 12px));
+		container-type: inline-size;
 		position: fixed;
 		left: 50%;
 		bottom: calc(0.8rem + env(safe-area-inset-bottom));
@@ -202,13 +197,34 @@
 			var(--shadow);
 	}
 	nav a {
-		padding: 0.5rem 0.9rem;
+		flex: 1 0 auto;
+		padding: 0.5rem 0;
+		min-height: 44px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.25em;
 		border-radius: 999px;
 		color: var(--muted);
 		text-decoration: none;
 		font-weight: 800;
-		font-size: 0.95rem;
+		font-size: min(0.95rem, 6.4cqw);
 		white-space: nowrap;
+	}
+	@container (width < 18rem) {
+		nav a span {
+			display: none;
+		}
+	}
+	@media (orientation: landscape) and (max-height: 540px) {
+		nav {
+			bottom: calc(0.4rem + env(safe-area-inset-bottom));
+			padding: 0.25rem;
+		}
+		nav a {
+			padding: 0.35rem 0;
+			font-size: min(0.9rem, 6.4cqw);
+		}
 	}
 	nav a[aria-current='page'] {
 		background: linear-gradient(180deg, var(--accent), var(--accent-strong));

@@ -440,6 +440,7 @@
 		transform: scale(0.94);
 	}
 	.card {
+		container-type: inline-size;
 		display: grid;
 		gap: 0.7rem;
 		margin-bottom: 0.9rem;

@@ -33,6 +33,64 @@ const browser = await puppeteer.launch({
 });
 
 const failures = [];
+// Exercise the same content at phone sizes without rebuilding a separate set of fixtures.
+const compact = new Set([
+	'first-run',
+	'today-due',
+	'timer-start',
+	'timer-running',
+	'timer-switch',
+	'timer-finished-checkin',
+	'custom',
+	'history-checkin',
+	'stats-checkin',
+	'year',
+	'settings',
+	'settings-about',
+	'settings-schedule',
+	'settings-alerts',
+	'settings-checkin',
+	'site-get',
+	'site-support',
+	'site-testers',
+	'compatibility'
+]);
+
+async function checkPhoneLayout(page, problems) {
+	const inline = await page.evaluate(() => {
+		const chips = [...document.querySelectorAll('.timer .steps .chip')];
+		return chips.every((chip) => chip.offsetTop === chips[0].offsetTop);
+	});
+	if (!inline) problems.push('the dilator strip wraps at normal phone width');
+	for (const [width, height] of [
+		[320, 568],
+		[568, 320]
+	]) {
+		await page.setViewport({ width, height });
+		for (const scale of [100, 150]) {
+			const overflow = await page.evaluate(async (scale) => {
+				const root = document.documentElement;
+				root.style.fontSize = `${scale}%`;
+				await document.fonts.ready;
+				await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+				const strip = document.querySelector('.timer .steps')?.getBoundingClientRect();
+				const eta = document.querySelector('[data-testid="eta"]')?.getBoundingClientRect();
+				if (strip && eta && strip.right > eta.left + 1 && strip.bottom > eta.top + 1)
+					return 'timer header overlap';
+				const clipped = [...document.querySelectorAll('.app-frame nav a, .pad button')].find(
+					(el) => {
+						const rect = el.getBoundingClientRect();
+						return rect.left < -1 || rect.right > root.clientWidth + 1;
+					}
+				);
+				return (
+					clipped?.textContent.trim() || (root.scrollWidth > root.clientWidth + 1 ? 'page' : '')
+				);
+			}, scale);
+			if (overflow) problems.push(`${width}×${height} at ${scale}%: ${overflow} layout problem`);
+		}
+	}
+}
 for (const scenario of SCENARIOS.filter((s) => !onlyTaps && (!only || s.id.startsWith(only)))) {
 	const page = await browser.newPage();
 	await page.setViewport({ width: 440, height: 880, deviceScaleFactor: 2 });
@@ -68,10 +126,30 @@ for (const scenario of SCENARIOS.filter((s) => !onlyTaps && (!only || s.id.start
 			`${lost.length} elements cannot be found again by their selector, such as ${lost[0]}`
 		);
 	if (shots) await page.screenshot({ path: join(outDir, `${scenario.id}.png`) });
+	if (compact.has(scenario.id)) await checkPhoneLayout(page, problems);
 	await page.close();
 	console.log(`${problems.length ? '✗' : '✓'} ${scenario.id}`);
 	for (const p of problems) console.log(`    ${p}`);
 	if (problems.length) failures.push(scenario.id);
+}
+
+// A timer that can't start must still give the person a way forward without needing the app bundle.
+if (!onlyTaps && (!only || 'compatibility'.startsWith(only))) {
+	const page = await browser.newPage();
+	await page.evaluateOnNewDocument(() => {
+		window.structuredClone = undefined;
+	});
+	for (const path of ['/app', '/get']) {
+		await page.goto(`http://localhost:${PORT}${path}`, { waitUntil: 'networkidle0' });
+		if (path === '/get') {
+			await page.click('#web button');
+			await page.waitForSelector('a[href="/app"]', { timeout: 5000 }).catch(() => {});
+		}
+		if (!page.url().endsWith('/compatibility.html') || !(await page.$('a[href="/app"]'))) {
+			failures.push(`unsupported browser fallback from ${path}`);
+		}
+	}
+	await page.close();
 }
 
 // the things a person does (src/lib/tapChecks.ts): tap these in order, and the page should say this afterwards

@@ -35,10 +35,15 @@
 <style>
 	.bars {
 		display: grid;
-		grid-auto-flow: column;
-		grid-auto-columns: 1fr;
-		gap: 3px;
+		grid-template-columns: repeat(7, 1fr);
+		row-gap: 0.75rem;
+		column-gap: 3px;
 		align-items: end;
+	}
+	@container (width >= 22rem) {
+		.bars {
+			grid-template-columns: repeat(14, 1fr);
+		}
 	}
 	.day {
 		display: grid;

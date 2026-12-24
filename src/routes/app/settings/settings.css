@@ -66,8 +66,15 @@
 	justify-content: space-between;
 	gap: 1rem;
 }
+.settings .item:has(input[type='date']) {
+	flex-wrap: wrap;
+}
+.settings .item:has(input[type='date']) .text {
+	flex: 1 1 10rem;
+}
 .settings .block {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 0.6rem;
 	border-left: 0;
 	border-right: 0;
@@ -175,6 +182,15 @@
 	font: inherit;
 	font-size: 0.95rem;
 }
+@supports not (color: color-mix(in srgb, red, blue)) {
+	.settings
+		.panel
+		:is(input:not([type='checkbox'], [type='range'], [type='radio']), select, textarea),
+	.settings .pill:not(.strong),
+	.settings .panel .btn.ghost {
+		background: var(--accent-soft);
+	}
+}
 .settings .panel input:focus,
 .settings .panel select:focus,
 .settings .panel textarea:focus {
@@ -240,6 +256,7 @@
 }
 .settings .body {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 0.9rem;
 	padding: 0.2rem 1.1rem 1.1rem;
 }
@@ -290,6 +307,9 @@
 	flex: 1;
 	min-width: 0;
 }
+.settings .dilator .grow {
+	flex-basis: 7rem;
+}
 .settings .inline {
 	display: inline-flex;
 	align-items: center;
@@ -314,11 +334,14 @@
 }
 .settings .volume {
 	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
 	align-items: center;
 	gap: 0.8rem;
 }
 .settings .volume input[type='range'] {
-	flex: 1;
+	flex: 1 1 6rem;
+	min-width: 0;
 	padding: 0;
 	accent-color: var(--accent-strong);
 }
@@ -489,6 +512,7 @@
 }
 .settings .sect {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 0.6rem;
 }
 .settings .sect.row {
@@ -496,6 +520,7 @@
 }
 .settings .field-row {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: 1rem;
@@ -528,6 +553,7 @@
 }
 .settings .here-row {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: 1rem;

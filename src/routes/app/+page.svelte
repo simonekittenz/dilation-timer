@@ -282,9 +282,6 @@
 		font-weight: 700;
 	}
 	.session-meta {
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
 		text-align: center;
 		margin-bottom: 0.6rem;
 		color: var(--muted);

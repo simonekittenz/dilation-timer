@@ -240,7 +240,7 @@
 		margin-bottom: 0.5rem;
 	}
 	.main {
-		flex: 1;
+		flex: 1 1 10rem;
 		min-width: 0;
 	}
 	.answers {

@@ -230,6 +230,7 @@
 	}
 	.part {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 0.5rem;
 	}
 	.matches {
@@ -246,17 +247,20 @@
 	.swap-row select {
 		grid-column: 1 / -1;
 	}
+	select {
+		min-width: 0;
+	}
 	.from {
 		display: grid;
 	}
 	.add-row {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.5rem;
 		align-items: center;
 	}
 	.add-row select {
-		flex: 1;
-		min-width: 0;
+		flex: 1 1 7rem;
 	}
 	.minutes {
 		display: flex;

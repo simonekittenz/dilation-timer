@@ -123,12 +123,14 @@
 
 <style>
 	.form {
+		container-type: inline-size;
 		display: grid;
 		gap: 0.9rem;
 		width: 100%;
 		text-align: left;
 	}
 	.q {
+		grid-template-columns: minmax(0, 1fr);
 		display: grid;
 		gap: 0.35rem;
 	}
@@ -180,10 +182,12 @@
 	}
 	.measure {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.4rem;
 	}
 	.chip.step {
+		min-width: 44px;
 		padding: 0;
 		font-size: 1.2rem;
 	}
@@ -192,10 +196,10 @@
 		color: var(--muted);
 	}
 	input {
-		width: 5.5rem;
+		width: clamp(60px, 34cqw, 5.5rem);
 		min-height: 44px;
 		box-sizing: border-box;
-		padding: 0 0.8rem;
+		padding: 0 4px;
 		border: 2px solid var(--line);
 		border-radius: 14px;
 		background: var(--surface);

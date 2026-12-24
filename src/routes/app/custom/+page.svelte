@@ -255,7 +255,7 @@
 	}
 	.picks {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
 		gap: 0.5rem;
 	}
 	.pick {
@@ -281,9 +281,6 @@
 		flex: 1;
 		min-width: 0;
 		font-weight: 700;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
 	}
 	.warn {
 		color: var(--warn);
