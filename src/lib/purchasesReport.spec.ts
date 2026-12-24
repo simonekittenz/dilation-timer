@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { PRODUCT_IDS } from './packOffers';
+import { pricedOffers, PRODUCT_IDS } from './packOffers';
 import {
 	buyProduct,
 	loadOwned,
@@ -42,11 +42,46 @@ it('says which products the App Store does not know, as that is what a product n
 	await loadPrices();
 	expect(reported()).toHaveLength(1);
 	const [error, where, extra] = reported()[0] ?? [];
-	expect(String(error)).toContain('knows 1 of 3 products');
+	expect(String(error)).toContain('priced 1 of 3 products');
 	expect(where).toBe('purchases.products');
 	expect(String(extra?.missing)).toContain(PRODUCT_IDS.meow);
 	expect(String(extra?.missing)).not.toContain(PRODUCT_IDS.cute);
 	expect(signals()).toEqual(['Packs.unavailable']);
+});
+
+it('only offers eligible packs with a real price even if Apple returned three rows', async () => {
+	setPurchasesForTests(
+		plugin({
+			products: async () => ({
+				products: [
+					{ id: PRODUCT_IDS.cute, price: '€2,99' },
+					{ id: PRODUCT_IDS.meow, price: '  ' },
+					{ id: PRODUCT_IDS.cute, price: '€2,99' }
+				]
+			})
+		})
+	);
+	const prices = await loadPrices();
+	expect(pricedOffers([], prices)).toEqual([
+		{ product: PRODUCT_IDS.cute, label: 'Cute noises', price: '€2,99' }
+	]);
+	expect(pricedOffers(['cute'], prices)).toEqual([]);
+	expect(signals()).toEqual(['Packs.unavailable']);
+	expect(reported()[0]?.[2]?.missing).toBe(`${PRODUCT_IDS.meow},${PRODUCT_IDS.both}`);
+});
+
+it('distinguishes a payment restriction from a missing catalog and keeps restore available', async () => {
+	setPurchasesForTests(
+		plugin({
+			products: async () => ({ restricted: true, products: [] }),
+			restore: async () => ({ ids: [PRODUCT_IDS.meow] })
+		})
+	);
+	const prices = await loadPrices();
+	expect(prices).toBe('restricted');
+	expect(pricedOffers([], prices)).toEqual([]);
+	expect(reported()).toHaveLength(0);
+	expect(await restoreOwned()).toEqual([PRODUCT_IDS.meow]);
 });
 
 it('counts the packs being shown when the App Store knows all of them', async () => {

@@ -20,7 +20,14 @@ import { planBackgroundAlerts } from './backgroundAlerts';
 import { alignLog, renamedKeys } from './dilatorLinks';
 import { applyMotion } from './motion';
 import { nativeAudioAvailable, soundPacksAvailable, stopNative } from './nativeAudio';
-import { packsOwned, unlocked, usablePack, type ProductId } from './packOffers';
+import {
+	packsOwned,
+	pricedOffers,
+	unlocked,
+	usablePack,
+	type PackPrices,
+	type ProductId
+} from './packOffers';
 import { applyTelemetry, signal } from './telemetry';
 import { buyProduct, loadOwned, loadPrices, reportNotOwned, restoreOwned } from './purchases';
 import {
@@ -202,7 +209,9 @@ class Store {
 	/** The sound packs bought (iPhone app): the phone asks the App Store, nothing is stored by the app. */
 	packsOwned = $state<SoundPackId[]>([]);
 	/** What the packs cost here, as the App Store writes it, once it has answered. */
-	packPrices = $state<Partial<Record<ProductId, string>>>({});
+	packPrices = $state<PackPrices | 'restricted'>();
+	private packRefresh = 0;
+	private ownershipRequest = 0;
 	/** Something is being bought or restored, so the buttons wait. */
 	packBusy = $state(false);
 	/** What happened to the last purchase, in words. */
@@ -455,10 +464,18 @@ class Store {
 
 	/** Asks the App Store what is owned and what it costs. The pack that was chosen plays once it is known to be yours. */
 	async refreshPacks() {
-		if (!soundPacksAvailable()) return;
+		if (this.packBusy || !soundPacksAvailable()) return;
+		await this.loadPacks();
+	}
+
+	private async loadPacks() {
+		const refresh = ++this.packRefresh;
+		const ownership = ++this.ownershipRequest;
+		this.packPrices = undefined;
 		const [owned, prices] = await Promise.all([loadOwned(), loadPrices()]);
-		if (Object.keys(prices).length > 0) this.packPrices = prices;
-		this.updatePacksOwned(owned);
+		if (refresh === this.packRefresh) this.packPrices = prices;
+		// Restore supersedes an outstanding ownership check, but its prices are still useful.
+		if (ownership === this.ownershipRequest) this.updatePacksOwned(owned);
 	}
 
 	private updatePacksOwned(bought: ProductId[] | null) {
@@ -469,18 +486,25 @@ class Store {
 
 	async buyPack(product: ProductId) {
 		if (this.packBusy) return;
+		if (!pricedOffers(this.packsOwned, this.packPrices).some((offer) => offer.product === product))
+			return;
 		this.packBusy = true;
 		this.packNote = '';
 		const result = await buyProduct(product);
 		if (result === 'purchased') {
-			await this.refreshPacks();
-			if (!unlocked(product, this.packsOwned)) void reportNotOwned(product);
-			this.packNote = 'Yay, it is yours now ♡';
+			await this.loadPacks();
+			if (unlocked(product, this.packsOwned)) {
+				this.packNote = 'Yay, it is yours now ♡';
+			} else {
+				void reportNotOwned(product);
+				this.packNote = "Couldn't unlock your purchase yet. Tap Restore purchases ♡";
+			}
 		} else if (result === 'pending') {
 			this.packNote = 'Waiting for approval. It will unlock by itself once it is approved ♡';
 		} else if (result === 'failed') {
 			this.packNote =
-				"That didn't go through, and you haven't been charged. Try again in a moment ♡";
+				"Couldn't confirm your purchase. If you were charged, tap Restore purchases ♡";
+			await this.loadPacks();
 		}
 		this.packBusy = false;
 	}
@@ -490,6 +514,7 @@ class Store {
 		this.packBusy = true;
 		this.packNote = '';
 		const bought = await restoreOwned();
+		if (bought !== null) this.ownershipRequest++;
 		this.updatePacksOwned(bought);
 		this.packNote =
 			bought === null

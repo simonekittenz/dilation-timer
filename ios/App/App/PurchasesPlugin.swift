@@ -35,6 +35,9 @@ public class PurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func products(_ call: CAPPluginCall) {
+        guard AppStore.canMakePayments else {
+            return call.resolve(["products": [], "restricted": true])
+        }
         let ids = call.getArray("ids", String.self) ?? []
         Task {
             do {
@@ -76,10 +79,12 @@ public class PurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func buy(_ call: CAPPluginCall) {
+        guard AppStore.canMakePayments else { return call.reject("Purchases are restricted on this device") }
         guard let id = call.getString("id") else { return call.reject("No product given") }
         Task {
             do {
-                guard let product = try await Product.products(for: [id]).first else {
+                guard let product = try await Product.products(for: [id]).first,
+                      !product.displayPrice.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                     return call.reject("The App Store doesn't know this product yet: \(id)")
                 }
                 switch try await product.purchase() {

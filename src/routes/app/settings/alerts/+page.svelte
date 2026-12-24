@@ -3,7 +3,7 @@
 	import { hearPack, previewSound, setSoundPack, setVolume, testSound } from '#lib/alarm.ts';
 	import ChoiceChips from '#lib/ChoiceChips.svelte';
 	import { soundPacksAvailable } from '#lib/nativeAudio.ts';
-	import { offersFor, type ProductId } from '#lib/packOffers.ts';
+	import { offersFor, pricedOffers } from '#lib/packOffers.ts';
 	import { PACK_CREDIT, SOUND_PACKS } from '#lib/soundPacks.ts';
 	import {
 		batteryAdvice,
@@ -42,9 +42,8 @@
 	const form = useSettingsForm();
 	const draft = form.draft;
 	const chosenPack = $derived(SOUND_PACKS.find((p) => p.id === draft.soundPack));
-	const offers = $derived(offersFor(store.packsOwned));
-	const priceOf = (product: ProductId) =>
-		store.packPrices[product] ? ` · ${store.packPrices[product]}` : '';
+	const offers = $derived(pricedOffers(store.packsOwned, store.packPrices));
+	const missingPrices = $derived(offers.length < offersFor(store.packsOwned).length);
 
 	const reminders = $derived(draft.reminders ?? { ...defaultReminders(), enabled: false });
 	const reminderSlots = $derived(slotsInSchedule(draft));
@@ -151,7 +150,7 @@
 				]}
 				onchange={(choice) => {
 					if (choice !== 'default' && !store.packsOwned.includes(choice)) {
-						store.packNote = `${SOUND_PACKS.find((p) => p.id === choice)?.label} is locked. Tap Get below to unlock it ♡`;
+						store.packNote = `${SOUND_PACKS.find((p) => p.id === choice)?.label} is locked. You can still listen ♡`;
 						hearPack(choice);
 						return;
 					}
@@ -174,10 +173,26 @@
 							disabled={store.packBusy}
 							onclick={() => store.buyPack(offer.product)}
 						>
-							Get {offer.label}{priceOf(offer.product)}
+							Get {offer.label} · {offer.price}
 						</button>
 					{/each}
 				</div>
+			{/if}
+			{#if missingPrices}
+				{#if store.packPrices === undefined}
+					<p class="hint" role="status">Loading prices…</p>
+				{:else if store.packPrices === 'restricted'}
+					<p class="hint" role="status">Purchases aren’t available on this device.</p>
+				{:else}
+					<p class="hint" role="status">
+						{offers.length ? "Couldn't load all prices." : "Couldn't load sound packs."}
+					</p>
+					<div class="row">
+						<button class="pill" disabled={store.packBusy} onclick={() => store.refreshPacks()}>
+							Try again
+						</button>
+					</div>
+				{/if}
 			{/if}
 			<div class="row">
 				<button class="pill" disabled={store.packBusy} onclick={() => store.restorePacks()}>

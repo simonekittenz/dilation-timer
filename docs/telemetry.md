@@ -29,7 +29,7 @@ funnel):
 
 | You see                                                             | It usually means                                                                                                |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `purchases.products` "knows 0 of 3 products", `missing` ids         | The In-App Purchases are not attached to this version, not approved, or their ids differ from `packOffers.ts`   |
+| `purchases.products` "priced 0 of 3 products", `missing` ids        | No usable prices. Check product IDs, approval, storefront availability and the Paid Apps Agreement.             |
 | `purchases.buy` "doesn't know this product yet"                     | The same, found at the moment of buying                                                                         |
 | `purchases.buy` / `.restore` / `.products` with `[SKErrorDomain n]` | StoreKit's own error: the domain and number say which one                                                       |
 | tag `canMakePayments: false`                                        | Screen Time or a parental limit blocks purchases on that phone                                                  |
@@ -39,7 +39,7 @@ funnel):
 | `purchases.owned` "products this app does not know"                 | The App Store lists a product id this build does not recognise (`unknown` tag)                                  |
 | `purchases.owned` / `.restore` "Some purchases do not count"        | A refunded purchase, or one that failed Apple's signature check                                                 |
 
-TelemetryDeck counts product lookups: `Packs.shown` (all three products found) or `Packs.unavailable`,
+TelemetryDeck counts product lookups: `Packs.shown` (all three products priced) or `Packs.unavailable`,
 then `Purchase.started` → `Purchase.completed` / `.cancelled` / `.pending` / `.buyFailed`, and `Purchase.restored` /
 `.restoreEmpty` / `.restoreFailed`. Lookups also happen at launch and after a purchase. `Packs.shown` is not a screen view.
 

@@ -9,6 +9,7 @@ export const PRODUCT_IDS = {
 } as const;
 
 export type ProductId = (typeof PRODUCT_IDS)[SoundPackId | 'both'];
+export type PackPrices = Partial<Record<ProductId, string>>;
 
 export const ALL_PRODUCTS: readonly ProductId[] = Object.values(PRODUCT_IDS);
 
@@ -49,6 +50,18 @@ export function offersFor(owned: readonly SoundPackId[]): Offer[] {
 	return missing.length === SOUND_PACKS.length
 		? [...single, { product: PRODUCT_IDS.both, label: 'Both packs' }]
 		: single;
+}
+
+/** A missing price never becomes a button, even when just one product is unavailable. */
+export function pricedOffers(
+	owned: readonly SoundPackId[],
+	prices: PackPrices | 'restricted' | undefined
+) {
+	if (!prices || prices === 'restricted') return [];
+	return offersFor(owned).flatMap((offer) => {
+		const price = prices[offer.product];
+		return price?.trim() ? [{ ...offer, price }] : [];
+	});
 }
 
 /** Whether everything this product unlocks is among the packs that are owned. */

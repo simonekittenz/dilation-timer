@@ -1,6 +1,6 @@
 import { nativePlatform } from './platform';
 import { reportError, signal } from './telemetry';
-import type { ProductId } from './packOffers';
+import type { PackPrices, ProductId } from './packOffers';
 import { ALL_PRODUCTS } from './packOffers';
 
 /**
@@ -10,7 +10,9 @@ import { ALL_PRODUCTS } from './packOffers';
  */
 export interface PurchasesPlugin {
 	/** The products with the price as the store shows it for this person ("$2.99", "€2,99"). */
-	products(options: { ids: string[] }): Promise<{ products: { id: string; price: string }[] }>;
+	products(options: {
+		ids: string[];
+	}): Promise<{ products: { id: string; price: string }[]; restricted?: boolean }>;
 	/** The products owned right now (also works without a connection). */
 	owned(): Promise<{ ids: string[]; skipped?: string[] }>;
 	/** `pending` is an "Ask to Buy" that a parent has not answered yet. */
@@ -131,23 +133,31 @@ async function noteOddOnes(where: string, ids: string[], skipped: string[] = [])
 	}
 }
 
-export const loadPrices = (): Promise<Partial<Record<ProductId, string>>> =>
-	ask('products', {}, async (p) => {
-		const { products } = await p.products({ ids: [...ALL_PRODUCTS] });
-		// the App Store answering with fewer products than asked for is what a product that is not on sale yet looks like
-		if (products.length < ALL_PRODUCTS.length) {
+export const loadPrices = (): Promise<PackPrices | 'restricted'> =>
+	ask<PackPrices | 'restricted'>('products', {}, async (p) => {
+		const { products, restricted } = await p.products({ ids: [...ALL_PRODUCTS] });
+		if (restricted) return 'restricted';
+		const prices: PackPrices = {};
+		for (const id of ALL_PRODUCTS) {
+			const product = products.find(
+				(x) => x.id === id && typeof x.price === 'string' && x.price.trim()
+			);
+			if (product) prices[id] = product.price;
+		}
+		const missing = ALL_PRODUCTS.filter((id) => !prices[id]);
+		if (missing.length) {
 			signal('Packs.unavailable');
 			await report(
-				new Error(`The App Store knows ${products.length} of ${ALL_PRODUCTS.length} products`),
+				new Error(
+					`The App Store priced ${ALL_PRODUCTS.length - missing.length} of ${ALL_PRODUCTS.length} products`
+				),
 				'products',
-				{ missing: ALL_PRODUCTS.filter((id) => !products.some((x) => x.id === id)).join(',') }
+				{ missing: missing.join(',') }
 			);
 		} else {
 			signal('Packs.shown');
 		}
-		return Object.fromEntries(
-			products.filter((x) => known([x.id]).length > 0 && x.price).map((x) => [x.id, x.price])
-		);
+		return prices;
 	});
 
 /** The products owned, or `null` when the store could not be asked (so what was known before stays). */
