@@ -207,7 +207,11 @@ describe('the start screen clock', () => {
 	const timer = readFileSync(new URL('./Timer.svelte', import.meta.url), 'utf8');
 
 	it('is big but grey, not the pink of the running countdown', () => {
-		expect(timer).toMatch(/\.startstage \.countdown \{[^}]*color: var\(--muted\)/);
+		expect(timer).toMatch(
+			/\.startstage \.countdown,\s*\.countdown\.quiet \{[^}]*color: var\(--muted\)/
+		);
+		// the swap clock that only counts up is as quiet
+		expect(timer).toContain('class="countdown quiet" data-testid="swap-timer"');
 	});
 });
 
