@@ -1,5 +1,13 @@
 <script lang="ts">
-	import { MAX_MEASURE, MAX_NOTE, type Answers, type CheckinField } from './checkin.ts';
+	import {
+		MAX_MEASURE,
+		MAX_NOTE,
+		measureStart,
+		measureStep,
+		tone,
+		type Answers,
+		type CheckinField
+	} from './checkin.ts';
 
 	/** The questions of a check-in. Only what was answered ends up in `answers`; tap an answer again to take it back. */
 	let { fields, answers = $bindable({}) }: { fields: CheckinField[]; answers?: Answers } = $props();
@@ -10,35 +18,23 @@
 	}
 	const toggle = (id: string, value: number | string) =>
 		set(id, answers[id] === value ? undefined : value);
-	/** What was typed in a measure, kept as typed so "5." stays "5." while the answer is the number. */
-	let typed = $state<Record<string, string>>({});
-
-	/** "5.5" or "5,5" as a number from 0 to 999 with two decimals; anything else is no answer. */
-	function parseMeasure(text: string): number | undefined {
-		const clean = text.trim().replace(',', '.');
-		if (!/^(\d+\.?\d*|\.\d+)$/.test(clean)) return undefined;
-		const n = Number(clean);
-		return n <= MAX_MEASURE ? Math.round(n * 100) / 100 : undefined;
-	}
-	function type(id: string, text: string) {
-		typed[id] = text;
-		set(id, parseMeasure(text));
-	}
-	const shown = (id: string) => {
-		const text = typed[id];
-		if (text !== undefined && parseMeasure(text) === answers[id]) return text;
-		return answers[id] === undefined ? '' : String(answers[id]);
-	};
-	const stepOf = (unit: string) => (unit === 'in' ? 0.25 : unit === 'cm' ? 0.5 : 1);
+	/** One step up or down, from the answer, or from where the measure starts when there is none yet. */
 	function nudge(field: CheckinField, direction: 1 | -1) {
 		const now = answers[field.id];
-		const from = typeof now === 'number' ? now : 0;
-		const next = Math.round(from * 100 + direction * stepOf(field.unit ?? 'in') * 100) / 100;
-		const value = Math.min(MAX_MEASURE, Math.max(0, next));
-		typed[field.id] = String(value);
-		set(field.id, value);
+		const from = typeof now === 'number' ? now : measureStart(field);
+		const next = Math.round((from + direction * measureStep(field)) * 100) / 100;
+		set(field.id, Math.min(MAX_MEASURE, Math.max(0, next)));
 	}
+	const measured = (field: CheckinField) => {
+		const now = answers[field.id];
+		return typeof now === 'number' ? now : undefined;
+	};
 	const range = (max: number) => Array.from({ length: max + 1 }, (_, n) => n);
+	/** The colour class of an answer's chip, from green at the good end to rose at the other. */
+	const toneClass = (field: CheckinField, value: number | string) => {
+		const t = tone(field, value);
+		return t === null ? undefined : `t${t}`;
+	};
 </script>
 
 <div class="form">
@@ -51,11 +47,15 @@
 				{field.label}
 			</label>
 			{#if field.kind === 'scale'}
-				<div class="chips">
+				<div
+					class="chips scale"
+					style:--n={(field.max ?? 10) + 1}
+					style:--cols={Math.min(6, (field.max ?? 10) + 1)}
+				>
 					{#each range(field.max ?? 10) as n (n)}
 						<button
 							type="button"
-							class="chip num"
+							class={['chip', 'num', toneClass(field, n)]}
 							aria-pressed={answers[field.id] === n}
 							aria-label={`${field.label} ${n}`}
 							onclick={() => toggle(field.id, n)}
@@ -69,7 +69,7 @@
 					{#each field.choices ?? [] as choice (choice)}
 						<button
 							type="button"
-							class="chip"
+							class={['chip', toneClass(field, choice)]}
 							aria-pressed={answers[field.id] === choice}
 							aria-label={`${field.label} ${choice}`}
 							onclick={() => toggle(field.id, choice)}
@@ -88,16 +88,19 @@
 					>
 						−
 					</button>
-					<input
+					<button
+						type="button"
 						id={`ck-${field.id}`}
-						type="text"
-						inputmode="decimal"
-						maxlength="6"
-						placeholder="0"
+						class={['chip', 'value', measured(field) === undefined && 'unanswered']}
+						aria-pressed={measured(field) !== undefined}
 						aria-label={`${field.label}, ${field.unit ?? 'in'}`}
-						value={shown(field.id)}
-						oninput={(e) => type(field.id, e.currentTarget.value)}
-					/>
+						onclick={() => {
+							if (measured(field) === undefined) set(field.id, measureStart(field));
+						}}
+					>
+						<span class="figure">{measured(field) ?? measureStart(field)}</span>
+						<span class="unit">{field.unit ?? 'in'}</span>
+					</button>
 					<button
 						type="button"
 						class="chip step"
@@ -106,7 +109,16 @@
 					>
 						+
 					</button>
-					<span class="unit">{field.unit ?? 'in'}</span>
+					{#if measured(field) !== undefined}
+						<button
+							type="button"
+							class="clear"
+							aria-label={`Clear ${field.label}`}
+							onclick={() => set(field.id, undefined)}
+						>
+							✕
+						</button>
+					{/if}
 				</div>
 			{:else}
 				<textarea
@@ -144,6 +156,16 @@
 		flex-wrap: wrap;
 		gap: 0.4rem;
 	}
+	/* a scale's numbers sit in columns: six across, the rest on a second row under the first; one row when there is room */
+	.chips.scale {
+		display: grid;
+		grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+	}
+	@container (min-width: 34rem) {
+		.chips.scale {
+			grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+		}
+	}
 	.chip {
 		appearance: none;
 		min-width: 2.75rem;
@@ -159,11 +181,10 @@
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
 	}
-	/* a scale's numbers share the row: six on top, five below on the narrowest phones */
 	.chip.num {
+		width: 100%;
+		min-width: 0;
 		padding: 0;
-		flex: 1 0 2.75rem;
-		max-width: 3.4rem;
 	}
 	.chip:active {
 		transform: scale(0.96);
@@ -174,8 +195,42 @@
 		color: var(--accent-strong);
 		font-weight: 900;
 	}
+	/* the tone: green at the good end, rose at the other. The words and numbers still say everything */
+	.chip.t0 {
+		--tone: 111, 207, 161;
+	}
+	.chip.t1 {
+		--tone: 190, 215, 110;
+	}
+	.chip.t2 {
+		--tone: 255, 196, 100;
+	}
+	.chip.t3 {
+		--tone: 255, 150, 100;
+	}
+	.chip.t4 {
+		--tone: 255, 95, 140;
+	}
+	.chip.t0,
+	.chip.t1,
+	.chip.t2,
+	.chip.t3,
+	.chip.t4 {
+		border-color: rgba(var(--tone), 0.7);
+		background: linear-gradient(rgba(var(--tone), 0.16), rgba(var(--tone), 0.16)), var(--surface);
+	}
+	.chip.t0[aria-pressed='true'],
+	.chip.t1[aria-pressed='true'],
+	.chip.t2[aria-pressed='true'],
+	.chip.t3[aria-pressed='true'],
+	.chip.t4[aria-pressed='true'] {
+		border-color: var(--accent);
+		background: linear-gradient(rgba(var(--tone), 0.38), rgba(var(--tone), 0.38)), var(--surface);
+		box-shadow: 0 0 0 2px rgba(var(--tone), 0.7);
+		color: var(--ink);
+		font-weight: 900;
+	}
 	.chip:focus-visible,
-	input:focus-visible,
 	textarea:focus-visible {
 		outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
 		outline-offset: 2px;
@@ -191,22 +246,42 @@
 		padding: 0;
 		font-size: 1.2rem;
 	}
-	.unit {
-		font-weight: 800;
+	.chip.value {
+		min-width: 5.5rem;
+		padding: 0 0.9rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.chip.value.unanswered {
+		border-style: dashed;
+		background: var(--surface);
+		color: var(--muted);
+		font-weight: 600;
+	}
+	.chip.value .unit {
+		margin-left: 0.25em;
+		font-weight: 700;
 		color: var(--muted);
 	}
-	input {
-		width: clamp(60px, 34cqw, 5.5rem);
+	.chip.value[aria-pressed='true'] .figure {
+		font-size: 1.1rem;
+	}
+	.clear {
+		appearance: none;
+		min-width: 44px;
 		min-height: 44px;
-		box-sizing: border-box;
-		padding: 0 4px;
-		border: 2px solid var(--line);
-		border-radius: 14px;
-		background: var(--surface);
-		color: var(--ink);
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--muted);
 		font: inherit;
-		font-size: 16px;
-		text-align: center;
+		font-size: 0.9rem;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.clear:focus-visible {
+		outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+		outline-offset: 2px;
+		border-radius: 999px;
 	}
 	textarea {
 		width: 100%;

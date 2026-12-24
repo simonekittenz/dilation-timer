@@ -641,9 +641,8 @@
 				</section>
 			{/if}
 			{#if asked}
-				<section class="checkin" data-testid="checkin-card" aria-label="How did that feel?">
-					<p class="ask">How did that feel? 🌷</p>
-					<p class="muted hint">Quick and optional. Skip it whenever</p>
+				<section class="checkin" data-testid="checkin-card" aria-label="How did it go?">
+					<p class="ask">How did it go?</p>
 					<CheckinForm fields={questions(store.settings)} bind:answers />
 				</section>
 			{/if}

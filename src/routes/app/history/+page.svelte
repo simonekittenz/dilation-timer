@@ -1,5 +1,12 @@
 <script lang="ts">
-	import { checkinOf, describeAnswer, hasAnswers, type Answers } from '#lib/checkin.ts';
+	import {
+		checkinOf,
+		describeAnswer,
+		hasAnswers,
+		tone,
+		type Answers,
+		type CheckinField
+	} from '#lib/checkin.ts';
 	import CheckinForm from '#lib/CheckinForm.svelte';
 	import { ask } from '#lib/dialog.svelte.ts';
 	import DilatorName from '#lib/DilatorName.svelte';
@@ -30,6 +37,12 @@
 			const value = answers?.[field.id];
 			return value === undefined ? [] : [{ field, value }];
 		});
+
+	/** 'toned t2' for an answer with a good and a bad end, nothing for the rest. */
+	const toneOf = (field: CheckinField, value: number | string) => {
+		const t = tone(field, value);
+		return t === null ? undefined : `toned t${t}`;
+	};
 
 	// one entry at a time is open for its check-in
 	let editing = $state<string | null>(null);
@@ -119,7 +132,7 @@
 								{#if field.kind === 'note'}
 									<em class="note">“{value}”</em>
 								{:else}
-									<span class="answer">
+									<span class={['answer', toneOf(field, value)]}>
 										{field.label}: <strong>{describeAnswer(field, value)}</strong>
 									</span>
 								{/if}
@@ -255,6 +268,36 @@
 		border-radius: 999px;
 		background: var(--accent-soft);
 		color: var(--ink);
+		border: 2px solid transparent;
+	}
+	/* the tone is a small tinted border and dot beside the words, which still say everything */
+	.answer.t0 {
+		--tone: 111, 207, 161;
+	}
+	.answer.t1 {
+		--tone: 190, 215, 110;
+	}
+	.answer.t2 {
+		--tone: 255, 196, 100;
+	}
+	.answer.t3 {
+		--tone: 255, 150, 100;
+	}
+	.answer.t4 {
+		--tone: 255, 95, 140;
+	}
+	.answer.toned {
+		border-color: rgba(var(--tone), 0.7);
+		background: rgba(var(--tone), 0.16);
+	}
+	.answer.toned::before {
+		content: '';
+		display: inline-block;
+		width: 0.55rem;
+		height: 0.55rem;
+		margin-right: 0.35rem;
+		border-radius: 50%;
+		background: rgb(var(--tone));
 	}
 	.note {
 		flex-basis: 100%;

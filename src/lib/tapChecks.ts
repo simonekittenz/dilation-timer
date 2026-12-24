@@ -195,7 +195,7 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		scenario: 'timer-finished-checkin',
 		taps: [{ css: '[aria-label="Pain or discomfort 3"]' }, 'Yay!'],
 		shows: 'Morning Done',
-		gone: 'How did that feel?'
+		gone: 'How did it go?'
 	},
 	{
 		name: 'chill out gives a fresh switch window',
@@ -408,10 +408,11 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		scenario: 'history-checkin',
 		taps: [
 			'Add check-in',
-			{ css: '[aria-label="Depth, in"]', value: '7,5' },
+			{ css: '[aria-label="More Depth"]' },
+			{ css: '[aria-label="More Depth"]' },
 			{ css: '[data-testid="checkin-save"]' }
 		],
-		shows: '7.5 in'
+		shows: '7 in'
 	},
 	{
 		name: 'look at the check-in trends over everything so far',

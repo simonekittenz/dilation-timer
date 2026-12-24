@@ -20,6 +20,11 @@ export interface CheckinField {
 	choices?: string[];
 	/** A measure is a number with a unit ("in", "cm"), like how deep. */
 	unit?: string;
+	/** A measure starts here when it is asked, and moves by `step`. Missing: what is usual for the unit. */
+	start?: number;
+	step?: number;
+	/** For a rating or a choice: which end is the good one. Missing: the low end (no pain, no bleeding). */
+	better?: 'low' | 'high';
 }
 
 export interface CheckinSettings {
@@ -42,6 +47,7 @@ export const MAX_NOTE = 2000;
 const LABEL = 40;
 const CHOICE = 24;
 const UNIT = 8;
+export const MAX_STEP = 50;
 export const MAX_MEASURE = 999;
 
 const EASY = ['Easy', 'OK', 'Hard'];
@@ -56,7 +62,7 @@ export const READY_MADE: readonly CheckinField[] = [
 		choices: ['None', 'Spotting', 'More']
 	},
 	{ id: 'insertion', label: 'Insertion', kind: 'choice', on: true, choices: EASY },
-	{ id: 'depth', label: 'Depth', kind: 'measure', on: true, unit: 'in' },
+	{ id: 'depth', label: 'Depth', kind: 'measure', on: true, unit: 'in', start: 6, step: 0.5 },
 	{ id: 'removal', label: 'Removal', kind: 'choice', on: true, choices: EASY },
 	{ id: 'notes', label: 'Notes', kind: 'note', on: true }
 ];
@@ -73,7 +79,9 @@ export function newField(kind: CheckinKind = 'scale'): CheckinField {
 	if (kind === 'choice')
 		return { id, label: 'New question', kind, on: true, choices: ['No', 'Yes'] };
 	if (kind === 'scale') return { id, label: 'New question', kind, on: true, max: 10 };
-	if (kind === 'measure') return { id, label: 'New measurement', kind, on: true, unit: 'in' };
+	if (kind === 'measure') {
+		return { id, label: 'New measurement', kind, on: true, unit: 'in', start: 6, step: 0.5 };
+	}
 	return { id, label: 'New note', kind, on: true };
 }
 
@@ -100,6 +108,23 @@ function cleanChoices(raw: unknown): string[] {
 	return choices.length >= 2 ? choices.slice(0, 6) : ['No', 'Yes'];
 }
 
+const inRange = (v: unknown, low: number, high: number): number | undefined => {
+	const n = Number(v);
+	return v !== undefined && Number.isFinite(n) && n >= low && n <= high
+		? Math.round(n * 100) / 100
+		: undefined;
+};
+
+function cleanMeasure(raw: Record<string, unknown>): Partial<CheckinField> {
+	const start = inRange(raw.start, 0, MAX_MEASURE);
+	const step = inRange(raw.step, 0.01, MAX_STEP);
+	return {
+		unit: words(raw.unit, UNIT) || 'in',
+		...(start === undefined ? {} : { start }),
+		...(step === undefined ? {} : { step })
+	};
+}
+
 function cleanField(raw: unknown): CheckinField | null {
 	if (!isRecord(raw) || typeof raw.id !== 'string' || !/^[a-z0-9-]{1,40}$/.test(raw.id))
 		return null;
@@ -111,7 +136,8 @@ function cleanField(raw: unknown): CheckinField | null {
 		const max = Math.round(Number(raw.max));
 		field.max = Number.isFinite(max) ? Math.min(10, Math.max(2, max)) : 10;
 	}
-	if (kind === 'measure') field.unit = words(raw.unit, UNIT) || 'in';
+	if (kind === 'measure') Object.assign(field, cleanMeasure(raw));
+	else if (kind !== 'note' && raw.better === 'high') field.better = 'high';
 	if (kind === 'choice') field.choices = cleanChoices(raw.choices);
 	return field;
 }
@@ -160,6 +186,33 @@ export function cleanAnswers(raw: unknown, fields: readonly CheckinField[]): Ans
 		if (value !== undefined) answers[field.id] = value;
 	}
 	return answers;
+}
+
+/** Where a measure starts when it is asked, and by how much it moves: what the person set, or what is usual for the unit. */
+export function measureStart(field: CheckinField): number {
+	if (field.start !== undefined) return field.start;
+	return field.unit === 'cm' ? 15 : field.unit === 'mm' ? 150 : 6;
+}
+export function measureStep(field: CheckinField): number {
+	if (field.step !== undefined) return field.step;
+	return field.unit === 'in' || field.unit === undefined ? 0.5 : field.unit === 'cm' ? 1 : 5;
+}
+
+/**
+ * How good an answer is, from 0 (the good end) to 4 (the other end), for colouring it. A measure and a note have no good
+ * end. The words still say everything: the colour only helps.
+ */
+export function tone(
+	field: CheckinField,
+	value: number | string | undefined
+): 0 | 1 | 2 | 3 | 4 | null {
+	if (field.kind === 'measure' || field.kind === 'note') return null;
+	const at = level(field, value);
+	if (at === null) return null;
+	const top = topLevel(field);
+	const share = top === 0 ? 0 : at / top;
+	const bad = field.better === 'high' ? 1 - share : share;
+	return Math.min(4, Math.max(0, Math.round(bad * 4))) as 0 | 1 | 2 | 3 | 4;
 }
 
 /** The check-in an entry was saved with, if it still looks right. It keeps the words of fields that were later removed. */

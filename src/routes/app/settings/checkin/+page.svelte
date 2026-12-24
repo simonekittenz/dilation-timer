@@ -2,9 +2,12 @@
 	import ChoiceChips from '#lib/ChoiceChips.svelte';
 	import {
 		MAX_FIELDS,
+		MAX_MEASURE,
 		READY_MADE,
 		checkinOf,
 		isReadyMade,
+		measureStart,
+		measureStep,
 		newField,
 		type CheckinField,
 		type CheckinKind
@@ -54,6 +57,23 @@
 		});
 	}
 
+	function setBetter(field: CheckinField, better: 'low' | 'high') {
+		change(field.id, ({ better: _before, ...f }) => (better === 'high' ? { ...f, better } : f));
+	}
+
+	function setStart(field: CheckinField, text: string) {
+		const value = text.trim();
+		const n = Number(value);
+		if (value && (!Number.isFinite(n) || n < 0 || n > MAX_MEASURE)) return;
+		change(field.id, ({ start: _before, ...f }) =>
+			value ? { ...f, start: Math.round(n * 100) / 100 } : f
+		);
+	}
+
+	function setStep(field: CheckinField, step: number) {
+		change(field.id, (f) => ({ ...f, step }));
+	}
+
 	function setChoice(field: CheckinField, at: number, text: string) {
 		change(field.id, (f) => ({
 			...f,
@@ -98,6 +118,9 @@
 			field.kind !== was.kind ||
 			field.max !== was.max ||
 			field.unit !== was.unit ||
+			field.better !== was.better ||
+			field.start !== was.start ||
+			field.step !== was.step ||
 			JSON.stringify(field.choices) !== JSON.stringify(was.choices)
 		);
 	}
@@ -115,6 +138,16 @@
 		{ value: 'in', label: 'inches' },
 		{ value: 'cm', label: 'cm' },
 		{ value: 'mm', label: 'mm' }
+	];
+	const goodEnds = [
+		{ value: 'low', label: 'The first (low)' },
+		{ value: 'high', label: 'The last (high)' }
+	] as const;
+	const steps = [
+		{ value: '0.25', label: '0.25' },
+		{ value: '0.5', label: '0.5' },
+		{ value: '1', label: '1' },
+		{ value: '5', label: '5' }
 	];
 	const tops = [
 		{ value: '5', label: '0–5' },
@@ -190,6 +223,18 @@
 							onchange={(max) => change(field.id, (f) => ({ ...f, max: Number(max) }))}
 						/>
 					</div>
+					<div class="stack">
+						<div class="row">
+							<span class="hint">Which end is good?</span>
+							<ChoiceChips
+								label="Which end is good?"
+								value={field.better ?? 'low'}
+								options={[...goodEnds]}
+								onchange={(better) => setBetter(field, better)}
+							/>
+						</div>
+						<span class="hint">Colours the answers green to pink</span>
+					</div>
 				{:else if field.kind === 'measure'}
 					<div class="row">
 						<span class="hint">Unit</span>
@@ -215,6 +260,32 @@
 							aria-label="Unit"
 						/>
 					</div>
+					<div class="row">
+						<span class="hint">Starts at</span>
+						<input
+							class="num"
+							type="number"
+							inputmode="decimal"
+							min="0"
+							max={MAX_MEASURE}
+							step="any"
+							placeholder={String(measureStart(field))}
+							value={field.start ?? ''}
+							onchange={(e) => setStart(field, e.currentTarget.value)}
+							onblur={(e) => (e.currentTarget.value = String(field.start ?? ''))}
+							aria-label="Starts at"
+						/>
+					</div>
+					<div class="row">
+						<span class="hint">Steps of</span>
+						<ChoiceChips
+							label="Steps of"
+							value={String(measureStep(field))}
+							options={steps}
+							onchange={(step) => setStep(field, Number(step))}
+						/>
+					</div>
+					<span class="hint">The check-in opens at this number and moves by this much.</span>
 				{:else if field.kind === 'choice'}
 					<div class="stack">
 						<span class="hint">Answers, from lowest to highest</span>
@@ -247,6 +318,16 @@
 								Add an answer
 							</button>
 						</div>
+						<div class="row">
+							<span class="hint">Which end is good?</span>
+							<ChoiceChips
+								label="Which end is good?"
+								value={field.better ?? 'low'}
+								options={[...goodEnds]}
+								onchange={(better) => setBetter(field, better)}
+							/>
+						</div>
+						<span class="hint">Colours the answers green to pink</span>
 					</div>
 				{/if}
 
@@ -299,11 +380,17 @@
 	.q .dim {
 		opacity: 0.6;
 	}
+	.num {
+		width: 7rem;
+		font-size: 16px;
+		min-height: 44px;
+	}
 	.block .pill {
 		min-width: 2.75rem;
 		min-height: 2.75rem;
 	}
-	:global(.settings) .panel.q input[type='text'] {
+	:global(.settings) .panel.q input[type='text'],
+	:global(.settings) .panel.q input[type='number'] {
 		min-height: 2.75rem;
 		padding: 0.4rem 0.8rem;
 		border-radius: 14px;

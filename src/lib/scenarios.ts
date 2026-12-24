@@ -501,7 +501,7 @@ export const SCENARIOS: readonly Scenario[] = [
 	}),
 
 	scenario('timer-finished-checkin', {
-		shows: 'How did that feel?',
+		shows: 'How did it go?',
 		title: 'Timer, the end screen with the check-in',
 		session: morning(endOfStep(3) + 30_000),
 		extra: (state) => withCheckins(state, false)

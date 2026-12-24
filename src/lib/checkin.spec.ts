@@ -11,6 +11,9 @@ import {
 	defaultCheckin,
 	describeAnswer,
 	level,
+	measureStart,
+	measureStep,
+	tone,
 	newField,
 	notesFor,
 	questions,
@@ -107,7 +110,13 @@ describe('the check-in settings', () => {
 			cleanCheckin({ fields: [{ ...depth, unit: '  centimetres please  ' }] }).fields[0]?.unit
 		).toBe('centimet');
 		expect(cleanCheckin({ fields: [{ ...depth, unit: '' }] }).fields[0]?.unit).toBe('in');
-		expect(newField('measure')).toMatchObject({ kind: 'measure', unit: 'in', on: true });
+		expect(newField('measure')).toMatchObject({
+			kind: 'measure',
+			unit: 'in',
+			start: 6,
+			step: 0.5,
+			on: true
+		});
 		expect(cleanAnswers({ depth: 5.256 }, fields)).toEqual({ depth: 5.26 });
 		expect(cleanAnswers({ depth: -3 }, fields)).toEqual({ depth: 0 });
 		expect(cleanAnswers({ depth: 5000 }, fields)).toEqual({ depth: 999 });
@@ -122,6 +131,42 @@ describe('the check-in settings', () => {
 		expect(isReadyMade(field('pain'))).toBe(true);
 		expect(isReadyMade(newField('note'))).toBe(false);
 		expect(checkinOf(defaultSettings())).toEqual(defaultCheckin());
+	});
+
+	it('starts a measure where people usually are, unless they said otherwise', () => {
+		const depth = field('depth');
+		expect([measureStart(depth), measureStep(depth)]).toEqual([6, 0.5]);
+		const bare = { ...depth, start: undefined, step: undefined };
+		expect([measureStart(bare), measureStep(bare)]).toEqual([6, 0.5]);
+		expect([measureStart({ ...bare, unit: 'cm' }), measureStep({ ...bare, unit: 'cm' })]).toEqual([
+			15, 1
+		]);
+		expect([measureStart({ ...bare, unit: 'mm' }), measureStep({ ...bare, unit: 'mm' })]).toEqual([
+			150, 5
+		]);
+		const kept = cleanCheckin({ fields: [{ ...depth, start: 5.256, step: 0.25 }] }).fields[0];
+		expect([kept?.start, kept?.step]).toEqual([5.26, 0.25]);
+		const odd = cleanCheckin({ fields: [{ ...depth, start: -1, step: 0 }] }).fields[0];
+		expect([odd?.start, odd?.step]).toEqual([undefined, undefined]);
+	});
+
+	it('says how good an answer is, so it can be coloured, and lets a question flip which end is good', () => {
+		const pain = field('pain');
+		expect([0, 3, 5, 8, 10].map((n) => tone(pain, n))).toEqual([0, 1, 2, 3, 4]);
+		expect(['None', 'Spotting', 'More'].map((c) => tone(field('bleeding'), c))).toEqual([0, 2, 4]);
+		expect(tone({ ...pain, better: 'high' }, 10)).toBe(0);
+		expect(tone({ ...pain, better: 'high' }, 0)).toBe(4);
+		expect(tone(field('depth'), 6)).toBeNull();
+		expect(tone(field('notes'), 'x')).toBeNull();
+		expect(tone(pain, undefined)).toBeNull();
+		expect(tone(field('bleeding'), 'Lots')).toBeNull();
+		expect(cleanCheckin({ fields: [{ ...pain, better: 'high' }] }).fields[0]?.better).toBe('high');
+		expect(
+			cleanCheckin({ fields: [{ ...pain, better: 'sideways' }] }).fields[0]?.better
+		).toBeUndefined();
+		expect(
+			cleanCheckin({ fields: [{ ...field('notes'), better: 'high' }] }).fields[0]?.better
+		).toBeUndefined();
 	});
 
 	it('makes your own questions', () => {
