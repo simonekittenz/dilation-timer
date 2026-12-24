@@ -14,6 +14,7 @@ import {
 	stopAlarm,
 	unlock
 } from './alarm';
+import { addDoneSession } from './addSession';
 import { checkinOf, withCheckin, type Answers } from './checkin';
 import { toDateString, toTimeString } from './dates';
 import { planBackgroundAlerts } from './backgroundAlerts';
@@ -934,6 +935,26 @@ class Store {
 
 	private answerSetup(next: Settings | null) {
 		if (next) this.updateSettings(next);
+	}
+
+	/** "I did one that isn't here": a done session put in the history afterwards, from that day's schedule. */
+	addSession(
+		date: string,
+		slot: SlotId,
+		time: string
+	): { ok: true } | { ok: false; error: string } {
+		const added = addDoneSession(
+			$state.snapshot(this.settings),
+			$state.snapshot(this.log),
+			{ date, slot, time, id: crypto.randomUUID() },
+			Date.now(),
+			this.today
+		);
+		if (!added.ok) return added;
+		if (added.replaced) this.syncing.deleted([added.replaced]);
+		this.log = alignLog(added.log, this.settings.dilators);
+		this.save();
+		return { ok: true };
 	}
 
 	/** Adds, changes or (with no answers) removes how a logged session felt. */

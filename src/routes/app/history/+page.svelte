@@ -7,11 +7,13 @@
 		type Answers,
 		type CheckinField
 	} from '#lib/checkin.ts';
+	import { missingSlots, usualTime } from '#lib/addSession.ts';
 	import CheckinForm from '#lib/CheckinForm.svelte';
 	import { ask } from '#lib/dialog.svelte.ts';
 	import DilatorName from '#lib/DilatorName.svelte';
 	import Swatch from '#lib/Swatch.svelte';
-	import { SLOT_LABELS } from '#lib/schedule.ts';
+	import { SLOT_LABELS, slotsForDate } from '#lib/schedule.ts';
+	import type { SlotId } from '#lib/types.ts';
 	import { holdSeconds } from '#lib/stats.ts';
 	import { yearTitle, yearToOffer } from '#lib/yearInReview.ts';
 	import { store } from '#lib/store.svelte.ts';
@@ -57,6 +59,48 @@
 		store.saveCheckin(id, draft);
 		editing = null;
 	}
+
+	// "I did one that isn't here": a session done but never logged, put in by hand
+	let adding = $state(false);
+	let day = $state('');
+	let pick = $state<SlotId | null>(null);
+	let at = $state('08:00');
+	let addError = $state<string | null>(null);
+	let added = $state(false);
+
+	const theDay = $derived(day || store.today);
+	const planned = $derived(slotsForDate($state.snapshot(store.settings), theDay, '00:00', []));
+	const open = $derived(
+		missingSlots($state.snapshot(store.settings), theDay, $state.snapshot(store.log))
+	);
+	// a part of the day that is no longer open (another day was picked) is not chosen
+	const chosen = $derived(open.some((s) => s.slot === pick) ? pick : null);
+
+	function toggleAdd() {
+		added = false;
+		addError = null;
+		adding = !adding;
+		if (adding) {
+			day = store.today;
+			pick = null;
+		}
+	}
+	function choose(slot: SlotId) {
+		pick = slot;
+		at = usualTime(slot);
+		addError = null;
+	}
+	function putIn() {
+		if (chosen === null) return;
+		const result = store.addSession(theDay, chosen, at);
+		if (!result.ok) {
+			addError = result.error;
+			return;
+		}
+		adding = false;
+		addError = null;
+		added = true;
+	}
 </script>
 
 <h1>History 📖</h1>
@@ -81,6 +125,62 @@
 	</a>
 {/if}
 
+<div class="addrow">
+	<button
+		class="btn ghost small addbtn"
+		data-testid="add-session"
+		aria-expanded={adding}
+		onclick={toggleAdd}
+	>
+		I did one that isn't here
+	</button>
+	{#if added}
+		<p class="muted notice" role="status">Added ♡ Your streak is updated.</p>
+	{/if}
+</div>
+
+{#if adding}
+	<section class="card addcard" data-testid="add-session-card">
+		<h2>Put one in</h2>
+		<p class="muted hint">
+			For a session you did but never logged, like on a flight. It counts for your streak.
+		</p>
+		<input
+			type="date"
+			class="field"
+			aria-label="Day"
+			min={store.settings.startDate}
+			max={store.today}
+			bind:value={day}
+		/>
+		{#if open.length > 0}
+			<div class="slots" role="group" aria-label="Part of the day">
+				{#each open as s (s.slot)}
+					<button
+						class="chip"
+						aria-pressed={chosen === s.slot}
+						data-testid="add-slot-{s.slot}"
+						onclick={() => choose(s.slot)}
+					>
+						{s.label}
+					</button>
+				{/each}
+			</div>
+			<input type="time" class="field" aria-label="Time" bind:value={at} />
+		{:else if planned.length === 0}
+			<p class="muted">No sessions are planned that day.</p>
+		{:else}
+			<p class="muted">Everything planned for that day is already in your history ♡</p>
+		{/if}
+		{#if addError}
+			<p class="error" role="alert">{addError}</p>
+		{/if}
+		<button class="btn go" data-testid="add-session-go" disabled={chosen === null} onclick={putIn}>
+			Add it
+		</button>
+	</section>
+{/if}
+
 {#if groups.length === 0}
 	<p class="card muted">No sessions logged yet. Your first one will show up here ✿</p>
 {/if}
@@ -99,6 +199,7 @@
 					<strong data-testid="entry-time">
 						{time(e.startedAt)}{e.finishedAt > e.startedAt ? ` – ${time(e.finishedAt)}` : ''}
 					</strong>
+					{#if e.added}<span class="muted">(added by hand)</span>{/if}
 					{#if e.custom}
 						<span class="muted">
 							(custom session{e.slot ? `, counted as ${SLOT_LABELS[e.slot].toLowerCase()}` : ''})
@@ -215,6 +316,74 @@
 		font-size: 1.4rem;
 		line-height: 1;
 		color: var(--muted);
+	}
+	.addrow {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem 0.8rem;
+		margin-bottom: 1rem;
+	}
+	.addbtn {
+		min-height: 2.75rem;
+	}
+	.notice {
+		font-size: 0.85rem;
+	}
+	.addcard {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.7rem;
+		margin-bottom: 1rem;
+	}
+	.addcard h2 {
+		margin: 0;
+		font-size: 1.1rem;
+		font-weight: 900;
+	}
+	.hint {
+		font-size: 0.85rem;
+		line-height: 1.4;
+	}
+	.field {
+		box-sizing: border-box;
+		width: 100%;
+		min-width: 0;
+		min-height: 2.75rem;
+		font-size: 16px;
+	}
+	.slots {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.chip {
+		appearance: none;
+		min-height: 2.75rem;
+		padding: 0.45rem 1rem;
+		border: 0;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--accent-soft) 75%, var(--surface));
+		color: var(--accent-strong);
+		font: inherit;
+		font-weight: 800;
+		cursor: pointer;
+	}
+	.chip[aria-pressed='true'] {
+		background: linear-gradient(180deg, var(--accent), var(--accent-strong));
+		color: var(--accent-ink);
+	}
+	.chip:active {
+		transform: scale(0.96);
+	}
+	.error {
+		color: var(--warn);
+		font-weight: 700;
+		font-size: 0.9rem;
+	}
+	.go {
+		min-height: 2.75rem;
+		justify-self: start;
 	}
 	h1 {
 		margin-bottom: 1rem;

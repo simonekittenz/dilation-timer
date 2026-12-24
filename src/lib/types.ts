@@ -203,6 +203,8 @@ export interface LogEntry {
 	finishedAt: number;
 	/** Set when the slot was skipped instead of done. */
 	skipped?: boolean;
+	/** Put in the history by hand afterwards ("I did one that isn't here"): the times are made up from the schedule. */
+	added?: boolean;
 	/** How it felt, if they said (see checkin.ts). */
 	checkin?: StoredCheckin;
 	steps: {

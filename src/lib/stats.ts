@@ -120,7 +120,7 @@ export function formatMinutesOfDay(minutes: number): string {
 export function finishStats(log: LogEntry[]): FinishStats[] {
 	const groups = new Map<string, number[]>();
 	for (const e of doneSessions(log)) {
-		if (!isNumber(e.finishedAt) || e.finishedAt < e.startedAt) continue;
+		if (e.added || !isNumber(e.finishedAt) || e.finishedAt < e.startedAt) continue;
 		const finished = new Date(e.finishedAt);
 		// a late-night session is logged on the evening before: its finish time carries on past 24:00
 		const daysLater = Math.max(0, dayNumber(e.date, toDateString(finished)) - 1);
@@ -166,7 +166,10 @@ const slotName = (slot: LogEntry['slot']): string =>
  */
 export function gapStats(log: LogEntry[]): GapStats[] {
 	const done = [...doneSessions(log)]
-		.filter((e) => isNumber(e.startedAt) && isNumber(e.finishedAt) && e.finishedAt >= e.startedAt)
+		.filter(
+			(e) =>
+				!e.added && isNumber(e.startedAt) && isNumber(e.finishedAt) && e.finishedAt >= e.startedAt
+		)
 		.sort((a, b) => a.startedAt - b.startedAt);
 	const pairs = new Map<string, { from: LogEntry; to: LogEntry; values: number[] }>();
 	for (let i = 1; i < done.length; i++) {

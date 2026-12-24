@@ -394,6 +394,12 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 
 	// History
 	{
+		name: 'put in a session that was done but never made it into the history',
+		scenario: 'history',
+		taps: ["I did one that isn't here", 'Morning', 'Add it'],
+		shows: 'added by hand'
+	},
+	{
 		name: 'add a check-in to a session in the history',
 		scenario: 'history-checkin',
 		taps: [
