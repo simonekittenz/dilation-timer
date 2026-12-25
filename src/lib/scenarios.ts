@@ -581,7 +581,7 @@ export const SCENARIOS: readonly Scenario[] = [
 	}),
 	scenario('settings-announcements', {
 		shows: 'Want to test the Android app?',
-		title: 'Settings: announcements',
+		title: 'Settings: About the App',
 		path: '/app/settings/announcements',
 		past: 5
 	}),

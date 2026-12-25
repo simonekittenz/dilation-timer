@@ -37,8 +37,14 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	{
 		name: 'dismiss an announcement and find it again in Settings',
 		scenario: 'today-announcements',
-		taps: [{ css: '[data-testid="dismiss-news"]' }, 'Settings', 'Announcements'],
+		taps: [{ css: '[data-testid="dismiss-news"]' }, 'Settings', 'About the App'],
 		shows: 'Want to test the Android app?'
+	},
+	{
+		name: 'check for updates from the first Settings item',
+		scenario: 'settings',
+		taps: [{ css: '.menu a:first-child' }, 'Check for updates'],
+		shows: "You're up to date"
 	},
 	{
 		name: 'an important announcement appears only once',

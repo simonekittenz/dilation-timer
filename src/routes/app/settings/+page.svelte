@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { isNative, nativePlatform } from '#lib/platform.ts';
+	import { updated } from '$app/state';
+	import { isNative } from '#lib/platform.ts';
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
 	import { store } from '#lib/store.svelte.ts';
 	import { updates } from '#lib/updates.svelte.ts';
 	import { APP_VERSION } from '#lib/version.ts';
-	import { PLAY_STORE_URL, PLAY_TEST_URL } from '#lib/welcome.ts';
 
 	const form = useSettingsForm();
 	const draft = form.draft;
@@ -19,7 +19,16 @@
 		})
 	);
 
+	const available = $derived(
+		isNative() ? updates.available : updated.current || updates.webAvailable
+	);
 	const sections = $derived([
+		{
+			href: '/app/settings/announcements',
+			icon: '📣',
+			title: 'About the App',
+			hint: `v${APP_VERSION} · ${available ? 'Update available' : "Announcements and what's new"}`
+		},
 		{
 			href: '/app/settings/about',
 			icon: '🌸',
@@ -69,12 +78,6 @@
 			icon: '💾',
 			title: 'Your data',
 			hint: 'Backup, restore and sync'
-		},
-		{
-			href: '/app/settings/announcements',
-			icon: '📣',
-			title: 'Announcements',
-			hint: "Notes and what's new"
 		}
 	]);
 </script>
@@ -111,15 +114,7 @@
 	{/each}
 </div>
 
-<p class="version hint" data-testid="version">
-	Dilation timer v{APP_VERSION}{isNative() ? ' · app' : ''}
-	{#if nativePlatform() === 'android' && import.meta.env.VITE_PLAY === '1'}
-		· <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">Check for updates</a>
-	{:else if updates.available}
-		· v{updates.available.version} is available<br />
-		<a href={PLAY_TEST_URL} target="_blank" rel="noopener noreferrer">Join the Google Play test</a>
-		· <a href={updates.available.downloadUrl}>Download APK instead</a>
-	{/if}
-	· <a href="/app/settings/privacy">Privacy</a>
+<p class="version hint">
+	<a href="/app/settings/privacy">Privacy</a>
 	· <a href="/app/settings/terms">Terms</a>
 </p>

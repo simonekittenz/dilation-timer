@@ -171,7 +171,7 @@ export const EDGES: readonly FlowEdge[] = [
 		label: 'An important notice arrives',
 		passes: true
 	},
-	{ from: 'settings', to: 'settings-announcements', label: 'Announcements' },
+	{ from: 'settings', to: 'settings-announcements', label: 'About the App' },
 
 	// time passing on Today
 	{ from: 'today-before-surgery', to: 'today-rest', label: 'Days pass', passes: true },

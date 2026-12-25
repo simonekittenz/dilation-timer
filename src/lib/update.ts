@@ -66,6 +66,18 @@ export function isNewer(installed: string, latest: string): boolean {
 	return compareVersions(latest, installed) > 0;
 }
 
+/** Compare deployment IDs, not release numbers: several web builds can share a release.
+ * Unlike background polling, a manual check needs to distinguish offline from up to date. */
+export async function checkWebUpdate(
+	installed: string,
+	fetchFn: typeof fetch = fetch
+): Promise<'available' | 'current' | 'failed'> {
+	const data = await getJson('/_app/version.json', fetchFn, 8000);
+	if (!data || typeof data !== 'object' || !('version' in data)) return 'failed';
+	if (typeof data.version !== 'string' || !data.version.trim()) return 'failed';
+	return data.version === installed ? 'current' : 'available';
+}
+
 /** Public release and announcement feeds need neither cookies nor the address of the current page. */
 export async function getJson(
 	url: string,

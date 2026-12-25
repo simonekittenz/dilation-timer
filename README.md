@@ -200,7 +200,7 @@ page sleeps or the app is closed and reopened.
   would notice, grouped by feature, not one line per commit. `npm run apk:publish` uses it for the GitHub release,
   and it is the start of the App Store's "What's new". Then run `npm run releases` and commit
   `static/site/releases.json` with it: the website's [What's new](https://dilation.site/whats-new) page and the app's
-  Settings → Announcements → What's new both read that file (`npm run coverage` fails when it is out of date).
+  Settings → About the App → What's new both read that file (`npm run coverage` fails when it is out of date).
 - **Google Play (closed testing):** `npm run aab` builds the bundle to upload, signed with a separate upload key. The
   account steps, form answers and listing text are in [`docs/play-store.md`](docs/play-store.md). The
   privacy policy the listing needs is the app's own `/privacy` page.

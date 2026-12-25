@@ -47,6 +47,7 @@ const compact = new Set([
 	'stats-checkin',
 	'year',
 	'settings',
+	'settings-announcements',
 	'settings-about',
 	'settings-schedule',
 	'settings-alerts',

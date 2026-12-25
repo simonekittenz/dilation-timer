@@ -9,6 +9,8 @@ const MIN_GAP_MS = 30 * 60_000;
 
 /** The Android app noticing that a newer version has been published. The web version updates itself. */
 class Updates {
+	webAvailable = $state(false);
+	private pending: Promise<boolean> | null = null;
 	latest = $state<LatestRelease | null>(null);
 	dismissedVersion = $state('');
 	private lastChecked = 0;
@@ -25,10 +27,14 @@ class Updates {
 		return !!a && compareVersions(a.version, this.dismissedVersion || '0') > 0;
 	}
 
-	start() {
+	private get canDownload() {
 		// The Google Play build (npm run aab) is updated by Play itself: no notice, and no asking the website.
-		if (import.meta.env.VITE_PLAY === '1') return;
-		if (this.started || nativePlatform() !== 'android') return;
+		if (import.meta.env.VITE_PLAY === '1' || nativePlatform() !== 'android') return false;
+		return true;
+	}
+
+	start() {
+		if (this.started || !this.canDownload) return;
 		this.started = true;
 		try {
 			const saved = localStorage.getItem(DISMISSED_KEY) ?? '';
@@ -42,10 +48,19 @@ class Updates {
 		});
 	}
 
-	async check() {
+	check(): Promise<boolean> {
+		if (!this.canDownload) return Promise.resolve(false);
+		if (this.pending) return this.pending;
 		this.lastChecked = Date.now();
-		const latest = await fetchLatest();
-		if (latest) this.latest = latest;
+		this.pending = fetchLatest()
+			.then((latest) => {
+				if (latest) this.latest = latest;
+				return latest !== null;
+			})
+			.finally(() => {
+				this.pending = null;
+			});
+		return this.pending;
 	}
 
 	dismiss() {

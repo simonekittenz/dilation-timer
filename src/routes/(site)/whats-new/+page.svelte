@@ -35,7 +35,7 @@
 	<h1>What's new ✿</h1>
 	<p>
 		Every version in the apps and on the web, newest first. These are the same notes you see in
-		Settings → Announcements.
+		Settings → About the App → What's new.
 	</p>
 </section>
 

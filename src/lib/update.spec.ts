@@ -3,6 +3,7 @@ import {
 	GITHUB_LATEST_URL,
 	RELEASE_URL,
 	SITE,
+	checkWebUpdate,
 	compareVersions,
 	fetchLatest,
 	isNewer,
@@ -127,6 +128,19 @@ describe('versions', () => {
 		expect(isNewer('1.8', '1.8')).toBe(false);
 		expect(isNewer('1.8', '1.7')).toBe(false);
 		expect(isNewer('1.9', '1.10')).toBe(true);
+	});
+});
+
+describe('manual web updates', () => {
+	it('detects a different deployment even when rolling back', async () => {
+		const deployed = async () => Response.json({ version: '100' });
+		expect(await checkWebUpdate('100', deployed)).toBe('current');
+		expect(await checkWebUpdate('101', deployed)).toBe('available');
+	});
+
+	it('does not claim to be current when offline or given an invalid deployment', async () => {
+		expect(await checkWebUpdate('100', async () => Response.error())).toBe('failed');
+		expect(await checkWebUpdate('100', async () => Response.json({ version: '' }))).toBe('failed');
 	});
 });
 

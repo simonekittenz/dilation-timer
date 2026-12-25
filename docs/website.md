@@ -50,11 +50,11 @@ first web setup screen or in Settings → Your data. Unlike the automatic merge,
 
 ## What's new
 
-[`/whats-new`](https://dilation.site/whats-new) lists every release, newest first. It and the app's Settings → Announcements → What's new tab both come from `docs/release-notes/<version>.md`: `npm run releases` turns those into `static/site/releases.json` (the date of a release is the day its note was first committed, and never changes afterwards). Commit the note and the JSON together; `npm run coverage` fails if they differ. The app fetches the JSON like the announcements, shows the latest 20 as short notices (a bold lead on each change is its title) and links each to its place on the website page.
+[`/whats-new`](https://dilation.site/whats-new) lists every release, newest first. It and the app's Settings → About the App → What's new tab both come from `docs/release-notes/<version>.md`: `npm run releases` turns those into `static/site/releases.json` (the date of a release is the day its note was first committed, and never changes afterwards). Commit the note and the JSON together; `npm run coverage` fails if they differ. The app fetches the JSON like the announcements, shows the latest 20 as short notices (a bold lead on each change is its title) and links each to its place on the website page.
 
 ## Posting an announcement
 
-Edit [`static/site/announcements.json`](../static/site/announcements.json), preview on `npm run dev` and run `npm run coverage` to check the file. Publish through the normal website deployment. Once people have a build with Announcements, new posts need only a website deployment. The app asks for the same public file on launch and on return after 30 minutes, or on Refresh in Settings → Announcements. The last good copy works offline. `build:native` drops `build/site`, including the feed.
+Edit [`static/site/announcements.json`](../static/site/announcements.json), preview on `npm run dev` and run `npm run coverage` to check the file. Publish through the normal website deployment. Once people have a build with Announcements, new posts need only a website deployment. The app asks for the same public file on launch and on return after 30 minutes, or on Refresh in Settings → About the App. The last good copy works offline. `build:native` drops `build/site`, including the feed.
 
 Example **draft** for Android (replace the example link before posting):
 

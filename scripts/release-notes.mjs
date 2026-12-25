@@ -1,5 +1,5 @@
 // Turns docs/release-notes/<version>.md into static/site/releases.json: what the website's What's new page shows,
-// and what the app's Settings → Announcements → What's new reads. Run it with `npm run releases` after writing a note.
+// and what the app's Settings → About the App → What's new reads. Run it with `npm run releases` after writing a note.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

@@ -31,11 +31,29 @@ describe('the self-update check', () => {
 		expect(String(at(fetchSpy.mock.calls, 0)[0])).toContain('api.github.com/repos/simonekittenz');
 	});
 
+	it('shares a check with startup and can retry after an offline check', async () => {
+		vi.stubEnv('VITE_PLAY', '0');
+		const { updates } = await import('./updates.svelte');
+		updates.start();
+		expect(await updates.check()).toBe(false);
+		expect(fetchSpy).toHaveBeenCalledTimes(2); // GitHub and the fallback, once each
+		fetchSpy.mockResolvedValueOnce(Response.error()).mockResolvedValueOnce(
+			Response.json({
+				android: { version: '99.0', versionCode: 999, file: '/downloads/Dilation-timer.apk' }
+			})
+		);
+		expect(await updates.check()).toBe(true);
+		expect(updates.available?.version).toBe('99.0');
+		updates.dismiss();
+		expect(updates.showBanner).toBe(false);
+		expect(updates.available?.version).toBe('99.0');
+	});
+
 	it('never asks, and never shows a notice, in the Google Play build', async () => {
 		vi.stubEnv('VITE_PLAY', '1');
 		const { updates } = await import('./updates.svelte');
 		updates.start();
-		await Promise.resolve();
+		await updates.check();
 		expect(fetchSpy).not.toHaveBeenCalled();
 		expect(updates.available).toBeNull();
 		expect(updates.showBanner).toBe(false);

@@ -19,7 +19,7 @@
 		schedule: 'Your schedule',
 		data: 'Your data',
 		checkin: 'Check-in',
-		announcements: 'Announcements',
+		announcements: 'About the App',
 		privacy: 'Privacy',
 		terms: 'Terms of use'
 	};

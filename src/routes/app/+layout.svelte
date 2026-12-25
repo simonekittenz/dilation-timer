@@ -52,6 +52,7 @@
 	// An installed app can sit open in the background for days. When a new version has been
 	// deployed, reload into it, but never in the middle of a session.
 	$effect(() => {
+		if (path === '/app/settings/announcements') return; // Let Install now handle it here.
 		if (updated.current && !store.active && !isNative()) location.reload();
 	});
 
