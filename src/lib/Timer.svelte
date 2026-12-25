@@ -1647,8 +1647,7 @@
 			display: none;
 		}
 	}
-	/* A phone held sideways has plenty of width and very little height: the controls move beside the clock
-	   instead of under it, and the extras (bunny, chatter) make room, so a session never needs scrolling. */
+	/* Sideways, the friend peeks over the dial or the dilators, with the controls beside them. */
 	@media (orientation: landscape) and (max-height: 540px) {
 		.timer {
 			display: grid;
@@ -1677,12 +1676,30 @@
 			grid-area: pad;
 			gap: 0.6rem;
 		}
-		.pet,
-		.stage :global(.mascot) {
+		.stage > :global(.mascot) {
 			display: none;
 		}
+		.pet {
+			display: block;
+			position: absolute;
+			top: -2%;
+			right: -9%;
+			width: 34%;
+			rotate: -20deg;
+			scale: -1 1;
+		}
+		.pet :global(svg) {
+			width: 100%;
+		}
+		.hero {
+			align-items: center;
+		}
+		.hero > .startmascot,
+		.hero > :global(svg.mascot) {
+			margin: 0;
+		}
 		.ring {
-			width: min(44vw, 64dvh, 300px);
+			width: min(100%, 64dvh, 300px);
 		}
 		.clock {
 			font-size: clamp(2.2rem, 12dvh, 3.6rem);
@@ -1721,6 +1738,7 @@
 		.hint {
 			font-size: 0.8rem;
 		}
+		.startstage .countdown,
 		.countdown {
 			padding: 0.1rem 1rem;
 			font-size: clamp(2rem, 11dvh, 2.8rem);
@@ -1738,6 +1756,29 @@
 		}
 		.conquered {
 			padding: 0.4rem 0.8rem;
+		}
+	}
+	/* Leave the wait controls in reach even on a short phone. */
+	@media (orientation: landscape) and (max-height: 390px) {
+		.stage:has(.hero) {
+			gap: clamp(0.1rem, 8dvh - 1.5rem, 0.5rem);
+			line-height: 1.2;
+		}
+		.hero {
+			--mascot-size: 12dvh;
+			height: 10dvh;
+			grid-template-columns: minmax(0, 1fr) 4.4rem minmax(0, 1fr);
+			grid-template-rows: 100%;
+		}
+		.trade {
+			justify-self: center;
+			scale: 0.55;
+		}
+		.startstage .countdown {
+			font-size: 9dvh;
+		}
+		.pausedtag {
+			margin-top: 0;
 		}
 	}
 	/* The pad may share a short screen with the clock. Size its buttons to the column. */

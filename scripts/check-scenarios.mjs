@@ -79,6 +79,11 @@ async function checkPhoneLayout(page, problems) {
 				const eta = document.querySelector('[data-testid="eta"]')?.getBoundingClientRect();
 				if (strip && eta && strip.right > eta.left + 1 && strip.bottom > eta.top + 1)
 					return 'timer header overlap';
+				const stage = document.querySelector('.timer .stage:has(.ring, .trade)');
+				if (stage && innerWidth > innerHeight && scale === 100) {
+					const friends = [...stage.querySelectorAll('.mascot')];
+					if (!friends.some((el) => el.getBoundingClientRect().width > 0)) return 'missing mascot';
+				}
 				const clipped = [...document.querySelectorAll('.app-frame nav a, .pad button')].find(
 					(el) => {
 						const rect = el.getBoundingClientRect();
