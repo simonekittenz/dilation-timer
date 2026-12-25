@@ -84,6 +84,16 @@ async function checkPhoneLayout(page, problems) {
 					const friends = [...stage.querySelectorAll('.mascot')];
 					if (!friends.some((el) => el.getBoundingClientRect().width > 0)) return 'missing mascot';
 				}
+				function checkinFits() {
+					const box = (id) =>
+						document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect();
+					const form = box('checkin-card');
+					if (!form) return true;
+					const summary = box('session-summary');
+					if (box('yay').top < form.bottom) return false;
+					return innerWidth > innerHeight ? form.left >= summary.right : form.top >= summary.bottom;
+				}
+				if (!checkinFits()) return 'check-in placement';
 				const clipped = [...document.querySelectorAll('.app-frame nav a, .pad button')].find(
 					(el) => {
 						const rect = el.getBoundingClientRect();

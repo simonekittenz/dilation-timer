@@ -589,9 +589,11 @@
 	{:else}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div class="stage" onpointerdown={() => (autoClosing = false)}>
-			<Mascot mood="done" size={120} />
-			<p class="title">All done, you did it! 🎉</p>
-			<p class="big">Take the last one out 🌸</p>
+			<div class={asked ? 'compact-finish' : 'full-finish'}>
+				<Mascot mood="done" size={asked ? 64 : 120} />
+				<p class="title">All done, you did it! 🎉</p>
+				<p class="big">Take the last one out 🌸</p>
+			</div>
 			{#each conquered as d (d.id)}
 				<div class="conquered" data-testid="conquered">
 					<Swatch color={d.color} size={44} />
@@ -640,14 +642,19 @@
 					{#each praised as line (line)}<p class="praise">{line}</p>{/each}
 				</section>
 			{/if}
+		</div>
+		<div class="pad">
 			{#if asked}
-				<section class="checkin" data-testid="checkin-card" aria-label="How did it go?">
+				<section
+					class="checkin"
+					data-testid="checkin-card"
+					aria-label="How did it go?"
+					onpointerdown={() => (autoClosing = false)}
+				>
 					<p class="ask">How did it go?</p>
 					<CheckinForm fields={questions(store.settings)} bind:answers />
 				</section>
 			{/if}
-		</div>
-		<div class="pad">
 			<button
 				class="btn huge yay"
 				data-testid="yay"
@@ -1369,6 +1376,25 @@
 		animation: none;
 	}
 
+	.full-finish {
+		display: contents;
+	}
+	.compact-finish {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: center;
+		column-gap: 0.65rem;
+		text-align: left;
+		text-wrap: balance;
+		line-height: 1.2;
+	}
+	.compact-finish :global(.mascot) {
+		grid-row: span 2;
+		rotate: -12deg;
+	}
+	.compact-finish .big {
+		font-size: 1.2rem;
+	}
 	.summary {
 		width: 100%;
 		display: grid;
@@ -1377,6 +1403,9 @@
 		border-radius: 20px;
 		background: var(--bg);
 		text-align: left;
+	}
+	.pad:has(.checkin) {
+		grid-template-columns: minmax(0, 1fr);
 	}
 	.checkin {
 		grid-template-columns: minmax(0, 1fr);
@@ -1676,6 +1705,15 @@
 			grid-area: pad;
 			gap: 0.6rem;
 		}
+		.stage:has(.compact-finish) {
+			align-self: start;
+			position: sticky;
+			top: calc(0.6rem + env(safe-area-inset-top));
+		}
+		.pad:has(.checkin) {
+			align-self: start;
+		}
+		.full-finish > :global(.mascot),
 		.stage > :global(.mascot) {
 			display: none;
 		}
