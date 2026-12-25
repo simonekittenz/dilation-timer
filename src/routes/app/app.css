@@ -18,6 +18,35 @@
 	touch-action: manipulation;
 }
 
+/* CloudKit's sign-in dialog is mounted on the body, outside the app frame. */
+dialog.icloud-auth[open] {
+	display: grid;
+	justify-items: center;
+	gap: 1rem;
+	padding: 1.25rem;
+	border: 2px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--surface);
+	color: var(--ink);
+	box-shadow: var(--shadow);
+	text-align: center;
+}
+dialog.icloud-auth::backdrop {
+	background: rgba(43, 22, 38, 0.45);
+}
+dialog.icloud-auth > h2 {
+	font-size: 1.2rem;
+}
+dialog.icloud-auth > button {
+	padding: 0.6rem 1.5rem;
+	border: 2px solid var(--accent-soft);
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--accent-strong);
+	font-weight: 800;
+	cursor: pointer;
+}
+
 /* A page header (back button and title) that stays at the top while you scroll, so going back never means
    scrolling up first. It sits where it always did; the extra padding at the top covers the phone's status bar once
    it is pinned, and the soft background only shows then (see stickyHead.ts). */

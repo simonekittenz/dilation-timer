@@ -4,6 +4,46 @@ A feature request from a user (18 December 2026): use an old phone by the bed fo
 daily phone. The history and the schedule follow the person between their own phones, through a place of their own. No server, no
 account of ours, nothing reaches the developer.
 
+## Enabling the two-service picker
+
+First run and Settings → Your data list the configured services. Choose the same service and account on each device. Turn sync off
+before changing services. The first sync to a newly selected service writes this device's file even if its content hasn't changed.
+It doesn't delete the old cloud copy or keep the two accounts in sync.
+
+| Build   | Without extra configuration | Additional option                                                                                                      |
+| ------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| iPhone  | iCloud Drive                | Google Drive with `VITE_GOOGLE_IOS_CLIENT_ID`; iCloud also syncs with browsers when `VITE_CLOUDKIT_ENVIRONMENT` is set |
+| Website | Google Drive                | iCloud with `VITE_CLOUDKIT_ENVIRONMENT` and `VITE_CLOUDKIT_API_TOKEN`                                                  |
+| Android | Google Drive                | —                                                                                                                      |
+
+Set these **before building** in the build environment (or the ignored `.env` locally). `VITE_` values are public in the built app.
+Never use a client secret, signing key, user token or server-to-server key here. Restart the dev server after changing them.
+
+### Google Drive on iPhone
+
+In the existing Google Cloud project, open Google Auth Platform → Clients. Confirm that the iOS client has bundle ID
+`com.simonekittenz.dilationtimer` and copy its full public client ID (`…apps.googleusercontent.com`) to `VITE_GOOGLE_IOS_CLIENT_ID`
+for the iPhone build. This is a different client from the website's. The app uses `ASWebAuthenticationSession`, the reversed client ID
+as callback scheme (`:/oauthredirect`), PKCE and the same `drive.appdata` scope as Android and web. Only the access token goes to the
+Drive client. A refresh token is kept in the device-only Keychain. A quiet sync never opens the browser.
+
+### iCloud on the website
+
+The website cannot open the app's hidden iCloud Drive files directly. An updated iPhone reads and writes both those files and a
+private CloudKit record per device. The website uses only the private records. Older iPhones continue to use Drive. **Sync an updated
+iPhone first** to make its existing history available on the web.
+
+1. Enable CloudKit alongside iCloud Documents for the app ID and its existing `iCloud.com.simonekittenz.dilationtimer` container.
+   Refresh signing profiles. In CloudKit Console, create record type `TimerSync` with `payload` of type **Asset**, and add the
+   **Queryable** index on `recordName` to allow listing records. Use the default zone of the private database; no public records.
+2. Create a **web API token** for that container, restricted to your website domains. Set `VITE_CLOUDKIT_API_TOKEN` only on the web
+   build. The Apple script loads when iCloud is selected, and `setUpAuth` restores a signed-in browser on subsequent syncs.
+3. Set `VITE_CLOUDKIT_ENVIRONMENT=development` for local website and development-signed phone testing. Deploy the schema and indexes
+   to Production before using `VITE_CLOUDKIT_ENVIRONMENT=production` for the website and TestFlight/App Store builds. The phone's
+   signing entitlement selects the actual CloudKit database. The variable enables mirroring on iPhone; it cannot override signing.
+4. Verify with a test account: sync existing iPhone history, bring it over in the browser, edit a check-in there and sync back to the
+   phone. Try Google Drive between iPhone and Android too. Check cancellation, relaunch, turning off, changing services and undo.
+
 ## How it works
 
 - **One file per phone.** Each phone writes only its own `Dilation timer sync` file into the shared place and reads the files of the
@@ -62,7 +102,7 @@ Built, and not tried with a real Google account yet, because it needs the Google
   needs only an access token. It is a `SyncProvider` like iCloud.
 - **Android:** `GoogleAuthPlugin.java` (own plugin, `play-services-auth` 22.0.0) asks `AuthorizationClient` for a token. Google shows its
   screen only the first time and only when the person tapped; a background sync that needs one reports `NEEDS_SIGN_IN`. A phone without
-  Google Play services says so in words. `src/lib/googleAndroid.ts` is the web side.
+  Google Play services says so in words. `src/lib/googleNative.ts` is the web side.
 - **Website:** `src/lib/googleWeb.ts` loads Google's sign-in script **only when the person turns syncing on** and gets a token (about an
   hour; the website cannot renew it without a tap, so after that "Sync now" asks again, and the Data page says so). The id of the website's
   OAuth client goes in `src/lib/googleConfig.ts`; with it empty the website has no Google Drive.
@@ -105,4 +145,4 @@ Still to do:
 ## To do
 
 - Try both with real accounts and two devices once the Google Cloud project exists.
-- Possibly: Google Drive on the iPhone too, so an iPhone and an Android phone can share one history.
+- Configure and try Google Drive on iPhone and CloudKit on the website as described above.

@@ -1,11 +1,10 @@
 import { NeedsSignIn, PlaceProblem } from './syncEngine';
 
 /**
- * Signing in to Google in the Android app (see android/.../GoogleAuthPlugin.java): Google Play services asks which account and
- * for permission once, and after that hands out tokens without any screen.
+ * Google Play services on Android and a system authentication session on iPhone.
  */
 export interface GoogleAuthPlugin {
-	token(options: { interactive: boolean }): Promise<{ token: string }>;
+	token(options: { interactive: boolean; clientId?: string }): Promise<{ token: string }>;
 }
 
 let injected: GoogleAuthPlugin | undefined;
@@ -27,10 +26,10 @@ function getPlugin(): Promise<{ plugin: GoogleAuthPlugin }> {
 	return loaded;
 }
 
-export async function androidToken(interactive: boolean): Promise<string> {
+export async function nativeToken(interactive: boolean, clientId?: string): Promise<string> {
 	try {
 		const { plugin } = await getPlugin();
-		return (await plugin.token({ interactive })).token;
+		return (await plugin.token({ interactive, clientId })).token;
 	} catch (error) {
 		const code = (error as { code?: string } | null)?.code;
 		if (code === 'NEEDS_SIGN_IN') throw new NeedsSignIn();

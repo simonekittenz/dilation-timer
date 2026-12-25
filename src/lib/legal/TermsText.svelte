@@ -52,7 +52,7 @@
 				data).
 			</li>
 			<li>
-				If you turn on syncing, a copy lives in your own iCloud Drive or Google Drive. Their rules
+				If you turn on syncing, a copy lives in your own iCloud or Google Drive account. Their rules
 				apply to that account, not mine.
 			</li>
 			<li>

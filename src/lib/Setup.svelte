@@ -62,7 +62,7 @@
 	}
 
 	// first run on a new phone: bring the history and the schedule from another phone, through the place that syncs
-	const place = $derived(store.syncPlaces[0]);
+	const places = $derived(store.syncPlaces);
 	let elsewhere = $state('');
 	async function bringOver(id: string) {
 		elsewhere = '';
@@ -129,15 +129,40 @@
 			<input type="date" bind:value={picked} aria-label="Surgery date" />
 			<small class="muted">Tap the box to choose the date</small>
 		</label>
-		<button class="btn" disabled={!valid} onclick={() => store.chooseSurgeryDate(picked)}>
+		<button
+			class="btn"
+			disabled={!valid || store.sync.busy}
+			onclick={() => store.chooseSurgeryDate(picked)}
+		>
 			Continue →
 		</button>
-		{#if place}
+		{#if places.length > 0}
 			<div class="elsewhere" data-testid="bring-over">
-				<p class="muted">Already use Dilation timer on another phone?</p>
-				<button class="btn ghost" disabled={store.sync.busy} onclick={() => bringOver(place.id)}>
-					☁️ Bring my history and schedule from {place.label}
-				</button>
+				<p class="muted">
+					Already syncing on another device? Choose the same service and account here.
+				</p>
+				{#each places as place (place.id)}
+					<button
+						class="btn ghost"
+						disabled={store.sync.busy ||
+							(store.sync.provider !== null && store.sync.provider !== place.id)}
+						onclick={() => bringOver(place.id)}
+					>
+						☁️ Bring my history and schedule from {place.label}
+					</button>
+				{/each}
+				{#if store.sync.provider && places.length > 1}
+					<button
+						class="btn ghost"
+						disabled={store.sync.busy}
+						onclick={() => {
+							store.stopSync();
+							elsewhere = '';
+						}}
+					>
+						Turn off sync to choose again
+					</button>
+				{/if}
 				{#if elsewhere}<p class="muted" role="status">{elsewhere}</p>{/if}
 			</div>
 		{/if}

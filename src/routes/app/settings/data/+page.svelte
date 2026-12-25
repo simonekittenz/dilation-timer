@@ -30,7 +30,7 @@
 			cancelLabel: 'Keep it',
 			danger: true
 		});
-		if (yes && store.undoLastSync()) form.reload();
+		if (yes && !store.sync.busy && store.undoLastSync()) form.reload();
 	}
 
 	let backupNote = $state<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -80,8 +80,7 @@
 	<div class="block">
 		<span class="label">Back up your data 💾</span>
 		<p class="hint">
-			Your history and settings live only on this device. Save a copy before you switch phones or
-			move to the app.
+			Save a copy of your history and settings before you switch phones or move to the app.
 		</p>
 		<div class="actions-row">
 			<button class="pill strong" onclick={saveBackup}>💾 Save backup</button>
@@ -97,28 +96,40 @@
 	{#if places.length > 0}
 		<div class="block" data-testid="sync">
 			<span class="label">Sync between your phones ☁️</span>
+			<p class="hint">
+				Choose the same service and account on each device. You can sync with one service at a time.
+				Turn off sync to change services.
+			</p>
 			{#if store.sync.provider}
 				<p class="hint">
-					On, with {placeLabel}. Your history and schedule follow you between phones. Volume, sounds
-					and reminders stay on each phone.{syncedAt ? ` Last synced ${syncedAt}.` : ''}
+					On, with {placeLabel}. Your history and schedule follow you between devices. Volume,
+					sounds and reminders stay on each device.{syncedAt ? ` Last synced ${syncedAt}.` : ''}
 				</p>
 				<div class="actions-row">
 					<button class="pill strong" disabled={store.sync.busy} onclick={() => store.syncNow()}>
 						Sync now
 					</button>
-					<button class="pill" onclick={() => store.stopSync()}>Turn off</button>
+					<button class="pill" disabled={store.sync.busy} onclick={() => store.stopSync()}>
+						Turn off
+					</button>
 					{#if store.sync.canUndo}
-						<button class="pill" onclick={undoSync}>Undo the last sync</button>
+						<button class="pill" disabled={store.sync.busy} onclick={undoSync}>
+							Undo the last sync
+						</button>
 					{/if}
 				</div>
 			{:else}
 				<p class="hint">
-					Keep your history and schedule the same on all your phones, in your own cloud drive. I
-					never see it, and this phone keeps a copy before anything changes.
+					Your history and schedule sync through your own account. I never see it, and this device
+					keeps a copy before anything changes.
 				</p>
 				<div class="actions-row">
 					{#each places as place (place.id)}
-						<button class="pill strong" onclick={() => store.startSync(place.id)}>
+						<button
+							class="pill strong"
+							disabled={store.sync.busy}
+							onclick={() => store.startSync(place.id)}
+						>
 							Turn on sync with {place.label}
 						</button>
 					{/each}

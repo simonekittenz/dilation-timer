@@ -72,7 +72,8 @@ describe('the plugin is registered in the app shells', () => {
 			'MyViewController.swift',
 			'AudioDuckingPlugin.swift',
 			'PurchasesPlugin.swift',
-			'ICloudSyncPlugin.swift'
+			'ICloudSyncPlugin.swift',
+			'GoogleAuthPlugin.swift'
 		]) {
 			const lines = project.split('\n').filter((l) => l.includes(file));
 			// file reference, build file, group listing, and the compile step
@@ -167,7 +168,7 @@ describe('the iCloud sync plugin', () => {
 	});
 
 	it('every method the JavaScript calls exists in Swift', () => {
-		for (const m of ['problem', 'list', 'write']) {
+		for (const m of ['problem', 'list', 'write', 'listRecords', 'writeRecord']) {
 			expect(icloudJs, `JS calls ${m}`).toMatch(new RegExp(`plugin\\.${m}\\(`));
 			expect(icloudSwift, `Swift lists ${m}`).toContain(`CAPPluginMethod(name: "${m}"`);
 			expect(icloudSwift, `Swift implements ${m}`).toContain(
@@ -201,6 +202,7 @@ describe('the iCloud sync plugin', () => {
 		}
 		expect(entitlements).toContain('iCloud.com.simonekittenz.dilationtimer');
 		expect(entitlements).toContain('<string>CloudDocuments</string>');
+		expect(entitlements).toContain('<string>CloudKit</string>');
 		const project = read('ios/App/App.xcodeproj/project.pbxproj');
 		expect(project.match(/CODE_SIGN_ENTITLEMENTS = App\/App\.entitlements;/g)).toHaveLength(2);
 	});
@@ -221,7 +223,7 @@ describe('the Google sign-in plugin (Android)', () => {
 	const javaFile = read(
 		'android/app/src/main/java/com/simonekittenz/dilationtimer/GoogleAuthPlugin.java'
 	);
-	const jsFile = read('src/lib/googleAndroid.ts');
+	const jsFile = read('src/lib/googleNative.ts');
 
 	it('JavaScript and Java agree on the plugin name and the method, and the activity registers it', () => {
 		expect(jsFile).toContain("registerPlugin<GoogleAuthPlugin>('GoogleAuth')");
@@ -250,8 +252,13 @@ describe('the Google sign-in plugin (Android)', () => {
 		expect(javaFile).toMatch(/!interactive[\s\S]*NEEDS_SIGN_IN/);
 	});
 
-	it('has the Google sign-in library, and the iPhone has none of it', () => {
+	it('uses Play services on Android and a system session for the same scope on iPhone', () => {
 		expect(read('android/app/build.gradle')).toContain('com.google.android.gms:play-services-auth');
-		expect(existsSync(new URL('ios/App/App/GoogleAuthPlugin.swift', root))).toBe(false);
+		const googleSwift = read('ios/App/App/GoogleAuthPlugin.swift');
+		expect(googleSwift).toContain('ASWebAuthenticationSession');
+		expect(googleSwift).toContain('https://www.googleapis.com/auth/drive.appdata');
+		expect(read('ios/App/App/MyViewController.swift')).toContain(
+			'registerPluginInstance(GoogleAuthPlugin())'
+		);
 	});
 });

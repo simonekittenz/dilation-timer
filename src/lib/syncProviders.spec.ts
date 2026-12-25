@@ -1,7 +1,15 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { availableProviders, providerById } from './syncProviders';
 
-afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => {
+	vi.stubEnv('VITE_GOOGLE_IOS_CLIENT_ID', '');
+	vi.stubEnv('VITE_CLOUDKIT_ENVIRONMENT', '');
+	vi.stubEnv('VITE_CLOUDKIT_API_TOKEN', '');
+});
+afterEach(() => {
+	vi.unstubAllEnvs();
+	vi.unstubAllGlobals();
+});
 
 function fakeStorage(start: Record<string, string> = {}) {
 	const data = { ...start };
@@ -20,20 +28,33 @@ describe('the places to sync to', () => {
 		expect(providerById(null)).toBeUndefined();
 	});
 
-	it('has iCloud Drive in the iPhone app only', () => {
+	it('keeps existing iPhone sync without CloudKit configuration', () => {
 		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'ios' } });
 		expect(availableProviders().map((p) => p.id)).toEqual(['dev', 'icloud']);
 		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'android' } });
 		expect(availableProviders().map((p) => p.id)).not.toContain('icloud');
 	});
 
-	it('has Google Drive in the Android app and on the website (the Google Cloud project exists), and not on iPhone', () => {
+	it('needs the iOS client before offering Google Drive on iPhone', () => {
 		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'android' } });
 		expect(availableProviders().map((p) => p.id)).toEqual(['dev', 'gdrive']);
 		vi.stubGlobal('window', {});
 		expect(availableProviders().map((p) => p.id)).toEqual(['dev', 'gdrive']);
 		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'ios' } });
 		expect(availableProviders().map((p) => p.id)).not.toContain('gdrive');
+	});
+
+	it('offers both configured services on iPhone and web, and only Google on Android', () => {
+		vi.stubEnv('VITE_GOOGLE_IOS_CLIENT_ID', 'ios-client');
+		vi.stubEnv('VITE_CLOUDKIT_ENVIRONMENT', 'development');
+		vi.stubEnv('VITE_CLOUDKIT_API_TOKEN', 'example');
+		for (const platform of ['web', 'ios', 'android']) {
+			vi.stubGlobal('window', { Capacitor: { getPlatform: () => platform } });
+			const ids = availableProviders()
+				.map((p) => p.id)
+				.sort();
+			expect(ids).toEqual(platform === 'android' ? ['dev', 'gdrive'] : ['dev', 'gdrive', 'icloud']);
+		}
 	});
 
 	it('keeps each phone’s file apart, and lists them all', async () => {

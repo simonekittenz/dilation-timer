@@ -1,13 +1,11 @@
 import { GOOGLE_WEB_CLIENT_ID } from './googleConfig';
-import { icloudProvider } from './icloud';
+import { icloudProvider, mirroredICloud } from './icloud';
 import { nativePlatform } from './platform';
 import { STORAGE_KEYS } from './storageKeys';
 import type { SyncProvider } from './syncEngine';
 
 /**
- * The places a person can keep their sync files. iCloud Drive is in the iPhone app (nothing syncs until the person turns it on, in
- * the first-run questions or in Settings). Google Drive is in the Android app, and on the website once it has a Google client id
- * (googleConfig.ts). The development server has a pretend place in the browser's own storage, so the screen and the whole round can be tried
+ * The development server has a pretend place in the browser's own storage, so the screen and the whole round can be tried
  * without any account.
  */
 const DEV_FILES = STORAGE_KEYS.devCloud;
@@ -50,15 +48,28 @@ function googleDrive(token: (interactive: boolean) => Promise<string>): SyncProv
 /** The places this app can sync to right now. */
 export function availableProviders(): SyncProvider[] {
 	const places: SyncProvider[] = [];
-	if (nativePlatform() === 'ios') places.push(icloudProvider);
 	const platform = nativePlatform();
-	if (platform === 'android') {
-		places.push(googleDrive(async (i) => (await import('./googleAndroid')).androidToken(i)));
+	const client = platform === 'ios' ? import.meta.env.VITE_GOOGLE_IOS_CLIENT_ID : undefined;
+	const environment = import.meta.env.VITE_CLOUDKIT_ENVIRONMENT;
+	const apple = environment === 'development' || environment === 'production';
+	if (platform === 'ios') places.push(apple ? mirroredICloud : icloudProvider);
+	if (platform === 'android' || client) {
+		places.push(googleDrive(async (i) => (await import('./googleNative')).nativeToken(i, client)));
 	}
 	if (platform === 'web' && GOOGLE_WEB_CLIENT_ID) {
 		places.push(
 			googleDrive(async (i) => (await import('./googleWeb')).webToken(GOOGLE_WEB_CLIENT_ID, i))
 		);
+	}
+	if (platform === 'web' && apple && import.meta.env.VITE_CLOUDKIT_API_TOKEN) {
+		const load = () => import('./cloudKitWeb');
+		places.push({
+			id: 'icloud',
+			label: 'iCloud',
+			problem: async () => (await load()).signIn(),
+			list: async () => (await load()).list(),
+			write: async (id, text) => (await load()).write(id, text)
+		});
 	}
 	// while developing the pretend one comes first, so the screens and the tests use it and never open a real sign-in
 	if (import.meta.env.DEV) places.unshift(devProvider);

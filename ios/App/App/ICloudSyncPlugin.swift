@@ -1,4 +1,5 @@
 import Capacitor
+import CloudKit
 import Foundation
 
 /// Keeps one small file per phone in the app's iCloud container, so the person's history and schedule can follow them
@@ -18,7 +19,9 @@ public class ICloudSyncPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "problem", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "list", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "write", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "write", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "listRecords", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "writeRecord", returnType: CAPPluginReturnPromise)
     ]
 
     private let queue = DispatchQueue(label: "com.simonekittenz.dilationtimer.icloud", qos: .utility)
@@ -29,6 +32,56 @@ public class ICloudSyncPlugin: CAPPlugin, CAPBridgedPlugin {
     private let readSeconds = 20.0
     /// Only touched on the main thread.
     private var query: NSMetadataQuery?
+
+    // CloudKit JS can't open Drive documents. The private database holds the same per-device
+    // JSON as an asset so long histories aren't subject to the record's inline size limit.
+    @objc func listRecords(_ call: CAPPluginCall) {
+        Task {
+            do {
+                let db = CKContainer.default().privateCloudDatabase
+                let query = CKQuery(recordType: "TimerSync", predicate: NSPredicate(value: true))
+                var page = try await db.records(matching: query)
+                var files: [String] = []
+                while true {
+                    for (_, result) in page.matchResults {
+                        let record = try result.get()
+                        guard let asset = record["payload"] as? CKAsset, let url = asset.fileURL else {
+                            return call.reject("Missing iCloud data")
+                        }
+                        files.append(try String(contentsOf: url, encoding: .utf8))
+                    }
+                    guard let cursor = page.queryCursor else { break }
+                    page = try await db.records(continuingMatchFrom: cursor)
+                }
+                call.resolve(["files": files])
+            } catch {
+                call.reject("Could not read private iCloud records")
+            }
+        }
+    }
+
+    @objc func writeRecord(_ call: CAPPluginCall) {
+        guard let id = call.getString("deviceId"), let text = call.getString("text"),
+              id.range(of: "^[A-Za-z0-9-]{1,64}$", options: .regularExpression) != nil else {
+            return call.reject("Invalid iCloud record")
+        }
+        Task {
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: url) }
+            do {
+                try text.write(to: url, atomically: true, encoding: .utf8)
+                let record = CKRecord(recordType: "TimerSync", recordID: CKRecord.ID(recordName: id))
+                record["payload"] = CKAsset(fileURL: url)
+                let db = CKContainer.default().privateCloudDatabase
+                let result = try await db.modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys, atomically: false)
+                guard let saved = result.saveResults[record.recordID] else { return call.reject("Missing save result") }
+                _ = try saved.get()
+                call.resolve()
+            } catch {
+                call.reject("Could not save private iCloud record")
+            }
+        }
+    }
 
     /// The folder for the files, or nil when iCloud cannot be used. Asking for the container can block for a moment, so
     /// this is never called on the main thread.

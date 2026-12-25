@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { icloudProvider, setICloudForTests, type ICloudPlugin } from './icloud';
+import { icloudProvider, mirroredICloud, setICloudForTests, type ICloudPlugin } from './icloud';
 
 const fake = (over: Partial<ICloudPlugin> = {}): ICloudPlugin & { written: unknown[] } => {
 	const written: unknown[] = [];
@@ -7,6 +7,10 @@ const fake = (over: Partial<ICloudPlugin> = {}): ICloudPlugin & { written: unkno
 		written,
 		problem: () => Promise.resolve({ problem: '' }),
 		list: () => Promise.resolve({ files: ['one', 'two'] }),
+		listRecords: () => Promise.resolve({ files: ['two', 'web'] }),
+		writeRecord: async (o) => {
+			written.push(o);
+		},
 		write: (o) => {
 			written.push(o);
 			return Promise.resolve();
@@ -18,6 +22,13 @@ const fake = (over: Partial<ICloudPlugin> = {}): ICloudPlugin & { written: unkno
 afterEach(() => setICloudForTests(undefined));
 
 describe('iCloud Drive as a place to sync to', () => {
+	it('bridges older phones and the web without merging identical copies twice', async () => {
+		const plugin = fake();
+		setICloudForTests(plugin);
+		expect(await mirroredICloud.list()).toEqual(['one', 'two', 'web']);
+		await mirroredICloud.write('mine', 'history');
+		expect(plugin.written).toEqual(Array(2).fill({ deviceId: 'mine', text: 'history' }));
+	});
 	it('is called iCloud Drive', () => {
 		expect([icloudProvider.id, icloudProvider.label]).toEqual(['icloud', 'iCloud Drive']);
 	});

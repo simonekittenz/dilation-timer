@@ -43,7 +43,7 @@ export default defineConfig({
 				lines: 79,
 				// The logic that needs neither a browser nor a phone is nearly all tested, and stays that way.
 				// (The store, the alarm, notifications and the other files left out here can only run in an app.)
-				'src/lib/!(store.svelte|settingsForm.svelte|dialog.svelte|stickyHead|files|analytics|welcome|updates.svelte|platform|alarm|notifications|nativeAudio|deviceHelp|sessionNotice|icloud|googleAndroid).ts':
+				'src/lib/!(store.svelte|settingsForm.svelte|dialog.svelte|stickyHead|files|analytics|welcome|updates.svelte|platform|alarm|notifications|nativeAudio|deviceHelp|sessionNotice|icloud|googleNative).ts':
 					{ statements: 97, branches: 94, functions: 98, lines: 98 }
 			}
 		}

@@ -3,7 +3,7 @@ import { NeedsSignIn, PlaceProblem, type SyncProvider } from './syncEngine';
 /**
  * Google Drive as a place to sync to: one file per phone in the app's own hidden folder in the person's Drive (`appDataFolder`,
  * the only thing the `drive.appdata` permission allows; the rest of their Drive cannot be seen). It talks to Drive's web API with
- * an access token that the website or the Android app gets (see googleWeb.ts, googleAndroid.ts, docs/sync.md).
+ * an access token that the website or phone app gets (see googleWeb.ts, googleNative.ts, docs/sync.md).
  */
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 

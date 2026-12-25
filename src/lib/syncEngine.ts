@@ -16,6 +16,8 @@ import {
 export interface SyncProvider {
 	id: string;
 	label: string;
+	/** A new storage format needs a first upload even if the history hasn't changed. */
+	storageVersion?: string;
 	/**
 	 * Called when the person asks (turning syncing on, "Sync now"): checks that the place can be used, and signs in if that takes
 	 * a screen. Says what stops it in words for the person, or null when nothing does.
@@ -88,7 +90,7 @@ export async function runSync(provider: SyncProvider, run: SyncRun): Promise<Syn
 	if (changed) run.apply(merged);
 
 	const file = buildSyncFile(run.deviceId, merged.state, run.now);
-	const written = fingerprint(file);
+	const written = (provider.storageVersion ?? '') + fingerprint(file);
 	const wroteFile = written !== run.lastWritten;
 	if (wroteFile) await provider.write(run.deviceId, JSON.stringify(file));
 	return { merged, skipped, newer, written, wroteFile };

@@ -101,15 +101,19 @@ export class SyncController {
 
 	async start(providerId: string) {
 		const provider = this.deps.places().find((p) => p.id === providerId);
-		if (!provider) return;
+		if (!provider || this.view.busy) return;
+		this.update({ busy: true, note: '' });
 		try {
 			const problem = await provider.problem?.();
 			if (problem) return this.update({ note: problem });
 		} catch {
-			// it could not even be asked: the first round says what is wrong
+			return this.update({ note: `Couldn't connect to ${provider.label}. Please try again ♡` });
+		} finally {
+			this.update({ busy: false });
 		}
-		this.remember({ ...this.meta, provider: providerId });
-		this.update({ provider: providerId, note: '' });
+		// A fingerprint from another cloud says nothing about what this one has.
+		this.remember({ ...this.meta, provider: providerId, lastWritten: null, lastSyncedAt: null });
+		this.update({ provider: providerId, lastAt: null, note: '' });
 		await this.run();
 	}
 

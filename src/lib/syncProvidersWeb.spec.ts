@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { setGoogleAuthForTests } from './googleAndroid';
+import { setGoogleAuthForTests } from './googleNative';
 
 vi.mock('./googleConfig', () => ({ GOOGLE_WEB_CLIENT_ID: 'web-client' }));
 

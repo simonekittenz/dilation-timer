@@ -101,12 +101,23 @@ describe('starting and stopping', () => {
 		expect(a.storage[STORAGE_KEYS.sync]).toBeUndefined();
 	});
 
-	it('goes on when the place cannot even be asked, and lets the first round say what is wrong', async () => {
-		vi.spyOn(console, 'warn').mockImplementation(() => {});
+	it('keeps syncing off when sign-in cannot start', async () => {
 		const a = app();
 		a.place.problem = () => Promise.reject(new Error('plugin missing'));
 		await a.controller.start('test');
-		expect(lastView(a).provider).toBe('test');
+		expect(lastView(a)).toMatchObject({ provider: null, busy: false });
+		expect(a.files).toEqual({});
+	});
+
+	it('writes unchanged history to a newly chosen cloud', async () => {
+		const a = app({ log: [entry('mine')] });
+		const other = app();
+		other.place.id = 'other';
+		a.deps.places = () => [a.place, other.place];
+		await a.controller.start('test');
+		a.controller.stop();
+		await a.controller.start('other');
+		expect(other.files).toEqual(a.files);
 	});
 
 	it('ignores a place that does not exist, and forgets one that is gone', async () => {

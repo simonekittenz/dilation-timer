@@ -15,10 +15,10 @@
 		<h2>The short version</h2>
 		<p>
 			Your information stays on your phone or computer unless you choose to sync, save or share it.
-			There are no accounts and no ads. Nothing you enter (your surgery date, schedule, sessions or
-			history) is sent to me. The Android and iPhone apps send me error messages and a few anonymous
-			counts so I can fix bugs (you can turn that off), and nothing else about you. The website
-			counts visits anonymously. Both are explained below.
+			There's no Dilation timer account and no ads. Nothing you enter (your surgery date, schedule,
+			sessions or history) is sent to me. The Android and iPhone apps send me error messages and a
+			few anonymous counts so I can fix bugs (you can turn that off), and nothing else about you.
+			The website counts visits anonymously. Both are explained below.
 		</p>
 	</section>
 
@@ -100,21 +100,20 @@
 				Play does the updating.
 			</li>
 			<li>
-				<strong>Syncing between phones (the iPhone app, only if you turn it on):</strong> a copy of your
-				history and schedule is kept in your own iCloud Drive, so your other phones can read it. Apple
-				carries it between your devices. I never see it, and it is not sent anywhere else. You can turn
-				it off any time, and the copy stays yours to delete in your iCloud storage.
+				<strong>Syncing with iCloud (only if you turn it on):</strong> on iPhone and on the website when
+				iCloud is available there, Apple keeps your history and schedule as private CloudKit records in
+				your own iCloud account. The website only loads Apple's sign-in script when you choose iCloud.
+				On iPhone, any existing sync files stay in your iCloud Drive too. I never see your data. You can
+				turn sync off any time without deleting your copies in iCloud.
 			</li>
 			<li>
-				<strong>
-					Syncing with Google Drive (the Android app and the website, only if you turn it on):
-				</strong>
-				a copy of your history and schedule is kept in a hidden folder that only Dilation timer can reach
-				in your own Google Drive, so your other phones can read it. You sign in with Google, which lets
-				the app reach that one folder and nothing else of your Drive. The files go straight between your
-				phone or browser and Google. I never see them, and nothing is sent anywhere else. On the website,
-				Google's sign-in script is only loaded when you press the button to turn syncing on. You can turn
-				it off any time and take the permission away in your Google Account.
+				<strong>Syncing with Google Drive (only if you turn it on):</strong> you can choose Google Drive
+				on Android, on the website and on iPhone when it's available there. Your history and schedule
+				are kept in a hidden folder in your own Google Drive. You sign in with Google, which lets the
+				app reach that one folder and nothing else of your Drive. The files go straight between your phone
+				or browser and Google. I never see them, and nothing is sent anywhere else. On the website, Google's
+				sign-in script is only loaded when you press the button to turn syncing on. You can turn it off
+				any time and take the permission away in your Google Account.
 			</li>
 			<li>
 				<strong>Sound packs (the iPhone app):</strong> the packs are bought through Apple, as an in-app

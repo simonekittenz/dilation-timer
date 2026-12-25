@@ -8,6 +8,7 @@ class MyViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(SessionNoticePlugin())
         bridge?.registerPluginInstance(PurchasesPlugin())
         bridge?.registerPluginInstance(ICloudSyncPlugin())
+        bridge?.registerPluginInstance(GoogleAuthPlugin())
         bridge?.registerPluginInstance(SaveCsvPlugin())
     }
 }

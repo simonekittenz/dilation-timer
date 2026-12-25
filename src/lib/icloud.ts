@@ -9,6 +9,8 @@ export interface ICloudPlugin {
 	problem(): Promise<{ problem: string }>;
 	list(): Promise<{ files: string[] }>;
 	write(options: { deviceId: string; text: string }): Promise<void>;
+	listRecords(): Promise<{ files: string[] }>;
+	writeRecord(options: { deviceId: string; text: string }): Promise<void>;
 }
 
 let injected: ICloudPlugin | undefined;
@@ -44,5 +46,22 @@ export const icloudProvider: SyncProvider = {
 	write: async (deviceId, text) => {
 		const { plugin } = await getPlugin();
 		await plugin.write({ deviceId, text });
+	}
+};
+
+/** The browser reads private CloudKit assets. Keep older iPhones in the same sync group through Drive. */
+export const mirroredICloud: SyncProvider = {
+	...icloudProvider,
+	label: 'iCloud',
+	storageVersion: 'cloudkit:',
+	async list() {
+		const { plugin } = await getPlugin();
+		const [drive, records] = await Promise.all([plugin.list(), plugin.listRecords()]);
+		return [...new Set([...drive.files, ...records.files])];
+	},
+	async write(deviceId, text) {
+		const { plugin } = await getPlugin();
+		await plugin.write({ deviceId, text });
+		await plugin.writeRecord({ deviceId, text });
 	}
 };

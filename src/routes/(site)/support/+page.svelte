@@ -12,11 +12,15 @@
 		},
 		{
 			q: 'How do I move to a new phone?',
-			a: 'In the app, open Settings → Your data. Save a backup and restore it on the new phone, or turn on "Sync between your phones" and let them share your history. Syncing uses your own iCloud Drive (iPhone) or Google Drive (Android and the web), and I never see any of it.'
+			a: 'Open Settings → Your data. Save a backup and restore it on the new phone, or turn on "Sync between your phones". Choose the same service and account on both devices. You can sync with one service at a time. Turn sync off to switch.'
+		},
+		{
+			q: 'Which devices can sync?',
+			a: 'Sync is off until you choose it. Use iCloud on iPhone and on the website when offered, or Google Drive on Android, on the website and on iPhone when offered. The website only loads Apple’s sign-in when you choose iCloud. Apple keeps your history and schedule in private CloudKit records. Existing sync files in iCloud Drive stay there too.'
 		},
 		{
 			q: 'Where is my history kept?',
-			a: 'On your own device, and nowhere else unless you turn on syncing. There are no accounts. The privacy page says exactly what is kept and why.'
+			a: 'On your own device unless you choose to sync, save or share it. You don’t need a Dilation timer account. The privacy page says exactly what is kept and why.'
 		},
 		{
 			q: 'I bought a sound pack and it has gone',
