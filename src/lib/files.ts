@@ -2,6 +2,44 @@ import { isNative } from '#lib/platform.ts';
 
 export type SaveResult = 'shared' | 'downloaded' | 'cancelled';
 
+interface CsvPicker {
+	save(options: { name: string; text: string }): Promise<{ saved: boolean }>;
+}
+let picker: CsvPicker | undefined;
+
+export function canShareCsv(): boolean {
+	return (
+		isNative() ||
+		(typeof navigator !== 'undefined' &&
+			typeof navigator.share === 'function' &&
+			navigator.canShare?.({ files: [new File(['a'], 'sessions.csv', { type: 'text/csv' })] }) ===
+				true)
+	);
+}
+
+export async function exportCsv(
+	name: string,
+	text: string,
+	action: 'save' | 'share'
+): Promise<SaveResult | 'saved'> {
+	if (isNative()) {
+		if (action === 'share') return saveTextFile(name, text, 'text/csv', 'Share your sessions');
+		const { registerPlugin } = await import('@capacitor/core');
+		picker ??= registerPlugin<CsvPicker>('SaveCsv');
+		const { saved } = await picker.save({ name, text });
+		return saved ? 'saved' : 'cancelled';
+	}
+	const file = new File([text], name, { type: 'text/csv' });
+	if (action === 'save') return download(file);
+	try {
+		await navigator.share({ files: [file], title: name });
+		return 'shared';
+	} catch (e) {
+		if (isCancel(e)) return 'cancelled';
+		throw e;
+	}
+}
+
 /**
  * Hands a text file to the user. In the phone app it opens the system share sheet (Google Drive,
  * Files, email...). In a browser it uses the share sheet where there is one and downloads otherwise.
@@ -45,10 +83,14 @@ export async function saveTextFile(
 			// fall through to a normal download
 		}
 	}
+	return download(file);
+}
+
+function download(file: File): 'downloaded' {
 	const url = URL.createObjectURL(file);
 	const a = document.createElement('a');
 	a.href = url;
-	a.download = name;
+	a.download = file.name;
 	document.body.append(a);
 	a.click();
 	a.remove();

@@ -8,12 +8,12 @@
 		type Point,
 		type Range
 	} from '#lib/checkin.ts';
-	import { buildSummaryHtml } from '#lib/checkinSummary.ts';
 	import ConsistencyGrid from '#lib/ConsistencyGrid.svelte';
 	import { addDays, dayNumber, formatShortDate, weekdayIndex } from '#lib/dates.ts';
 	import DayBars from '#lib/DayBars.svelte';
 	import DilatorName from '#lib/DilatorName.svelte';
-	import { saveTextFile } from '#lib/files.ts';
+	import { canShareCsv, exportCsv } from '#lib/files.ts';
+	import { sessionCsv } from '#lib/sessionCsv.ts';
 	import Spark from '#lib/Spark.svelte';
 	import { stickyHead } from '#lib/stickyHead.ts';
 	import {
@@ -69,7 +69,6 @@
 	const NOTES_SHOWN = 3;
 	let range = $state<Range>(30);
 	let allNotes = $state(false);
-	let shareNote = $state<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
 	const hasCheckins = $derived(checkedIn(log) > 0);
 	const rangeFrom = $derived(
@@ -89,24 +88,32 @@
 	);
 	const manyNotes = $derived(feelings.some((f) => f.notes.length > NOTES_SHOWN));
 
-	async function shareSummary() {
-		shareNote = null;
+	let exportRange = $state<Range>(null);
+	let exporting = $state(false);
+	let exportNote = $state<{ kind: 'ok' | 'error' | 'muted'; text: string } | null>(null);
+	const messages = {
+		saved: 'CSV saved ♡',
+		downloaded: 'Download started ♡',
+		shared: 'CSV shared ♡',
+		cancelled: 'Export cancelled.'
+	};
+
+	async function exportSessions(action: 'save' | 'share') {
+		if (exporting) return;
+		exporting = true;
+		exportNote = { kind: 'muted', text: action === 'save' ? 'Saving CSV…' : 'Sharing CSV…' };
 		try {
-			const html = buildSummaryHtml(
-				$state.snapshot(store.settings),
-				$state.snapshot(store.log),
-				today,
-				range
-			);
-			const result = await saveTextFile(
-				`dilation-check-in-summary-${today}.html`,
-				html,
-				'text/html',
-				'Share your summary'
-			);
-			if (result !== 'cancelled') shareNote = { kind: 'ok', text: 'Ready ♡' };
+			const csv = sessionCsv(store.settings, log, today, exportRange);
+			if (csv === null) {
+				exportNote = { kind: 'muted', text: 'No sessions in this time yet.' };
+				return;
+			}
+			const result = await exportCsv(`dilation-sessions-${today}.csv`, csv, action);
+			exportNote = { kind: result === 'cancelled' ? 'muted' : 'ok', text: messages[result] };
 		} catch {
-			shareNote = { kind: 'error', text: "Couldn't make the summary. Please try again." };
+			exportNote = { kind: 'error', text: `Couldn't ${action} the CSV. Please try again.` };
+		} finally {
+			exporting = false;
 		}
 	}
 </script>
@@ -228,6 +235,39 @@
 		</dl>
 	</section>
 
+	<section class="card" data-testid="stats-export">
+		<h2>Export sessions</h2>
+		<p class="muted note">One row per session, with any check-in answers, including your notes.</p>
+		<div class="ranges" role="group" aria-label="Time to export" data-testid="export-range">
+			{#each RANGES as r (r.label)}
+				<button
+					class="pill"
+					aria-pressed={exportRange === r.value}
+					disabled={exporting}
+					onclick={() => {
+						exportRange = r.value;
+						exportNote = null;
+					}}
+				>
+					{r.label}
+				</button>
+			{/each}
+		</div>
+		<div class="share-row">
+			<button class="pill" disabled={exporting} onclick={() => exportSessions('save')}>
+				Save CSV
+			</button>
+			{#if canShareCsv()}
+				<button class="pill" disabled={exporting} onclick={() => exportSessions('share')}>
+					Share CSV
+				</button>
+			{/if}
+		</div>
+		{#if exportNote}
+			<p class={['note', exportNote.kind]} role="status">{exportNote.text}</p>
+		{/if}
+	</section>
+
 	{#if hasCheckins}
 		<section class="card" data-testid="stats-checkin">
 			<h2>How it's been feeling 🌷</h2>
@@ -259,17 +299,6 @@
 					{allNotes ? 'Show fewer notes' : 'Show all notes'}
 				</button>
 			{/if}
-			<div class="share-row">
-				<button class="pill" data-testid="checkin-share" onclick={shareSummary}>
-					Share a summary
-				</button>
-				<p class="muted note">
-					A page to save, print or send to your care team. It stays on your phone until you send it.
-				</p>
-				{#if shareNote}
-					<p class={['note', shareNote.kind]} role="status">{shareNote.text}</p>
-				{/if}
-			</div>
 			<p class="muted note">Just for looking back, not medical advice.</p>
 		</section>
 	{/if}
@@ -543,9 +572,6 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem;
-	}
-	.share-row p {
-		flex-basis: 100%;
 	}
 	.pill {
 		appearance: none;

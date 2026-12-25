@@ -9,16 +9,16 @@
 	{#if heading}
 		<h1>Privacy ✿</h1>
 	{/if}
-	<p class="muted updated">Dilation timer · last updated 24 December 2026</p>
+	<p class="muted updated">Dilation timer · last updated 25 December 2026</p>
 
 	<section class="card">
 		<h2>The short version</h2>
 		<p>
-			Your information stays on your phone or computer. There are no accounts and no ads. Nothing
-			you enter (your surgery date, schedule, sessions or history) is ever sent to me or to anyone
-			else. The Android and iPhone apps send me error messages and a few anonymous counts so I can
-			fix bugs (you can turn that off), and nothing else about you. The website counts visits
-			anonymously. Both are explained below.
+			Your information stays on your phone or computer unless you choose to sync, save or share it.
+			There are no accounts and no ads. Nothing you enter (your surgery date, schedule, sessions or
+			history) is sent to me. The Android and iPhone apps send me error messages and a few anonymous
+			counts so I can fix bugs (you can turn that off), and nothing else about you. The website
+			counts visits anonymously. Both are explained below.
 		</p>
 	</section>
 
@@ -33,9 +33,12 @@
 		<p>
 			If you turn on the optional <strong>Settings → Check-in</strong>, what you say about how a
 			session felt (such as discomfort, bleeding or your own notes) is kept with that session in the
-			same place, and goes into your backup and your own sync like the rest of your history. The
-			<strong>Share a summary</strong> button makes a file that stays on your device until you choose
-			where to send it.
+			same place, and goes into your backup and your own sync like the rest of your history.
+		</p>
+		<p>
+			<strong>History → Statistics → Export sessions</strong> makes a CSV file with one row per session
+			in the time you choose. It includes any check-in answers and notes. You choose where to save it
+			or who to share it with.
 		</p>
 		<p>
 			If you choose to move to dilation.site, your browser copies your data between two tabs.

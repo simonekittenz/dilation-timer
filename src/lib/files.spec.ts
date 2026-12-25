@@ -3,6 +3,9 @@ import { at } from './arrays';
 
 const writeFile = vi.fn();
 const share = vi.fn();
+const save = vi.fn();
+
+vi.mock('@capacitor/core', () => ({ registerPlugin: () => ({ save }) }));
 
 vi.mock('@capacitor/filesystem', () => ({
 	Filesystem: { writeFile },
@@ -18,6 +21,23 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe('exporting sessions on a phone', () => {
+	it('saves through the document picker and never shares, even after cancellation', async () => {
+		const { exportCsv } = await import('./files');
+		save.mockResolvedValueOnce({ saved: false }).mockResolvedValueOnce({ saved: true });
+		expect(await exportCsv('sessions.csv', 'a,b', 'save')).toBe('cancelled');
+		expect(await exportCsv('sessions.csv', 'a,b', 'save')).toBe('saved');
+		expect(save).toHaveBeenCalledWith({ name: 'sessions.csv', text: 'a,b' });
+		expect(share).not.toHaveBeenCalled();
+	});
+
+	it('opens the share sheet only when requested', async () => {
+		const { exportCsv } = await import('./files');
+		expect(await exportCsv('sessions.csv', 'a,b', 'share')).toBe('shared');
+		expect(share).toHaveBeenCalledWith(expect.objectContaining({ title: 'sessions.csv' }));
+	});
+});
 
 describe('saveTextFile in the app', () => {
 	it('writes the file to the cache folder and opens the share sheet for it', async () => {

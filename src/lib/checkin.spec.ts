@@ -22,7 +22,7 @@ import {
 	withCheckin
 } from './checkin';
 import { at } from './arrays';
-import { buildSummaryHtml } from './checkinSummary';
+import { sessionCsv } from './sessionCsv';
 import { defaultSettings } from './defaults';
 import { migrateSettings } from './migrate';
 import { buildSettings, messagesToText } from './settingsDraft';
@@ -297,39 +297,38 @@ describe('moving the history around', () => {
 	});
 });
 
-describe('the summary to share', () => {
+describe('session CSV', () => {
 	const settings = {
 		...defaultSettings(new Date(2026, 0, 1)),
 		checkin: { ...defaultCheckin(), on: true }
 	};
-	const log = [
-		entry('1', '2026-12-20', { pain: 4, bleeding: 'None', depth: 6, notes: '<b>tired</b> & sore' }),
-		entry('2', '2026-12-10', { pain: 8, bleeding: 'Spotting', insertion: 'Hard' }),
-		entry('3', '2026-12-22')
-	];
-
-	it('has a chart per question, the notes, a table and the disclaimer, and escapes what was typed', () => {
-		const html = buildSummaryHtml(settings, log, '2026-12-23', 30);
-		expect(html).toContain('Dilation check-in summary');
-		expect(html).toContain('3 sessions logged, 2 with a check-in.');
-		expect(html).toContain('<svg');
-		expect(html).toContain('Lowest 4, highest 8 (out of 10), across 2 days.');
-		expect(html).toContain('Smallest 6 in, largest 6 in, across 1 day.');
-		expect(html).toContain('Every check-in');
-		expect(html).toContain('4/10');
-		expect(html).toContain('&#60;b&#62;tired&#60;/b&#62; &#38; sore');
-		expect(html).not.toContain('<b>tired</b>');
-		expect(html).toContain('not a medical diagnosis');
+	const today = '2026-12-23';
+	it('keeps answers aligned across different routines, including sessions without a check-in', () => {
+		const first = entry('1', today, { pain: 0, depth: 5.5 });
+		first.steps = [
+			{ label: 'Small', plannedMinutes: 1, actualSeconds: 55, readySeconds: 8 },
+			{ label: 'Large', plannedMinutes: 2, actualSeconds: 125, switchSeconds: 10 }
+		];
+		const second = entry('2', today);
+		second.steps = first.steps.slice(0, 1);
+		const rows = sessionCsv(settings, [first, second], today, null)!.trim().split('\r\n');
+		expect(rows).toHaveLength(3);
+		expect(rows[0]).toContain('"Depth (in)"');
+		expect(rows[1]).toContain('180,8,"Small",1,55,"Large",2,125,10,0,5.5');
+		expect(rows[2]).toContain('55,8,"Small",1,55,,,,,,');
 	});
 
-	it('copes with nothing filled in, nothing switched on, and everything-so-far', () => {
-		expect(buildSummaryHtml(settings, [entry('1', '2026-12-20')], '2026-12-23', 30)).toContain(
-			'Not filled in during this time.'
-		);
-		const none = { ...settings, checkin: { ...defaultCheckin(), fields: [] } };
-		expect(buildSummaryHtml(none, log, '2026-12-23', null)).toContain('No check-in questions');
-		const all = buildSummaryHtml(settings, log, '2026-12-23', null);
-		expect(all).toContain('Everything so far');
-		expect(buildSummaryHtml(settings, [], '2026-12-23', null)).toContain('0 sessions logged');
+	it('quotes multiline notes and treats former answers as text, never formulas', () => {
+		const e = entry('1', today, { notes: 'A, "B"\n🌸', old: ' =1+2' });
+		const csv = sessionCsv(settings, [e], today, null);
+		expect(csv).toContain(`"A, ""B""\n🌸","' =1+2"`);
+	});
+
+	it('selects completed sessions by inclusive log date without needing check-ins', () => {
+		const log = [entry('1', '2026-11-23'), { ...entry('2', today), skipped: true }];
+		expect(sessionCsv(settings, log, today, 30)).toBeNull();
+		log.push(entry('3', '2026-11-24'));
+		expect(sessionCsv(settings, log, today, 30)!.trim().split('\r\n')).toHaveLength(2);
+		expect(sessionCsv(settings, log, today, null)!.trim().split('\r\n')).toHaveLength(3);
 	});
 });
