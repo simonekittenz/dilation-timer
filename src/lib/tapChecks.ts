@@ -26,6 +26,7 @@ export interface TapCheck {
 const INTRO_SECOND_BUTTON: Tap = {
 	css: '[data-testid="new-dilator"] .buttons button:nth-of-type(2)'
 };
+const SETUP_BACK: Tap = { css: 'button[aria-label="Back"]' };
 
 export const TAP_CHECKS: readonly TapCheck[] = [
 	{
@@ -313,25 +314,25 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	{
 		name: 'back from the dilators to the programs',
 		scenario: 'setup-dilators',
-		taps: ['Back'],
+		taps: [SETUP_BACK],
 		shows: 'Which schedule would you like?'
 	},
 	{
 		name: 'back from the program to the date',
 		scenario: 'setup-program',
-		taps: ['Back'],
+		taps: [SETUP_BACK],
 		shows: 'When is your surgery?'
 	},
 	{
 		name: 'back from the streak to the dilators',
 		scenario: 'setup-streak',
-		taps: ['Back'],
+		taps: [SETUP_BACK],
 		shows: 'Which dilators do you have?'
 	},
 	{
 		name: 'back from "does this look right?" to the streak',
 		scenario: 'setup-confirm',
-		taps: ['Back'],
+		taps: [SETUP_BACK],
 		shows: 'Would you like a streak?'
 	},
 	{
@@ -563,6 +564,18 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	},
 
 	// the website
+	{
+		name: 'return to the website from Today',
+		scenario: 'today-due',
+		taps: ['Back to dilation.site'],
+		shows: 'Open the web version'
+	},
+	{
+		name: 'return to the website from About the App',
+		scenario: 'settings-announcements',
+		taps: ['Back to dilation.site'],
+		shows: 'Open the web version'
+	},
 	{
 		name: 'find the backup fallback when moving from the old site',
 		scenario: 'site-move',

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { dev, version } from '$app/env';
 	import { page, updated } from '$app/state';
+	import BackToSite from '#lib/BackToSite.svelte';
 	import NewsCard from '#lib/NewsCard.svelte';
 	import { news } from '#lib/news.svelte.ts';
 	import { nativePlatform } from '#lib/platform.ts';
@@ -78,6 +79,7 @@
 				{status === 'failed' ? 'Try again' : 'Check for updates'}
 			</button>
 		{/if}
+		<BackToSite />
 	</section>
 	<div class="row">
 		<button

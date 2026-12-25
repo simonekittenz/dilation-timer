@@ -7,6 +7,7 @@
 		formatLongDate,
 		formatShortDate
 	} from '#lib/dates.ts';
+	import BackToSite from '#lib/BackToSite.svelte';
 	import BatteryHint from '#lib/BatteryHint.svelte';
 	import Mascot from '#lib/Mascot.svelte';
 	import MilestoneCard from '#lib/MilestoneCard.svelte';
@@ -108,6 +109,7 @@
 		{sessionMeta}
 	</p>
 {:else}
+	<BackToSite />
 	<header>
 		<h1>{dateLabel}&nbsp;<span class="sparkle">✿</span></h1>
 		<!-- while setting up, "Day N" would just be a guess, so it isn't shown yet -->
