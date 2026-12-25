@@ -5,7 +5,7 @@
 	"vite": { "config": [] },
 	"vitest": { "config": [] },
 	"capacitor": { "config": [] },
-	"entry": ["capacitor.config.ts"],
+	"workspaces": { ".": { "entry": ["capacitor.config.ts"] } },
 	// SvelteKit writes `./$types` next to each route when it syncs
 	"ignoreUnresolved": ["\\./\\$types"],
 	// an export only used inside its own file is fine; one nobody uses at all is reported

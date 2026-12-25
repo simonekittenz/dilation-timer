@@ -1,6 +1,9 @@
 {
 	"name": "dilation-timer",
 	"private": true,
+	"workspaces": [
+		"scripts/lint"
+	],
 	"version": "0.0.1",
 	"type": "module",
 	"description": "A small PWA that runs dilation session timers, knows the day's schedule, and nags you to press the button after you switch dilators.",
@@ -17,7 +20,7 @@
 		"scenarios:check": "node scripts/check-scenarios.mjs",
 		"notes": "node scripts/notes.mjs",
 		"prepare": "git config core.hooksPath .githooks || true",
-		"lint": "eslint . --max-warnings 0",
+		"lint": "npm run lint --workspace scripts/lint",
 		"knip": "knip",
 		"secrets": "gitleaks git --redact --no-banner",
 		"secrets:staged": "gitleaks git --pre-commit --staged --redact --no-banner",
@@ -48,7 +51,8 @@
 		"@eslint/js": "^10.0.1",
 		"@fast-check/vitest": "^0.6.2",
 		"@sveltejs/adapter-static": "^4.0.0",
-		"@sveltejs/kit": "^3.1.0",
+		"@sveltejs/kit": "^3.7.0",
+		"@sveltejs/ts-content-mapper": "^0.2.2",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@vitest/coverage-v8": "^5.1.2",
 		"@xyflow/svelte": "^2.1.0",
@@ -61,9 +65,8 @@
 		"prettier-plugin-svelte": "^4.1.1",
 		"puppeteer-core": "^26.1.0",
 		"svelte": "^5.57.2",
-		"svelte-check": "^4.4.6",
-		"typescript": "^6.0.2",
-		"typescript-eslint": "^8.76.0",
+		"svelte-check": "^4.8.2",
+		"typescript": "^7.1.2",
 		"vite": "^8.3.4",
 		"vitest": "^5.0.5"
 	},
@@ -78,6 +81,9 @@
 		"@vercel/analytics": "^2.0.1"
 	},
 	"overrides": {
+		"ts-api-utils": {
+			"typescript": "^6.0.3"
+		},
 		"xcode": "^4.0.0",
 		"@vercel/analytics": {
 			"@sveltejs/kit": "$@sveltejs/kit"

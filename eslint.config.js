@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import svelte from 'eslint-plugin-svelte';
 import globals from 'globals';
-import ts from 'typescript-eslint';
+import ts from './scripts/lint/index.js';
 
 // Files that already use raw timers. They are the only ones allowed to: a new file that needs a timer
 // should go through one of these owners, or be added here on purpose, with a reason in the commit.

@@ -110,6 +110,10 @@ npm install
 npm run dev      # http://localhost:5273 is the website; the app is at http://localhost:5273/app
 ```
 
+`npm run check` uses TypeScript 7. For linting, use `npm run lint` from the repo root or set your
+editor's ESLint working directory to `scripts/lint`. The lint plugins still need TypeScript 6,
+which npm installs in that workspace.
+
 | Command                                   | What it does                                                                                                                                      |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm test`                                | Unit tests (Vitest), and properties (fast-check) in `src/lib/properties.spec.ts`                                                                  |
