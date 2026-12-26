@@ -94,7 +94,8 @@
 								{/if}
 								Use − or + to adjust your time.
 								{#if !isLastStep(s)}
-									I’ll let you know when to swap, or tap Next dilator to swap sooner.
+									I’ll let you know when to swap, or tap Next dilator to swap sooner. To end early,
+									tap Stop, then Stop and save.
 								{:else if s.keepGoing}
 									I’ll count up after zero until you tap Finish. To end early, tap Finish now.
 								{:else}

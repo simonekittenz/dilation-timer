@@ -3,6 +3,11 @@
 	import Mascot from './Mascot.svelte';
 
 	const open = $derived(dialog.current);
+	const stale = $derived(open?.stillRelevant?.() === false);
+	// Settle the pending question even if the session ended without a tap.
+	$effect(() => {
+		if (stale) dialog.answer(false);
+	});
 	let safeButton: HTMLButtonElement | undefined = $state();
 	// the friendly answer has the focus, so Enter never confirms something destructive by accident
 	$effect(() => {
@@ -24,7 +29,7 @@
 			onclick={(e) => e.stopPropagation()}
 			onkeydown={() => {}}
 		>
-			<Mascot size={64} />
+			<div class="friend"><Mascot size={64} /></div>
 			<h2 id="dialog-title">{open.title}</h2>
 			{#if open.message}<p id="dialog-message">{open.message}</p>{/if}
 			<div class={['buttons', { danger: open.danger }]}>
@@ -34,6 +39,11 @@
 				<button class="btn no" bind:this={safeButton} onclick={() => dialog.answer(false)}>
 					{open.cancelLabel ?? 'Cancel'}
 				</button>
+				{#if open.alternative}
+					<button class="btn ghost" onclick={() => dialog.answer('alternative')}>
+						{open.alternative.label}
+					</button>
+				{/if}
 			</div>
 		</div>
 	</div>
@@ -88,6 +98,22 @@
 		gap: 0.5rem;
 		width: 100%;
 		margin-top: 0.4rem;
+	}
+	@media (max-height: 480px) {
+		.friend {
+			display: none;
+		}
+		.card {
+			width: min(540px, 100%);
+			padding: 0.75rem;
+			gap: 0.3rem;
+		}
+		.buttons {
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+		}
+		.buttons .btn {
+			padding: 0.65rem 0.25rem;
+		}
 	}
 	/* a question that is just a question: the answer you asked for is the big button */
 	.buttons:not(.danger) .no {

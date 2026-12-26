@@ -74,6 +74,7 @@ import {
 	chillOut,
 	restartWait,
 	extendSwitchWindow,
+	finishEarly,
 	pause,
 	resume,
 	skipStep
@@ -852,7 +853,16 @@ class Store {
 
 	/** End this dilator's timer now and move on to the switch prompt. */
 	skipStep() {
-		this.change(skipStep);
+		this.endStep(skipStep);
+	}
+
+	finishEarly() {
+		if (this.active?.phase !== 'running' && this.active?.phase !== 'switch') return;
+		this.endStep(finishEarly);
+	}
+
+	private endStep(action: typeof skipStep) {
+		this.change(action);
 		if (this.active?.phase === 'finished') {
 			celebrate();
 			void keepAwake(false);

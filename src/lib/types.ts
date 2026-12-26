@@ -186,6 +186,8 @@ export interface ActiveSession {
 	adjustMs?: number;
 	/** When the current step's timer ended (or was skipped), used for the switch window and overtime. */
 	alertSince?: number | null;
+	/** Stop and save may show the finish screen long after the timer was paused or ended. */
+	finishScreenAt?: number;
 	/** Extra gentle time added with "+1 min" on the switch screen. Applies to this switch only. */
 	windowExtraMs?: number;
 	/** "Chill out, I'm on it": no nudging before this moment. Applies to this switch only. */

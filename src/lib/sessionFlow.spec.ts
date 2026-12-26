@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSettings } from './defaults';
 import { must } from './must';
-import { ready } from './session';
+import { confirmSwitch, finishEarly, pause, ready, sessionOverview, tick } from './session';
 import {
 	beginCue,
 	beginCustomSession,
@@ -124,6 +124,54 @@ describe('the alarm', () => {
 
 	it('is quiet once the window has been made longer', () => {
 		expect(stepSession(switching(), firstEnds + WINDOW + 5 * SEC, 5 * MIN).alarm).toBeNull();
+	});
+});
+
+describe('Stop and save', () => {
+	it('keeps earlier steps and the partial timer, leaving unstarted dilators out of the summary and log', () => {
+		const s = running({}, [...steps, { dilatorId: 'd3', minutes: 20 }]);
+		const next = confirmSwitch(tick(s, firstEnds), firstEnds + 20 * SEC);
+		const now = firstEnds + 50 * SEC;
+		const done = finishEarly(next, now);
+		expect(done.phase).toBe('finished');
+		expect(sessionOverview(done, now).rows.map((row) => row.status)).toEqual(['done', 'done']);
+		expect(fileSession([], done)[0]).toMatchObject({
+			id: s.id,
+			slot: 'morning',
+			custom: true,
+			finishedAt: now,
+			steps: [
+				{ dilatorId: 'd1', actualSeconds: 320 },
+				{ dilatorId: 'd2', actualSeconds: 30, switchSeconds: 20 }
+			]
+		});
+		expect(s.steps).toHaveLength(3);
+	});
+
+	it('excludes even a long pause or unfinished swap and still leaves time for a check-in', () => {
+		for (const s of [pause(running(), T0 + MIN), tick(running(), firstEnds)]) {
+			const now = firstEnds + FINISH_SCREEN_MS + MIN;
+			const done = finishEarly(s, now);
+			expect(stepSession(done, now, WINDOW)).toMatchObject({ alarm: null, file: false });
+			expect(stepSession(done, now + FINISH_SCREEN_MS, WINDOW).file).toBe(true);
+			expect(fileSession([], done)[0]?.steps).toMatchObject([
+				{ actualSeconds: s.phase === 'switch' ? 300 : 60 }
+			]);
+		}
+	});
+
+	it('does not count overtime unless the last timer was set to keep going', () => {
+		const now = firstEnds + MIN;
+		expect(fileSession([], finishEarly(running(), now))[0]?.finishedAt).toBe(firstEnds);
+		const one = running({ keepGoingOnLast: true }, steps.slice(0, 1));
+		expect(fileSession([], finishEarly(one, now))[0]?.finishedAt).toBe(now);
+	});
+
+	it('cannot save preparation time as dilation or change a completed session', () => {
+		const waiting = beginCustomSession(settings, steps, null, '2026-12-16', T0)!;
+		expect(finishEarly(waiting, T0 + MIN)).toBe(waiting);
+		const done = finishEarly(running(), T0 + MIN);
+		expect(finishEarly(done, firstEnds)).toBe(done);
 	});
 });
 
@@ -262,6 +310,6 @@ describe('the history', () => {
 
 	it('is not replaced by a backup while a session is running', () => {
 		expect(restoreBlockedBy(null)).toBeNull();
-		expect(restoreBlockedBy(running())).toMatch(/Finish or cancel/);
+		expect(restoreBlockedBy(running())).toMatch(/Finish or stop/);
 	});
 });

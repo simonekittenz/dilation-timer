@@ -287,6 +287,19 @@ export function skipStep(s: ActiveSession, now: number): ActiveSession {
 	};
 }
 
+/** Stop and save: the current dilator becomes the last one. No new record or swap is started. */
+export function finishEarly(s: ActiveSession, now: number): ActiveSession {
+	if (s.phase !== 'running' && s.phase !== 'switch') return s;
+	// A timer may have expired while the question was open, before the next tick.
+	const stopped = skipStep(tick(s, now), now);
+	return {
+		...stopped,
+		phase: 'finished',
+		steps: s.steps.slice(0, s.stepIndex + 1),
+		finishScreenAt: now
+	};
+}
+
 function closeCurrent(s: ActiveSession, now: number) {
 	return s.records.map((r, i) => (i === s.stepIndex ? { ...r, endedAt: now } : r));
 }

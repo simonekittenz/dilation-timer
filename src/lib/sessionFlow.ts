@@ -67,7 +67,9 @@ function alarmFor(s: ActiveSession, now: number, windowMs: number): string | nul
 /** What to do about the running session at this moment (the app asks every quarter of a second). */
 export function stepSession(s: ActiveSession, now: number, windowMs: number): StepPlan {
 	const next = tick(s, now);
-	const filed = next.phase === 'finished' && now - alertStart(next) >= FINISH_SCREEN_MS;
+	const filed =
+		next.phase === 'finished' &&
+		now - (next.finishScreenAt ?? alertStart(next)) >= FINISH_SCREEN_MS;
 	return {
 		next,
 		changed: next !== s,
@@ -165,4 +167,4 @@ export const skippedEntry = (slot: SlotId, date: string, now: number, id: string
 
 /** Why a backup cannot replace everything right now, or null when it can. */
 export const restoreBlockedBy = (active: ActiveSession | null): string | null =>
-	active ? 'Finish or cancel the session that is running first.' : null;
+	active ? 'Finish or stop the session that is running first.' : null;

@@ -200,7 +200,11 @@ export const EDGES: readonly FlowEdge[] = [
 
 	// a session
 	{ from: 'timer-start', to: 'timer-running', label: 'Go!' },
-	{ from: 'timer-start', to: 'today-due', label: 'Cancel' },
+	{ from: 'timer-start', to: 'today-due', label: 'Stop → Discard session' },
+	{ from: 'timer-running', to: 'today-due', label: 'Stop → Discard session' },
+	{ from: 'timer-running', to: 'timer-finished', label: 'Stop and save' },
+	{ from: 'timer-paused', to: 'timer-finished', label: 'Stop and save' },
+	{ from: 'timer-switch', to: 'timer-finished', label: 'Stop and save' },
 	{ from: 'timer-running', to: 'timer-paused', label: 'Pause' },
 	{
 		from: 'timer-running',

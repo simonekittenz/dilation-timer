@@ -63,6 +63,29 @@
 	const finish = $derived(overrun ? null : estimatedFinish(s, store.now, store.switchWindowFor));
 	const canShorten = $derived(left >= ADJUST_MS + 1000);
 
+	async function stopSession() {
+		const { id, phase } = s;
+		const preparing = phase === 'start';
+		const stillRelevant = () =>
+			store.active?.id === id &&
+			store.active.phase !== 'finished' &&
+			(store.active.phase === 'start') === preparing;
+		const discard = await ask({
+			title: 'Stop this session?',
+			message: preparing
+				? 'The timer hasn’t started yet. Nothing will be saved.'
+				: 'Save your time so far and skip the rest. If you discard this session, nothing will be saved.',
+			confirmLabel: 'Discard session',
+			cancelLabel: 'Keep going',
+			alternative: preparing
+				? undefined
+				: { label: 'Stop and save', run: () => store.finishEarly() },
+			stillRelevant,
+			danger: true
+		});
+		if (discard && stillRelevant()) store.cancel();
+	}
+
 	/** Tap for one minute; hold for steps of five (and on, while you keep holding). */
 	const BIG_STEP = 5;
 	let holdingMinus = $state(false);
@@ -387,23 +410,13 @@
 						</span>
 						<span class="cap">{next ? 'Next dilator' : 'Finish now'}</span>
 					</button>
-					<button
-						class="round small quiet"
-						onclick={async () =>
-							(await ask({
-								title: 'Stop this session?',
-								message: "It won't be logged, and the timer will be gone.",
-								confirmLabel: 'Yes, stop it',
-								cancelLabel: 'Keep going',
-								danger: true
-							})) && store.cancel()}
-					>
+					<button class="round small quiet" onclick={stopSession}>
 						<span class="disc">
 							<svg viewBox="0 0 24 24" aria-hidden="true">
-								<path class="line" d="M7 7l10 10M17 7L7 17" />
+								<rect class="fill" x="5" y="5" width="14" height="14" rx="2" />
 							</svg>
 						</span>
-						<span class="cap">Cancel</span>
+						<span class="cap">Stop</span>
 					</button>
 				</div>
 			{/if}
@@ -496,19 +509,7 @@
 			>
 				Go!
 			</button>
-			<button
-				class="btn ghost more"
-				onclick={async () =>
-					(await ask({
-						title: 'Stop this session?',
-						message: "It won't be logged.",
-						confirmLabel: 'Yes, stop it',
-						cancelLabel: 'Keep going',
-						danger: true
-					})) && store.cancel()}
-			>
-				Cancel
-			</button>
+			<button class="btn ghost more" onclick={stopSession}>Stop</button>
 		</div>
 	{:else if s.phase === 'switch'}
 		<div class="stage">
@@ -574,22 +575,25 @@
 			>
 				I switched ✓
 			</button>
-			{#if !store.swapCountdown}
-				<!-- nothing to postpone -->
-			{:else if escalated}
-				<button class="btn ghost more" onclick={() => store.chill()}>Chill out, I'm on it!</button>
-			{:else}
-				<button
-					class="btn ghost more"
-					onclick={() => {
-						store.addSwitchMinute();
-						lit++;
-					}}
-					aria-label="Add one minute before the louder nudge"
-				>
-					+ 1 min
-				</button>
-			{/if}
+			<div class="swap-actions">
+				{#if store.swapCountdown && escalated}
+					<button class="btn ghost more" onclick={() => store.chill()}>
+						Chill out, I'm on it!
+					</button>
+				{:else if store.swapCountdown}
+					<button
+						class="btn ghost more"
+						onclick={() => {
+							store.addSwitchMinute();
+							lit++;
+						}}
+						aria-label="Add one minute before the louder nudge"
+					>
+						+ 1 min
+					</button>
+				{/if}
+				<button class="btn ghost" onclick={stopSession}>Stop</button>
+			</div>
 			<p class="muted hint">The next timer starts when you press "I switched".</p>
 		</div>
 	{:else}
@@ -1552,6 +1556,25 @@
 		padding: 1.5rem 1rem;
 		font-size: 1.6rem;
 	}
+	.swap-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		width: 100%;
+		gap: 0.5rem;
+	}
+	.swap-actions .more {
+		flex: 1 1 5em;
+		width: auto;
+		min-width: 0;
+		padding-inline: 0.5rem;
+		overflow-wrap: normal;
+	}
+	.swap-actions .btn:not(.more) {
+		flex: none;
+		white-space: nowrap;
+		padding-inline: 0.8rem;
+	}
 	.more {
 		width: 100%;
 		padding: 1.1rem 1rem;
@@ -1664,7 +1687,7 @@
 		}
 	}
 	/* The start screen has more on it than the running timer, so on any window that is not tall (a phone, but
-	   also a browser window) it gets a smaller bunny and clock, to keep Ready and Cancel in view. */
+	   also a browser window) it gets a smaller bunny and clock, to keep Go and Stop in view. */
 	@media (max-height: 880px) {
 		.startstage {
 			gap: 0.4rem;

@@ -5,6 +5,9 @@ export interface AskOptions {
 	message?: string;
 	confirmLabel?: string;
 	cancelLabel?: string;
+	/** A separate action, never a confirmation of the destructive choice. */
+	alternative?: { label: string; run: () => void };
+	stillRelevant?: () => boolean;
 	/**
 	 * Something that can't be undone. The safe answer is then the big friendly button, and the
 	 * destructive one is the quiet one.
@@ -23,10 +26,13 @@ class Dialog {
 		});
 	}
 
-	answer(yes: boolean) {
+	answer(choice: boolean | 'alternative') {
 		const open = this.current;
 		this.current = null;
-		open?.resolve(yes);
+		if (!open) return;
+		const valid = open.stillRelevant?.() ?? true;
+		open.resolve(valid && choice === true);
+		if (valid && choice === 'alternative') open.alternative?.run();
 	}
 }
 

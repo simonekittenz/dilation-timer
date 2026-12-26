@@ -160,8 +160,8 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 			{ css: 'button.top' },
 			{ css: '[aria-label="Start screen"]' },
 			'Close',
-			'Cancel',
-			'Yes, stop it',
+			'Stop',
+			'Discard session',
 			'Start morning session'
 		],
 		shows: 'Next dilator',
@@ -327,16 +327,44 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: '07:'
 	},
 	{
-		name: 'cancel the session, and mean it',
+		name: 'stop before Go without offering to log preparation as dilation',
+		scenario: 'timer-start',
+		taps: ['Stop'],
+		shows: 'Discard session',
+		gone: 'Stop and save'
+	},
+	{
+		name: 'stop and save a partial session, skipping the remaining dilators',
 		scenario: 'timer-running',
-		taps: ['Cancel', 'Yes, stop it'],
+		taps: ['Stop', 'Stop and save', 'Yay!'],
+		shows: 'Morning Done',
+		gone: 'Next dilator'
+	},
+	{
+		name: 'stop and save a paused timer with its actual time',
+		scenario: 'timer-paused',
+		taps: ['Stop', 'Stop and save'],
+		shows: 'With the dilators 8 min',
+		gone: 'Next dilator'
+	},
+	{
+		name: 'stop between dilators without starting the next timer',
+		scenario: 'timer-switch',
+		taps: ['Stop', 'Stop and save'],
+		shows: 'With the dilators 15 min',
+		gone: 'I switched'
+	},
+	{
+		name: 'stop and discard the session',
+		scenario: 'timer-running',
+		taps: ['Stop', 'Discard session'],
 		shows: "Today's routine",
 		gone: 'Next dilator'
 	},
 	{
-		name: 'cancel the session, then keep going',
+		name: 'stop the session, then keep going',
 		scenario: 'timer-running',
-		taps: ['Cancel', 'Keep going'],
+		taps: ['Stop', 'Keep going'],
 		shows: 'Next dilator',
 		gone: 'Stop this session?'
 	},
