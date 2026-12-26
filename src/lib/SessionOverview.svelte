@@ -94,6 +94,7 @@
 			</header>
 			{#if s.phase === 'start'}
 				<section>
+					<h3>About this step</h3>
 					<p>
 						I time how long you take to get ready and bring in your first dilator. Press Go when
 						you’re ready to start dilating.
@@ -107,6 +108,7 @@
 				</section>
 			{:else if s.phase === 'switch'}
 				<section>
+					<h3>About this step</h3>
 					<p>
 						I time how long you take to swap dilators. The next timer waits until you press “I
 						switched”.
@@ -230,6 +232,12 @@
 		border-radius: 18px;
 		background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface));
 		font-size: 0.9rem;
+	}
+	h3 {
+		margin: 0 0 0.2rem;
+		font-size: 1rem;
+		font-weight: 900;
+		color: var(--accent-strong);
 	}
 	section a {
 		display: inline-block;
