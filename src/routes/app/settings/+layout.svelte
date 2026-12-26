@@ -1,5 +1,4 @@
 <script lang="ts">
-	import './settings.css';
 	import { page } from '$app/state';
 	import { routePath } from '#lib/route.ts';
 	import { stickyHead } from '#lib/stickyHead.ts';

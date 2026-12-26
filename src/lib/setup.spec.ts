@@ -10,6 +10,7 @@ import {
 	chooseStreak,
 	chooseSurgeryDate,
 	finishSetup,
+	finishSoundCheck,
 	goBack,
 	isSettingUp,
 	planDilators,
@@ -57,7 +58,14 @@ describe('a brand-new install does not assume a surgery date', () => {
 	});
 
 	it('survives the Settings form (autosave must not lose or finish it)', () => {
-		for (const stage of ['ask-program', 'ask-date', 'ask-streak', 'confirm', 'done'] as const) {
+		for (const stage of [
+			'ask-program',
+			'ask-date',
+			'ask-streak',
+			'ask-sound',
+			'confirm',
+			'done'
+		] as const) {
 			const s = { ...defaultSettings(), setup: stage };
 			expect(buildSettings(structuredClone(s), messagesToText(s.messages))!.setup).toBe(stage);
 		}
@@ -276,10 +284,9 @@ describe('going back in the first run', () => {
 	it('goes to the question before, keeping what was answered', () => {
 		const dated = { ...at('ask-program'), startDate: '2026-11-04' };
 		expect(goBack(dated)).toMatchObject({ setup: 'ask-date', startDate: '2026-11-04' });
-		expect(goBack({ ...at('confirm'), streak: false })).toMatchObject({
-			setup: 'ask-streak',
-			streak: false
-		});
+		const sound = goBack({ ...at('confirm'), streak: false, volume: 35 });
+		expect(sound).toMatchObject({ setup: 'ask-sound', volume: 35, streak: false });
+		expect(goBack(sound!)).toMatchObject({ setup: 'ask-streak', volume: 35, streak: false });
 		expect(goBack(at('ask-dilators'))?.setup).toBe('ask-program');
 	});
 
@@ -326,7 +333,7 @@ describe('the first-run questions', () => {
 		expect(isSettingUp(asking(undefined))).toBe(false);
 	});
 
-	it('goes date, program, dilators, streak, then "does this look right?"', () => {
+	it('goes date, program, dilators, streak, sound check, then "does this look right?"', () => {
 		const date = chooseSurgeryDate(defaultSettings(), '2026-11-04')!;
 		expect(date).toMatchObject({ setup: 'ask-program', startDate: '2026-11-04' });
 		const program = chooseProgram(date, 'size5');
@@ -334,17 +341,20 @@ describe('the first-run questions', () => {
 		expect(program?.phases).toEqual(programPhases('size5'));
 		const dilators = chooseDilators(program!, [wih], {})!;
 		expect(dilators.setup).toBe('ask-streak');
-		expect(chooseStreak(dilators, false)).toMatchObject({
-			setup: 'confirm',
-			streak: false
-		});
-		expect(finishSetup(asking('confirm'))?.setup).toBe('done');
+		const sound = chooseStreak(dilators, false)!;
+		expect(sound).toMatchObject({ setup: 'ask-sound', streak: false });
+		const reloaded = migrateSettings({ ...sound, volume: 0 });
+		expect(reloaded.setup).toBe('ask-sound');
+		const plan = finishSoundCheck(reloaded)!;
+		expect(plan).toMatchObject({ setup: 'confirm', volume: 0 });
+		expect(finishSetup(plan)).toMatchObject({ setup: 'done', volume: 0, streak: false });
 	});
 
 	it('does nothing for an answer that comes at the wrong moment', () => {
 		expect(chooseProgram(asking('ask-date'), 'standard')).toBeNull();
 		expect(chooseProgram(asking('done'), 'standard')).toBeNull();
 		expect(chooseStreak(asking('ask-program'), true)).toBeNull();
+		expect(finishSoundCheck(asking('ask-streak'))).toBeNull();
 		expect(finishSetup(asking('done'))).toBeNull();
 		expect(finishSetup(asking(undefined))).toBeNull();
 	});

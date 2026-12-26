@@ -379,6 +379,7 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 			'WIH standard',
 			'Continue',
 			'Yes, show my streak',
+			'Continue',
 			'Yes, that looks right'
 		],
 		shows: 'Surgery tomorrow',
@@ -421,8 +422,14 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: 'Which dilators do you have?'
 	},
 	{
-		name: 'back from "does this look right?" to the streak',
+		name: 'back from the plan to the sound check',
 		scenario: 'setup-confirm',
+		taps: [SETUP_BACK],
+		shows: 'Sound check'
+	},
+	{
+		name: 'back from the sound check to the streak',
+		scenario: 'setup-sound',
 		taps: [SETUP_BACK],
 		shows: 'Would you like a streak?'
 	},
@@ -458,6 +465,32 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		name: 'say yes to the streak',
 		scenario: 'setup-streak',
 		taps: ['Yes, show my streak'],
+		shows: 'Sound check',
+		gone: 'Restore purchases'
+	},
+	{
+		name: 'sound check plays the alarm without opening the shop',
+		scenario: 'setup-sound',
+		taps: ['Test sound'],
+		shows: 'Did you hear it?',
+		gone: 'Get Meow'
+	},
+	{
+		name: 'sound check keeps a muted volume when going back from the plan',
+		scenario: 'setup-sound',
+		taps: [{ css: '[aria-label="Alarm volume"]', value: '0' }, 'Continue', SETUP_BACK],
+		shows: 'Sounds are off'
+	},
+	{
+		name: 'sound check only shows packs after opening more sound options',
+		scenario: 'setup-sound',
+		taps: [{ css: '[data-testid="more-sound-options"] summary' }],
+		shows: 'Restore purchases'
+	},
+	{
+		name: 'sound check leads to the plan without requiring a purchase',
+		scenario: 'setup-sound',
+		taps: ['Continue'],
 		shows: 'Does this look right?'
 	},
 	{

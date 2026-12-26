@@ -157,10 +157,15 @@ export function chooseSurgeryDate(settings: Settings, date: string): Settings | 
 	};
 }
 
-/** Whether they want the day streak. Next comes "does this look right?". */
+/** Whether they want the day streak. Next comes the sound check. */
 export function chooseStreak(settings: Settings, on: boolean): Settings | null {
 	if (settings.setup !== 'ask-streak') return null;
-	return { ...settings, streak: on, setup: 'confirm' };
+	return { ...settings, streak: on, setup: 'ask-sound' };
+}
+
+/** Sound changes take effect as they are tried. Continuing is also possible with sound off. */
+export function finishSoundCheck(settings: Settings): Settings | null {
+	return settings.setup === 'ask-sound' ? { ...settings, setup: 'confirm' } : null;
 }
 
 /** They answered "does this look right?" (yes, or "no, I'll fix it in Settings"). */
@@ -174,7 +179,8 @@ const QUESTION_BEFORE: Partial<Record<SetupStage, SetupStage>> = {
 	'ask-program': 'ask-date',
 	'ask-dilators': 'ask-program',
 	'ask-streak': 'ask-dilators',
-	confirm: 'ask-streak'
+	'ask-sound': 'ask-streak',
+	confirm: 'ask-sound'
 };
 
 /**

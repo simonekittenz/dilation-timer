@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import { hearPack, previewSound, setSoundPack, setVolume, testSound } from '#lib/alarm.ts';
-	import ChoiceChips from '#lib/ChoiceChips.svelte';
+	import { previewSound, setSoundPack, setVolume, testSound } from '#lib/alarm.ts';
+	import SoundPacks from '#lib/SoundPacks.svelte';
+	import LockedAlerts from '#lib/LockedAlerts.svelte';
 	import { soundPacksAvailable } from '#lib/nativeAudio.ts';
-	import { offersFor, pricedOffers } from '#lib/packOffers.ts';
-	import { PACK_CREDIT, SOUND_PACKS } from '#lib/soundPacks.ts';
 	import {
 		batteryAdvice,
 		getDeviceInfo,
@@ -37,13 +36,8 @@
 		return () => document.removeEventListener('visibilitychange', again);
 	});
 
-	onMount(() => void store.refreshPacks());
-
 	const form = useSettingsForm();
 	const draft = form.draft;
-	const chosenPack = $derived(SOUND_PACKS.find((p) => p.id === draft.soundPack));
-	const offers = $derived(pricedOffers(store.packsOwned, store.packPrices));
-	const missingPrices = $derived(offers.length < offersFor(store.packsOwned).length);
 
 	const reminders = $derived(draft.reminders ?? { ...defaultReminders(), enabled: false });
 	const reminderSlots = $derived(slotsInSchedule(draft));
@@ -51,15 +45,6 @@
 	function changeReminders(next: Reminders) {
 		draft.reminders = next;
 		void store.setReminders($state.snapshot(next));
-	}
-
-	const settingsVolumeOff = $derived(Number(draft.volume) === 0);
-	let alertNote = $state('');
-	async function testAlert() {
-		const sent = await store.testLockedScreenAlert();
-		alertNote = sent
-			? 'Test alert on its way. Lock your phone now ♡'
-			: "Couldn't schedule it. Check that notifications are allowed for this app.";
 	}
 </script>
 
@@ -134,119 +119,17 @@
 	</div>
 
 	{#if soundPacksAvailable()}
-		<div class="block" data-testid="sound-packs">
-			<span class="label">Sound packs</span>
-			<p class="hint">The same alarms in another voice. Sounds by {PACK_CREDIT} ♡</p>
-			<ChoiceChips
-				label="Sound pack"
-				value={draft.soundPack ?? 'default'}
-				options={[
-					{ value: 'default', label: 'Default', icon: '🎀' },
-					...SOUND_PACKS.map((p) => ({
-						value: p.id,
-						label: p.label,
-						icon: store.packsOwned.includes(p.id) ? undefined : '🔒'
-					}))
-				]}
-				onchange={(choice) => {
-					if (choice !== 'default' && !store.packsOwned.includes(choice)) {
-						store.packNote = `${SOUND_PACKS.find((p) => p.id === choice)?.label} is locked. You can still listen ♡`;
-						hearPack(choice);
-						return;
-					}
-					draft.soundPack = choice === 'default' ? undefined : choice;
-					setSoundPack(store.packsOwned.length > 0 ? draft.soundPack : undefined);
-				}}
-			/>
-			<div class="row">
-				{#each SOUND_PACKS as pack (pack.id)}
-					<button class="pill" onclick={() => hearPack(pack.id)} aria-label="Hear {pack.label}">
-						▶ {pack.label}
-					</button>
-				{/each}
-			</div>
-			{#if offers.length > 0}
-				<div class="row" data-testid="pack-offers">
-					{#each offers as offer (offer.product)}
-						<button
-							class="pill strong"
-							disabled={store.packBusy}
-							onclick={() => store.buyPack(offer.product)}
-						>
-							Get {offer.label} · {offer.price}
-						</button>
-					{/each}
-				</div>
-			{/if}
-			{#if missingPrices}
-				{#if store.packPrices === undefined}
-					<p class="hint" role="status">Loading prices…</p>
-				{:else if store.packPrices === 'restricted'}
-					<p class="hint" role="status">Purchases aren’t available on this device.</p>
-				{:else}
-					<p class="hint" role="status">
-						{offers.length ? "Couldn't load all prices." : "Couldn't load sound packs."}
-					</p>
-					<div class="row">
-						<button class="pill" disabled={store.packBusy} onclick={() => store.refreshPacks()}>
-							Try again
-						</button>
-					</div>
-				{/if}
-			{/if}
-			<div class="row">
-				<button class="pill" disabled={store.packBusy} onclick={() => store.restorePacks()}>
-					Restore purchases
-				</button>
-			</div>
-			{#if store.packNote}<p class="hint" role="status">{store.packNote}</p>{/if}
-			<p class="hint">
-				{#if chosenPack}
-					{chosenPack.label}: {chosenPack.blurb}. Tap Test above to hear it.
-				{:else}
-					Default: the app's own sounds. Tap a pack to hear it first. One-time purchases, no
-					subscription ♡
-				{/if}
-			</p>
-		</div>
+		<SoundPacks
+			value={draft.soundPack}
+			onchange={(pack) => {
+				draft.soundPack = pack;
+				setSoundPack(pack);
+			}}
+		/>
 	{/if}
 
 	{#if isNative()}
-		<div class="block">
-			<div class="item-head">
-				<span class="label">Locked-screen alerts</span>
-				{#if store.alertsPermission === 'granted'}
-					<button class="pill strong" onclick={testAlert}>Send a test</button>
-				{:else if store.alertsPermission === 'prompt'}
-					<button class="pill strong" onclick={() => store.enableLockedScreenAlerts()}>
-						Turn on
-					</button>
-				{/if}
-			</div>
-			<p class="hint">
-				Alerts you when a timer ends with your phone locked, then reminds you until you switch.
-			</p>
-			{#if store.alertsPermission === 'granted'}
-				<p class="hint ok">
-					On ✓ Press "Send a test", then lock your phone: it arrives in 10 seconds.
-				</p>
-			{:else if store.alertsPermission === 'denied'}
-				<p class="hint bad">
-					Off. Allow notifications for Dilation timer in your phone's settings.
-				</p>
-			{:else if store.alertsPermission === 'prompt'}
-				<p class="hint">Not allowed yet. Press "Turn on" and say yes.</p>
-			{/if}
-			{#if alertNote}<p class="hint" role="status">{alertNote}</p>{/if}
-			{#if settingsVolumeOff || nativePlatform() === 'ios'}
-				<p class="hint">
-					{#if settingsVolumeOff}Alerts are silent while the alarm volume is off.{/if}
-					{#if nativePlatform() === 'ios'}
-						On iPhone, alerts use your normal notification sound and follow the silent switch.
-					{/if}
-				</p>
-			{/if}
-		</div>
+		<LockedAlerts settingsVolumeOff={Number(draft.volume) === 0} />
 		{#if device}
 			<div class="block" id="battery" data-testid="battery-help">
 				<div class="item-head">

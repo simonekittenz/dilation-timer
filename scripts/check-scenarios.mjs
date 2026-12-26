@@ -36,6 +36,7 @@ const failures = [];
 // Exercise the same content at phone sizes without rebuilding a separate set of fixtures.
 const compact = new Set([
 	'first-run',
+	'setup-sound',
 	'today-due',
 	'today-nicknames',
 	'timer-start',

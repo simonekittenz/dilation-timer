@@ -74,6 +74,7 @@ describe('what each scenario puts you in', () => {
 		expect(scenario('first-run').state.settings.setup).toBe('ask-date');
 		expect(scenario('setup-program').state.settings.setup).toBe('ask-program');
 		expect(scenario('setup-streak').state.settings.setup).toBe('ask-streak');
+		expect(scenario('setup-sound').state.settings.setup).toBe('ask-sound');
 		expect(scenario('setup-confirm').state.settings.setup).toBe('confirm');
 		expect(scenario('setup-confirm-before-surgery').state.settings.setup).toBe('confirm');
 	});

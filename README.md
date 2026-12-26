@@ -24,7 +24,7 @@ visible and the screen awake for web alerts. See [device checks](docs/native-app
   You can skip a session or undo a skip right in the list. Two ready-made programs, **WIH standard** and **WIH
   with size 5**, and everything in them (phases, days, dilators, minutes) can be edited.
 - **First-run setup.** Pick your surgery date (past or future), schedule and dilators, then choose whether
-  to show your streak and check the plan.
+  to show your streak. Test the alarm and adjust its volume before checking the plan.
 - **Session timer.** You start each session yourself: a start screen shows which dilator to bring in
   first, with a clock counting up (no nudges; Pause and Reset are there, and Settings can hide it), and
   the first timer starts when you press **Go!** How long that took is saved with the session. Pause, add or remove a minute, or skip ahead

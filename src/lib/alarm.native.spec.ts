@@ -103,6 +103,28 @@ describe('alarm inside the iOS/Android app (native plugin)', () => {
 		expect(contexts).toBe(0);
 	});
 
+	it('tests the switch and reminder at the chosen volume, unless setup has moved on', async () => {
+		const plugin = fakePlugin();
+		const { alarm } = await load(plugin);
+		vi.useFakeTimers();
+		try {
+			alarm.setVolume(0.45);
+			const cancel = alarm.testSound();
+			cancel();
+			await vi.advanceTimersByTimeAsync(5000);
+			expect(plugin.play).toHaveBeenCalledTimes(1);
+			alarm.testSound();
+			await vi.advanceTimersByTimeAsync(5000);
+			expect(plugin.play.mock.calls.map(([o]) => [o.sound, o.volume])).toEqual([
+				['ping', 0.45],
+				['ping', 0.45],
+				['nudge', 0.45]
+			]);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it('plays the small happy sounds as quiet cues: not the alarm player, and not Web Audio', async () => {
 		const plugin = fakePlugin();
 		const { alarm } = await load(plugin);

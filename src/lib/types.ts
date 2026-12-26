@@ -70,10 +70,11 @@ export type MascotKind = 'bunny' | 'kitty';
  *  - ask-program: which ready-made schedule to start from
  *  - ask-dilators: a program was chosen; which dilators they have is still to be answered
  *  - ask-streak: a date was chosen; the day streak on/off question is still to be answered
- *  - confirm: the streak question was answered; "does this look right?" is still to be answered
+ *  - ask-sound: try the timer sounds and choose a volume on this device
+ *  - confirm: review the plan before finishing setup
  */
 export type SetupStage =
-	'ask-date' | 'ask-program' | 'ask-dilators' | 'ask-streak' | 'confirm' | 'done';
+	'ask-date' | 'ask-program' | 'ask-dilators' | 'ask-streak' | 'ask-sound' | 'confirm' | 'done';
 
 /** The ready-made schedules (two WIH programs, and a simple one to build your own from). Everything can still be edited afterwards. */
 export type ProgramId = 'standard' | 'size5' | 'own';

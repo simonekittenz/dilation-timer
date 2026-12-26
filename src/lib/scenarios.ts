@@ -306,6 +306,11 @@ export const SCENARIOS: readonly Scenario[] = [
 		title: 'First run: day streak',
 		setup: 'ask-streak'
 	}),
+	scenario('setup-sound', {
+		shows: 'Sound check',
+		title: 'First run: sound check',
+		setup: 'ask-sound'
+	}),
 	scenario('setup-confirm-before-surgery', {
 		shows: 'Your surgery is in 10 days',
 		title: 'First run: check the plan, surgery still ahead',

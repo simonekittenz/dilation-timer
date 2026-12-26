@@ -89,7 +89,7 @@ function migrateSwitchWindow(saved: Partial<Settings>, base: Settings, leeway?: 
 
 /** Anything saved before first-run setup existed is an established user: never ask them. */
 function migrateSetup(setup: Settings['setup'] | undefined): Settings['setup'] {
-	const asking = ['ask-program', 'ask-dilators', 'ask-date', 'ask-streak', 'confirm'];
+	const asking = ['ask-program', 'ask-dilators', 'ask-date', 'ask-streak', 'ask-sound', 'confirm'];
 	return setup && asking.includes(setup) ? setup : 'done';
 }
 

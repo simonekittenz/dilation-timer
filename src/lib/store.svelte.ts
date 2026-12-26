@@ -63,6 +63,7 @@ import {
 	chooseStreak as withStreak,
 	chooseSurgeryDate as withSurgeryDate,
 	finishSetup as withSetupFinished,
+	finishSoundCheck as withSoundChecked,
 	isSettingUp
 } from './setup';
 import { defaultSettings } from './defaults';
@@ -936,6 +937,10 @@ class Store {
 	/** First run: whether they want the day streak. Next comes "does this look right?". */
 	chooseStreak(on: boolean) {
 		this.answerSetup(withStreak($state.snapshot(this.settings), on));
+	}
+
+	finishSoundCheck() {
+		this.answerSetup(withSoundChecked($state.snapshot(this.settings)));
 	}
 
 	/** First run: they've answered the question (yes, or "no, I'll go and fix it in Settings"). */

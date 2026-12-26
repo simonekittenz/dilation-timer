@@ -10,6 +10,7 @@
 	import { swapDilators } from './dilatorSwap';
 	import Swatch from './Swatch.svelte';
 	import Mascot from './Mascot.svelte';
+	import SoundCheck from './SoundCheck.svelte';
 	import { must } from './must';
 	import { previewProgram } from './programPreview';
 	import { isSettingUp, planDilators, summarizeWeek } from './setup';
@@ -300,6 +301,14 @@
 				No thanks, keep it calm
 			</button>
 		</div>
+	</section>
+{:else if stage === 'ask-sound'}
+	<section class="card setup" data-testid="ask-sound">
+		{@render back()}
+		<Mascot size={96} />
+		<h2>Sound check</h2>
+		<SoundCheck />
+		<button class="btn ghost" onclick={() => store.finishSoundCheck()}>Continue</button>
 	</section>
 {:else if stage === 'confirm'}
 	<section class="card setup" data-testid="confirm-week">

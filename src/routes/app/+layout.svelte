@@ -1,5 +1,6 @@
 <script lang="ts">
 	import './app.css';
+	import './settings/settings.css';
 	import { onMount } from 'svelte';
 	import { news } from '#lib/news.svelte.ts';
 	import { browser } from '$app/env';

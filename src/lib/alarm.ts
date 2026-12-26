@@ -222,11 +222,12 @@ export function previewSound() {
 	ping(1);
 }
 
-/** For the Settings "Test sound" button. */
+/** Try the switch ping and reminder. Leaving the sound check can cancel the pending reminder. */
 export function testSound() {
 	unlock();
 	ping();
-	setTimeout(() => sound('nudge', webNudge), 3 * PING_GAP * 1000 + 300);
+	const reminder = setTimeout(() => sound('nudge', webNudge), 3 * PING_GAP * 1000 + 300);
+	return () => clearTimeout(reminder);
 }
 
 /** Repeats until stopAlarm(). Idempotent. */
