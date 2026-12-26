@@ -22,6 +22,8 @@ const config = vi.hoisted(() => ({
 	TELEMETRYDECK: { namespace: 'com.example', appID: 'AAAA-BBBB' }
 }));
 vi.mock('./telemetryConfig', () => config);
+const info = vi.hoisted(() => vi.fn());
+vi.mock('@capacitor/core', () => ({ registerPlugin: () => ({ info }) }));
 
 const IPHONE =
 	'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
@@ -38,6 +40,7 @@ const context: TelemetryContext = {
 
 const requests: { url: string; init: RequestInit }[] = [];
 beforeEach(() => {
+	info.mockReset().mockResolvedValue({});
 	requests.length = 0;
 	setTransportForTests(async (url, init) => void requests.push({ url, init }));
 	configureTelemetry(context);
@@ -154,33 +157,52 @@ describe('sending', () => {
 		expect(requests).toHaveLength(0);
 	});
 
-	it('counts with only a name, the version, the system and the random number', () => {
+	it('only sends the approved device and app fields, even if the bridge returns more', async () => {
+		vi.stubGlobal('window', { screen: { width: 430, height: 932 }, devicePixelRatio: 3 });
+		const metrics = Promise.resolve({
+			manufacturer: 'Apple',
+			brand: 'Apple',
+			model: 'iPhone16,2',
+			systemVersion: '18.2.1',
+			version: '2.2',
+			build: '438',
+			name: 'My personal device',
+			serial: 'not for analytics'
+		});
+		configureTelemetry({ ...context, metrics });
 		signal('Session.finished', new Date(Date.UTC(2026, 11, 24)));
+		await metrics;
 		const [request] = requests;
 		expect(request?.url).toBe('https://nom.telemetrydeck.com/v3/com.example/');
-		const [event] = JSON.parse(String(request?.init.body)) as Record<string, string>[];
-		expect(event).toMatchObject({
+		const [event] = JSON.parse(String(request?.init.body));
+		expect(event).toEqual({
 			appID: 'AAAA-BBBB',
 			clientUser: 'install-1',
+			sessionID: expect.stringMatching(/^[0-9a-f]{16}$/),
+			receivedAt: '2026-12-24T00:00:00.000Z',
 			type: 'Session.finished',
 			isTestMode: 'false',
 			'App.platform': 'ios',
-			'App.version': '2.1',
-			'App.os': 'iOS 18.2'
+			'App.version': '2.2',
+			'App.os': 'iOS 18.2.1',
+			'Device.manufacturer': 'Apple',
+			'TelemetryDeck.Device.brand': 'Apple',
+			'TelemetryDeck.Device.modelName': 'iPhone16,2',
+			'TelemetryDeck.Device.operatingSystem': 'iOS',
+			'TelemetryDeck.Device.platform': 'iOS',
+			'TelemetryDeck.Device.systemVersion': 'iOS 18.2.1',
+			'TelemetryDeck.Device.systemMajorVersion': 'iOS 18',
+			'TelemetryDeck.Device.systemMajorMinorVersion': 'iOS 18.2',
+			'TelemetryDeck.Device.screenResolutionWidth': 430,
+			'TelemetryDeck.Device.screenResolutionHeight': 932,
+			'TelemetryDeck.Device.screenScaleFactor': 3,
+			'TelemetryDeck.AppInfo.version': '2.2',
+			'TelemetryDeck.AppInfo.buildNumber': '438',
+			'TelemetryDeck.AppInfo.versionAndBuildNumber': '2.2 (build 438)',
+			'TelemetryDeck.SDK.name': 'DilationTimerHTTP',
+			'TelemetryDeck.SDK.version': '1.0',
+			'TelemetryDeck.SDK.nameAndVersion': 'DilationTimerHTTP 1.0'
 		});
-		expect(Object.keys(event ?? {}).sort()).toEqual(
-			[
-				'App.os',
-				'App.platform',
-				'App.version',
-				'appID',
-				'clientUser',
-				'isTestMode',
-				'receivedAt',
-				'sessionID',
-				'type'
-			].sort()
-		);
 	});
 
 	it('survives a network that is down', async () => {
@@ -221,16 +243,30 @@ describe('following the setting', () => {
 		applyTelemetry({}, storage, true);
 		signal('x');
 		expect(requests).toHaveLength(0);
+		expect(info).not.toHaveBeenCalled();
 	});
 
-	it('starts in the app, counts the start, and forgets the install when switched off', () => {
+	it('starts in the app, counts the start, and forgets the install when switched off', async () => {
 		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'android' } });
 		vi.stubGlobal('navigator', { userAgent: PIXEL });
+		info.mockResolvedValue({
+			manufacturer: 'Google',
+			model: 'Pixel 9',
+			systemVersion: '16',
+			build: '34'
+		});
 		applyTelemetry({}, storage, true);
-		expect(requests).toHaveLength(1);
+		applyTelemetry({}, storage);
+		await vi.waitFor(() => expect(requests).toHaveLength(1));
+		expect(info).toHaveBeenCalledOnce();
 		expect(JSON.parse(String(requests[0]?.init.body))[0]).toMatchObject({
 			type: 'App.opened',
-			'App.platform': 'android'
+			'App.platform': 'android',
+			'TelemetryDeck.Device.platform': 'Android',
+			'TelemetryDeck.Device.brand': 'Google',
+			'TelemetryDeck.Device.modelName': 'Pixel 9',
+			'TelemetryDeck.Device.systemVersion': 'Android 16',
+			'TelemetryDeck.AppInfo.buildNumber': '34'
 		});
 		const id = installId(storage);
 		expect(installId(storage)).toBe(id);
@@ -240,6 +276,32 @@ describe('following the setting', () => {
 		expect(data.size).toBe(0);
 		applyTelemetry({ diagnostics: true }, storage);
 		expect(installId(storage)).not.toBe(id);
+	});
+
+	it('does not read device details when off or send a pending event after opting out', async () => {
+		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'ios' } });
+		applyTelemetry({ diagnostics: false }, storage, true);
+		expect(info).not.toHaveBeenCalled();
+		applyTelemetry({}, storage, true);
+		applyTelemetry({ diagnostics: false }, storage);
+		applyTelemetry({}, storage);
+		signal('Session.started');
+		await vi.waitFor(() => expect(requests).toHaveLength(1));
+		expect(JSON.parse(String(requests[0]?.init.body))[0].type).toBe('Session.started');
+	});
+
+	it('still counts on an older shell, without posting the user agent', async () => {
+		vi.stubGlobal('window', { Capacitor: { getPlatform: () => 'android' } });
+		vi.stubGlobal('navigator', { userAgent: PIXEL });
+		info.mockRejectedValue(new Error('unavailable'));
+		applyTelemetry({}, storage, true);
+		await vi.waitFor(() => expect(requests).toHaveLength(1));
+		const body = String(requests[0]?.init.body);
+		expect(body).not.toContain('Mozilla');
+		expect(JSON.parse(body)[0]).toMatchObject({
+			'TelemetryDeck.Device.modelName': 'Pixel 8',
+			'TelemetryDeck.Device.systemVersion': 'Android 15'
+		});
 	});
 
 	it('copes with storage that cannot be used', () => {

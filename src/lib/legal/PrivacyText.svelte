@@ -9,15 +9,15 @@
 	{#if heading}
 		<h1>Privacy ✿</h1>
 	{/if}
-	<p class="muted updated">Dilation timer · last updated 25 December 2026</p>
+	<p class="muted updated">Dilation timer · last updated 26 December 2026</p>
 
 	<section class="card">
 		<h2>The short version</h2>
 		<p>
 			Your information stays on your phone or computer unless you choose to sync, save or share it.
 			There's no Dilation timer account and no ads. Nothing you enter (your surgery date, schedule,
-			sessions or history) is sent to me. The Android and iPhone apps send me error messages and a
-			few anonymous counts so I can fix bugs (you can turn that off), and nothing else about you.
+			sessions or history) is sent to me. The Android and iPhone apps send me error messages, a few
+			counts and details like your phone model so I can fix bugs. You can turn that off any time.
 			The website counts visits anonymously. Both are explained below.
 		</p>
 	</section>
@@ -79,14 +79,21 @@
 				built-in browser (WebView) are sent to me through Sentry. On Android, that also includes
 				your phone model. For a problem with a purchase that also includes whether your phone may
 				make purchases, the App Store's country and whether the app came from the App Store or
-				TestFlight. The app also counts a few things, such as the app being opened, a session
-				starting or finishing and a purchase going through, through TelemetryDeck. Each count is
-				only its name, the version, your system and a random number made on your phone, so installs
-				can be counted without knowing who anyone is. It never includes your schedule, dates,
-				history, check-in answers, notes, dilators or anything you typed, and it is not used to
-				track you or to advertise. It is on until you turn it off in
-				<strong>Settings → Your data</strong>, which also forgets the random number. It is not part
-				of the website or the web version.
+				TestFlight.
+				<p>
+					The app uses TelemetryDeck to count things like app opens, session starts and finishes,
+					and successful purchases. Each count includes the event name, your phone's manufacturer
+					and model, operating system (Android or iOS) and version, screen resolution (logical size
+					and scale), app version and build, and the version of the code I use to send counts. Each
+					count also includes two random numbers: one per install and one per app launch.
+				</p>
+				<p>
+					Counts never include the name you gave your phone, its serial number, your location,
+					language, region or time zone. Neither errors nor counts include your health details,
+					schedule, dates, history, check-in answers, notes, dilators or anything you typed. I don't
+					use them for tracking or ads. Sharing is on by default. Turn it off in
+					<strong>Settings → Your data</strong> to stop sharing and forget the install number.
+				</p>
 			</li>
 			<li>
 				<strong>Announcements:</strong> on the website, Android and iPhone, the timer checks a public

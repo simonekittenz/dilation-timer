@@ -82,6 +82,8 @@
 		6D0A12310000000000000002 /* SaveCsvPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D0A12310000000000000001 /* SaveCsvPlugin.swift */; };
 		6D0A12310000000000000003 /* GoogleAuthPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleAuthPlugin.swift; sourceTree = "<group>"; };
 		6D0A12310000000000000004 /* GoogleAuthPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D0A12310000000000000003 /* GoogleAuthPlugin.swift */; };
+		6D0A12310000000000000005 /* DeviceMetricsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceMetricsPlugin.swift; sourceTree = "<group>"; };
+		6D0A12310000000000000006 /* DeviceMetricsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D0A12310000000000000005 /* DeviceMetricsPlugin.swift */; };
 		C43051A8998D43628967C800 /* App.swift */ = {isa = PBXFileReference; name = "App.swift"; path = "App.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
 		9C6467CA6BC54F1DB3253903 /* CapacitorView.swift */ = {isa = PBXFileReference; name = "CapacitorView.swift"; path = "CapacitorView.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
@@ -135,6 +137,7 @@
 				6D0A12200000000000000003 /* ICloudSyncPlugin.swift */,
 				6D0A12310000000000000001 /* SaveCsvPlugin.swift */,
 				6D0A12310000000000000003 /* GoogleAuthPlugin.swift */,
+				6D0A12310000000000000005 /* DeviceMetricsPlugin.swift */,
 				6D0A12200000000000000001 /* App.entitlements */,
 				6D0A11E42FEA00010072D4A2 /* PrivacyInfo.xcprivacy */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
@@ -290,6 +293,7 @@
 				6D0A12200000000000000004 /* ICloudSyncPlugin.swift in Sources */,
 				6D0A12310000000000000002 /* SaveCsvPlugin.swift in Sources */,
 				6D0A12310000000000000004 /* GoogleAuthPlugin.swift in Sources */,
+				6D0A12310000000000000006 /* DeviceMetricsPlugin.swift in Sources */,
 				6D0A12000000000000000011 /* SessionActivityAttributes.swift in Sources */,
 				754C5EF40BA74FAAB8CAA128 /* App.swift in Sources */,
 				462A66C6BC3D44608F6F7A64 /* CapacitorView.swift in Sources */,

@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SessionNoticePlugin.class);
         registerPlugin(AlarmAlertsPlugin.class);
         registerPlugin(DeviceHelpPlugin.class);
+        registerPlugin(DeviceMetricsPlugin.class);
         registerPlugin(GoogleAuthPlugin.class);
         registerPlugin(SaveCsvPlugin.class);
         super.onCreate(savedInstanceState);

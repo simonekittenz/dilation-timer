@@ -19,8 +19,8 @@
 	<aside class="card offer" data-testid="diagnostics-notice">
 		<strong>A small heads-up 🌷</strong>
 		<p>
-			To fix bugs I now get error messages from the app, plus a few anonymous counts, like “a
-			session finished”. Never your history or notes. You can turn it off any time.
+			To help me fix bugs, the app shares errors, a few counts and details like your phone model.
+			Never your history or notes. You can turn this off any time.
 		</p>
 		<div class="actions">
 			<a href="/app/settings/data" onclick={dismiss}>Change this</a>

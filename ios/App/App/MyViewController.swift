@@ -10,5 +10,6 @@ class MyViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(ICloudSyncPlugin())
         bridge?.registerPluginInstance(GoogleAuthPlugin())
         bridge?.registerPluginInstance(SaveCsvPlugin())
+        bridge?.registerPluginInstance(DeviceMetricsPlugin())
     }
 }

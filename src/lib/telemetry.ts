@@ -1,3 +1,4 @@
+import { readDeviceMetrics, type DeviceMetrics } from './deviceMetrics';
 import { nativePlatform } from './platform';
 import { STORAGE_KEYS } from './storageKeys';
 import { SENTRY_DSN, TELEMETRYDECK } from './telemetryConfig';
@@ -10,8 +11,9 @@ import { APP_VERSION } from './version';
  *
  * What may leave the phone is small and fixed: for an error, its message, the names of the code files and line numbers where
  * it happened, which part of the app it came from, the app version and the system (iOS 18.2, Android 15 and the phone model
- * Android reports). For a purchase problem also what the phone says about its App Store (may it buy, which country's store, production or TestFlight). For a count, only its name ("Session.finished"), the same version and system, and a random number made
- * on this phone, so installs can be counted without knowing anyone. Never a schedule, a date, the history, a check-in
+ * Android reports). For a purchase problem also what the phone says about its App Store (may it buy, which country's store, production or TestFlight).
+ * Counts carry their name, app, system, model and screen details, and random install and launch numbers.
+ * Never a schedule, a date, the history, a check-in
  * answer, a note, a dilator or anything typed. Keep it that way: nothing here takes the app's data as input.
  *
  * Errors go to Sentry and counts to TelemetryDeck, both by plain web requests, so no code from either runs in the app.
@@ -26,6 +28,8 @@ export interface TelemetryContext {
 	test: boolean;
 	/** The random number for this install, made when sharing starts. */
 	installId: string;
+	/** Shared by all counts while sharing stays on, including the first App.opened. */
+	metrics?: Promise<DeviceMetrics>;
 }
 
 type Send = (url: string, init: RequestInit) => Promise<unknown>;
@@ -49,7 +53,10 @@ export function setTransportForTests(next?: Send) {
 /** Turns sharing on or off, and says what this phone is. Called when the app starts and whenever the setting changes. */
 export function configureTelemetry(next: TelemetryContext | null) {
 	context = next?.enabled ? next : null;
-	if (!context) sent.clear();
+	if (!context) {
+		sent.clear();
+		launch = '';
+	}
 }
 
 export const telemetryConfigured = () => !!(parseDsn(SENTRY_DSN) || telemetryDeckReady());
@@ -219,12 +226,64 @@ export function reportError(
 	}
 }
 
-/** A count: something happened ("Session.finished"). Only its name goes, with the version and the system. */
+/** TelemetryDeck expects logical points and a separate pixel scale, not the web view's viewport. */
+function screenParameters() {
+	if (typeof window === 'undefined' || !window.screen) return {};
+	return {
+		'TelemetryDeck.Device.screenResolutionWidth': window.screen.width,
+		'TelemetryDeck.Device.screenResolutionHeight': window.screen.height,
+		'TelemetryDeck.Device.screenScaleFactor': window.devicePixelRatio
+	};
+}
+
+/** Standard TelemetryDeck v3 keys. List each one explicitly rather than forwarding a plugin result. */
+function countParameters(c: TelemetryContext, device: DeviceMetrics) {
+	const platform = c.platform === 'ios' ? 'iOS' : 'Android';
+	const fallback = systemOf(c.userAgent);
+	const release = device.systemVersion || fallback.os.split(' ')[1];
+	const os = release ? `${platform} ${release}` : fallback.os;
+	const [major, minor = '0'] = release?.split('.') ?? [];
+	const version = device.version || c.version;
+	return {
+		// Keep existing custom charts working alongside the built-in ones.
+		'App.platform': c.platform,
+		'App.version': version,
+		'App.os': os,
+		'TelemetryDeck.AppInfo.version': version,
+		'TelemetryDeck.AppInfo.buildNumber': device.build,
+		'TelemetryDeck.AppInfo.versionAndBuildNumber': device.build
+			? `${version} (build ${device.build})`
+			: undefined,
+		'TelemetryDeck.Device.platform': platform,
+		'TelemetryDeck.Device.operatingSystem': platform,
+		'TelemetryDeck.Device.systemVersion': os,
+		'TelemetryDeck.Device.systemMajorVersion': major ? `${platform} ${major}` : undefined,
+		'TelemetryDeck.Device.systemMajorMinorVersion': major
+			? `${platform} ${major}.${minor}`
+			: undefined,
+		'TelemetryDeck.Device.brand': device.brand || device.manufacturer,
+		'Device.manufacturer': device.manufacturer,
+		'TelemetryDeck.Device.modelName': device.model || fallback.model,
+		...screenParameters(),
+		// This is our direct HTTP sender, not the Swift or Kotlin SDK.
+		'TelemetryDeck.SDK.name': 'DilationTimerHTTP',
+		'TelemetryDeck.SDK.version': '1.0',
+		'TelemetryDeck.SDK.nameAndVersion': 'DilationTimerHTTP 1.0'
+	};
+}
+
 export function signal(type: string, now = new Date()): void {
 	const c = context;
 	if (!c || !telemetryDeckReady()) return;
+	if (!c.metrics) return sendCount(c, type, now, {});
+	void c.metrics.then((device) => {
+		// Turning sharing off (even off and back on) invalidates pending counts.
+		if (context?.metrics === c.metrics) sendCount(c, type, now, device);
+	});
+}
+
+function sendCount(c: TelemetryContext, type: string, now: Date, device: DeviceMetrics) {
 	launch ||= hex(8);
-	const system = systemOf(c.userAgent);
 	const event = {
 		appID: TELEMETRYDECK.appID,
 		clientUser: c.installId,
@@ -232,9 +291,7 @@ export function signal(type: string, now = new Date()): void {
 		receivedAt: now.toISOString(),
 		type,
 		isTestMode: c.test ? 'true' : 'false',
-		'App.platform': c.platform,
-		'App.version': c.version,
-		'App.os': system.os
+		...countParameters(c, device)
 	};
 	try {
 		void Promise.resolve(
@@ -313,7 +370,8 @@ export function applyTelemetry(
 		version: APP_VERSION,
 		userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent,
 		test: import.meta.env.DEV,
-		installId: installId(storage)
+		installId: installId(storage),
+		metrics: telemetryDeckReady() ? (context?.metrics ?? readDeviceMetrics()) : undefined
 	});
 	if (opened) signal('App.opened');
 }

@@ -158,8 +158,8 @@
 					<span class="label">Share errors and basic counts</span>
 					<span class="hint">
 						{#if form.draft.diagnostics !== false}
-							On. If something goes wrong, the error message comes to me, plus counts like “a
-							session finished”. Never your history, schedule, dates or notes.
+							On by default. I get error messages and counts like “a session finished”, with details
+							like your phone model and screen size. Never your history, schedule, dates or notes.
 						{:else}
 							Off. Nothing is sent.
 						{/if}

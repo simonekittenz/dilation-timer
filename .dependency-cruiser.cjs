@@ -11,7 +11,7 @@ const DEV_ENTRANCES = '^src/(hooks\\.client\\.ts$|routes/dev/)';
 
 // The only modules that talk to the phone through Capacitor. The rest ask these.
 const PLATFORM_EDGE =
-	'^src/lib/(deviceHelp|files|googleNative|nativeAudio|icloud|notifications|purchases|sessionNotice)\\.ts$';
+	'^src/lib/(deviceHelp|deviceMetrics|files|googleNative|nativeAudio|icloud|notifications|purchases|sessionNotice)\\.ts$';
 
 // The website (front page, get the app, support, privacy, terms) and the app (everything under /app) are two separate
 // frames. The website knows only a few shared modules, so a visit to it loads none of the app, and the other way round.

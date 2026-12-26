@@ -66,14 +66,15 @@ describe('the plugin is registered in the app shells', () => {
 		expect(existsSync(new URL('ios/App/App/Base.lproj/Main.storyboard', root))).toBe(false);
 	});
 
-	it('iOS: the Xcode project compiles both new Swift files', () => {
+	it('iOS: the Xcode project compiles the native plugins', () => {
 		const project = read('ios/App/App.xcodeproj/project.pbxproj');
 		for (const file of [
 			'MyViewController.swift',
 			'AudioDuckingPlugin.swift',
 			'PurchasesPlugin.swift',
 			'ICloudSyncPlugin.swift',
-			'GoogleAuthPlugin.swift'
+			'GoogleAuthPlugin.swift',
+			'DeviceMetricsPlugin.swift'
 		]) {
 			const lines = project.split('\n').filter((l) => l.includes(file));
 			// file reference, build file, group listing, and the compile step
@@ -91,6 +92,29 @@ describe('the plugin is registered in the app shells', () => {
 		const register = activity.indexOf('registerPlugin(AudioDuckingPlugin.class)');
 		expect(register).toBeGreaterThan(-1);
 		expect(register).toBeLessThan(activity.indexOf('super.onCreate'));
+	});
+});
+
+describe('device details for counts', () => {
+	it('registers the same read-only bridge on both phones', () => {
+		const android = 'android/app/src/main/java/com/simonekittenz/dilationtimer/';
+		const ios = read('ios/App/App/DeviceMetricsPlugin.swift');
+		const androidPlugin = read(`${android}DeviceMetricsPlugin.java`);
+		expect(read('src/lib/deviceMetrics.ts')).toContain(
+			"registerPlugin<DeviceMetricsPlugin>('DeviceMetrics')"
+		);
+		expect(read('ios/App/App/MyViewController.swift')).toContain(
+			'registerPluginInstance(DeviceMetricsPlugin())'
+		);
+		expect(read(`${android}MainActivity.java`)).toContain(
+			'registerPlugin(DeviceMetricsPlugin.class)'
+		);
+		expect(ios).toContain('CAPPluginMethod(name: "info"');
+		expect(androidPlugin).toMatch(/@PluginMethod\s+public void info\(PluginCall call\)/);
+		for (const key of ['manufacturer', 'brand', 'model', 'systemVersion', 'version', 'build']) {
+			expect(ios).toContain(`"${key}"`);
+			expect(androidPlugin).toContain(`"${key}"`);
+		}
 	});
 });
 

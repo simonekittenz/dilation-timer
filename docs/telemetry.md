@@ -11,7 +11,7 @@ either service runs in the app and there is no new dependency.
 | What     | Where         | Contents                                                                                                                                                                                                                                                                                                                            |
 | -------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | An error | Sentry        | Its message (cleaned of addresses with queries, e-mail addresses and long numbers, 300 characters), the code file names and line numbers, which part of the app (`where`, like `purchases.buy`), app version, platform, system (iOS 18.2; Android 15 and the phone model). Once per launch for the same error, at most ten a launch |
-| A count  | TelemetryDeck | Only its name (`App.opened`, `Session.started`, `Session.finished`, `Purchase.completed`), the app version, platform, system, and a random install number made on the phone                                                                                                                                                         |
+| A count  | TelemetryDeck | Its name (`App.opened`, `Session.started`, `Session.finished`, `Purchase.completed`), app version and build, platform and OS version, maker, brand, hardware model, logical screen size and scale, sender version, and random install and launch numbers                                                                            |
 
 On Android, errors also include the WebView major version when available. The raw user agent isn't copied into the report.
 On iPhone, use the iOS version for WebKit compatibility. The standalone compatibility page sends no reports.
@@ -19,6 +19,18 @@ On iPhone, use the iOS version for WebKit compatibility. The standalone compatib
 Never: the schedule, dates, history, check-in answers or notes, dilators, anything typed, location. Turning sharing off
 stops everything at once and deletes the random install number (turning it on again makes a new one). Nothing is stored
 offline or retried: a report made without a connection is lost.
+
+### Device and version charts
+
+The app sends [Ingest v3](https://docs.telemetrydeck.com/ingest/v3/) events with flat `TelemetryDeck.Device.*`,
+`TelemetryDeck.AppInfo.*` and `TelemetryDeck.SDK.*` parameters. `DilationTimerHTTP` identifies our own sender. Existing charts
+can still use `App.platform`, `App.version` and `App.os`. `Device.manufacturer` is separate from the marketed brand.
+Screen width and height are in logical units; multiply by the scale factor for pixels. iPhones report a model code such
+as `iPhone16,2`, not the owner's name for the phone. No hardware ID, location, locale or time zone is requested.
+
+When counts are enabled the first event waits for `DeviceMetricsPlugin` to read the installed build and hardware details.
+Turning sharing off discards pending events. Check **Metrics → Devices** and **Versions** for a date range after installing
+the updated apps. Earlier events have only the custom fields and cannot supply missing model data.
 
 Errors come from: the App Store plugin (`purchases.products`, `.buy`, `.restore`, `.owned`; the iPhone plugin's messages
 include StoreKit's own error, like `[SKErrorDomain 2]`), and anything nobody caught (`uncaught`, `rejected`). When the App
