@@ -195,8 +195,8 @@ describe('the words on the start screen', () => {
 		expect(notice).not.toContain("Let's begin");
 	});
 
-	it('say the session starts when you press Go, and the button says Go!', () => {
-		expect(start).toContain('The session starts when you press Go.');
+	it('clarifies that only Go starts the dilation timer, and the button says Go!', () => {
+		expect(start).toContain('The dilation timer only starts when you press Go.');
 		expect(start).toMatch(/>\s*Go!\s*</);
 		expect(start).not.toContain('Ready ✓');
 		expect(start).not.toContain('press Ready');

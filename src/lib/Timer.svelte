@@ -426,7 +426,7 @@
 				<strong><DilatorName label={first.label} nickname={first.nickname} /></strong>
 			</p>
 			{#if first.diameterMm}<p class="muted hint">{first.diameterMm} mm</p>{/if}
-			<p class="muted hint calmhint">The session starts when you press Go.</p>
+			<p class="muted hint calmhint">The dilation timer only starts when you press Go.</p>
 			{#if store.settings.showStartTimer !== false}
 				<p
 					class={['countdown', { dim: isWaitPaused(s) }]}
@@ -1342,6 +1342,9 @@
 	}
 	.hint {
 		font-size: 0.9rem;
+	}
+	.calmhint {
+		text-wrap: balance;
 	}
 	.conquered {
 		display: flex;

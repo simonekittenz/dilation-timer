@@ -459,7 +459,7 @@ export const SCENARIOS: readonly Scenario[] = [
 	}),
 
 	scenario('timer-start', {
-		shows: 'The session starts when you press Go.',
+		shows: 'The dilation timer only starts when you press Go.',
 		title: 'Timer, waiting for Ready',
 		session: morning(10_000)
 	}),
