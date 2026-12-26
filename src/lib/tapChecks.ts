@@ -126,6 +126,49 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 
 	// running it
 	{
+		name: 'session overview can skip future start screens without starting this timer',
+		scenario: 'timer-start',
+		taps: [{ css: 'button.top' }, { css: '[aria-label="Start screen"]' }, 'Close'],
+		shows: 'The dilation timer only starts when you press Go.',
+		gone: 'Next dilator'
+	},
+	{
+		name: 'session overview remembers to skip the start screen next time',
+		scenario: 'today-due',
+		taps: [
+			'Start morning session',
+			{ css: 'button.top' },
+			{ css: '[aria-label="Start screen"]' },
+			'Close',
+			'Cancel',
+			'Yes, stop it',
+			'Start morning session'
+		],
+		shows: 'Next dilator',
+		gone: 'Go!'
+	},
+	{
+		name: 'session overview can hide the getting-ready clock and keep Go available',
+		scenario: 'timer-start',
+		taps: [{ css: 'button.top' }, { css: '[aria-label="Clock on the start screen"]' }, 'Close'],
+		shows: 'Go!',
+		gone: 'Reset'
+	},
+	{
+		name: 'session overview can stop nudging during a swap',
+		scenario: 'timer-switch-nudged',
+		taps: [{ css: 'button.top' }, { css: '[aria-label="Countdown between swaps"]' }, 'Close'],
+		shows: 'Swapping for',
+		gone: 'Chill out'
+	},
+	{
+		name: 'session overview can hide the swap clock without starting the next timer',
+		scenario: 'timer-switch-counting-up',
+		taps: [{ css: 'button.top' }, { css: '[aria-label="Swap timer"]' }, 'Close'],
+		shows: 'Take your time ♡',
+		gone: 'Swapping for'
+	},
+	{
 		name: 'Go! starts the first timer',
 		scenario: 'timer-start',
 		taps: ['Go!'],

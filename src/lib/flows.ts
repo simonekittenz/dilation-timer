@@ -219,6 +219,11 @@ export const EDGES: readonly FlowEdge[] = [
 	{ from: 'timer-switch', to: 'timer-running', label: 'I switched ✓' },
 	{ from: 'timer-switch-nudged', to: 'timer-running', label: 'I switched ✓' },
 	{
+		from: 'timer-switch',
+		to: 'timer-switch-counting-up',
+		label: 'Top row → Turn off the countdown between swaps'
+	},
+	{
 		from: 'settings-swapping',
 		to: 'timer-switch-counting-up',
 		label: 'Turn off the countdown between swaps'
@@ -227,7 +232,7 @@ export const EDGES: readonly FlowEdge[] = [
 	{
 		from: 'timer-switch-counting-up',
 		to: 'timer-switch-no-clock',
-		label: 'Also turn off the swap timer (Settings → Swapping)',
+		label: 'Also turn off the swap timer (top row or Settings → Swapping)',
 		passes: true
 	},
 	{ from: 'timer-switch-no-clock', to: 'timer-running', label: 'I switched ✓' },

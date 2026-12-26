@@ -7,6 +7,23 @@
 	import { describeSeconds } from './stats';
 	import { store } from './store.svelte';
 	import Swatch from './Swatch.svelte';
+	import type { Settings } from './types';
+
+	type Toggle = 'startScreen' | 'showStartTimer' | 'swapCountdown' | 'showSwapTimer' | 'smartTimer';
+	type Minutes = 'switchWindowMinutes' | 'newDilatorExtraMinutes';
+
+	function save(patch: Partial<Settings>) {
+		store.updateSettings({ ...$state.snapshot(store.settings), ...patch });
+	}
+
+	function saveMinutes(key: Minutes, input: HTMLInputElement) {
+		const fallback = key === 'newDilatorExtraMinutes' ? 2 : 0;
+		const minutes = Number.isFinite(input.valueAsNumber)
+			? Math.max(0, input.valueAsNumber)
+			: fallback;
+		input.value = String(minutes);
+		save({ [key]: minutes });
+	}
 
 	let { onclose }: { onclose: () => void } = $props();
 
@@ -28,6 +45,34 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && onclose()} />
 
+{#snippet toggle(key: Toggle, label: string, hint = '')}
+	<label>
+		<span>
+			{label}{#if hint}<small>{hint}</small>{/if}
+		</span>
+		<input
+			type="checkbox"
+			checked={store.settings[key] !== false}
+			onchange={(e) => save({ [key]: e.currentTarget.checked })}
+			aria-label={label}
+		/>
+	</label>
+{/snippet}
+
+{#snippet minutes(key: Minutes, label: string)}
+	<label>
+		<span>{label}</span>
+		<input
+			type="number"
+			min="0"
+			step="0.5"
+			value={store.settings[key] ?? 2}
+			onchange={(e) => saveMinutes(key, e.currentTarget)}
+			aria-label={label}
+		/> min
+	</label>
+{/snippet}
+
 <!-- only a tap on the backdrop itself closes it: a tap inside must still reach the links (and SvelteKit's own link handling) -->
 <div
 	class="backdrop"
@@ -42,15 +87,57 @@
 		tabindex="-1"
 		bind:this={sheet}
 	>
-		<header>
-			<h2>Your session</h2>
-			<button class="close" onclick={onclose} aria-label="Close">✕</button>
-		</header>
-		<nav class="goto" aria-label="Look at something else" data-testid="overview-links">
-			<a href="/app/history">📖 History</a>
-			<a href="/app/history/stats">📊 Statistics</a>
-			<a href="/app/settings">🎀 Settings</a>
-		</nav>
+		<div class="intro">
+			<header>
+				<h2>Your session</h2>
+				<button class="close" onclick={onclose} aria-label="Close">✕</button>
+			</header>
+			{#if s.phase === 'start'}
+				<section>
+					<p>
+						I time how long you take to get ready and bring in your first dilator. Press Go when
+						you’re ready to start dilating.
+					</p>
+					{@render toggle('startScreen', 'Start screen', 'For your next sessions')}
+					{#if store.settings.startScreen !== false}
+						{@render toggle('showStartTimer', 'Clock on the start screen')}
+					{:else}
+						<p>Next time, the dilation timer will start right away.</p>
+					{/if}
+				</section>
+			{:else if s.phase === 'switch'}
+				<section>
+					<p>
+						I time how long you take to swap dilators. The next timer waits until you press “I
+						switched”.
+					</p>
+					{@render toggle(
+						'swapCountdown',
+						'Countdown between swaps',
+						store.swapCountdown
+							? 'I’ll remind you when the gentle window ends.'
+							: 'No reminders. Take your time ♡'
+					)}
+					{#if store.swapCountdown}
+						{@render minutes('switchWindowMinutes', 'Gentle switch window')}
+						{@render minutes('newDilatorExtraMinutes', 'Extra time for a new dilator')}
+						{@render toggle(
+							'smartTimer',
+							'Smart timer',
+							'Allow more time for swaps that usually take longer'
+						)}
+					{:else}
+						{@render toggle('showSwapTimer', 'Swap timer', 'Show how long the swap has taken')}
+					{/if}
+					<a href="/app/settings/swapping">More swap settings ›</a>
+				</section>
+			{/if}
+			<nav class="goto" aria-label="Look at something else" data-testid="overview-links">
+				<a href="/app/history">📖 History</a>
+				<a href="/app/history/stats">📊 Statistics</a>
+				<a href="/app/settings">🎀 Settings</a>
+			</nav>
+		</div>
 		<ol class="rows" data-testid="overview">
 			{#each overview.rows as row, i (i)}
 				<li class={row.status}>
@@ -111,6 +198,7 @@
 
 <style>
 	.backdrop {
+		grid-template-columns: minmax(0, 1fr);
 		position: fixed;
 		inset: 0;
 		z-index: 50;
@@ -136,9 +224,54 @@
 		outline: none;
 		animation: rise 0.2s ease-out;
 	}
+	section {
+		margin-bottom: 0.7rem;
+		padding: 0.7rem 0.9rem;
+		border-radius: 18px;
+		background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface));
+		font-size: 0.9rem;
+	}
+	section a {
+		display: inline-block;
+		padding-top: 0.4rem;
+		color: var(--accent-strong);
+		font-weight: 800;
+	}
+	label {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-height: 2.7rem;
+		padding: 0.3rem 0;
+		font-weight: 800;
+	}
+	label span {
+		flex: 1;
+	}
+	small {
+		display: block;
+		font-size: 0.82rem;
+		font-weight: 600;
+		color: var(--muted);
+	}
+	input[type='checkbox'] {
+		flex: none;
+		width: 1.5rem;
+		height: 1.5rem;
+		accent-color: var(--accent-strong);
+	}
+	input[type='number'] {
+		width: 4.5rem;
+		padding: 0.3rem;
+		border-radius: 12px;
+		border: 1px solid var(--line);
+		color: var(--ink);
+		background: var(--surface);
+	}
 	/* three ways out, kept apart from the timer's controls: the timer carries on, and a strip on the other pages leads back */
 	.goto {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.4rem;
 		margin-bottom: 0.8rem;
 	}
@@ -312,12 +445,18 @@
 			padding-top: 0.7rem;
 			padding-bottom: 0.8rem;
 		}
-		header {
+		.intro {
 			grid-column: 1 / -1;
+		}
+		header {
 			margin-bottom: 0.2rem;
 		}
 		.rows {
-			grid-row: 2 / span 2;
+			grid-column: 1;
+			grid-row: 2 / span 3;
+		}
+		.swaps {
+			grid-column: 2;
 		}
 		li {
 			padding: 0.4rem 0.2rem;

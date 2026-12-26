@@ -218,9 +218,13 @@
 		{/if}
 		<span class="chev" aria-hidden="true">▾</span>
 	</button>
-	{#if (s.phase === 'running' || s.phase === 'start') && !store.seenHints.includes(MENU_HINT)}
+	{#if s.phase !== 'finished' && !store.seenHints.includes(MENU_HINT)}
 		<p class="menuhint" data-testid="menu-hint">
-			☝️ Tap the top row for your overview, History and Settings
+			{#if s.phase === 'running'}
+				☝️ Tap the top row for your overview, History and Settings
+			{:else}
+				☝️ Tap the top row to adjust this screen and see your session
+			{/if}
 		</p>
 	{/if}
 
