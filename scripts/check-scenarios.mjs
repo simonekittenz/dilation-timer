@@ -58,6 +58,27 @@ const compact = new Set([
 	'compatibility'
 ]);
 
+// The overview can be taller than the phone. Scroll to the last line without losing Close
+// or moving the timer behind it, even when the check-in makes that page scrollable too.
+async function checkOverview(page, problems) {
+	await page.click('.timer .top');
+	const result = await page.evaluate(async () => {
+		const sheet = document.querySelector('dialog:modal[aria-label="Session overview"]');
+		if (!sheet?.innerText.includes('About this step')) return 'missing step guidance';
+		await Promise.all(sheet.getAnimations().map((a) => a.finished));
+		const last = sheet.querySelector('.note');
+		const close = sheet.querySelector('[aria-label="Close"]');
+		const before = window.scrollY;
+		last.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+		if (window.scrollY !== before) return 'the timer scrolled behind the overview';
+		if (close.getBoundingClientRect().top < 0 || last.getBoundingClientRect().bottom > innerHeight)
+			return 'the overview cuts off Close or its last line';
+	});
+	if (result) problems.push(result);
+	await page.keyboard.press('Escape');
+	await page.waitForSelector('[data-testid="overview"]', { hidden: true, timeout: 2000 });
+}
+
 async function checkPhoneLayout(page, problems) {
 	const inline = await page.evaluate(() => {
 		const chips = [...document.querySelectorAll('.timer .steps .chip')];
@@ -144,6 +165,7 @@ for (const scenario of SCENARIOS.filter((s) => !onlyTaps && (!only || s.id.start
 		);
 	if (shots) await page.screenshot({ path: join(outDir, `${scenario.id}.png`) });
 	if (compact.has(scenario.id)) await checkPhoneLayout(page, problems);
+	if (scenario.id.startsWith('timer-')) await checkOverview(page, problems);
 	await page.close();
 	console.log(`${problems.length ? '✗' : '✓'} ${scenario.id}`);
 	for (const p of problems) console.log(`    ${p}`);

@@ -126,6 +126,26 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 
 	// running it
 	{
+		name: 'session overview explains the dilation timer',
+		scenario: 'timer-running',
+		taps: [{ css: 'button.top' }],
+		shows: 'Keep this dilator in while I count down.',
+		gone: 'Countdown between swaps'
+	},
+	{
+		name: 'session overview keeps advanced swap controls in More swap settings',
+		scenario: 'timer-switch',
+		taps: [{ css: 'button.top' }],
+		shows: 'More swap settings',
+		gone: 'Gentle switch window'
+	},
+	{
+		name: 'session overview opens the full swap settings',
+		scenario: 'timer-switch',
+		taps: [{ css: 'button.top' }, 'More swap settings'],
+		shows: 'Gentle switch window'
+	},
+	{
 		name: 'session overview can skip future start screens without starting this timer',
 		scenario: 'timer-start',
 		taps: [{ css: 'button.top' }, { css: '[aria-label="Start screen"]' }, 'Close'],

@@ -126,7 +126,10 @@
 	// a check-in being asked waits to be answered (or skipped with Yay), however long that takes
 	const asked = $derived(!!store.settings.checkin?.on && questions(store.settings).length > 0);
 	let answers = $state<Answers>({});
-	const canAutoClose = $derived(s.phase === 'finished' && conquered.length === 0 && !asked);
+	let overviewOpen = $state(false);
+	const canAutoClose = $derived(
+		s.phase === 'finished' && conquered.length === 0 && !asked && !overviewOpen
+	);
 	const finishNow = () => store.acknowledgeFinish(hasAnswers(answers) ? answers : undefined);
 
 	$effect(() => {
@@ -157,7 +160,6 @@
 		void goto('/app/history/stats');
 	}
 
-	let overviewOpen = $state(false);
 	const MENU_HINT = 'session-menu';
 	function openOverview() {
 		overviewOpen = true;
@@ -677,7 +679,7 @@
 </section>
 
 {#if overviewOpen}
-	<SessionOverview onclose={() => (overviewOpen = false)} />
+	<SessionOverview {asked} onclose={() => (overviewOpen = false)} />
 {/if}
 
 <style>
