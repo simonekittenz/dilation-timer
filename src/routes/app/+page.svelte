@@ -221,41 +221,46 @@
 	<NewDilatorCard />
 {:else if phase}
 	<div class="today">
-		<section class="routine card">
-			{#if !allDone}
-				<span class="buddy" aria-hidden="true"><Mascot size={60} presenting /></span>
+		<div class="routine-panel">
+			{#if allDone}
+				<span class="holding" aria-hidden="true"><Mascot size={144} /></span>
 			{/if}
-			<h2>{allDone ? 'All done for today ♡' : "Today's routine"}</h2>
-			<ol class={['steps', { roomy: roomy(steps) }]}>
-				{#each steps as st, i (i)}
-					<li>
-						<span class="who">
-							<Swatch color={st.color} size={20} />
-							<span><DilatorName label={st.label} nickname={st.nickname} /></span>
-						</span>
-						<span class="mins">{st.minutes} min</span>
-					</li>
-				{/each}
-			</ol>
-			{#if since}
-				<p class="muted since" data-testid="since-last">Last session {since.ago}</p>
-			{/if}
-			<div class="actions">
-				<button
-					class={[
-						'btn',
-						{ ghost: !!late || !!since?.recent || !nextSlot || nextSlot.status === 'upcoming' }
-					]}
-					onclick={() => {
-						store.start(nextSlot?.slot ?? null);
-						select();
-					}}
-				>
-					{nextSlot ? `Start ${nextSlot.label.toLowerCase()} session` : 'Start an extra session'}
-				</button>
-				<a class="btn ghost" href="/app/custom">✨ Custom session</a>
-			</div>
-		</section>
+			<section class={['routine card', { 'held-card': allDone }]}>
+				{#if !allDone}
+					<span class="buddy" aria-hidden="true"><Mascot size={60} presenting /></span>
+				{/if}
+				<h2>{allDone ? 'All done for today ♡' : "Today's routine"}</h2>
+				<ol class={['steps', { roomy: roomy(steps) }]}>
+					{#each steps as st, i (i)}
+						<li>
+							<span class="who">
+								<Swatch color={st.color} size={20} />
+								<span><DilatorName label={st.label} nickname={st.nickname} /></span>
+							</span>
+							<span class="mins">{st.minutes} min</span>
+						</li>
+					{/each}
+				</ol>
+				{#if since}
+					<p class="muted since" data-testid="since-last">Last session {since.ago}</p>
+				{/if}
+				<div class="actions">
+					<button
+						class={[
+							'btn',
+							{ ghost: !!late || !!since?.recent || !nextSlot || nextSlot.status === 'upcoming' }
+						]}
+						onclick={() => {
+							store.start(nextSlot?.slot ?? null);
+							select();
+						}}
+					>
+						{nextSlot ? `Start ${nextSlot.label.toLowerCase()} session` : 'Start an extra session'}
+					</button>
+					<a class="btn ghost" href="/app/custom">✨ Custom session</a>
+				</div>
+			</section>
+		</div>
 		<div class="side">
 			{@render announcement()}
 			<h2 class="sub">Schedule ♡</h2>
@@ -335,7 +340,7 @@
 		justify-items: center;
 		margin-bottom: 1.4rem;
 	}
-	.held-card {
+	.held-card.rest {
 		width: min(100%, 23rem);
 	}
 	.excited {
@@ -354,6 +359,13 @@
 	}
 	.late .btn {
 		width: 100%;
+	}
+	.routine-panel {
+		display: grid;
+	}
+	.holding {
+		justify-self: center;
+		pointer-events: none;
 	}
 	.routine {
 		display: grid;
