@@ -617,7 +617,7 @@ export const SCENARIOS: readonly Scenario[] = [
 		past: 5
 	}),
 	scenario('settings-swapping', {
-		shows: 'Gentle switch window',
+		shows: 'Detailed swap settings',
 		title: 'Settings: swapping',
 		path: '/app/settings/swapping',
 		past: 5

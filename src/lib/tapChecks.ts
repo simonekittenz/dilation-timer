@@ -137,13 +137,14 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		scenario: 'timer-switch',
 		taps: [{ css: 'button.top' }],
 		shows: 'More swap settings',
-		gone: 'Gentle switch window'
+		gone: 'Detailed swap settings'
 	},
 	{
 		name: 'session overview opens the full swap settings',
 		scenario: 'timer-switch',
 		taps: [{ css: 'button.top' }, 'More swap settings'],
-		shows: 'Gentle switch window'
+		shows: 'Detailed swap settings',
+		gone: 'Which swaps count?'
 	},
 	{
 		name: 'session overview can skip future preparation screens without starting this timer',
@@ -304,15 +305,39 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	{
 		name: 'turn the swap timer off too, once the countdown is off',
 		scenario: 'settings-swapping',
-		taps: [{ css: '[aria-label="Countdown between swaps"]' }, { css: '[aria-label="Swap timer"]' }],
+		taps: [
+			{ css: '[role="switch"][aria-label*="countdown" i]' },
+			{ css: '[aria-label="Swap timer"]' }
+		],
 		shows: 'No clock while you swap'
 	},
 	{
 		name: 'turn off the countdown between swaps in Settings, and the settings that belong to it go',
 		scenario: 'settings-swapping',
-		taps: [{ css: '[aria-label="Countdown between swaps"]' }],
+		taps: [{ css: '[role="switch"][aria-label*="countdown" i]' }],
 		shows: 'I just time the swap',
-		gone: 'Gentle switch window'
+		gone: 'Detailed swap settings'
+	},
+	{
+		name: 'detailed swap settings still allow editing individual times',
+		scenario: 'settings-swapping',
+		taps: [
+			{ css: '[data-testid="swap-details"] > summary' },
+			{ css: '[data-testid="smart-row"] summary' },
+			{ css: '[data-testid="smart-row"] input', value: '2.5' },
+			'Use this'
+		],
+		shows: 'Back to learning'
+	},
+	{
+		name: 'detailed swap settings keep extra time available without smart timing',
+		scenario: 'settings-swapping',
+		taps: [
+			{ css: '[aria-label="Smart timer"]' },
+			{ css: '[data-testid="swap-details"] > summary' }
+		],
+		shows: 'Extra time for a new dilator',
+		gone: 'Which swaps count?'
 	},
 	{
 		name: 'a minute more before the nudge',
@@ -710,7 +735,8 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		name: 'open Swapping from Settings',
 		scenario: 'settings',
 		taps: ['Swapping'],
-		shows: 'Gentle switch window'
+		shows: 'Detailed swap settings',
+		gone: 'Extra time for a new dilator'
 	},
 	{
 		name: 'open Sound & alerts from Settings',
