@@ -22,6 +22,28 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals());
 
+describe('sharing the app', () => {
+	it('shares just the public link on a phone', async () => {
+		const { shareApp } = await import('./files');
+		expect(await shareApp()).toBe('shared');
+		expect(share).toHaveBeenCalledWith({ title: 'Dilation timer', url: 'https://dilation.site' });
+		expect(writeFile).not.toHaveBeenCalled();
+	});
+
+	it('copies the link in browsers without sharing, but not after cancellation', async () => {
+		const { shareApp } = await import('./files');
+		const writeText = vi.fn();
+		vi.stubGlobal('window', {});
+		vi.stubGlobal('navigator', { clipboard: { writeText } });
+		expect(await shareApp()).toBe('copied');
+		expect(writeText).toHaveBeenCalledWith('https://dilation.site');
+		share.mockRejectedValue(new DOMException('Closed', 'AbortError'));
+		vi.stubGlobal('navigator', { share, clipboard: { writeText } });
+		expect(await shareApp()).toBe('cancelled');
+		expect(writeText).toHaveBeenCalledOnce();
+	});
+});
+
 describe('exporting sessions on a phone', () => {
 	it('saves through the document picker and never shares, even after cancellation', async () => {
 		const { exportCsv } = await import('./files');

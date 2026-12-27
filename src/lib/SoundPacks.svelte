@@ -9,9 +9,13 @@
 
 	let {
 		value,
-		onchange
-	}: { value: SoundPackId | undefined; onchange: (pack: SoundPackId | undefined) => void } =
-		$props();
+		onchange,
+		hasTestAbove = true
+	}: {
+		value: SoundPackId | undefined;
+		onchange: (pack: SoundPackId | undefined) => void;
+		hasTestAbove?: boolean;
+	} = $props();
 	onMount(() => void store.refreshPacks());
 	const chosenPack = $derived(SOUND_PACKS.find((p) => p.id === value));
 	const offers = $derived(pricedOffers(store.packsOwned, store.packPrices));
@@ -85,7 +89,8 @@
 	{#if store.packNote}<p class="hint" role="status">{store.packNote}</p>{/if}
 	<p class="hint">
 		{#if chosenPack}
-			{chosenPack.label}: {chosenPack.blurb}. Tap Test above to hear it.
+			{chosenPack.label}: {chosenPack.blurb}.
+			{#if hasTestAbove}Tap Test above to hear it.{/if}
 		{:else}
 			Default: the app's own sounds. Tap a pack to hear it first. One-time purchases, no
 			subscription ♡

@@ -636,6 +636,19 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 
 	// the sound packs
 	{
+		name: 'find support in About the App without opening the purchase options',
+		scenario: 'settings',
+		taps: ['About the App'],
+		shows: 'Support the app',
+		gone: 'Restore purchases'
+	},
+	{
+		name: 'explore the optional sound packs in About the App',
+		scenario: 'settings-announcements',
+		taps: [{ css: '[data-testid="support-packs"] summary' }],
+		shows: 'Get Meow'
+	},
+	{
 		name: 'buy one sound pack: only the other one is offered after that',
 		scenario: 'settings-alerts',
 		taps: ['Get Cute noises'],

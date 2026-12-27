@@ -1,6 +1,27 @@
 import { isNative } from '#lib/platform.ts';
+import { NEW_SITE } from './moveRoute';
 
 export type SaveResult = 'shared' | 'downloaded' | 'cancelled';
+
+/** Share only the public home page, never the current screen or session. */
+export async function shareApp(): Promise<'shared' | 'copied' | 'cancelled'> {
+	const link = { title: 'Dilation timer', url: NEW_SITE };
+	try {
+		if (isNative()) {
+			const { Share } = await import('@capacitor/share');
+			await Share.share(link);
+		} else if (navigator.share && navigator.canShare?.(link) !== false) {
+			await navigator.share(link);
+		} else {
+			await navigator.clipboard.writeText(link.url);
+			return 'copied';
+		}
+		return 'shared';
+	} catch (e) {
+		if (isCancel(e)) return 'cancelled';
+		throw e;
+	}
+}
 
 interface CsvPicker {
 	save(options: { name: string; text: string }): Promise<{ saved: boolean }>;

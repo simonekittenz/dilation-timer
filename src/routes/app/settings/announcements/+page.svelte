@@ -1,10 +1,16 @@
 <script lang="ts">
 	import { dev, version } from '$app/env';
 	import { page, updated } from '$app/state';
+	import { setSoundPack } from '#lib/alarm.ts';
 	import BackToSite from '#lib/BackToSite.svelte';
+	import { shareApp } from '#lib/files.ts';
+	import { soundPacksAvailable } from '#lib/nativeAudio.ts';
 	import NewsCard from '#lib/NewsCard.svelte';
 	import { news } from '#lib/news.svelte.ts';
 	import { nativePlatform } from '#lib/platform.ts';
+	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
+	import SoundPacks from '#lib/SoundPacks.svelte';
+	import { SOUND_PACKS } from '#lib/soundPacks.ts';
 	import { store } from '#lib/store.svelte.ts';
 	import { checkWebUpdate } from '#lib/update.ts';
 	import { updates } from '#lib/updates.svelte.ts';
@@ -34,6 +40,19 @@
 			updates.webAvailable = true;
 			status = 'idle';
 		} else status = result;
+	}
+
+	const draft = useSettingsForm().draft;
+	let expanded = $state(false);
+	let shareStatus = $state<'idle' | 'sharing' | 'copied' | 'failed'>('idle');
+
+	async function share() {
+		shareStatus = 'sharing';
+		try {
+			shareStatus = (await shareApp()) === 'copied' ? 'copied' : 'idle';
+		} catch {
+			shareStatus = 'failed';
+		}
 	}
 
 	let releases = $derived(page.url.hash === '#releases');
@@ -80,6 +99,45 @@
 			</button>
 		{/if}
 		<BackToSite />
+	</section>
+	<section class="panel">
+		<div class="block">
+			<h2 class="label">Support the app ♡</h2>
+			<p class="hint">Know a friend who might like the timer? Send them a link to the website.</p>
+			<div class="row">
+				<button class="pill" disabled={shareStatus === 'sharing'} onclick={share}>
+					Share the app
+				</button>
+				{#if shareStatus === 'copied'}
+					<p class="hint" role="status">Link copied ♡</p>
+				{:else if shareStatus === 'failed'}
+					<p class="hint" role="status">
+						Here's the link: <a href="https://dilation.site">https://dilation.site</a>
+					</p>
+				{/if}
+			</div>
+			{#if soundPacksAvailable()}
+				<p class="hint">
+					{SOUND_PACKS.map((pack) => pack.label).join(' and ')} are optional sound packs. Each is a one-time
+					purchase that helps me keep working on the app.
+				</p>
+			{/if}
+		</div>
+		{#if soundPacksAvailable()}
+			<details data-testid="support-packs" bind:open={expanded}>
+				<summary><span class="label">Explore sound packs</span></summary>
+				{#if expanded}
+					<SoundPacks
+						hasTestAbove={false}
+						value={draft.soundPack}
+						onchange={(pack) => {
+							draft.soundPack = pack;
+							setSoundPack(pack);
+						}}
+					/>
+				{/if}
+			</details>
+		{/if}
 	</section>
 	<div class="row">
 		<button
