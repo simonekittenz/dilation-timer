@@ -117,7 +117,7 @@
 	</button>
 {/snippet}
 
-{#snippet buddy(side: 'left' | 'right' | 'center')}
+{#snippet buddy(side: 'right' | 'center')}
 	<span class={['buddy', side]} aria-hidden="true"><Mascot size={60} presenting /></span>
 {/snippet}
 
@@ -225,7 +225,8 @@
 		</div>
 	</section>
 {:else if stage === 'ask-dilators'}
-	<section class="card setup" data-testid="ask-dilators">
+	<div class="holder" aria-hidden="true"><Mascot size={144} /></div>
+	<section class="card setup held-card" data-testid="ask-dilators">
 		{@render back()}
 		<h2>Which dilators do you have? 🌸</h2>
 		<p class="muted">
@@ -233,7 +234,6 @@
 			from different sets in one schedule.
 		</p>
 		<div class="programs">
-			{@render buddy('left')}
 			{#each DILATOR_SETS as set (set.id)}
 				<label class={['program set', { on: ticked.includes(set.id) }]}>
 					<input
@@ -381,9 +381,10 @@
 	.buddy.right {
 		right: 16px;
 	}
-	.buddy.left {
-		left: 16px;
-		transform: scaleX(-1);
+	.holder {
+		display: grid;
+		justify-items: center;
+		pointer-events: none;
 	}
 	.file {
 		position: relative;
@@ -405,6 +406,12 @@
 		gap: 0.8rem;
 		text-align: center;
 		padding: 1.4rem 1.1rem;
+	}
+	.setup.held-card {
+		gap: 0.55rem;
+	}
+	.held-card .set {
+		padding-block: 0.65rem;
 	}
 	h2 {
 		font-size: 1.4rem;

@@ -18,6 +18,31 @@
 	touch-action: manipulation;
 }
 
+/* Two little paws curl over the edge just below the 144px mascot's smile. */
+.app-frame .held-card {
+	position: relative;
+	margin-top: -21px;
+}
+.app-frame .held-card::before,
+.app-frame .held-card::after {
+	content: '';
+	position: absolute;
+	top: -11px;
+	left: calc(50% - 51px);
+	width: 26px;
+	height: 21px;
+	border: 3px solid var(--bunny-line);
+	border-radius: 50%;
+	background: var(--bunny);
+	transform: rotate(12deg);
+	pointer-events: none;
+}
+.app-frame .held-card::after {
+	left: auto;
+	right: calc(50% - 51px);
+	transform: rotate(-12deg);
+}
+
 /* CloudKit's sign-in dialog is mounted on the body, outside the app frame. */
 dialog.icloud-auth[open] {
 	display: grid;

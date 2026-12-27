@@ -172,7 +172,7 @@
 {:else if day < 1}
 	<section class="countdown">
 		<Mascot size={144} />
-		<div class="sign rest card">
+		<div class="held-card rest card">
 			<h2>{day === 0 ? 'Surgery tomorrow' : `Surgery in ${1 - day} days`}</h2>
 			<time datetime={store.settings.startDate}>{formatLongDate(store.settings.startDate)}</time>
 			<p class="excited">So excited for you ♡</p>
@@ -190,7 +190,7 @@
 {:else if phase && isRestPhase(phase)}
 	<section class="countdown">
 		<Mascot size={144} />
-		<div class="sign rest card">
+		<div class="held-card rest card">
 			<h2>Rest day</h2>
 			<p class="muted">
 				No dilation today.
@@ -204,7 +204,7 @@
 {:else if dayOff}
 	<section class="countdown" data-testid="day-off">
 		<Mascot size={144} />
-		<div class="sign rest card">
+		<div class="held-card rest card">
 			<h2>No session today 🌸</h2>
 			<p class="muted">
 				This part of your schedule has sessions {describePattern(phase?.days)}.
@@ -335,29 +335,8 @@
 		justify-items: center;
 		margin-bottom: 1.4rem;
 	}
-	.sign {
-		position: relative;
+	.held-card {
 		width: min(100%, 23rem);
-		margin-top: -21px;
-	}
-	/* Two little paws curl over the edge just below the mascot's smile. */
-	.sign::before,
-	.sign::after {
-		content: '';
-		position: absolute;
-		top: -11px;
-		left: calc(50% - 51px);
-		width: 26px;
-		height: 21px;
-		border: 3px solid var(--bunny-line);
-		border-radius: 50%;
-		background: var(--bunny);
-		transform: rotate(12deg);
-	}
-	.sign::after {
-		left: auto;
-		right: calc(50% - 51px);
-		transform: rotate(-12deg);
 	}
 	.excited {
 		margin-top: 0.4rem;
