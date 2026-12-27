@@ -2,6 +2,7 @@
 	import { dev, version } from '$app/env';
 	import { page, updated } from '$app/state';
 	import { setSoundPack } from '#lib/alarm.ts';
+	import release from '#lib/appRelease.json';
 	import BackToSite from '#lib/BackToSite.svelte';
 	import { shareApp } from '#lib/files.ts';
 	import { soundPacksAvailable } from '#lib/nativeAudio.ts';
@@ -15,7 +16,13 @@
 	import { checkWebUpdate } from '#lib/update.ts';
 	import { updates } from '#lib/updates.svelte.ts';
 	import { APP_VERSION } from '#lib/version.ts';
-	import { APP_STORE_URL, PLAY_STORE_URL, PLAY_TEST_URL } from '#lib/welcome.ts';
+	import {
+		APP_STORE_URL,
+		PLAY_STORE_URL,
+		PLAY_TEST_URL,
+		detectPlatform,
+		playStoreUrl
+	} from '#lib/welcome.ts';
 
 	const platform = nativePlatform();
 	const storeUrl =
@@ -24,6 +31,14 @@
 			: platform === 'android' && import.meta.env.VITE_PLAY === '1'
 				? PLAY_STORE_URL
 				: null;
+	const device =
+		platform === 'web' ? detectPlatform(navigator.userAgent, navigator.maxTouchPoints) : platform;
+	const reviewUrl =
+		device === 'android'
+			? (storeUrl ?? playStoreUrl(release.android))
+			: device === 'ios'
+				? `${APP_STORE_URL}?action=write-review`
+				: APP_STORE_URL;
 	const available = $derived(
 		platform === 'web' ? updated.current || updates.webAvailable : updates.available
 	);
@@ -108,6 +123,17 @@
 				<button class="pill" disabled={shareStatus === 'sharing'} onclick={share}>
 					Share the app
 				</button>
+				{#if reviewUrl}
+					<a
+						class="pill"
+						href={reviewUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						data-testid="write-review"
+					>
+						{device === 'desktop' ? 'Review on the App Store' : 'Write a review'}
+					</a>
+				{/if}
 				{#if shareStatus === 'copied'}
 					<p class="hint" role="status">Link copied ♡</p>
 				{:else if shareStatus === 'failed'}
