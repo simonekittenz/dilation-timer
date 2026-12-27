@@ -117,9 +117,13 @@
 	</button>
 {/snippet}
 
+{#snippet buddy(side: 'left' | 'right' | 'center')}
+	<span class={['buddy', side]} aria-hidden="true"><Mascot size={60} presenting /></span>
+{/snippet}
+
 {#if stage === 'ask-date'}
 	<section class="card setup" data-testid="ask-date">
-		<Mascot size={96} />
+		{@render buddy('center')}
 		<h2>When is your surgery? 🌸</h2>
 		<p class="muted">
 			Your date can be in the future or the past. That day is Day 1 of your schedule. You can change
@@ -183,7 +187,6 @@
 {:else if stage === 'ask-program'}
 	<section class="card setup" data-testid="ask-program">
 		{@render back()}
-		<Mascot size={96} />
 		<h2>Which schedule would you like? 🌸</h2>
 		<p class="muted">
 			Pick the one you follow, or the one your clinic gave you. Not sure? The standard WIH program
@@ -191,6 +194,7 @@
 			edited.
 		</p>
 		<div class="programs">
+			{@render buddy('right')}
 			{#each PROGRAMS as program (program.id)}
 				{const rows = $derived(previews.find((p) => p.id === program.id)?.rows ?? [])}
 				<div class="option">
@@ -221,13 +225,13 @@
 {:else if stage === 'ask-dilators'}
 	<section class="card setup" data-testid="ask-dilators">
 		{@render back()}
-		<Mascot size={96} />
 		<h2>Which dilators do you have? 🌸</h2>
 		<p class="muted">
 			Tick every set you have. You can add or remove sets any time in Settings, and mix dilators
 			from different sets in one schedule.
 		</p>
 		<div class="programs">
+			{@render buddy('left')}
 			{#each DILATOR_SETS as set (set.id)}
 				<label class={['program set', { on: ticked.includes(set.id) }]}>
 					<input
@@ -288,7 +292,7 @@
 {:else if stage === 'ask-streak'}
 	<section class="card setup" data-testid="ask-streak">
 		{@render back()}
-		<Mascot size={96} />
+		{@render buddy('center')}
 		<h2>Would you like a streak? 🔥</h2>
 		<p class="muted">
 			It counts how many days in a row you did all of your sessions, and shows it on Today. Rest
@@ -305,7 +309,7 @@
 {:else if stage === 'ask-sound'}
 	<section class="card setup" data-testid="ask-sound">
 		{@render back()}
-		<Mascot size={96} />
+		{@render buddy('right')}
 		<h2>Sound check</h2>
 		<SoundCheck />
 		<button class="btn ghost" onclick={() => store.finishSoundCheck()}>Continue</button>
@@ -313,13 +317,13 @@
 {:else if stage === 'confirm'}
 	<section class="card setup" data-testid="confirm-week">
 		{@render back()}
-		<Mascot size={96} />
 		<h2>Does this look right?</h2>
 		<p class="muted">
 			Surgery on <strong>{formatLongDate(week.surgeryDate)}</strong>, which is Day 1.
 		</p>
 
 		<div class="here">
+			{@render buddy('center')}
 			{#if week.state === 'before-surgery'}
 				<p class="big">
 					Your surgery is {inDays(must(week.daysUntilSurgery, 'the days until surgery'))}
@@ -362,6 +366,23 @@
 {/if}
 
 <style>
+	:has(> .buddy) {
+		position: relative;
+		margin-top: 52px;
+	}
+	.buddy {
+		position: absolute;
+		top: -52px;
+		justify-self: center;
+		pointer-events: none;
+	}
+	.buddy.right {
+		right: 16px;
+	}
+	.buddy.left {
+		left: 16px;
+		transform: scaleX(-1);
+	}
 	.file {
 		position: relative;
 	}
