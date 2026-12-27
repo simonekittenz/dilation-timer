@@ -373,6 +373,10 @@
 		justify-items: start;
 		margin-bottom: 1.4rem;
 	}
+	.routine.held-card h2 {
+		justify-self: center;
+		text-align: center;
+	}
 	.today:has(.buddy) {
 		padding-top: 14px;
 	}
