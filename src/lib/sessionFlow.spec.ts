@@ -239,7 +239,23 @@ describe('starting a session', () => {
 		expect(s.keepGoing).toBeUndefined();
 	});
 
-	it('follows Settings for the start screen and for carrying on past the last timer', () => {
+	it('records preparation separately from dilation even with the preparation timer hidden', () => {
+		const waiting = beginSession(
+			{ ...settings, showStartTimer: false },
+			phase,
+			'morning',
+			'2026-12-16',
+			T0
+		)!;
+		const started = confirmStep(waiting, T0 + 25 * SEC, WINDOW).next;
+		const finished = finishEarly(started, T0 + 25 * SEC + MIN);
+		expect(fileSession([], finished)[0]?.steps[0]).toMatchObject({
+			readySeconds: 25,
+			actualSeconds: 60
+		});
+	});
+
+	it('follows Settings for the preparation screen and for carrying on past the last timer', () => {
 		const quick = beginSession(
 			{ ...settings, startScreen: false, keepGoingOnLast: true },
 			phase,

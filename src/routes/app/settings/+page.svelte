@@ -39,7 +39,7 @@
 			href: '/app/settings/session',
 			icon: '🚦',
 			title: 'Session start & finish',
-			hint: 'Start screen, keep timing the last one'
+			hint: 'Preparation screen, keep timing the last dilator'
 		},
 		{
 			href: '/app/settings/swapping',

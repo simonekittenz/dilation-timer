@@ -25,9 +25,9 @@ visible and the screen awake for web alerts. See [device checks](docs/native-app
   with size 5**, and everything in them (phases, days, dilators, minutes) can be edited.
 - **First-run setup.** Pick your surgery date (past or future), schedule and dilators, then choose whether
   to show your streak. Test the alarm and adjust its volume before checking the plan.
-- **Session timer.** You start each session yourself: a start screen shows which dilator to bring in
-  first, with a clock counting up (no nudges; Pause and Reset are there, and Settings can hide it), and
-  the first timer starts when you press **Go!** How long that took is saved with the session. Pause, add or remove a minute, or skip ahead
+- **Session timer.** The preparation screen shows which dilator to bring in first. Press **Go!** to start
+  the dilation timer. In **Settings → Session start & finish**, you can hide the preparation timer and still
+  record preparation time, or turn off the preparation screen to start right away. Pause, add or remove a minute, or skip ahead
   to the next dilator. A soft chime warns you 10 seconds before the end.
 - **A gentle switch.** When a timer ends there's a quiet window to swap dilators. If you haven't
   pressed "I switched" by then, a soft nudge repeats. **+ 1 min** gives you a little longer for that

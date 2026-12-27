@@ -26,7 +26,7 @@
 </script>
 
 <div class="settings">
-	<div class="head sticky-head" {@attach stickyHead}>
+	<div class="head sticky-head" data-section={section} {@attach stickyHead}>
 		{#if section}
 			<a class="back-btn" href="/app/settings" aria-label="Back to Settings">‹</a>
 		{/if}
@@ -41,3 +41,17 @@
 	</div>
 	{@render children()}
 </div>
+
+<style>
+	.head[data-section='session'] {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		row-gap: 0;
+		margin-bottom: 0;
+	}
+	.head[data-section='session'] .status {
+		grid-column: 1 / -1;
+		max-width: none;
+		min-height: 1.2em;
+	}
+</style>

@@ -4,6 +4,7 @@
 	import DilatorName from './DilatorName.svelte';
 	import { must } from './must';
 	import { isLastStep, isOverrun, isPaused, remainingMs, sessionOverview } from './session';
+	import SessionSwitch from './SessionSwitch.svelte';
 	import { describeSeconds } from './stats';
 	import { store } from './store.svelte';
 	import Swatch from './Swatch.svelte';
@@ -42,17 +43,13 @@
 </script>
 
 {#snippet toggle(key: Toggle, label: string, hint = '')}
-	<label>
-		<span>
-			{label}{#if hint}<small>{hint}</small>{/if}
-		</span>
-		<input
-			type="checkbox"
-			checked={store.settings[key] !== false}
-			onchange={(e) => save({ [key]: e.currentTarget.checked })}
-			aria-label={label}
-		/>
-	</label>
+	<SessionSwitch
+		{label}
+		{hint}
+		nested={key === 'showStartTimer' || key === 'showSwapTimer'}
+		checked={store.settings[key] !== false}
+		onchange={(value) => save({ [key]: value })}
+	/>
 {/snippet}
 
 <dialog
@@ -76,9 +73,9 @@
 							I time how long you take to get ready. Gently bring in your first dilator, then tap Go
 							to start the dilation timer.
 						</p>
-						{@render toggle('startScreen', 'Start screen', 'For your next sessions')}
+						{@render toggle('startScreen', 'Preparation screen', 'For your next sessions')}
 						{#if store.settings.startScreen !== false}
-							{@render toggle('showStartTimer', 'Clock on the start screen')}
+							{@render toggle('showStartTimer', 'Show preparation timer')}
 						{:else}
 							<p>Next time, the dilation timer will start right away.</p>
 						{/if}
@@ -250,29 +247,6 @@
 		padding-top: 0.4rem;
 		color: var(--accent-strong);
 		font-weight: 800;
-	}
-	label {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		min-height: 2.7rem;
-		padding: 0.3rem 0;
-		font-weight: 800;
-	}
-	label span {
-		flex: 1;
-	}
-	small {
-		display: block;
-		font-size: 0.82rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	input[type='checkbox'] {
-		flex: none;
-		width: 1.5rem;
-		height: 1.5rem;
-		accent-color: var(--accent-strong);
 	}
 	/* three ways out, kept apart from the timer's controls: the timer carries on, and a strip on the other pages leads back */
 	.goto {

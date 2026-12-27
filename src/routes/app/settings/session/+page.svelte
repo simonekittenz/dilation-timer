@@ -1,51 +1,39 @@
 <script lang="ts">
+	import SessionSwitch from '#lib/SessionSwitch.svelte';
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
 
 	const draft = useSettingsForm().draft;
 </script>
 
-<div class="panel">
-	<label class="item">
-		<span class="text">
-			<span class="label">Start screen</span>
-			<span class="hint">
-				Show which dilator to bring in first, and begin the timer when you press Go
-			</span>
-		</span>
-		<input
-			type="checkbox"
-			class="toggle"
+<section class="group">
+	<h2 class="group-title">Session start</h2>
+	<div class="panel">
+		<SessionSwitch
+			label="Preparation screen"
+			hint="Take your time inserting your first dilator before your scheduled dilation time begins."
 			checked={draft.startScreen !== false}
-			onchange={(e) => (draft.startScreen = e.currentTarget.checked)}
-			aria-label="Start screen"
+			onchange={(value) => (draft.startScreen = value)}
 		/>
-	</label>
-	{#if draft.startScreen !== false}
-		<label class="item">
-			<span class="text">
-				<span class="label">Clock on the start screen</span>
-				<span class="hint">Count how long you take to get ready. Off, the time is still noted</span>
-			</span>
-			<input
-				type="checkbox"
-				class="toggle"
+		{#if draft.startScreen !== false}
+			<SessionSwitch
+				nested
+				label="Show preparation timer"
+				hint="See how long it takes to reach your desired depth. Preparation time is recorded even when the timer is hidden."
 				checked={draft.showStartTimer !== false}
-				onchange={(e) => (draft.showStartTimer = e.currentTarget.checked)}
-				aria-label="Clock on the start screen"
+				onchange={(value) => (draft.showStartTimer = value)}
 			/>
-		</label>
-	{/if}
-	<label class="item">
-		<span class="text">
-			<span class="label">Keep timing the last dilator</span>
-			<span class="hint">At zero, keep counting up until you press Finish. For staying longer</span>
-		</span>
-		<input
-			type="checkbox"
-			class="toggle"
+		{/if}
+	</div>
+</section>
+
+<section class="group">
+	<h2 class="group-title">Finish screen</h2>
+	<div class="panel">
+		<SessionSwitch
+			label="Keep timing the last dilator"
+			hint="Continue counting up after the timer reaches zero, until you tap Finish."
 			checked={draft.keepGoingOnLast === true}
-			onchange={(e) => (draft.keepGoingOnLast = e.currentTarget.checked)}
-			aria-label="Keep timing the last dilator"
+			onchange={(value) => (draft.keepGoingOnLast = value)}
 		/>
-	</label>
-</div>
+	</div>
+</section>

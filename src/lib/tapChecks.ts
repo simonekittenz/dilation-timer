@@ -146,19 +146,19 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: 'Gentle switch window'
 	},
 	{
-		name: 'session overview can skip future start screens without starting this timer',
+		name: 'session overview can skip future preparation screens without starting this timer',
 		scenario: 'timer-start',
-		taps: [{ css: 'button.top' }, { css: '[aria-label="Start screen"]' }, 'Close'],
+		taps: [{ css: 'button.top' }, { css: '[aria-label="Preparation screen"]' }, 'Close'],
 		shows: 'The dilation timer only starts when you press Go.',
 		gone: 'Next dilator'
 	},
 	{
-		name: 'session overview remembers to skip the start screen next time',
+		name: 'session overview remembers to skip the preparation screen next time',
 		scenario: 'today-due',
 		taps: [
 			'Start morning session',
 			{ css: 'button.top' },
-			{ css: '[aria-label="Start screen"]' },
+			{ css: '[aria-label="Preparation screen"]' },
 			'Close',
 			'Stop',
 			'Discard session',
@@ -168,9 +168,9 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		gone: 'Go!'
 	},
 	{
-		name: 'session overview can hide the getting-ready clock and keep Go available',
+		name: 'session overview can hide the preparation timer and keep Go available',
 		scenario: 'timer-start',
-		taps: [{ css: 'button.top' }, { css: '[aria-label="Clock on the start screen"]' }, 'Close'],
+		taps: [{ css: 'button.top' }, { css: '[aria-label="Show preparation timer"]' }, 'Close'],
 		shows: 'Go!',
 		gone: 'Reset'
 	},
@@ -680,6 +680,24 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		scenario: 'settings',
 		taps: ['Session start & finish'],
 		shows: 'Keep timing the last dilator'
+	},
+	{
+		name: 'turning off preparation hides only the nested timer setting',
+		scenario: 'settings-session',
+		taps: [{ css: '[role="switch"][aria-label="Preparation screen"]' }],
+		shows: 'Keep timing the last dilator',
+		gone: 'Show preparation timer'
+	},
+	{
+		name: 'hiding the preparation timer still lets the user prepare before Go',
+		scenario: 'settings-session',
+		taps: [
+			{ css: '[role="switch"][aria-label="Show preparation timer"]' },
+			'Today',
+			'Start morning session'
+		],
+		shows: 'Go!',
+		gone: 'Reset'
 	},
 	{
 		name: 'open Swapping from Settings',
