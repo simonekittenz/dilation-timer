@@ -91,9 +91,11 @@
 
 <details class="tools" data-testid="dilator-tools">
 	<summary>
-		<span class="label">Mix dilators from different sets</span>
-		<span class="hint">
-			Swap one dilator for another, or add one before or after another, in the whole schedule.
+		<span class="summary-text">
+			<span class="label">Mix dilators from different sets</span>
+			<span class="hint">
+				Swap one dilator for another, or add one before or after another, in the whole schedule.
+			</span>
 		</span>
 	</summary>
 
@@ -216,12 +218,6 @@
 <style>
 	.tools {
 		border-top: 1px solid var(--line);
-	}
-	summary {
-		display: grid;
-		gap: 0.15rem;
-		padding: 0.9rem 1rem;
-		cursor: pointer;
 	}
 	.body {
 		display: grid;
