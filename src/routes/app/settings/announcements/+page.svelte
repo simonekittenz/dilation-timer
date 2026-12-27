@@ -144,14 +144,14 @@
 			</div>
 			{#if soundPacksAvailable()}
 				<p class="hint">
-					{SOUND_PACKS.map((pack) => pack.label).join(' and ')} are optional sound packs. Each is a one-time
-					purchase that helps me keep working on the app.
+					Make your timer a little cuter with {SOUND_PACKS.map((pack) => pack.label).join(' and ')} sound packs. 
+					Each is a one-time purchase that helps me keep working on the app.
 				</p>
 			{/if}
 		</div>
 		{#if soundPacksAvailable()}
 			<details data-testid="support-packs" bind:open={expanded}>
-				<summary><span class="label">Explore sound packs</span></summary>
+				<summary><span class="label">Check out the sound packs</span></summary>
 				{#if expanded}
 					<SoundPacks
 						hasTestAbove={false}
