@@ -5,6 +5,8 @@ export const STORAGE_KEYS = {
 	seenNews: 'dilation-timer:seen-news',
 	/** Settings, history and a session that is running. */
 	store: 'dilation-timer:v1',
+	/** Just the view preference, never the date or session being viewed. */
+	historyView: 'dilation-timer:history-view',
 	milestonesSeen: 'dilation-timer:milestones-seen',
 	introsSeen: 'dilation-timer:dilator-intros-seen',
 	/** Small one-time hints that have been shown. */

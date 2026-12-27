@@ -45,6 +45,7 @@ const compact = new Set([
 	'timer-finished-checkin',
 	'custom',
 	'history-checkin',
+	'history-calendar',
 	'stats-checkin',
 	'year',
 	'settings',

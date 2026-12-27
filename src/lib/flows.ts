@@ -96,6 +96,7 @@ export const NODES: readonly FlowNode[] = [
 	{ scenario: 'year', col: 4, row: 4 },
 	{ scenario: 'history-checkin', col: 6, row: 4 },
 	{ scenario: 'stats-checkin', col: 7, row: 4 },
+	{ scenario: 'history-calendar', col: 8, row: 4 },
 
 	{ scenario: 'site-home', col: 0, row: 5 },
 	{ scenario: 'site-get', col: 1, row: 5 },
@@ -298,6 +299,8 @@ export const EDGES: readonly FlowEdge[] = [
 	{ from: 'custom', to: 'timer-start', label: 'Start' },
 	{ from: 'custom', to: 'today-due', label: '‹ back' },
 	{ from: 'history', to: 'stats', label: 'Statistics' },
+	{ from: 'history', to: 'history-calendar', label: 'Calendar' },
+	{ from: 'history-calendar', to: 'history', label: 'List' },
 	{ from: 'stats', to: 'history', label: '‹ back' },
 	{ from: 'history', to: 'year', label: 'Your 2026 in Bunny/Kitty Stretches' },
 	{

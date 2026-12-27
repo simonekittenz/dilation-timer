@@ -550,6 +550,59 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 
 	// History
 	{
+		name: 'calendar can change months and return to today without opening a session',
+		scenario: 'history-calendar',
+		taps: [
+			'Previous month',
+			{ css: '[data-date="2026-11-28"]' },
+			'Jump to today',
+			{ css: '[aria-current="date"][aria-pressed="true"]' }
+		],
+		shows: 'Calendar',
+		gone: 'Pain or discomfort:'
+	},
+	{
+		name: 'calendar can edit a check-in through Select',
+		scenario: 'history-calendar',
+		taps: ['Select', { css: '[data-testid="select-entry"]' }, 'Edit check-in'],
+		shows: 'Save'
+	},
+	{
+		name: 'open the calendar and inspect a session on a previous day',
+		scenario: 'history',
+		taps: [
+			'Calendar',
+			{ css: '[data-date="2026-12-15"]' },
+			{ css: '[data-testid="calendar-session"]' }
+		],
+		shows: '20 s'
+	},
+	{
+		name: 'open a calendar session to see its check-in',
+		scenario: 'history-calendar',
+		taps: [{ css: '[data-testid="calendar-session"]' }],
+		shows: '1/10'
+	},
+	{
+		name: 'add a forgotten session for the selected calendar date',
+		scenario: 'history-calendar',
+		taps: [
+			{ css: '[data-date="2026-12-09"]' },
+			{ css: '[data-testid="add-session"]' },
+			{ css: '[data-testid="add-slot-morning"]' },
+			{ css: '[data-testid="add-session-go"]' },
+			{ css: '[data-date="2026-12-09"][aria-pressed="true"]' },
+			{ css: '[data-testid="calendar-session"]' }
+		],
+		shows: 'added by hand'
+	},
+	{
+		name: 'return to the list from the calendar',
+		scenario: 'history-calendar',
+		taps: ['List'],
+		shows: '2026-12-15 · 2 sessions'
+	},
+	{
 		name: 'show the time spent swapping under the next dilator',
 		scenario: 'history',
 		taps: [{ css: '[data-testid="swap-time"]', text: '20 s' }],

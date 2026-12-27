@@ -22,6 +22,7 @@ export interface ScenarioState {
 	active: ActiveSession | null;
 	seenMilestones?: string[];
 	seenIntros?: string[];
+	historyView?: 'calendar';
 }
 
 export interface Scenario {
@@ -539,6 +540,20 @@ export const SCENARIOS: readonly Scenario[] = [
 		path: '/app/history',
 		past: 12
 	}),
+	scenario('history-calendar', {
+		shows: 'Calendar',
+		title: 'History: month calendar and session details',
+		path: '/app/history',
+		past: 21,
+		extra: (state, now) => {
+			state.historyView = 'calendar';
+			state.log = state.log.filter(
+				(e) => e.date !== '2026-12-09' && !(e.date === '2026-12-12' && e.slot === 'evening')
+			);
+			state.log.unshift(completed(state.settings, now, 0, 'morning', 8));
+			withCheckins(state);
+		}
+	}),
 	scenario('stats', {
 		shows: 'Time with each dilator',
 		title: 'Statistics',
@@ -669,6 +684,7 @@ export function storageEntries(s: Scenario): Record<string, string> {
 	return {
 		[STORAGE_KEYS.store]: JSON.stringify({ settings, log, active }),
 		[STORAGE_KEYS.welcome]: 'web',
+		...(s.state.historyView ? { [STORAGE_KEYS.historyView]: s.state.historyView } : {}),
 		...(seenMilestones ? { [STORAGE_KEYS.milestonesSeen]: JSON.stringify(seenMilestones) } : {}),
 		...(seenIntros ? { [STORAGE_KEYS.introsSeen]: JSON.stringify(seenIntros) } : {})
 	};

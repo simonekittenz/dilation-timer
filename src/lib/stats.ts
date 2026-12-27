@@ -348,17 +348,18 @@ export interface DayCell {
 	isToday: boolean;
 }
 
-/** The `count` days up to and including `today`, oldest first. */
+/** The `count` days up to and including `through` (normally today), oldest first. */
 export function dayCells(
 	settings: Settings,
 	log: LogEntry[],
 	today: string,
-	count: number
+	count: number,
+	through = today
 ): DayCell[] {
 	const byDate = new Map<string, LogEntry[]>();
 	for (const e of log) byDate.set(e.date, [...(byDate.get(e.date) ?? []), e]);
 	return Array.from({ length: count }, (_, i) => {
-		const date = addDays(today, i - (count - 1));
+		const date = addDays(through, i - (count - 1));
 		const entries = byDate.get(date) ?? [];
 		const done = entries.filter((e) => !e.skipped);
 		const skipped = entries.length - done.length;
@@ -373,7 +374,7 @@ export function dayCells(
 		else if (done.length > 0) kind = planned > 0 && done.length < planned ? 'partial' : 'done';
 		else if (skipped > 0) kind = 'skipped';
 		else if (planned === 0) kind = phase ? 'rest' : 'none';
-		else kind = date === today ? 'pending' : 'missed';
+		else kind = date >= today ? 'pending' : 'missed';
 		return { date, kind, sessions: done.length, planned, seconds, isToday: date === today };
 	});
 }

@@ -10,7 +10,9 @@
 	import { missingSlots, usualTime } from '#lib/addSession.ts';
 	import CheckinForm from '#lib/CheckinForm.svelte';
 	import { ask } from '#lib/dialog.svelte.ts';
-	import { formatClock } from '#lib/dates.ts';
+	import { formatClock, formatLongDate } from '#lib/dates.ts';
+	import HistoryCalendar from '#lib/HistoryCalendar.svelte';
+	import { historyMonth, readHistoryView, saveHistoryView } from '#lib/historyCalendar.ts';
 	import { shortLabel } from '#lib/dilators.ts';
 	import Swatch from '#lib/Swatch.svelte';
 	import { SLOT_EMOJI, SLOT_LABELS, slotsForDate } from '#lib/schedule.ts';
@@ -97,6 +99,20 @@
 	function save(id: string) {
 		store.saveCheckin(id, draft);
 		editing = null;
+		if (calendar) expanded = id;
+	}
+	function revealDetails(detail: HTMLDivElement) {
+		const row = detail.parentElement;
+		if (!row) return;
+		const banner = document.querySelector<HTMLElement>('.app-frame .running');
+		const nav = document.querySelector('.app-frame .shell > nav');
+		const top = (banner?.offsetHeight ?? 0) + 16;
+		const bottom = (nav?.getBoundingClientRect().top ?? window.innerHeight) - 12;
+		const rect = row.getBoundingClientRect();
+		// On short screens keep the collapse button in reach, even for a long note.
+		if (rect.top < top || rect.bottom > bottom) {
+			window.scrollBy(0, Math.min(rect.top - top, rect.bottom - bottom));
+		}
 	}
 
 	// "I did one that isn't here": a session done but never logged, put in by hand
@@ -106,8 +122,30 @@
 	let at = $state('08:00');
 	let addError = $state<string | null>(null);
 	let added = $state(false);
+	let view = $state(readHistoryView());
+	let activeDate = $state(store.today);
+	let expanded = $state<string | null>(null);
+	const calendar = $derived(view === 'calendar');
+	const locked = $derived(adding || selecting || editing !== null);
+	const visibleGroups = $derived(
+		calendar ? groups.filter(([date]) => date === activeDate) : groups
+	);
+	const month = $derived(historyMonth(store.settings, store.log, activeDate, store.today));
+	const scheduled = $derived(month.days.some((d) => d.date === activeDate && d.planned > 0));
 
-	const theDay = $derived(day || store.today);
+	function chooseDate(date: string) {
+		activeDate = date;
+		expanded = null;
+		added = false;
+	}
+	function changeView(next: typeof view) {
+		if (next === view) return;
+		view = next;
+		saveHistoryView(next);
+		chooseDate(activeDate);
+	}
+
+	const theDay = $derived(adding && day ? day : calendar ? activeDate : store.today);
 	const planned = $derived(slotsForDate($state.snapshot(store.settings), theDay, '00:00', []));
 	const open = $derived(
 		missingSlots($state.snapshot(store.settings), theDay, $state.snapshot(store.log))
@@ -120,7 +158,7 @@
 		addError = null;
 		adding = !adding;
 		if (adding) {
-			day = store.today;
+			day = calendar ? activeDate : store.today;
 			pick = null;
 		}
 	}
@@ -130,38 +168,74 @@
 		addError = null;
 	}
 	function putIn() {
-		if (chosen === null) return;
+		if (chosen === null || !day) return;
 		const result = store.addSession(theDay, chosen, at);
 		if (!result.ok) {
 			addError = result.error;
 			return;
 		}
+		if (calendar) chooseDate(theDay);
 		adding = false;
 		addError = null;
 		added = true;
 	}
 </script>
 
-<h1>History</h1>
+<div class={['heading', { calendar }]}>
+	<h1>History</h1>
+	<div class="views" role="group" aria-label="History view">
+		<button
+			class="chip"
+			aria-pressed={!calendar}
+			disabled={locked}
+			onclick={() => changeView('list')}
+		>
+			List
+		</button>
+		<button
+			class="chip"
+			aria-pressed={calendar}
+			disabled={locked}
+			onclick={() => changeView('calendar')}
+		>
+			Calendar
+		</button>
+	</div>
+</div>
 
-{#if store.log.some((e) => !e.skipped)}
-	<a class="statslink" href="/app/history/stats" data-testid="stats-link">
-		<span class="text">
-			<span class="label">Statistics</span>
-			<span class="hint">Time per dilator, your days and streaks, swap times</span>
-		</span>
-		<span class="chev" aria-hidden="true">›</span>
-	</a>
-{/if}
+{#snippet links()}
+	{#if store.log.some((e) => !e.skipped)}
+		<a class="statslink" href="/app/history/stats" data-testid="stats-link">
+			<span class="text">
+				<span class="label">Statistics</span>
+				<span class="hint">Time per dilator, your days and streaks, swap times</span>
+			</span>
+			<span class="chev" aria-hidden="true">›</span>
+		</a>
+	{/if}
 
-{#if offered !== null}
-	<a class="statslink" href="/app/history/year" data-testid="year-link">
-		<span class="text">
-			<span class="label">{yearTitle(offered, store.settings.mascot)} ✿</span>
-			<span class="hint">Your year with the dilators, looked back on</span>
-		</span>
-		<span class="chev" aria-hidden="true">›</span>
-	</a>
+	{#if offered !== null}
+		<a class="statslink" href="/app/history/year" data-testid="year-link">
+			<span class="text">
+				<span class="label">{yearTitle(offered, store.settings.mascot)} ✿</span>
+				<span class="hint">Your year with the dilators, looked back on</span>
+			</span>
+			<span class="chev" aria-hidden="true">›</span>
+		</a>
+	{/if}
+{/snippet}
+
+{#if calendar}
+	<HistoryCalendar
+		{month}
+		selected={activeDate}
+		today={store.today}
+		onselect={chooseDate}
+		disabled={locked}
+	/>
+	<h2 aria-live="polite">{formatLongDate(activeDate)}</h2>
+{:else}
+	{@render links()}
 {/if}
 
 {#if selecting}
@@ -176,20 +250,23 @@
 			Delete ({selected.length})
 		</button>
 	</div>
-{:else}
+{:else if !calendar || editing === null}
 	<div class="addrow">
-		<button
-			class="btn ghost small addbtn"
-			data-testid="add-session"
-			aria-expanded={adding}
-			onclick={toggleAdd}
-		>
-			I did one that isn't here
-		</button>
-		{#if groups.length && !adding && editing === null}
+		{#if !calendar || adding || (activeDate <= store.today && scheduled && open.length > 0)}
+			<button
+				class="btn ghost small addbtn"
+				data-testid="add-session"
+				aria-expanded={adding}
+				onclick={toggleAdd}
+			>
+				{calendar && adding ? 'Cancel' : "I did one that isn't here"}
+			</button>
+		{/if}
+		{#if visibleGroups.length && !adding && editing === null}
 			<button
 				class="btn ghost small addbtn"
 				onclick={() => {
+					expanded = null;
 					added = false;
 					selecting = true;
 				}}
@@ -215,6 +292,7 @@
 			aria-label="Day"
 			min={store.settings.startDate}
 			max={store.today}
+			onchange={() => (addError = null)}
 			bind:value={day}
 		/>
 		{#if open.length > 0}
@@ -239,20 +317,35 @@
 		{#if addError}
 			<p class="error" role="alert">{addError}</p>
 		{/if}
-		<button class="btn go" data-testid="add-session-go" disabled={chosen === null} onclick={putIn}>
+		<button
+			class="btn go"
+			data-testid="add-session-go"
+			disabled={!day || chosen === null}
+			onclick={putIn}
+		>
 			Add it
 		</button>
 	</section>
 {/if}
 
-{#if groups.length === 0}
+{#if calendar && !visibleGroups.length}
+	<p class="card muted">
+		{!scheduled
+			? 'No sessions planned for this day.'
+			: activeDate > store.today
+				? 'Your sessions will show up here once you do them ✿'
+				: 'No sessions logged for this day yet.'}
+	</p>
+{:else if groups.length === 0}
 	<p class="card muted">No sessions logged yet. Your first one will show up here ✿</p>
 {/if}
 
-{#each groups as [date, entries] (date)}
-	<h2>
-		{date} <span class="muted">· {entries.length} session{entries.length === 1 ? '' : 's'}</span>
-	</h2>
+{#each visibleGroups as [date, entries] (date)}
+	{#if !calendar}
+		<h2>
+			{date} <span class="muted">· {entries.length} session{entries.length === 1 ? '' : 's'}</span>
+		</h2>
+	{/if}
 	{#each entries as e (e.id)}
 		{const slot = $derived(e.slot ? SLOT_LABELS[e.slot] : 'Session')}
 		<div class="card entry">
@@ -267,49 +360,98 @@
 					/>
 				</label>
 			{/if}
-			{#if e.slot}
-				<span role="img" aria-label={slot}>{SLOT_EMOJI[e.slot]}</span>
-			{/if}
-			{#if e.skipped}
-				<strong>Skipped</strong> <span class="muted">at {time(e.startedAt)}</span>
-			{:else}
-				<strong data-testid="entry-time">
-					{time(e.startedAt)}{e.finishedAt > e.startedAt ? ` – ${time(e.finishedAt)}` : ''}
-				</strong>
-				{#if e.added}<small class="muted">added by hand</small>{/if}
-				{#if e.custom}<small class="muted">custom session</small>{/if}
-				<p class={['slots chips', { pairs: e.steps.length === 4 }]}>
-					{#each e.steps as st, i (i)}
-						{const name = $derived(st.nickname ? `${st.label} ${st.nickname}` : st.label)}
-						{const wait = $derived(i === 0 ? st.readySeconds : st.switchSeconds)}
-						<span class="step">
-							<span role="img" aria-label={name} title={name}>
-								<Swatch color={st.color ?? '#ff9ccb'} size={18} />
-								{shortLabel(st.label)}
-							</span>
-							<span class="hold">{duration(holdSeconds(e.steps, i))}</span>
-							{#if wait !== undefined}
-								<small class="muted" data-testid={i === 0 ? 'ready-time' : 'swap-time'}>
-									{i === 0 ? 'Ready' : 'Swap'}
-									{duration(wait)}
-								</small>
-							{/if}
-						</span>
-					{/each}
-				</p>
-				{#if e.checkin && answered(e.checkin.answers).length > 0}
-					<p class="answers" data-testid="checkin-answers">
-						{#each answered(e.checkin.answers) as { field, value } (field.id)}
-							{#if field.kind === 'note'}
-								<em class="note">“{value}”</em>
-							{:else}
-								<span class={['answer', toneOf(field, value)]}>
-									{field.label}: <strong>{describeAnswer(field, value)}</strong>
-								</span>
-							{/if}
-						{/each}
-					</p>
+			{#if calendar}
+				{#snippet summary()}
+					<span role="img" aria-label={slot}>{e.slot ? SLOT_EMOJI[e.slot] : '✿'}</span>
+					<strong data-testid={expanded === e.id ? 'entry-time' : undefined}>
+						<span>{time(e.startedAt)}</span>
+						{#if expanded === e.id && !e.skipped && e.finishedAt > e.startedAt}
+							<span>– {time(e.finishedAt)}</span>
+						{/if}
+					</strong>
+					{#if hasAnswers(e.checkin?.answers)}<span role="img" aria-label="Check-in">♡</span>{/if}
+					<span class="total">
+						{e.skipped
+							? 'Skipped'
+							: duration(e.steps.reduce((sum, _, i) => sum + holdSeconds(e.steps, i), 0))}
+						{#if !selecting}<span aria-hidden="true">{expanded === e.id ? '−' : '+'}</span>{/if}
+					</span>
+				{/snippet}
+				{#if selecting}
+					<div class="session">{@render summary()}</div>
+				{:else}
+					<button
+						class="session"
+						data-testid="calendar-session"
+						aria-expanded={expanded === e.id}
+						onclick={() => (expanded = expanded === e.id ? null : e.id)}
+					>
+						{@render summary()}
+					</button>
 				{/if}
+			{/if}
+			{#if !calendar || expanded === e.id}
+				<div
+					data-testid={calendar ? 'calendar-details' : undefined}
+					class={{ detail: calendar }}
+					{@attach calendar ? revealDetails : undefined}
+				>
+					{#if !calendar && e.slot}
+						<span role="img" aria-label={slot}>{SLOT_EMOJI[e.slot]}</span>
+					{/if}
+					{#if e.skipped}
+						{#if calendar}
+							<span class="muted">{slot} skipped</span>
+						{:else}
+							<strong>Skipped</strong> <span class="muted">at {time(e.startedAt)}</span>
+						{/if}
+					{:else}
+						{#if !calendar}
+							<strong data-testid="entry-time">
+								{time(e.startedAt)}{e.finishedAt > e.startedAt ? ` – ${time(e.finishedAt)}` : ''}
+							</strong>
+						{/if}
+						{#if e.added}<small class="muted">added by hand</small>{/if}
+						{#if e.custom}<small class="muted">custom session</small>{/if}
+						<p class={['slots chips', { pairs: !calendar && e.steps.length === 4 }]}>
+							{#each e.steps as st, i (i)}
+								{const name = $derived(st.nickname ? `${st.label} ${st.nickname}` : st.label)}
+								{const wait = $derived(i === 0 ? st.readySeconds : st.switchSeconds)}
+								<span class="step">
+									<span role="img" aria-label={name} title={name}>
+										<Swatch color={st.color ?? '#ff9ccb'} size={18} />
+										{calendar ? name : shortLabel(st.label)}
+									</span>
+									<span class="hold">
+										{calendar ? 'Held ' : ''}{duration(holdSeconds(e.steps, i))}
+									</span>
+									{#if calendar}
+										<small class="muted">Planned {duration(st.plannedMinutes * 60)}</small>
+									{/if}
+									{#if wait !== undefined}
+										<small class="muted" data-testid={i === 0 ? 'ready-time' : 'swap-time'}>
+											{i === 0 ? 'Ready' : 'Swap'}
+											{duration(wait)}
+										</small>
+									{/if}
+								</span>
+							{/each}
+						</p>
+						{#if e.checkin && answered(e.checkin.answers).length > 0}
+							<p class="answers" data-testid="checkin-answers">
+								{#each answered(e.checkin.answers) as { field, value } (field.id)}
+									{#if field.kind === 'note'}
+										<em class="note">“{value}”</em>
+									{:else}
+										<span class={['answer', toneOf(field, value)]}>
+											{field.label}: <strong>{describeAnswer(field, value)}</strong>
+										</span>
+									{/if}
+								{/each}
+							</p>
+						{/if}
+					{/if}
+				</div>
 			{/if}
 			{#if editing === e.id}
 				<div class="panel" {@attach revealEditor}>
@@ -326,7 +468,90 @@
 	{/each}
 {/each}
 
+{#if calendar && !locked}
+	{@render links()}
+{/if}
+
 <style>
+	.heading,
+	.session {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+	}
+	.heading {
+		justify-content: space-between;
+		margin-bottom: 0.8rem;
+	}
+	.heading.calendar {
+		padding-bottom: 14px;
+	}
+	.views {
+		background: var(--accent-soft);
+		border-radius: 999px;
+	}
+	.views .chip[aria-pressed='false'] {
+		background: transparent;
+	}
+	.session {
+		border: 0;
+		background: none;
+		min-height: 2.75rem;
+		padding: 0;
+		font: inherit;
+		color: inherit;
+		cursor: pointer;
+	}
+	button.session {
+		width: 100%;
+	}
+	.entry:has(.session) {
+		padding-block: 0.2rem;
+	}
+	.entry:has(.session) .pick {
+		margin: 0.55rem 0 0 0.4rem;
+	}
+	.total {
+		display: inline-flex;
+		gap: 0.35em;
+		margin-left: auto;
+	}
+	.total,
+	.session strong span {
+		white-space: nowrap;
+	}
+	@media (max-width: 22rem) {
+		.session {
+			gap: 0.3rem;
+			font-size: 0.93rem;
+		}
+	}
+	.detail {
+		padding-bottom: 0.5rem;
+		overflow-wrap: anywhere;
+	}
+	.detail .chips {
+		margin: 0 0 0.5rem;
+	}
+	.detail .step {
+		flex-basis: 100%;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: baseline;
+		gap: 0.1rem 0.5rem;
+		padding-top: 0.35rem;
+		border-top: 1px solid var(--line);
+	}
+	.detail .step > :nth-child(even) {
+		text-align: right;
+	}
+	.detail .hold {
+		font-weight: 700;
+	}
+	.addrow:empty {
+		display: none;
+	}
 	/* a row like the ones in the Settings menu */
 	.statslink {
 		display: flex;
@@ -433,7 +658,7 @@
 		justify-self: start;
 	}
 	h1 {
-		margin-bottom: 1rem;
+		margin: 0;
 		font-weight: 900;
 		color: var(--accent-strong);
 	}
