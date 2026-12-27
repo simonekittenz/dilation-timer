@@ -222,7 +222,10 @@
 {:else if phase}
 	<div class="today">
 		<section class="routine card">
-			<h2>{allDone ? 'All done for today ♡' : "Today's routine 🎀"}</h2>
+			{#if !allDone}
+				<span class="buddy" aria-hidden="true"><Mascot size={60} presenting /></span>
+			{/if}
+			<h2>{allDone ? 'All done for today ♡' : "Today's routine"}</h2>
 			<ol class={['steps', { roomy: roomy(steps) }]}>
 				{#each steps as st, i (i)}
 					<li>
@@ -378,6 +381,26 @@
 		gap: 0.7rem;
 		justify-items: start;
 		margin-bottom: 1.4rem;
+	}
+	.today:has(.buddy) {
+		padding-top: 14px;
+	}
+	.routine:has(.buddy) {
+		position: relative;
+	}
+	.routine:has(.buddy) h2 {
+		padding-right: 70px;
+	}
+	.buddy {
+		position: absolute;
+		top: -22px;
+		right: 10px;
+		pointer-events: none;
+	}
+	@media (max-width: 360px) {
+		.routine:has(.buddy) h2 {
+			font-size: 1.2rem;
+		}
 	}
 	/* the two ways to start sit together, the same width */
 	.actions {

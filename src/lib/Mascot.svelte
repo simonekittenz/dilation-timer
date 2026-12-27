@@ -7,13 +7,14 @@
 	let {
 		mood = 'happy',
 		size = 96,
-		animal
-	}: { mood?: Mood; size?: number; animal?: MascotKind } = $props();
+		animal,
+		presenting = false
+	}: { mood?: Mood; size?: number; animal?: MascotKind; presenting?: boolean } = $props();
 	const kind = $derived(animal ?? store.settings.mascot);
 </script>
 
 <svg
-	class="mascot {kind} {mood}"
+	class={['mascot', kind, mood, { presenting }]}
 	width={size}
 	height={size}
 	viewBox="0 0 120 120"
@@ -56,6 +57,19 @@
 		<ellipse class="nose" cx="60" cy="90" rx="3.5" ry="2.6" />
 	{/if}
 	<path class="mouth" d="M60 93 q-5 7 -10 2 M60 93 q5 7 10 2" />
+	{#if presenting}
+		<path
+			class="paw"
+			d="M30 99 Q20 98 10 103 C-3 100 -14 106 -14 118 C-14 134 6 139 15 126 C21 118 33 120 38 106 Q38 99 30 99 Z"
+		/>
+		<g fill="#ff9fc6" transform="translate(1 118) rotate(-130)">
+			<ellipse cy="3" rx="6" ry="4.5" />
+			<circle cx="-7" cy="-4" r="2.5" />
+			<circle cy="-7" r="2.7" />
+			<circle cx="7" cy="-4" r="2.5" />
+		</g>
+		<ellipse class="paw" cx="94" cy="105" rx="13" ry="10" />
+	{/if}
 </svg>
 
 <style>
@@ -63,6 +77,13 @@
 		display: block;
 		overflow: visible;
 	}
+	.presenting {
+		--bunny: #fff;
+		--bunny-line: #da729f;
+		transform-origin: 50% 67%;
+		transform: rotate(10deg);
+	}
+	.paw,
 	.ear,
 	.head {
 		fill: var(--bunny);
