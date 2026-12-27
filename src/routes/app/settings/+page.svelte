@@ -36,6 +36,18 @@
 			hint: `Surgery date and ${draft.dilators.length} dilators`
 		},
 		{
+			href: '/app/settings/schedule',
+			icon: '🗓️',
+			title: 'Your schedule',
+			hint: `${draft.phases.length} phases, push back, edit`
+		},
+		{
+			href: '/app/settings/alerts',
+			icon: '🔔',
+			title: 'Sound & alerts',
+			hint: isNative() ? 'Sound, alerts and reminders' : 'Sound and reminders'
+		},
+		{
 			href: '/app/settings/session',
 			icon: '🚦',
 			title: 'Session start & finish',
@@ -46,12 +58,6 @@
 			icon: '🔄',
 			title: 'Swapping',
 			hint: 'Countdown, gentle window, smart timer'
-		},
-		{
-			href: '/app/settings/alerts',
-			icon: '🔔',
-			title: 'Sound & alerts',
-			hint: isNative() ? 'Sound, alerts and reminders' : 'Sound and reminders'
 		},
 		{
 			href: '/app/settings/checkin',
@@ -66,12 +72,6 @@
 			icon: '💌',
 			title: 'Encouragement',
 			hint: 'Your friend, milestones, streak'
-		},
-		{
-			href: '/app/settings/schedule',
-			icon: '🗓️',
-			title: 'Your schedule',
-			hint: `${draft.phases.length} phases, push back, edit`
 		},
 		{
 			href: '/app/settings/data',

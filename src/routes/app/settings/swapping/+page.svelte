@@ -32,10 +32,10 @@
 </script>
 
 <section class="group">
-	<h2 class="group-title">During a swap</h2>
+	<h2 class="group-title">Nudges to swap</h2>
 	<div class="panel">
 		<SessionSwitch
-			label="Countdown between swaps"
+			label="Swapping countdown and reminder"
 			hint={draft.swapCountdown === false
 				? 'Off. No countdown or nudging. I just time the swap, for your statistics'
 				: 'A quiet window to swap, then I nudge. Off, I just count up how long each swap takes'}
@@ -58,13 +58,13 @@
 
 {#if draft.swapCountdown !== false}
 	<section class="group">
-		<h2 class="group-title">Time before a nudge</h2>
+		<h2 class="group-title">Tweak swap times </h2>
 		<div class="panel">
 			<label class="item">
 				<span class="text">
-					<span class="label">Gentle switch window</span>
+					<span class="label">Minimum switch time</span>
 					<span class="hint">
-						Quiet minutes to swap before I nudge, or longer if you usually take longer
+						Minimum minutes to swap before I nudge, excluding what the smart timer adds
 					</span>
 				</span>
 				<input
@@ -79,7 +79,7 @@
 	</section>
 
 	<section class="group">
-		<h2 class="group-title">Personalised timing</h2>
+		<h2 class="group-title">Smart timer settings</h2>
 		<div class="panel" data-testid="smart-timer">
 			<SessionSwitch
 				label="Smart timer"

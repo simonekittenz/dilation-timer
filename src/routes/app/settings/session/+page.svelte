@@ -9,8 +9,8 @@
 	<h2 class="group-title">Session start</h2>
 	<div class="panel">
 		<SessionSwitch
-			label="Preparation screen"
-			hint="Take your time inserting your first dilator before your scheduled dilation time begins."
+			label="Show preparation screen"
+			hint="Track how long it takes to reach your desired depth with your first dilator, before your scheduled dilation time begins."
 			checked={draft.startScreen !== false}
 			onchange={(value) => (draft.startScreen = value)}
 		/>
@@ -18,7 +18,7 @@
 			<SessionSwitch
 				nested
 				label="Show preparation timer"
-				hint="See how long it takes to reach your desired depth. Preparation time is recorded even when the timer is hidden."
+				hint="Show the timer for the preparation phase."
 				checked={draft.showStartTimer !== false}
 				onchange={(value) => (draft.showStartTimer = value)}
 			/>
@@ -30,8 +30,8 @@
 	<h2 class="group-title">Finish screen</h2>
 	<div class="panel">
 		<SessionSwitch
-			label="Keep timing the last dilator"
-			hint="Continue counting up after the timer reaches zero, until you tap Finish."
+			label="Extended time with the last dilator"
+			hint="Timing support for if you want to keep using your last dilator for extended sessions, until you tap Finish."
 			checked={draft.keepGoingOnLast === true}
 			onchange={(value) => (draft.keepGoingOnLast = value)}
 		/>
