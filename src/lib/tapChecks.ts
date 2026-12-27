@@ -550,6 +550,13 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 
 	// History
 	{
+		name: 'show the time spent swapping under the next dilator',
+		scenario: 'history',
+		taps: [{ css: '[data-testid="swap-time"]', text: '20 s' }],
+		shows: '15 s',
+		gone: '(evening session)'
+	},
+	{
 		name: 'put in a session that was done but never made it into the history',
 		scenario: 'history',
 		taps: ["I did one that isn't here", 'Morning', 'Add it'],
@@ -630,11 +637,31 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		gone: 'YOUR QUESTIONS'
 	},
 	{
-		name: 'delete a session from the history',
+		name: 'delete a single selected session from History',
 		scenario: 'history',
-		taps: ['Delete', 'Yes, delete it'],
+		taps: ['Select', { css: '[data-testid="select-entry"]' }, 'Delete', 'Yes, delete'],
 		shows: '2026-12-15 · 1 session',
-		gone: 'Delete this entry?'
+		gone: '2026-12-15 · 2 sessions'
+	},
+	{
+		name: 'delete both selected sessions and keep the previous day intact',
+		scenario: 'history',
+		taps: [
+			'Select',
+			{ css: '[data-testid="select-entry"]' },
+			{ css: '.entry + .entry [data-testid="select-entry"]' },
+			'Delete',
+			'Yes, delete'
+		],
+		shows: '2026-12-14 · 2 sessions',
+		gone: '2026-12-15'
+	},
+	{
+		name: 'back out of deleting a session and keep its check-in',
+		scenario: 'history-checkin',
+		taps: ['Select', { css: '[data-testid="select-entry"]' }, 'Delete', 'Keep', 'Cancel'],
+		shows: '2026-12-15 · 2 sessions',
+		gone: 'Yes, delete'
 	},
 
 	{

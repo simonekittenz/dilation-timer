@@ -979,8 +979,13 @@ class Store {
 	}
 
 	removeLog(id: string) {
-		this.syncing.deleted([id]);
-		this.log = this.log.filter((e) => e.id !== id);
+		this.removeLogs([id]);
+	}
+
+	removeLogs(ids: readonly string[]) {
+		const removed = new Set(ids);
+		this.syncing.deleted(ids);
+		this.log = this.log.filter((e) => !removed.has(e.id));
 		this.save();
 	}
 }

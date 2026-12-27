@@ -58,7 +58,8 @@ visible and the screen awake for web alerts. See [device checks](docs/native-app
 - **Custom session.** Short on time? Pick a length with a slider (or **1 hour** / **2 hours**) and the
   dilators to use. Today's routine is stretched or squeezed to fit, in blocks of 5 minutes (dilators
   already at 5 minutes stay at 5), and you can edit it before you start.
-- **History** of finished and skipped sessions, **backup and restore** to a file, and a bunny or kitty
+- **History** shows finished and skipped sessions. Tap **Select** to delete one or more entries together.
+  There's also **backup and restore** to a file, and a bunny or kitty
   to keep you company.
 - **Sounds that don't startle.** Rounded, old-school tones, a few soft pings and a fanfare, a volume slider
   that goes all the way to off. In the apps the alarm only _lowers_ other audio (like Spotify), it

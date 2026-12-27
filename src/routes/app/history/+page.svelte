@@ -10,9 +10,10 @@
 	import { missingSlots, usualTime } from '#lib/addSession.ts';
 	import CheckinForm from '#lib/CheckinForm.svelte';
 	import { ask } from '#lib/dialog.svelte.ts';
-	import DilatorName from '#lib/DilatorName.svelte';
+	import { formatClock } from '#lib/dates.ts';
+	import { shortLabel } from '#lib/dilators.ts';
 	import Swatch from '#lib/Swatch.svelte';
-	import { SLOT_LABELS, slotsForDate } from '#lib/schedule.ts';
+	import { SLOT_EMOJI, SLOT_LABELS, slotsForDate } from '#lib/schedule.ts';
 	import type { SlotId } from '#lib/types.ts';
 	import { holdSeconds } from '#lib/stats.ts';
 	import { yearTitle, yearToOffer } from '#lib/yearInReview.ts';
@@ -30,7 +31,33 @@
 	const offered = $derived(yearToOffer(store.today, store.log));
 	const time = (ms: number) =>
 		new Date(ms).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-	const mins = (sec: number) => `${Math.round(sec / 60)} min`;
+	const duration = (sec: number) =>
+		sec < 60 || sec % 60 === 0 ? describeSwitch(sec * 1000) : formatClock(sec * 1000);
+
+	let selecting = $state(false);
+	let selected = $state<string[]>([]);
+	function cancelSelection() {
+		selecting = false;
+		selected = [];
+	}
+	async function deleteSelected() {
+		const ids = selected;
+		if (
+			await ask({
+				title: `Delete ${ids.length} ${ids.length === 1 ? 'entry' : 'entries'}?`,
+				message:
+					ids.length === 1
+						? 'It will be gone from your history.'
+						: 'They will be gone from your history.',
+				confirmLabel: 'Yes, delete',
+				cancelLabel: 'Keep',
+				danger: true
+			})
+		) {
+			store.removeLogs(ids);
+			cancelSelection();
+		}
+	}
 
 	const checkin = $derived(checkinOf(store.settings));
 	/** What an entry answered, in the order of the questions; answers to questions that are gone are not shown. */
@@ -125,19 +152,39 @@
 	</a>
 {/if}
 
-<div class="addrow">
-	<button
-		class="btn ghost small addbtn"
-		data-testid="add-session"
-		aria-expanded={adding}
-		onclick={toggleAdd}
-	>
-		I did one that isn't here
-	</button>
-	{#if added}
-		<p class="muted notice" role="status">Added ♡ Your streak is updated.</p>
-	{/if}
-</div>
+{#if selecting}
+	<div class="actions sticky-head stuck">
+		<button class="btn ghost small" onclick={cancelSelection}>Cancel</button>
+		<button class="btn small" disabled={!selected.length} onclick={deleteSelected}>
+			Delete ({selected.length})
+		</button>
+	</div>
+{:else}
+	<div class="addrow">
+		<button
+			class="btn ghost small addbtn"
+			data-testid="add-session"
+			aria-expanded={adding}
+			onclick={toggleAdd}
+		>
+			I did one that isn't here
+		</button>
+		{#if groups.length && !adding && editing === null}
+			<button
+				class="btn ghost small addbtn"
+				onclick={() => {
+					added = false;
+					selecting = true;
+				}}
+			>
+				Select
+			</button>
+		{/if}
+		{#if added}
+			<p class="muted notice" role="status">Added ♡ Your streak is updated.</p>
+		{/if}
+	</div>
+{/if}
 
 {#if adding}
 	<section class="card addcard" data-testid="add-session-card">
@@ -190,80 +237,72 @@
 		{date} <span class="muted">· {entries.length} session{entries.length === 1 ? '' : 's'}</span>
 	</h2>
 	{#each entries as e (e.id)}
+		{const slot = $derived(e.slot ? SLOT_LABELS[e.slot] : 'Session')}
 		<div class="card entry">
-			<div class="main">
-				{#if e.skipped}
-					<strong>{e.slot ? SLOT_LABELS[e.slot] : 'Session'} skipped</strong>
-					<p class="muted">Marked as skipped at {time(e.startedAt)}</p>
-				{:else}
-					<strong data-testid="entry-time">
-						{time(e.startedAt)}{e.finishedAt > e.startedAt ? ` – ${time(e.finishedAt)}` : ''}
-					</strong>
-					{#if e.added}<span class="muted">(added by hand)</span>{/if}
-					{#if e.custom}
-						<span class="muted">
-							(custom session{e.slot ? `, counted as ${SLOT_LABELS[e.slot].toLowerCase()}` : ''})
-						</span>
-					{:else if e.slot}<span class="muted">
-							({SLOT_LABELS[e.slot].toLowerCase()} session)
-						</span>{/if}
-					<p class="muted chips">
-						{#each e.steps as st, i (i)}
-							<span class="step">
-								<Swatch color={st.color ?? '#ff9ccb'} size={14} />
-								<DilatorName label={st.label} nickname={st.nickname} />
-								{mins(holdSeconds(e.steps, i))}
-								{#if i > 0 && st.switchSeconds !== undefined}<em
-										class="swap"
-										data-testid="swap-time"
-									>
-										(Swap time: {describeSwitch(st.switchSeconds * 1000)})
-									</em>{/if}
+			{#if selecting}
+				<label class="pick">
+					<input
+						type="checkbox"
+						data-testid="select-entry"
+						aria-label="Select {slot}, {date}, {time(e.startedAt)}"
+						value={e.id}
+						bind:group={selected}
+					/>
+				</label>
+			{/if}
+			{#if e.slot}
+				<span role="img" aria-label={slot}>{SLOT_EMOJI[e.slot]}</span>
+			{/if}
+			{#if e.skipped}
+				<strong>Skipped</strong> <span class="muted">at {time(e.startedAt)}</span>
+			{:else}
+				<strong data-testid="entry-time">
+					{time(e.startedAt)}{e.finishedAt > e.startedAt ? ` – ${time(e.finishedAt)}` : ''}
+				</strong>
+				{#if e.added}<small class="muted">added by hand</small>{/if}
+				{#if e.custom}<small class="muted">custom session</small>{/if}
+				<p class={['slots chips', { pairs: e.steps.length === 4 }]}>
+					{#each e.steps as st, i (i)}
+						{const name = $derived(st.nickname ? `${st.label} ${st.nickname}` : st.label)}
+						{const wait = $derived(i === 0 ? st.readySeconds : st.switchSeconds)}
+						<span class="step">
+							<span role="img" aria-label={name} title={name}>
+								<Swatch color={st.color ?? '#ff9ccb'} size={18} />
+								{shortLabel(st.label)}
 							</span>
+							<span class="hold">{duration(holdSeconds(e.steps, i))}</span>
+							{#if wait !== undefined}
+								<small class="muted" data-testid={i === 0 ? 'ready-time' : 'swap-time'}>
+									{i === 0 ? 'Ready' : 'Swap'}
+									{duration(wait)}
+								</small>
+							{/if}
+						</span>
+					{/each}
+				</p>
+				{#if e.checkin && answered(e.checkin.answers).length > 0}
+					<p class="answers" data-testid="checkin-answers">
+						{#each answered(e.checkin.answers) as { field, value } (field.id)}
+							{#if field.kind === 'note'}
+								<em class="note">“{value}”</em>
+							{:else}
+								<span class={['answer', toneOf(field, value)]}>
+									{field.label}: <strong>{describeAnswer(field, value)}</strong>
+								</span>
+							{/if}
 						{/each}
 					</p>
-					{#if e.steps[0]?.readySeconds !== undefined}
-						<p class="muted ready">
-							Ready after {describeSwitch(e.steps[0].readySeconds * 1000)}
-						</p>
-					{/if}
-					{#if e.checkin && answered(e.checkin.answers).length > 0}
-						<p class="answers" data-testid="checkin-answers">
-							{#each answered(e.checkin.answers) as { field, value } (field.id)}
-								{#if field.kind === 'note'}
-									<em class="note">“{value}”</em>
-								{:else}
-									<span class={['answer', toneOf(field, value)]}>
-										{field.label}: <strong>{describeAnswer(field, value)}</strong>
-									</span>
-								{/if}
-							{/each}
-						</p>
-					{/if}
-					{#if editing !== e.id && (checkin.on || hasAnswers(e.checkin?.answers))}
-						<button
-							class="btn ghost small edit"
-							data-testid="checkin-edit"
-							onclick={() => edit(e.id, e.checkin?.answers)}
-						>
-							{hasAnswers(e.checkin?.answers) ? 'Edit check-in' : 'Add check-in'}
-						</button>
-					{/if}
 				{/if}
-			</div>
-			<button
-				class="btn ghost small"
-				onclick={async () =>
-					(await ask({
-						title: 'Delete this entry?',
-						message: 'It will be gone from your history.',
-						confirmLabel: 'Yes, delete it',
-						cancelLabel: 'Keep it',
-						danger: true
-					})) && store.removeLog(e.id)}
-			>
-				Delete
-			</button>
+				{#if !selecting && editing !== e.id && (checkin.on || hasAnswers(e.checkin?.answers))}
+					<button
+						class="btn ghost small edit"
+						data-testid="checkin-edit"
+						onclick={() => edit(e.id, e.checkin?.answers)}
+					>
+						{hasAnswers(e.checkin?.answers) ? 'Edit check-in' : 'Add check-in'}
+					</button>
+				{/if}
+			{/if}
 			{#if editing === e.id}
 				<div class="panel">
 					<CheckinForm fields={askedFor(e.checkin?.answers)} bind:answers={draft} />
@@ -394,36 +433,43 @@
 		font-size: 1rem;
 		margin: 1.2rem 0 0.5rem;
 	}
-	/* one dilator per line, so its swap time has room next to it */
 	.chips {
-		display: grid;
-		gap: 0.15rem;
+		margin-top: 0.35rem;
 	}
-	/* the whole note moves to the next line when it does not fit, instead of splitting in the middle */
-	/* a line that wraps lines up under the name, so a swap note stays with its own dilator */
 	.step {
-		display: block;
-		padding-left: 1.2rem;
-		text-indent: -1.2rem;
+		font-size: 0.95rem;
 	}
-	.swap {
-		text-indent: 0;
-		display: inline-block;
+	.hold {
 		white-space: nowrap;
-		font-size: 0.85em;
-		opacity: 0.85;
+	}
+	.step small {
+		display: block;
+	}
+	@media (max-width: 28rem) {
+		.pairs .step {
+			flex-basis: calc(50% - 0.25rem);
+		}
 	}
 	.entry {
-		display: flex;
-		justify-content: space-between;
-		gap: 1rem;
-		align-items: center;
-		flex-wrap: wrap;
+		position: relative;
+		padding: 0.7rem 0.85rem;
 		margin-bottom: 0.5rem;
 	}
-	.main {
-		flex: 1 1 10rem;
-		min-width: 0;
+	.pick {
+		float: right;
+	}
+	.pick::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		cursor: pointer;
+	}
+	.pick input {
+		position: relative;
+		z-index: 1;
+		width: 1.25rem;
+		height: 1.25rem;
+		accent-color: var(--accent-strong);
 	}
 	.answers {
 		display: flex;
@@ -478,7 +524,7 @@
 		min-height: 2.75rem;
 	}
 	.panel {
-		flex-basis: 100%;
+		margin-top: 0.8rem;
 		display: grid;
 		gap: 0.8rem;
 		padding-top: 0.8rem;
