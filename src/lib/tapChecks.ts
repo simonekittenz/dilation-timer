@@ -566,6 +566,8 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		name: 'add a check-in to a session in the history',
 		scenario: 'history-checkin',
 		taps: [
+			'Select',
+			{ css: '.entry + .entry [data-testid="select-entry"]' },
 			'Add check-in',
 			{ css: '[aria-label="Pain or discomfort 2"]' },
 			{ css: '[data-testid="checkin-save"]' }
@@ -576,12 +578,21 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		name: 'add a depth to a session in the history',
 		scenario: 'history-checkin',
 		taps: [
+			'Select',
+			{ css: '.entry + .entry [data-testid="select-entry"]' },
 			'Add check-in',
 			{ css: '[aria-label="More Depth"]' },
 			{ css: '[aria-label="More Depth"]' },
 			{ css: '[data-testid="checkin-save"]' }
 		],
 		shows: '7 in'
+	},
+	{
+		name: 'edit an existing check-in from History selection',
+		scenario: 'history-checkin',
+		taps: ['Select', { css: '[data-testid="select-entry"]' }, 'Edit check-in'],
+		shows: 'Save',
+		gone: 'Delete (1)'
 	},
 	{
 		name: 'look at the check-in trends over everything so far',

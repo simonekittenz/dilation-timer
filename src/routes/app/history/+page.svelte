@@ -60,6 +60,10 @@
 	}
 
 	const checkin = $derived(checkinOf(store.settings));
+	const pickedEntry = $derived(
+		selected.length === 1 ? store.log.find((e) => e.id === selected[0] && !e.skipped) : undefined
+	);
+	const pickedHasAnswers = $derived(hasAnswers(pickedEntry?.checkin?.answers));
 	/** What an entry answered, in the order of the questions; answers to questions that are gone are not shown. */
 	const answered = (answers: Answers | undefined) =>
 		checkin.fields.flatMap((field) => {
@@ -78,9 +82,17 @@
 	let draft = $state<Answers>({});
 	const askedFor = (answers: Answers | undefined) =>
 		checkin.fields.filter((f) => f.on || answers?.[f.id] !== undefined);
-	function edit(id: string, answers: Answers | undefined) {
-		editing = id;
-		draft = { ...answers };
+	function editSelected() {
+		if (!pickedEntry || (!checkin.on && !pickedHasAnswers)) return;
+		editing = pickedEntry.id;
+		draft = { ...pickedEntry.checkin?.answers };
+		cancelSelection();
+	}
+	function revealEditor(panel: HTMLDivElement) {
+		// Start below the running-session banner, clear of the bottom tabs.
+		const banner = document.querySelector<HTMLElement>('.app-frame .running');
+		panel.style.scrollMarginTop = `calc(${banner?.offsetHeight ?? 0}px + 1rem + env(safe-area-inset-top))`;
+		panel.scrollIntoView({ block: 'start' });
 	}
 	function save(id: string) {
 		store.saveCheckin(id, draft);
@@ -155,6 +167,11 @@
 {#if selecting}
 	<div class="actions sticky-head stuck">
 		<button class="btn ghost small" onclick={cancelSelection}>Cancel</button>
+		{#if pickedEntry && (checkin.on || pickedHasAnswers)}
+			<button class="btn ghost small" data-testid="checkin-edit" onclick={editSelected}>
+				{pickedHasAnswers ? 'Edit check-in' : 'Add check-in'}
+			</button>
+		{/if}
 		<button class="btn small" disabled={!selected.length} onclick={deleteSelected}>
 			Delete ({selected.length})
 		</button>
@@ -293,18 +310,9 @@
 						{/each}
 					</p>
 				{/if}
-				{#if !selecting && editing !== e.id && (checkin.on || hasAnswers(e.checkin?.answers))}
-					<button
-						class="btn ghost small edit"
-						data-testid="checkin-edit"
-						onclick={() => edit(e.id, e.checkin?.answers)}
-					>
-						{hasAnswers(e.checkin?.answers) ? 'Edit check-in' : 'Add check-in'}
-					</button>
-				{/if}
 			{/if}
 			{#if editing === e.id}
-				<div class="panel">
+				<div class="panel" {@attach revealEditor}>
 					<CheckinForm fields={askedFor(e.checkin?.answers)} bind:answers={draft} />
 					<div class="actions">
 						<button class="btn small" data-testid="checkin-save" onclick={() => save(e.id)}>
@@ -519,10 +527,6 @@
 		color: var(--muted);
 		overflow-wrap: anywhere;
 	}
-	.edit {
-		margin-top: 0.4rem;
-		min-height: 2.75rem;
-	}
 	.panel {
 		margin-top: 0.8rem;
 		display: grid;
@@ -532,6 +536,7 @@
 	}
 	.actions {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.6rem;
 	}
 	.actions .btn {

@@ -546,7 +546,7 @@ export const SCENARIOS: readonly Scenario[] = [
 		past: 12
 	}),
 	scenario('history-checkin', {
-		shows: 'Edit check-in',
+		shows: 'Pain or discomfort: 1/10',
 		title: 'History, with check-ins',
 		path: '/app/history',
 		past: 12,
