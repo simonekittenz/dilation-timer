@@ -142,7 +142,7 @@
 	}
 </script>
 
-<h1>History 📖</h1>
+<h1>History</h1>
 
 {#if store.log.some((e) => !e.skipped)}
 	<a class="statslink" href="/app/history/stats" data-testid="stats-link">

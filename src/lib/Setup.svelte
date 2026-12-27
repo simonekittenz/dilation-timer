@@ -124,7 +124,7 @@
 {#if stage === 'ask-date'}
 	<section class="card setup" data-testid="ask-date">
 		{@render buddy('center')}
-		<h2>When is your surgery? 🌸</h2>
+		<h2>When is your surgery?</h2>
 		<p class="muted">
 			Your date can be in the future or the past. That day is Day 1 of your schedule. You can change
 			it any time in Settings.
@@ -190,7 +190,7 @@
 			{@render back()}
 			<span aria-hidden="true"><Mascot size={64} /></span>
 		</div>
-		<h2>Which schedule would you like? 🌸</h2>
+		<h2>Which schedule would you like?</h2>
 		<p class="muted">
 			Pick the one you follow, or the one your clinic gave you. Not sure? The standard WIH program
 			is a good place to start. You can switch any time in Settings, and every part of it can be
@@ -228,7 +228,7 @@
 	<div class="holder" aria-hidden="true"><Mascot size={144} /></div>
 	<section class="card setup held-card" data-testid="ask-dilators">
 		{@render back()}
-		<h2>Which dilators do you have? 🌸</h2>
+		<h2>Which dilators do you have?</h2>
 		<p class="muted">
 			Tick every set you have. You can add or remove sets any time in Settings, and mix dilators
 			from different sets in one schedule.
