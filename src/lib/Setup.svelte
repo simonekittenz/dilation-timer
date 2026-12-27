@@ -186,7 +186,10 @@
 	</section>
 {:else if stage === 'ask-program'}
 	<section class="card setup" data-testid="ask-program">
-		{@render back()}
+		<div class="program-top">
+			{@render back()}
+			<span aria-hidden="true"><Mascot size={64} /></span>
+		</div>
 		<h2>Which schedule would you like? 🌸</h2>
 		<p class="muted">
 			Pick the one you follow, or the one your clinic gave you. Not sure? The standard WIH program
@@ -194,7 +197,6 @@
 			edited.
 		</p>
 		<div class="programs">
-			{@render buddy('right')}
 			{#each PROGRAMS as program (program.id)}
 				{const rows = $derived(previews.find((p) => p.id === program.id)?.rows ?? [])}
 				<div class="option">
@@ -414,6 +416,16 @@
 		justify-items: center;
 		text-align: center;
 	}
+	.program-top {
+		display: flex;
+		justify-self: stretch;
+		justify-content: space-between;
+		align-items: center;
+	}
+	.program-top span {
+		transform: rotate(-15deg);
+		pointer-events: none;
+	}
 	.programs {
 		display: grid;
 		gap: 0.7rem;
@@ -439,26 +451,6 @@
 	.program:active {
 		transform: translateY(2px);
 		box-shadow: 0 1px 0 var(--line);
-	}
-	.back-btn {
-		justify-self: start;
-		display: grid;
-		place-items: center;
-		width: 2.7rem;
-		height: 2.7rem;
-		padding: 0 0 0.2rem;
-		border-radius: 50%;
-		border: 2px solid var(--accent);
-		background: var(--surface);
-		color: var(--accent-strong);
-		font: inherit;
-		font-size: 2rem;
-		font-weight: 800;
-		line-height: 1;
-		cursor: pointer;
-	}
-	.back-btn:active {
-		transform: scale(0.94);
 	}
 	.option {
 		display: grid;

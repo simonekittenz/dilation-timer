@@ -448,6 +448,16 @@
 }
 .settings .back-btn {
 	flex: none;
+	text-decoration: none;
+}
+.setup .back-btn {
+	justify-self: start;
+	padding: 0;
+	font: inherit;
+	cursor: pointer;
+}
+.settings .back-btn,
+.setup .back-btn {
 	display: grid;
 	place-items: center;
 	width: 2.7rem;
@@ -460,9 +470,9 @@
 	font-size: 2rem;
 	font-weight: 800;
 	line-height: 1;
-	text-decoration: none;
 }
-.settings .back-btn:active {
+.settings .back-btn:active,
+.setup .back-btn:active {
 	transform: scale(0.94);
 }
 .settings .menu .icon {

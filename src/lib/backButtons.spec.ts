@@ -26,11 +26,11 @@ describe('every page with a way back has the same round back button', () => {
 		}
 		// the look is the one from the Settings pages
 		const settings = read('../routes/app/settings/settings.css');
+		expect(settings).toContain('.setup .back-btn');
 		for (const file of [
 			'../routes/app/history/stats/+page.svelte',
 			'../routes/app/history/year/+page.svelte',
-			'../routes/app/custom/+page.svelte',
-			'./Setup.svelte'
+			'../routes/app/custom/+page.svelte'
 		]) {
 			for (const rule of [
 				'width: 2.7rem;',
