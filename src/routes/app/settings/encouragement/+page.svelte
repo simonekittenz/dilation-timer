@@ -15,12 +15,12 @@
 		},
 		{
 			value: 'reduced',
-			label: 'Less movement',
+			label: 'Fewer animations',
 			hint: 'Nothing sways, sparkles or slides. The screens stay still and use colour instead.'
 		},
 		{
 			value: 'full',
-			label: 'All the movement',
+			label: 'All animations',
 			hint: 'All the little animations, whatever your phone says.'
 		}
 	] as const;
@@ -42,9 +42,9 @@
 		</div>
 	</fieldset>
 	<div class="block" data-testid="motion">
-		<span class="label">Movement</span>
+		<span class="label">Animations</span>
 		<ChoiceChips
-			label="Movement"
+			label="Animations"
 			value={motion}
 			options={MOTION.map(({ value, label }) => ({ value, label }))}
 			onchange={(choice) => (draft.motion = choice === 'auto' ? undefined : choice)}
