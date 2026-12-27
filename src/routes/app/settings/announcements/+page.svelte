@@ -139,7 +139,7 @@
 			</details>
 		{/if}
 	</section>
-	<div class="row">
+	<div class="row tabs">
 		<button
 			class={['pill', { strong: !releases }]}
 			aria-pressed={!releases}
@@ -174,3 +174,9 @@
 		{/if}
 	</div>
 </div>
+
+<style>
+	.tabs {
+		margin-top: 1rem;
+	}
+</style>
