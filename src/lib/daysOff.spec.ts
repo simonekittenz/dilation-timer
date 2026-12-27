@@ -9,7 +9,7 @@ import { defaultSettings } from './defaults';
 import { wihDilators } from './dilators';
 import { migrateSettings } from './migrate';
 import { atLocalTime, defaultReminders, planReminders } from './reminders';
-import { nextSessionDate, plannedPhase, slotsForDate } from './schedule';
+import { firstSessionDate, nextSessionDate, plannedPhase, slotsForDate } from './schedule';
 import { summarizeWeek } from './setup';
 import { buildSettings, messagesToText } from './settingsDraft';
 import { dayCells } from './stats';
@@ -86,9 +86,25 @@ describe('what is planned on a date', () => {
 		expect(nextSessionDate(settings, onDay(19))).toBe(onDay(22));
 	});
 
+	it('finds the first scheduled session rather than assuming a fixed preparation week', () => {
+		const rest = { ...phase('rest', 1, 2), slots: [] };
+		const weekly = phase('weekly', 3, null, { kind: 'weekdays', days: [4] });
+		expect(firstSessionDate(plan())).toBe(START);
+		expect(firstSessionDate(plan([rest, weekly]))).toBe('2026-01-09');
+		expect(firstSessionDate({ ...plan([rest, weekly]), startDate: '2026-01-08' })).toBe(
+			'2026-01-16'
+		);
+		expect(firstSessionDate(plan([phase('later', 500, null)]))).toBe(onDay(500));
+	});
+
 	it('says there is none when nothing is planned', () => {
 		const rest: Phase = { ...phase('rest', 1, null), slots: [], steps: [] };
 		expect(nextSessionDate(plan([rest]), START)).toBeNull();
+		expect(firstSessionDate(plan([rest]))).toBeNull();
+		expect(firstSessionDate({ ...plan(), startDate: '' })).toBeNull();
+		expect(
+			firstSessionDate(plan([phase('short', 1, 2, { kind: 'weekdays', days: [4] })]))
+		).toBeNull();
 	});
 });
 

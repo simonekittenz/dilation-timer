@@ -1,15 +1,18 @@
 <script lang="ts">
 	import { moved } from '#lib/arrays.ts';
+	import { formatShortDate } from '#lib/dates.ts';
 	import DilatorSets from '#lib/DilatorSets.svelte';
 	import DilatorTools from '#lib/DilatorTools.svelte';
 	import { setOf } from '#lib/dilatorSets.ts';
 	import { paletteColor } from '#lib/dilators.ts';
+	import { firstSessionDate } from '#lib/schedule.ts';
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
 	import type { Phase } from '#lib/types.ts';
 
 	const form = useSettingsForm();
 	const draft = form.draft;
 	const hasDate = $derived(form.hasDate);
+	const firstSession = $derived(hasDate ? firstSessionDate(draft) : null);
 	const inUse = $derived(form.inUse);
 
 	function addDilator() {
@@ -44,8 +47,14 @@
 		<span class="text">
 			<span class="label">Day 1 (your surgery date)</span>
 			<span class="hint">
-				The standard WIH program starts with 7 packing days, so dilation usually begins on day 8.
-				You can change that in Your schedule.
+				{#if firstSession}
+					First scheduled session:
+					<time datetime={firstSession}>{formatShortDate(firstSession, true)}</time>
+				{:else if hasDate}
+					No sessions scheduled yet.
+				{:else}
+					Choose a date to see your first session.
+				{/if}
 			</span>
 		</span>
 		<input

@@ -164,6 +164,19 @@ export function nextSessionDate(settings: Settings, from: string, within = 400):
 	return null;
 }
 
+/** The first planned session, including when the schedule starts with rest or selected weekdays. */
+export function firstSessionDate(settings: Settings): string | null {
+	if (!settings.startDate) return null;
+	for (const phase of settings.phases) {
+		if (isRestPhase(phase)) continue;
+		// All supported patterns repeat within a week. Skip long breaks without a calendar limit.
+		const start = addDays(settings.startDate, phase.fromDay - 1);
+		const first = nextSessionDate(settings, start, 7);
+		if (first) return first;
+	}
+	return null;
+}
+
 export function isRestPhase(p: Phase): boolean {
 	return p.slots.length === 0 || p.steps.length === 0;
 }
