@@ -237,7 +237,11 @@ the map. `npm run notes` lists what is waiting, and `npm run notes -- --shots` a
 element outlined (`flows/notes/<id>.png`, not kept in git) and says when an element is no longer on its screen. The
 server that writes the notes only exists while developing, and only answers this computer.
 
-`npm run scenarios:check` opens all of them in Chrome, fails on any error on the page, and checks the page shows the
+For a small visual or wording change, use `npm run scenarios:focus -- history-calendar` (or pass several exact scenario IDs).
+It checks the chosen screens in Chrome, including their usual phone layout checks, without opening the flow map. Add
+`--with-taps` for the interactions that **start** on those screens. For flow notes use the IDs from `npm run notes`.
+
+For behaviour changes, CI and releases, `npm run scenarios:check` opens all of them in Chrome, fails on any error on the page, and checks the page shows the
 words the scenario says it shows (add `-- --shots` to also write a picture of each to `~/Desktop/scenarios`). A
 new page needs a scenario, or `npm test` fails.
 

@@ -4,6 +4,8 @@
 //   npm run scenarios:check -- --shots   also writes a picture of each to ~/Desktop/scenarios
 //   npm run scenarios:check -- timer-    only the scenarios whose id starts with "timer-"
 //   npm run scenarios:check -- --taps    only the things a person does (src/lib/tapChecks.ts)
+//   npm run scenarios:focus -- history-calendar today-due   just these screens, no flow map
+//   npm run scenarios:focus -- history-calendar --with-taps also run interactions starting there
 // Needs Chrome (CHROME_PATH, default the Mac one). It starts its own development server, because the
 // scenarios only exist in development.
 import { mkdirSync } from 'node:fs';
@@ -17,14 +19,43 @@ const CHROME =
 const PORT = 5299;
 const args = process.argv.slice(2);
 const shots = args.includes('--shots');
-const only = args.find((a) => !a.startsWith('--'));
+const focus = args.includes('--focus');
+const names = args.filter((a) => !a.startsWith('--'));
+const only = names[0];
 const onlyTaps = args.includes('--taps');
+const withTaps = args.includes('--with-taps');
+if (
+	focus &&
+	(!names.length ||
+		onlyTaps ||
+		args.some((a) => a.startsWith('-') && !['--focus', '--shots', '--with-taps'].includes(a)))
+) {
+	console.error(
+		'Usage: npm run scenarios:focus -- <scenario-id> [more ids] [--with-taps] [--shots]'
+	);
+	process.exit(1);
+}
+if (withTaps && !focus) {
+	console.error('Use --with-taps with npm run scenarios:focus.');
+	process.exit(1);
+}
 const outDir = join(homedir(), 'Desktop', 'scenarios');
 if (shots) mkdirSync(outDir, { recursive: true });
 
 const server = await createServer({ server: { port: PORT, strictPort: true }, logLevel: 'error' });
 await server.listen();
 const { SCENARIOS } = await server.ssrLoadModule('/src/lib/scenarios.ts');
+if (focus) {
+	const unknown = names.filter((name) => !SCENARIOS.some((s) => s.id === name));
+	if (unknown.length) {
+		console.error(`Unknown scenario: ${unknown.join(', ')}. See src/lib/scenarios.ts.`);
+		await server.close();
+		process.exit(1);
+	}
+}
+const includesScreen = (id) => (focus ? names.includes(id) : !only || id.startsWith(only));
+const includesTap = (check) =>
+	focus ? withTaps && names.includes(check.scenario) : !only || check.name.startsWith(only);
 const browser = await puppeteer.launch({
 	executablePath: CHROME,
 	headless: true,
@@ -132,7 +163,7 @@ async function checkPhoneLayout(page, problems) {
 		}
 	}
 }
-for (const scenario of SCENARIOS.filter((s) => !onlyTaps && (!only || s.id.startsWith(only)))) {
+for (const scenario of SCENARIOS.filter((s) => !onlyTaps && includesScreen(s.id))) {
 	const page = await browser.newPage();
 	await page.setViewport({ width: 440, height: 880, deviceScaleFactor: 2 });
 	const problems = [];
@@ -176,7 +207,7 @@ for (const scenario of SCENARIOS.filter((s) => !onlyTaps && (!only || s.id.start
 }
 
 // A timer that can't start must still give the person a way forward without needing the app bundle.
-if (!onlyTaps && (!only || 'compatibility'.startsWith(only))) {
+if (!onlyTaps && includesScreen('compatibility')) {
 	const page = await browser.newPage();
 	await page.evaluateOnNewDocument(() => {
 		window.structuredClone = undefined;
@@ -195,7 +226,7 @@ if (!onlyTaps && (!only || 'compatibility'.startsWith(only))) {
 }
 
 // the things a person does (src/lib/tapChecks.ts): tap these in order, and the page should say this afterwards
-{
+if (!focus || withTaps) {
 	const { TAP_CHECKS } = await server.ssrLoadModule('/src/lib/tapChecks.ts');
 	const { getScenario } = await server.ssrLoadModule('/src/lib/scenarios.ts');
 	const tap = (page, what) =>
@@ -217,7 +248,7 @@ if (!onlyTaps && (!only || 'compatibility'.startsWith(only))) {
 			} else found?.click();
 			return Boolean(found);
 		}, what);
-	for (const check of TAP_CHECKS.filter((c) => !only || c.name.startsWith(only))) {
+	for (const check of TAP_CHECKS.filter(includesTap)) {
 		const scenario = getScenario(check.scenario);
 		const page = await browser.newPage();
 		await page.setViewport({ width: 440, height: 880, deviceScaleFactor: 1 });
@@ -245,7 +276,7 @@ if (!onlyTaps && (!only || 'compatibility'.startsWith(only))) {
 }
 
 // the flow viewer (/dev/flows) draws the map of these scenarios: it should load and open a screen
-if (!onlyTaps) {
+if (!onlyTaps && !focus) {
 	const { NODES } = await server.ssrLoadModule('/src/lib/flows.ts');
 	const page = await browser.newPage();
 	await page.setViewport({ width: 1900, height: 1000 });
@@ -282,4 +313,4 @@ if (failures.length) {
 	console.error(`\n${failures.length} scenario(s) failed: ${failures.join(', ')}`);
 	process.exit(1);
 }
-console.log('\nEvery scenario loads and shows what it says.');
+console.log(focus ? '\nFocused checks passed.' : '\nEvery scenario loads and shows what it says.');

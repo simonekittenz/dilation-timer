@@ -21,7 +21,13 @@ SvelteKit + Capacitor (web, Android, iPhone). README has the map of the code. Sk
 
 ## Before committing
 
-`npm run` each of `format:check`, `lint`, `knip`, `boundaries`, `secrets`, `check`, `coverage`, `scenarios:check`, then `build` and `size`. The size budgets are about 10% above what each was when it was set. The app (what the phone apps carry) has its own: JavaScript 188 KB and styles 26 KB (styles raised in December 2026 for the History calendar and expandable sessions). The website's front page has its own (JavaScript 54 KB, styles 3 KB), and so do the biggest file (26 KB) and the whole build (1.65 MB, raised in December 2026 for compact History and multi-select); raise them again only the same way, in the commit that needs it, with the reason. `npm run build:native` leaves the website's files out of the phone apps (`scripts/prune-website.mjs`). The pre-push hook and CI run the same.
+Choose the smallest check set that covers the final diff automatically, including for flow-map notes. Don't ask the user which checks to run. Batch related tweaks and check once, not after every iteration. Keep the staged secret scan for every commit.
+
+- **Docs or comments only:** check formatting of the changed files. No browser run.
+- **Presentation only** (copy, colours, spacing, icons, mascot poses, no behaviour change): run `npm run format:check`, `npm run lint`, `npm run check` and `npm run scenarios:focus -- <scenario-id> [more ids]`. Pick the affected screen(s) from `src/lib/scenarios.ts` or the notes, inspect the result in the browser, and include representative uses of shared styles. Check light/dark for colours and small screens for layout. For changed control labels or selectors, update affected checks and add `--with-taps` including the scenarios where those interactions start. Run relevant unit specs if applicable. **Stop there**; don't run the full suite, coverage or build for a cosmetic tweak.
+- **Behaviour, new screens, shared logic, dependencies, build/test tooling, releases, or uncertain impact:** run `npm run` each of `format:check`, `lint`, `knip`, `boundaries`, `secrets`, `check`, `coverage`, `scenarios:check`, then `build` and `size`. CI and release checks always use the full suite.
+
+The size budgets are about 10% above what each was when it was set. The app (what the phone apps carry) has its own: JavaScript 188 KB and styles 26 KB (styles raised in December 2026 for the History calendar and expandable sessions). The website's front page has its own (JavaScript 54 KB, styles 3 KB), and so do the biggest file (26 KB) and the whole build (1.65 MB, raised in December 2026 for compact History and multi-select); raise them again only the same way, in the commit that needs it, with the reason. `npm run build:native` leaves the website's files out of the phone apps (`scripts/prune-website.mjs`).
 
 ## Gotchas
 

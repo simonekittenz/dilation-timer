@@ -12,7 +12,7 @@ A note is a small file in `flows/notes/` written from the flow map (`/dev/flows`
 3. Look at the result in a browser before saying it is done: `?scenario=<id>` on the user's dev server (port 5273), puppeteer-core from the project root, screenshots in the OpenCode temp folder. Read a screenshot in a later tool call than the one that makes it.
 4. Update what the change touches. A new screen needs a scenario (`src/lib/scenarios.ts`), a node and arrow on the map (`src/lib/flows.ts`) and a tap check (`src/lib/tapChecks.ts`). A moved or renamed control needs the tap checks that use it fixed.
 5. Delete each note you have done: its JSON and its picture in `flows/notes/` (`git rm` the JSON if it is in git). Do not just mark it done.
-6. Run the checks (`AGENTS.md`), then commit the code (and the deleted notes, when they were in git), one commit per note when they are separate changes. Add paths by name, never `git add -A`: the user may have uncommitted edits of their own.
+6. Follow the change-based checks in `AGENTS.md`. For visual or wording notes, pass the notes' scenario IDs together to `npm run scenarios:focus -- <id> [more ids]` instead of running the full suite. Include `--with-taps` and relevant starting scenarios when control labels or selectors change. Commit the code (and any tracked note deletions), one commit per separate change. Add paths by name, never `git add -A`: the user may have uncommitted edits of their own.
 7. Do not push. Tell the user, per note, what changed, and anything you chose or could not do.
 
 ## Tap check gotchas

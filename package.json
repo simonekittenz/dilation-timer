@@ -18,6 +18,7 @@
 		"size": "node scripts/check-bundle-size.mjs",
 		"deps:check": "node scripts/check-deps.mjs",
 		"scenarios:check": "node scripts/check-scenarios.mjs",
+		"scenarios:focus": "node scripts/check-scenarios.mjs --focus",
 		"notes": "node scripts/notes.mjs",
 		"prepare": "git config core.hooksPath .githooks || true",
 		"lint": "npm run lint --workspace scripts/lint",
