@@ -191,7 +191,7 @@
 	<section class="countdown">
 		<Mascot size={144} />
 		<div class="sign rest card">
-			<h2>Rest day 🌸</h2>
+			<h2>Rest day</h2>
 			<p class="muted">
 				No dilation today.
 				{#if untilDilation !== null}
