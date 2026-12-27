@@ -605,7 +605,7 @@ export const SCENARIOS: readonly Scenario[] = [
 	}),
 	scenario('settings-about-mixed', {
 		shows: 'Sets of dilators',
-		title: 'Settings: about you, with Soul Source added and a 28 mm dilator of your own',
+		title: 'Settings: Your recovery, with Soul Source added and a 28 mm dilator of your own',
 		path: '/app/settings/about',
 		past: 5,
 		extra: withSoulSourceAndOwn

@@ -182,7 +182,7 @@ describe('the Android download', () => {
 		const menu = read('src/routes/app/settings/+page.svelte').toString();
 		for (const page of ['about', 'alerts', 'encouragement', 'schedule', 'data'])
 			expect(menu).toContain(`/settings/${page}`);
-		// the little friend sits with the encouragement, the dilators with the facts about you
+		// the little friend sits with the encouragement, the dilators with the facts Your recovery
 		expect(read('src/routes/app/settings/encouragement/+page.svelte').toString()).toContain(
 			'Your little friend'
 		);

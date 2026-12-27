@@ -10,7 +10,7 @@
 	const form = provideSettingsForm();
 
 	const TITLES: Record<string, string> = {
-		about: 'About you',
+		about: 'Your recovery',
 		alerts: 'Sound & alerts',
 		session: 'Session start & finish',
 		swapping: 'Swapping',

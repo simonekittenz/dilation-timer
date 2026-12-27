@@ -125,7 +125,7 @@
 			<li>
 				<strong>Sound packs (the iPhone app):</strong> the packs are bought through Apple, as an in-app
 				purchase. Apple handles the payment and keeps the record. The app only asks your phone which packs
-				you own, and I never see who bought what, or anything about you.
+				you own, and I never see who bought what, or anything Your recovery.
 			</li>
 		</ul>
 	</section>

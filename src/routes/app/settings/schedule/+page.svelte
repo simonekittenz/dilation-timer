@@ -385,7 +385,7 @@
 		<div class="block intro">
 			<p class="hint">
 				Each phase covers a range of days, and Today follows the phase the date falls in. Your
-				dilators are under About you.
+				dilators are under Your recovery.
 			</p>
 		</div>
 		{#if pair !== null}

@@ -32,7 +32,7 @@
 		{
 			href: '/app/settings/about',
 			icon: '🌸',
-			title: 'About you',
+			title: 'Your recovery',
 			hint: `Surgery date and ${draft.dilators.length} dilators`
 		},
 		{

@@ -267,7 +267,7 @@ export const EDGES: readonly FlowEdge[] = [
 	{ from: 'settings', to: 'settings-alerts', label: 'Sound & alerts' },
 	{ from: 'settings', to: 'settings-data', label: 'Your data' },
 	{ from: 'settings', to: 'settings-encouragement', label: 'Encouragement' },
-	{ from: 'settings', to: 'settings-about', label: 'About you' },
+	{ from: 'settings', to: 'settings-about', label: 'Your recovery' },
 	{ from: 'settings', to: 'privacy', label: 'Privacy' },
 	{ from: 'settings', to: 'terms', label: 'Terms' },
 	{
