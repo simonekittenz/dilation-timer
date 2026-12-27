@@ -58,15 +58,17 @@
 	{/if}
 	<path class="mouth" d="M60 93 q-5 7 -10 2 M60 93 q5 7 10 2" />
 	{#if presenting}
-		<path
-			class="paw"
-			d="M30 99 Q20 98 10 103 C-3 100 -14 106 -14 118 C-14 134 6 139 15 126 C21 118 33 120 38 106 Q38 99 30 99 Z"
-		/>
-		<g fill="#ff9fc6" transform="translate(1 118) rotate(-130)">
-			<ellipse cy="3" rx="6" ry="4.5" />
-			<circle cx="-7" cy="-4" r="2.5" />
-			<circle cy="-7" r="2.7" />
-			<circle cx="7" cy="-4" r="2.5" />
+		<g transform="translate(-3 3) rotate(-10 34 103)">
+			<path
+				class="paw"
+				d="M30 99 Q20 98 10 103 C-3 100 -14 106 -14 118 C-14 134 6 139 15 126 C21 118 33 120 38 106 Q38 99 30 99 Z"
+			/>
+			<g fill="#ff9fc6" transform="translate(1 118) rotate(-130)">
+				<ellipse cy="3" rx="6" ry="4.5" />
+				<circle cx="-7" cy="-4" r="2.5" />
+				<circle cy="-7" r="2.7" />
+				<circle cx="7" cy="-4" r="2.5" />
+			</g>
 		</g>
 		<ellipse class="paw" cx="94" cy="105" rx="13" ry="10" />
 	{/if}
