@@ -58,7 +58,7 @@
 
 {#if draft.swapCountdown !== false}
 	<section class="group">
-		<h2 class="group-title">Tweak swap times </h2>
+		<h2 class="group-title">Tweak swap times</h2>
 		<div class="panel">
 			<label class="item">
 				<span class="text">

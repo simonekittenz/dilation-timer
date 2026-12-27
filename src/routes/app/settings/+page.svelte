@@ -22,10 +22,10 @@
 	const available = $derived(
 		isNative() ? updates.available : updated.current || updates.webAvailable
 	);
-	const sections = $derived([
+	const general = $derived([
 		{
 			href: '/app/settings/announcements',
-			icon: '📣',
+			icon: '💖',
 			title: 'About the App',
 			hint: `v${APP_VERSION} · ${available ? 'Update available' : "Announcements and what's new"}`
 		},
@@ -37,10 +37,12 @@
 		},
 		{
 			href: '/app/settings/schedule',
-			icon: '🗓️',
+			icon: '📆',
 			title: 'Your schedule',
 			hint: `${draft.phases.length} phases, push back, edit`
-		},
+		}
+	]);
+	const sessions = [
 		{
 			href: '/app/settings/alerts',
 			icon: '🔔',
@@ -58,10 +60,12 @@
 			icon: '🔄',
 			title: 'Swapping',
 			hint: 'Countdown, gentle window, smart timer'
-		},
+		}
+	];
+	const supporting = $derived([
 		{
 			href: '/app/settings/checkin',
-			icon: '🌷',
+			icon: '💌',
 			title: 'Check-in',
 			hint: draft.checkin?.on
 				? `${draft.checkin.fields.filter((f) => f.on).length} question${draft.checkin.fields.filter((f) => f.on).length === 1 ? '' : 's'} after each session`
@@ -69,16 +73,24 @@
 		},
 		{
 			href: '/app/settings/encouragement',
-			icon: '💌',
+			icon: '🐇',
 			title: 'Encouragement',
 			hint: 'Your friend, milestones, streak'
-		},
+		}
+	]);
+	const data = [
 		{
 			href: '/app/settings/data',
 			icon: '💾',
 			title: 'Your data',
 			hint: 'Backup, restore and sync'
 		}
+	];
+	const groups = $derived([
+		{ title: 'General', sections: general },
+		{ title: 'Session management', sections: sessions },
+		{ title: 'Supporting features', sections: supporting },
+		{ title: 'Data & privacy', sections: data }
 	]);
 </script>
 
@@ -101,18 +113,23 @@
 	{/if}
 </section>
 
-<div class="panel menu">
-	{#each sections as section (section.href)}
-		<a class="item link" href={section.href}>
-			<span class="icon" aria-hidden="true">{section.icon}</span>
-			<span class="text">
-				<span class="label">{section.title}</span>
-				<span class="hint">{section.hint}</span>
-			</span>
-			<span class="chev" aria-hidden="true">›</span>
-		</a>
-	{/each}
-</div>
+{#each groups as group (group.title)}
+	<section class="group">
+		<h2 class="group-title">{group.title}</h2>
+		<div class="panel menu">
+			{#each group.sections as section (section.href)}
+				<a class="item link" href={section.href}>
+					<span class="icon" aria-hidden="true">{section.icon}</span>
+					<span class="text">
+						<span class="label">{section.title}</span>
+						<span class="hint">{section.hint}</span>
+					</span>
+					<span class="chev" aria-hidden="true">›</span>
+				</a>
+			{/each}
+		</div>
+	</section>
+{/each}
 
 <p class="version hint">
 	<a href="/app/settings/privacy">Privacy</a>
