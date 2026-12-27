@@ -611,7 +611,7 @@ export const SCENARIOS: readonly Scenario[] = [
 		extra: withSoulSourceAndOwn
 	}),
 	scenario('settings-session', {
-		shows: 'Keep timing the last dilator',
+		shows: 'Show preparation timer',
 		title: 'Settings: session start and finish',
 		path: '/app/settings/session',
 		past: 5

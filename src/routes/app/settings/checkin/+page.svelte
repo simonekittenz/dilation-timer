@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ChoiceChips from '#lib/ChoiceChips.svelte';
+	import SessionSwitch from '#lib/SessionSwitch.svelte';
 	import {
 		MAX_FIELDS,
 		MAX_MEASURE,
@@ -156,25 +157,14 @@
 </script>
 
 <div class="panel">
-	<label class="item">
-		<span class="text">
-			<span class="label">Ask after each session</span>
-			<span class="hint">
-				{#if checkin.on}
-					A few quick questions when you finish. Skip any time. Stays on your phone.
-				{:else}
-					Off. Nothing is asked
-				{/if}
-			</span>
-		</span>
-		<input
-			type="checkbox"
-			class="toggle"
-			checked={checkin.on}
-			onchange={(e) => setOn(e.currentTarget.checked)}
-			aria-label="Ask after each session"
-		/>
-	</label>
+	<SessionSwitch
+		label="Ask after each session"
+		hint={checkin.on
+			? 'A few quick questions when you finish. Skip any time. Stays on your phone.'
+			: 'Off. Nothing is asked'}
+		checked={checkin.on}
+		onchange={setOn}
+	/>
 </div>
 <p class="hint intro">
 	For looking back on how you're healing, and for showing your care team. It's a personal record,
@@ -195,12 +185,11 @@
 						oninput={(e) => change(field.id, (f) => ({ ...f, label: e.currentTarget.value }))}
 						aria-label="Question name"
 					/>
-					<input
-						type="checkbox"
-						class="toggle"
+					<SessionSwitch
+						compact
+						label={`Ask "${field.label}"`}
 						checked={field.on}
-						onchange={(e) => change(field.id, (f) => ({ ...f, on: e.currentTarget.checked }))}
-						aria-label={`Ask "${field.label}"`}
+						onchange={(on) => change(field.id, (f) => ({ ...f, on }))}
 					/>
 				</div>
 

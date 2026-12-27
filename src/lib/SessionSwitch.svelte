@@ -4,21 +4,26 @@
 		hint,
 		checked,
 		nested = false,
+		compact = false,
+		testId,
 		onchange
 	}: {
 		label: string;
 		hint?: string;
 		checked: boolean;
 		nested?: boolean;
+		compact?: boolean;
+		testId?: string;
 		onchange: (value: boolean) => void;
 	} = $props();
 
 	const description = $props.id();
 </script>
 
-<label class={{ indented: nested }}>
-	<span>{label}</span>
+<label class={{ indented: nested, compact }}>
+	{#if !compact}<span>{label}</span>{/if}
 	<input
+		data-testid={testId}
 		type="checkbox"
 		role="switch"
 		aria-label={label}
@@ -48,6 +53,10 @@
 	}
 	.indented {
 		padding-inline-start: calc(var(--inset, 0px) + 1rem);
+	}
+	.compact {
+		grid-template-columns: auto;
+		flex: none;
 	}
 	small {
 		grid-column: 1 / -1;

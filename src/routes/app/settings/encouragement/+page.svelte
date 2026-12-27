@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ChoiceChips from '#lib/ChoiceChips.svelte';
 	import Mascot from '#lib/Mascot.svelte';
+	import SessionSwitch from '#lib/SessionSwitch.svelte';
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
 
 	const form = useSettingsForm();
@@ -51,38 +52,18 @@
 		/>
 		<p class="hint">{motionHint}</p>
 	</div>
-	<label class="item">
-		<span class="text">
-			<span class="label">Celebrate milestones</span>
-			<span class="hint">
-				A small message on Today each month of your first year and every anniversary, and a cheer
-				when you conquer a new dilator
-			</span>
-		</span>
-		<input
-			type="checkbox"
-			class="toggle"
-			checked={draft.celebrations !== false}
-			onchange={(e) => (draft.celebrations = e.currentTarget.checked)}
-			aria-label="Celebrate milestones"
-		/>
-	</label>
-	<label class="item">
-		<span class="text">
-			<span class="label">Show my streak</span>
-			<span class="hint">
-				Days in a row you did all your sessions, on Today. Rest days don't break it; a skipped
-				session does.
-			</span>
-		</span>
-		<input
-			type="checkbox"
-			class="toggle"
-			checked={draft.streak !== false}
-			onchange={(e) => (draft.streak = e.currentTarget.checked)}
-			aria-label="Show my streak"
-		/>
-	</label>
+	<SessionSwitch
+		label="Celebrate milestones"
+		hint="A small message on Today each month of your first year and every anniversary, and a cheer when you conquer a new dilator"
+		checked={draft.celebrations !== false}
+		onchange={(checked) => (draft.celebrations = checked)}
+	/>
+	<SessionSwitch
+		label="Show my streak"
+		hint="Days in a row you did all your sessions, on Today. Rest days don't break it; a skipped session does."
+		checked={draft.streak !== false}
+		onchange={(checked) => (draft.streak = checked)}
+	/>
 	<details>
 		<summary><span class="label">Encouraging messages</span></summary>
 		<div class="body">

@@ -214,13 +214,6 @@
 .settings .num {
 	width: 4.5rem;
 }
-.settings .toggle {
-	flex: none;
-	width: 1.5rem;
-	height: 1.5rem;
-	padding: 0;
-	accent-color: var(--accent-strong);
-}
 .settings summary {
 	display: flex;
 	align-items: center;

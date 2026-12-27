@@ -13,6 +13,7 @@
 	} from '#lib/deviceHelp.ts';
 	import { isNative, nativePlatform } from '#lib/platform.ts';
 	import ReminderTimes from '#lib/ReminderTimes.svelte';
+	import SessionSwitch from '#lib/SessionSwitch.svelte';
 	import { defaultReminders, slotsInSchedule } from '#lib/reminders.ts';
 	import { store } from '#lib/store.svelte.ts';
 	import type { Reminders } from '#lib/types.ts';
@@ -50,42 +51,22 @@
 
 <div class="panel">
 	{#if isNative()}
-		<label class="item">
-			<span class="text">
-				<span class="label">Timer on the lock screen</span>
-				<span class="hint">
-					{#if nativePlatform() === 'ios'}
-						Keep the timer on your lock screen and in the Dynamic Island
-					{:else}
-						Keep the timer on your lock screen while a session runs
-					{/if}
-				</span>
-			</span>
-			<input
-				type="checkbox"
-				class="toggle"
-				checked={draft.lockScreenTimer !== false}
-				onchange={(e) => (draft.lockScreenTimer = e.currentTarget.checked)}
-				aria-label="Timer on the lock screen"
-			/>
-		</label>
+		<SessionSwitch
+			label="Timer on the lock screen"
+			hint={nativePlatform() === 'ios'
+				? 'Keep the timer on your lock screen and in the Dynamic Island'
+				: 'Keep the timer on your lock screen while a session runs'}
+			checked={draft.lockScreenTimer !== false}
+			onchange={(checked) => (draft.lockScreenTimer = checked)}
+		/>
 	{/if}
 	{#if nativePlatform() === 'android'}
-		<label class="item">
-			<span class="text">
-				<span class="label">Ring like an alarm</span>
-				<span class="hint">
-					Ring on the alarm volume when a timer ends while you're away, even on vibrate
-				</span>
-			</span>
-			<input
-				type="checkbox"
-				class="toggle"
-				checked={draft.ringLikeAlarm !== false}
-				onchange={(e) => (draft.ringLikeAlarm = e.currentTarget.checked)}
-				aria-label="Ring like an alarm"
-			/>
-		</label>
+		<SessionSwitch
+			label="Ring like an alarm"
+			hint="Ring on the alarm volume when a timer ends while you're away, even on vibrate"
+			checked={draft.ringLikeAlarm !== false}
+			onchange={(checked) => (draft.ringLikeAlarm = checked)}
+		/>
 	{/if}
 	<div class="block">
 		<div class="item-head">
@@ -160,28 +141,19 @@
 	{/if}
 
 	<div class="block" id="reminders">
-		<div class="item-head">
-			<span class="label">Daily reminders</span>
-			{#if isNative()}
-				<input
-					type="checkbox"
-					class="toggle"
-					checked={reminders.enabled}
-					onchange={(e) => changeReminders({ ...reminders, enabled: e.currentTarget.checked })}
-					aria-label="Daily reminders"
-				/>
-			{/if}
-		</div>
 		{#if !isNative()}
+			<span class="label">Daily reminders</span>
 			<p class="hint">
 				Daily reminders are part of the phone app, because a website can't reliably wake your phone.
 				Get the app to use them.
 			</p>
 		{:else}
-			<p class="hint">
-				A reminder at the time you pick for each session. From it you can start, snooze 30 minutes
-				or skip that one.
-			</p>
+			<SessionSwitch
+				label="Daily reminders"
+				hint="A reminder at the time you pick for each session. From it you can start, snooze 30 minutes or skip that one."
+				checked={reminders.enabled}
+				onchange={(enabled) => changeReminders({ ...reminders, enabled })}
+			/>
 			{#if reminders.enabled}
 				<ReminderTimes value={reminders} slots={reminderSlots} onchange={changeReminders} />
 				{#if store.alertsPermission === 'denied'}

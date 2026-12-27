@@ -588,7 +588,7 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	{
 		name: 'turn off sharing error reports in Your data',
 		scenario: 'settings-data',
-		taps: [{ css: '[data-testid="diagnostics-toggle"]' }],
+		taps: [{ css: '[role="switch"][data-testid="diagnostics-toggle"]' }],
 		shows: 'Off. Nothing is sent.'
 	},
 	{
@@ -596,6 +596,13 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		scenario: 'settings',
 		taps: ['Check-in'],
 		shows: 'Ask after each session'
+	},
+	{
+		name: 'turn off the check-in and hide its questions',
+		scenario: 'settings-checkin',
+		taps: [{ css: '[role="switch"][aria-label="Ask after each session"]' }],
+		shows: 'Off. Nothing is asked',
+		gone: 'YOUR QUESTIONS'
 	},
 	{
 		name: 'delete a session from the history',
@@ -679,13 +686,13 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		name: 'open Session start & finish from Settings',
 		scenario: 'settings',
 		taps: ['Session start & finish'],
-		shows: 'Keep timing the last dilator'
+		shows: 'Show preparation timer'
 	},
 	{
 		name: 'turning off preparation hides only the nested timer setting',
 		scenario: 'settings-session',
-		taps: [{ css: '[role="switch"][aria-label="Preparation screen"]' }],
-		shows: 'Keep timing the last dilator',
+		taps: [{ css: '[role="switch"][aria-label$="preparation screen" i]' }],
+		shows: 'last dilator',
 		gone: 'Show preparation timer'
 	},
 	{

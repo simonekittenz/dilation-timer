@@ -3,6 +3,7 @@
 	import { ask } from '#lib/dialog.svelte.ts';
 	import { saveTextFile } from '#lib/files.ts';
 	import { isNative } from '#lib/platform.ts';
+	import SessionSwitch from '#lib/SessionSwitch.svelte';
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
 	import { store } from '#lib/store.svelte.ts';
 	import { canShareReports } from '#lib/telemetry.ts';
@@ -153,27 +154,15 @@
 	<div class="panel" data-testid="diagnostics">
 		<div class="block">
 			<span class="label">Help me fix bugs 🔧</span>
-			<label class="item">
-				<span class="text">
-					<span class="label">Share errors and basic counts</span>
-					<span class="hint">
-						{#if form.draft.diagnostics !== false}
-							On by default. I get error messages and counts like “a session finished”, with details
-							like your phone model and screen size. Never your history, schedule, dates or notes.
-						{:else}
-							Off. Nothing is sent.
-						{/if}
-					</span>
-				</span>
-				<input
-					type="checkbox"
-					class="toggle"
-					checked={form.draft.diagnostics !== false}
-					onchange={(e) => (form.draft.diagnostics = e.currentTarget.checked)}
-					aria-label="Share errors and basic counts"
-					data-testid="diagnostics-toggle"
-				/>
-			</label>
+			<SessionSwitch
+				label="Share errors and basic counts"
+				hint={form.draft.diagnostics !== false
+					? 'On by default. I get error messages and counts like “a session finished”, with details like your phone model and screen size. Never your history, schedule, dates or notes.'
+					: 'Off. Nothing is sent.'}
+				checked={form.draft.diagnostics !== false}
+				onchange={(checked) => (form.draft.diagnostics = checked)}
+				testId="diagnostics-toggle"
+			/>
 			<a class="hint" href="/app/settings/privacy">What's sent</a>
 		</div>
 	</div>
