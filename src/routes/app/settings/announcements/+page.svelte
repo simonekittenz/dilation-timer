@@ -144,8 +144,8 @@
 			</div>
 			{#if soundPacksAvailable()}
 				<p class="hint">
-					Make your timer a little cuter with {SOUND_PACKS.map((pack) => pack.label).join(' and ')} sound packs. 
-					Each is a one-time purchase that helps me keep working on the app.
+					Make your timer a little cuter with {SOUND_PACKS.map((pack) => pack.label).join(' and ')} sound
+					packs. Each is a one-time purchase that helps me keep working on the app.
 				</p>
 			{/if}
 		</div>
