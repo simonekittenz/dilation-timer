@@ -90,6 +90,7 @@
 
 <style>
 	.calendar {
+		--lavender: color-mix(in srgb, #b49ad5 65%, var(--surface));
 		container-type: inline-size;
 		position: relative;
 		margin-top: 34px;
@@ -98,6 +99,11 @@
 		touch-action: pan-y pinch-zoom;
 		font-size: 0.75rem;
 		font-weight: 700;
+	}
+	@media (prefers-color-scheme: dark) {
+		.calendar {
+			--lavender: color-mix(in srgb, #b49ad5 40%, var(--surface));
+		}
 	}
 	.peek {
 		position: absolute;
@@ -156,14 +162,14 @@
 		font-weight: 500;
 	}
 	.done {
-		background: var(--ok);
+		background: var(--lavender);
 	}
 	.partial {
-		background: linear-gradient(to top, var(--ok) var(--fill, 50%), #d9eee7 0);
-	}
-	.days .partial,
-	.days .done {
-		color: var(--ok-ink);
+		background: linear-gradient(
+			to top,
+			var(--lavender) var(--fill, 50%),
+			color-mix(in srgb, var(--lavender) 20%, var(--surface)) 0
+		);
 	}
 	.missed,
 	.skipped {
@@ -209,6 +215,6 @@
 	strong {
 		display: block;
 		font-size: 0.96rem;
-		color: var(--ok-text);
+		color: var(--ink);
 	}
 </style>
