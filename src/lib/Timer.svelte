@@ -1091,7 +1091,7 @@
 	}
 	.steps .chip.done {
 		background: var(--ok);
-		color: #fff;
+		color: var(--ok-ink);
 		border-color: var(--ok);
 	}
 	.steps .chip.current {

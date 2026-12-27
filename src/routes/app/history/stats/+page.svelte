@@ -610,7 +610,7 @@
 		color: var(--accent-strong);
 	}
 	.ok {
-		color: var(--ok);
+		color: var(--ok-text);
 		font-weight: 700;
 	}
 	.error {

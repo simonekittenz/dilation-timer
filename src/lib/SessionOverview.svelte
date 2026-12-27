@@ -320,7 +320,7 @@
 	li.done .mark {
 		background: var(--ok);
 		border-color: var(--ok);
-		color: #fff;
+		color: var(--ok-ink);
 	}
 	li.now .mark {
 		border-color: var(--accent-strong);

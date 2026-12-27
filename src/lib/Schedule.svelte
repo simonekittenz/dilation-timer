@@ -131,7 +131,7 @@
 		font-weight: inherit;
 	}
 	.done .state {
-		color: var(--ok);
+		color: var(--ok-text);
 	}
 	.skipped .row {
 		opacity: 0.75;

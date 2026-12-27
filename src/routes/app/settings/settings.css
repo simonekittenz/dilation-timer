@@ -16,7 +16,7 @@
 .settings .status {
 	font-size: 0.85rem;
 	font-weight: 700;
-	color: var(--ok);
+	color: var(--ok-text);
 	text-align: right;
 }
 .settings .status.waiting {
@@ -117,7 +117,7 @@
 	color: var(--muted);
 }
 .settings .hint.ok {
-	color: var(--ok);
+	color: var(--ok-text);
 	font-weight: 700;
 }
 .settings .hint.bad,
@@ -126,7 +126,7 @@
 	font-weight: 700;
 }
 .settings .note-ok {
-	color: var(--ok);
+	color: var(--ok-text);
 	font-weight: 700;
 }
 .settings .value {
@@ -279,7 +279,7 @@
 }
 .settings .badge.done {
 	background: var(--ok);
-	color: #fff;
+	color: var(--ok-ink);
 }
 .settings .badge.soon {
 	background: var(--accent-soft);

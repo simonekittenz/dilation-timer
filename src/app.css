@@ -8,7 +8,9 @@
 	--accent-strong: #ff4f9a;
 	--accent-ink: #fff;
 	--accent-soft: #ffd3e6;
-	--ok: #6fcfa1;
+	--ok: #79bba5;
+	--ok-ink: #183a32;
+	--ok-text: #2d715e;
 	--warn: #ff3d8b;
 	--line: #ffd0e3;
 	--shadow: 0 6px 18px rgba(255, 105, 170, 0.22);
@@ -36,7 +38,7 @@
 		--accent-strong: #ff5fa9;
 		--accent-ink: #3a0f26;
 		--accent-soft: #5a2c49;
-		--ok: #7fdcb0;
+		--ok-text: #96cfba;
 		--warn: #ff5fa9;
 		--line: #5a2c49;
 		--shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
