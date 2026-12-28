@@ -88,6 +88,12 @@
 					count also includes two random numbers: one per install and one per app launch.
 				</p>
 				<p>
+					When the app opens, that count also says which optional features are on or off, such as
+					check-ins, daily reminders, syncing, the streak or the swap countdown. It only says on or
+					off. It never includes what you chose or entered, so I can see how many people use a
+					feature without seeing anyone's routine.
+				</p>
+				<p>
 					Counts never include the name you gave your phone, its serial number, your location,
 					language, region or time zone. Neither errors nor counts include your health details,
 					schedule, dates, history, check-in answers, notes, dilators or anything you typed. I don't

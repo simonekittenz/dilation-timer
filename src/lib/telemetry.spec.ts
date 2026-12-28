@@ -268,6 +268,11 @@ describe('following the setting', () => {
 			'TelemetryDeck.Device.systemVersion': 'Android 16',
 			'TelemetryDeck.AppInfo.buildNumber': '34'
 		});
+		expect(JSON.parse(String(requests[0]?.init.body))[0]).toMatchObject({
+			'Feature.checkin': 'off',
+			'Feature.smartTimer': 'on',
+			'Feature.lockScreenTimer': 'on'
+		});
 		const id = installId(storage);
 		expect(installId(storage)).toBe(id);
 		applyTelemetry({ diagnostics: false }, storage);

@@ -13,6 +13,13 @@ either service runs in the app and there is no new dependency.
 | An error | Sentry        | Its message (cleaned of addresses with queries, e-mail addresses and long numbers, 300 characters), the code file names and line numbers, which part of the app (`where`, like `purchases.buy`), app version, platform, system (iOS 18.2; Android 15 and the phone model). Once per launch for the same error, at most ten a launch |
 | A count  | TelemetryDeck | Its name (`App.opened`, `Session.started`, `Session.finished`, `Purchase.completed`), app version and build, platform and OS version, maker, brand, hardware model, logical screen size and scale, sender version, and random install and launch numbers                                                                            |
 
+`App.opened` also carries `Feature.*` parameters (`src/lib/featureUse.ts`): `on` or `off` for check-ins, reminders, syncing, the
+swap countdown and clock, smart timer, keep going on the last dilator, start screen, celebrations, streak, own swap times,
+and per platform the lock screen timer and ring-like-an-alarm (Android) or a chosen sound pack (iPhone). Only on or off,
+never a value, time, name or answer. In TelemetryDeck, count unique users of `App.opened` filtered by, say, `Feature.checkin`
+is `on` (or group by it). A phone is counted by its latest launch, so a person who changed a setting shows up after the next
+start. To add a flag, add it to `featuresInUse` and its spec. Don't send anything but `on` or `off`.
+
 On Android, errors also include the WebView major version when available. The raw user agent isn't copied into the report.
 On iPhone, use the iOS version for WebKit compatibility. The standalone compatibility page sends no reports.
 

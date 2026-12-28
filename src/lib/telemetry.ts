@@ -1,4 +1,5 @@
 import { readDeviceMetrics, type DeviceMetrics } from './deviceMetrics';
+import { featuresInUse, isSyncing, type FeatureSettings } from './featureUse';
 import { nativePlatform } from './platform';
 import { STORAGE_KEYS } from './storageKeys';
 import { SENTRY_DSN, TELEMETRYDECK } from './telemetryConfig';
@@ -12,7 +13,8 @@ import { APP_VERSION } from './version';
  * What may leave the phone is small and fixed: for an error, its message, the names of the code files and line numbers where
  * it happened, which part of the app it came from, the app version and the system (iOS 18.2, Android 15 and the phone model
  * Android reports). For a purchase problem also what the phone says about its App Store (may it buy, which country's store, production or TestFlight).
- * Counts carry their name, app, system, model and screen details, and random install and launch numbers.
+ * Counts carry their name, app, system, model and screen details, and random install and launch numbers. The count of an app
+ * opening also says which optional features are on or off (see featureUse.ts), so the number of people using each can be seen.
  * Never a schedule, a date, the history, a check-in
  * answer, a note, a dilator or anything typed. Keep it that way: nothing here takes the app's data as input.
  *
@@ -272,17 +274,24 @@ function countParameters(c: TelemetryContext, device: DeviceMetrics) {
 	};
 }
 
-export function signal(type: string, now = new Date()): void {
+/** Counts something happening. `extra` is short fixed words about the app, never anything the person entered. */
+export function signal(type: string, now = new Date(), extra: Record<string, string> = {}): void {
 	const c = context;
 	if (!c || !telemetryDeckReady()) return;
-	if (!c.metrics) return sendCount(c, type, now, {});
+	if (!c.metrics) return sendCount(c, type, now, {}, extra);
 	void c.metrics.then((device) => {
 		// Turning sharing off (even off and back on) invalidates pending counts.
-		if (context?.metrics === c.metrics) sendCount(c, type, now, device);
+		if (context?.metrics === c.metrics) sendCount(c, type, now, device, extra);
 	});
 }
 
-function sendCount(c: TelemetryContext, type: string, now: Date, device: DeviceMetrics) {
+function sendCount(
+	c: TelemetryContext,
+	type: string,
+	now: Date,
+	device: DeviceMetrics,
+	extra: Record<string, string>
+) {
 	launch ||= hex(8);
 	const event = {
 		appID: TELEMETRYDECK.appID,
@@ -291,6 +300,7 @@ function sendCount(c: TelemetryContext, type: string, now: Date, device: DeviceM
 		receivedAt: now.toISOString(),
 		type,
 		isTestMode: c.test ? 'true' : 'false',
+		...extra,
 		...countParameters(c, device)
 	};
 	try {
@@ -339,6 +349,14 @@ export function installId(storage: Keeper): string {
 	}
 }
 
+function readKept(storage: Keeper, key: string): string | null {
+	try {
+		return storage.getItem(key);
+	} catch {
+		return null;
+	}
+}
+
 /** Turning sharing off also forgets the number, so turning it on again starts as someone new. */
 export function forgetInstall(storage: Keeper) {
 	try {
@@ -353,7 +371,7 @@ export function forgetInstall(storage: Keeper) {
  * `opened` counts the app being started, once per start.
  */
 export function applyTelemetry(
-	settings: { diagnostics?: boolean },
+	settings: FeatureSettings & { diagnostics?: boolean },
 	storage: Keeper,
 	opened = false
 ) {
@@ -373,7 +391,10 @@ export function applyTelemetry(
 		installId: installId(storage),
 		metrics: telemetryDeckReady() ? (context?.metrics ?? readDeviceMetrics()) : undefined
 	});
-	if (opened) signal('App.opened');
+	if (opened) {
+		const syncing = isSyncing(readKept(storage, STORAGE_KEYS.sync));
+		signal('App.opened', new Date(), featuresInUse(settings, { platform, syncing }));
+	}
 }
 
 /** The one-time hint that says sharing exists (see DiagnosticsNotice.svelte). */

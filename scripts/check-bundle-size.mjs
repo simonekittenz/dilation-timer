@@ -15,7 +15,8 @@ const build = join(root, 'build');
 
 const BUDGET = {
 	/** The JavaScript and the styles of everything under /app, compressed as a server sends them. */
-	appJavascriptKB: 188,
+	/** December 2026: the feature counts sent with App.opened (featureUse.ts) brought it to 188.2 KB, so a little room. */
+	appJavascriptKB: 190,
 	/** December 2026: the History calendar and expandable sessions brought styles to 23.7 KB, plus 10% headroom. */
 	appStylesKB: 26,
 	/** What a visitor to the front page (/) downloads. */
