@@ -105,8 +105,10 @@ async function checkOverview(page, problems) {
 		const before = window.scrollY;
 		last.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 		if (window.scrollY !== before) return 'the timer scrolled behind the overview';
-		if (close.getBoundingClientRect().top < 0 || last.getBoundingClientRect().bottom > innerHeight)
-			return 'the overview cuts off Close or its last line';
+		const closeTop = Math.round(close.getBoundingClientRect().top);
+		const lastBottom = Math.round(last.getBoundingClientRect().bottom);
+		if (closeTop < 0 || lastBottom > innerHeight)
+			return `the overview cuts off Close or its last line (Close top ${closeTop}, last line bottom ${lastBottom}, window ${innerWidth}×${innerHeight})`;
 	});
 	if (result) problems.push(result);
 	await page.keyboard.press('Escape');
