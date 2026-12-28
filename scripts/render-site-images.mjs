@@ -100,8 +100,8 @@ async function shot(name, state) {
 		localStorage.setItem('dilation-timer:v1', blob);
 	}, JSON.stringify(state));
 	await page.goto(`${URL_BASE}/app`, { waitUntil: 'networkidle0' });
-	// room at the top for a phone's camera pill and clock, like the pictures in the store
-	await page.addStyleTag({ content: '.shell { padding-top: 48px !important; }' });
+	// Use the resting frame so both dilators and the arrow are visible, not mid-swap.
+	await page.evaluate(() => document.documentElement.classList.add('calm'));
 	await page.mouse.click(5, 5);
 	await new Promise((r) => setTimeout(r, 1500));
 	await page.screenshot({ path: join(OUT, name), type: 'webp', quality: 82 });
