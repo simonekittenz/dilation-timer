@@ -114,7 +114,7 @@ describe('the Android download', () => {
 		expect(page).toContain('Settings → Your data');
 		expect(page).toContain('Sentry');
 		expect(page).toContain('TelemetryDeck');
-		expect(page).toContain('github.com/simonekittenz/dilation-timer/issues');
+		expect(page).toContain('mailto:support@dilation.site');
 		// reachable from inside the app and from the start page
 		expect(read('src/routes/app/settings/+page.svelte').toString()).toContain(
 			'href="/app/settings/privacy"'

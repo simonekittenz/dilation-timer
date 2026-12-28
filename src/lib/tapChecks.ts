@@ -892,6 +892,12 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		shows: 'Version 2.1'
 	},
 	{
+		name: 'find the email contacts from the home page feedback link',
+		scenario: 'site-home',
+		taps: [{ css: '[data-testid="community"] a[href="/support"]' }],
+		shows: 'features@dilation.site'
+	},
+	{
 		name: 'open an answer on the support page',
 		scenario: 'site-support',
 		taps: [{ css: 'summary', text: 'new phone' }],

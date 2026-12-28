@@ -95,7 +95,7 @@
 			built Dilation Timer for myself because juggling timers was the last thing I wanted to worry
 			about during recovery. Seeing how much it helps other girls makes me incredibly happy. I want
 			to keep it free, easy to use and, of course, cute and pink. We've got enough to deal with
-			during recovery already.
+			during recovery already. <a href="/support">I’d love to hear your feedback ♡</a>
 		</p>
 		<p class="disclaimer">
 			AI has been used to write the code for the app, but never in the app itself. Everything is

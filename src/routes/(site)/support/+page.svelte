@@ -44,26 +44,35 @@
 <section class="intro">
 	<h1>Support</h1>
 	<p>
-		I'm one person, so replies can take a day or two. Something broken in Dilation Timer, or
-		something you wish it did? Tell me on GitHub (it needs a free GitHub account), and I'll have a
-		look.
+		Email me anytime. You don’t need a GitHub account. It’s just me here, so replies can take a day
+		or two.
 	</p>
 </section>
 
 <div class="ways">
-	<a class="card way" href={PROBLEM_URL} rel="noopener noreferrer">
+	<div class="card way">
+		<strong>Get help</strong>
+		<span>Stuck somewhere? Tell me what you’re trying to do.</span>
+		<a href="mailto:support@dilation.site">support@dilation.site</a>
+	</div>
+	<div class="card way">
 		<strong>Report a problem</strong>
-		<span>What happened, and which phone you're on, is plenty.</span>
-	</a>
-	<a class="card way" href={IDEA_URL} rel="noopener noreferrer">
+		<span>Tell me what happened and which phone you’re using.</span>
+		<a href="mailto:bugs@dilation.site">bugs@dilation.site</a>
+	</div>
+	<div class="card way">
 		<strong>Suggest a feature</strong>
-		<span>Most of what's in the app started as someone's idea.</span>
-	</a>
-	<a class="card way" href={ISSUES_URL} rel="noopener noreferrer">
-		<strong>See what's been asked</strong>
-		<span>Your idea may already be on the list. Add to it.</span>
-	</a>
+		<span>What would make your sessions a little easier?</span>
+		<a href="mailto:features@dilation.site">features@dilation.site</a>
+	</div>
 </div>
+
+<p class="more">
+	Prefer GitHub? You can <a href={PROBLEM_URL} rel="noopener noreferrer">report a problem</a>,
+	<a href={IDEA_URL} rel="noopener noreferrer">suggest a feature</a> or
+	<a href={ISSUES_URL} rel="noopener noreferrer">browse issues</a>. Posts are public, so please
+	leave out personal details.
+</p>
 
 <section class="answers" aria-labelledby="answers">
 	<h2 id="answers">Quick answers</h2>
@@ -109,18 +118,14 @@
 	.way {
 		display: grid;
 		gap: 0.3rem;
-		align-content: start;
+		grid-template-rows: auto 1fr auto;
 		padding: 1.1rem 1.2rem;
-		color: var(--ink);
-		text-decoration: none;
+		overflow-wrap: anywhere;
 	}
 	.way strong {
 		color: var(--accent-strong);
 		font-size: 1.1rem;
 		font-weight: 900;
-	}
-	.way:hover {
-		border-color: var(--accent);
 	}
 	.answers {
 		display: grid;

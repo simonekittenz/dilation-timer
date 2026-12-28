@@ -10,7 +10,7 @@
 	{#if heading}
 		<h1>Terms of use ✿</h1>
 	{/if}
-	<p class="muted updated">Dilation timer · last updated 21 December 2026</p>
+	<p class="muted updated">Dilation timer · last updated 28 December 2026</p>
 
 	<section class="card">
 		<h2>The short version</h2>
@@ -79,10 +79,9 @@
 	<section class="card">
 		<h2>Questions</h2>
 		<p>
-			If you have a question about these terms, you can ask it at
-			<a href="https://github.com/simonekittenz/dilation-timer/issues" rel="noopener noreferrer">
-				github.com/simonekittenz/dilation-timer/issues
-			</a>. If these terms ever change in a way that matters, the date at the top changes too.
+			If you have a question about these terms, email me at
+			<a href="mailto:support@dilation.site">support@dilation.site</a>. If these terms ever change
+			in a way that matters, the date at the top changes too.
 		</p>
 	</section>
 </div>

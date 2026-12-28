@@ -38,7 +38,7 @@ describe('the website, apart from the app', () => {
 		expect(header).toContain(':global(html.calm) .brand:hover img');
 		expect(read(SITE_PAGES.home)).toContain('<p class="eyebrow">Dilation Timer</p>');
 		expect(read(SITE_PAGES.get)).toContain('<h1>Get Dilation Timer</h1>');
-		expect(read(SITE_PAGES.support)).toContain('Something broken in Dilation Timer');
+		expect(read(SITE_PAGES.support)).toContain('Support · Dilation Timer');
 	});
 
 	it('links to its pages from the header and the footer, and to the support places', () => {
@@ -47,6 +47,12 @@ describe('the website, apart from the app', () => {
 		const footer = read('src/lib/site/SiteFooter.svelte');
 		for (const href of ['/privacy', '/terms', '/support'])
 			expect(footer).toContain(`href="${href}"`);
+		const contacts = [...read(SITE_PAGES.support).matchAll(/href="mailto:([^"]+)"/g)];
+		expect(contacts.map((match) => match[1]).sort()).toEqual([
+			'bugs@dilation.site',
+			'features@dilation.site',
+			'support@dilation.site'
+		]);
 		const links = read('src/lib/site/links.ts');
 		expect(links).toContain('https://github.com/simonekittenz/dilation-timer');
 		for (const template of ['problem', 'idea']) {

@@ -55,9 +55,8 @@
 		</p>
 	</div>
 	<p>
-		Something not quite right? Email me privately at <a href="mailto:support@dilation.site">
-			support@dilation.site
-		</a>.
+		Spotted a bug? Email me at <a href="mailto:bugs@dilation.site">bugs@dilation.site</a>. Need help
+		installing the app? Write to <a href="mailto:support@dilation.site">support@dilation.site</a>.
 	</p>
 	<p>Thank you for helping me out ♡ Simone</p>
 </article>

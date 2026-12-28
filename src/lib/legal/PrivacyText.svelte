@@ -9,7 +9,7 @@
 	{#if heading}
 		<h1>Privacy ✿</h1>
 	{/if}
-	<p class="muted updated">Dilation timer · last updated 26 December 2026</p>
+	<p class="muted updated">Dilation timer · last updated 28 December 2026</p>
 
 	<section class="card">
 		<h2>The short version</h2>
@@ -171,10 +171,9 @@
 	<section class="card">
 		<h2>Questions</h2>
 		<p>
-			If you have a question about this page, you can ask it at
-			<a href="https://github.com/simonekittenz/dilation-timer/issues" rel="noopener noreferrer">
-				github.com/simonekittenz/dilation-timer/issues
-			</a>. If this page ever changes in a way that matters, the date at the top changes too.
+			If you have a question about privacy, email me at
+			<a href="mailto:support@dilation.site">support@dilation.site</a>. If this page ever changes in
+			a way that matters, the date at the top changes too.
 		</p>
 	</section>
 </div>
