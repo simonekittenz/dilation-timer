@@ -103,7 +103,7 @@ async function checkOverview(page, problems) {
 		const last = sheet.querySelector('.note');
 		const close = sheet.querySelector('[aria-label="Close"]');
 		const before = window.scrollY;
-		last.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+		last.scrollIntoView({ block: 'end', behavior: 'instant' });
 		if (window.scrollY !== before) return 'the timer scrolled behind the overview';
 		const closeTop = Math.round(close.getBoundingClientRect().top);
 		const lastBottom = Math.round(last.getBoundingClientRect().bottom);
