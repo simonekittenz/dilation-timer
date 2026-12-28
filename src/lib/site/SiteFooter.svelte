@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { GITHUB_URL } from './links';
+	import { GITHUB_URL, YOUTUBE_URL } from './links';
 </script>
 
 <footer>
@@ -8,6 +8,7 @@
 		<a href="/terms">Terms</a>
 		<a href="/whats-new">What's new</a>
 		<a href="/support">Support</a>
+		<a href={YOUTUBE_URL} rel="noopener noreferrer">YouTube</a>
 		<a href={GITHUB_URL} rel="noopener noreferrer">GitHub</a>
 	</nav>
 	<p>

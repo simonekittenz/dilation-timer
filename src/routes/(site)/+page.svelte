@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { YOUTUBE_URL } from '#lib/site/links.ts';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { isNative } from '#lib/platform.ts';
@@ -96,6 +97,10 @@
 			about during recovery. Seeing how much it helps other girls makes me incredibly happy. I want
 			to keep it free, easy to use and, of course, cute and pink. We've got enough to deal with
 			during recovery already. <a href="/support">I’d love to hear your feedback ♡</a>
+		</p>
+		<p>
+			I'm also making little videos on
+			<a href={YOUTUBE_URL} rel="noopener noreferrer">my YouTube channel</a>.
 		</p>
 		<p class="disclaimer">
 			AI has been used to write the code for the app, but never in the app itself. Everything is
