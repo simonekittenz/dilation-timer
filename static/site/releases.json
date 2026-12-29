@@ -1,5 +1,51 @@
 [
 	{
+		"version": "2.3",
+		"date": "2026-12-29",
+		"items": [
+			{
+				"title": "A calmer History",
+				"text": "Browse your sessions month by month in a calendar, and tap a session to unfold its timing and check-in. Cards are more compact, and you can select several sessions to delete them or manage their check-ins together. Days you completed now glow in a soft dusty lavender"
+			},
+			{
+				"title": "Stop early and still save it",
+				"text": "Need to end a session before the timer is done? Tap Stop, then Stop and save, or discard it"
+			},
+			{
+				"title": "Your session, explained",
+				"text": "The session overview now explains every step of the timer in plain words, keeps its header in view while you scroll, and has the start and swap settings right there"
+			},
+			{
+				"title": "A first sound check",
+				"text": "When you start, the app plays a quick sound check, and the lock-screen alerts are explained"
+			},
+			{
+				"title": "Share your history",
+				"text": "Save or share your sessions and check-ins together as a CSV file"
+			},
+			{
+				"title": "A tidier Settings",
+				"text": "The menu is grouped by what you want to do, About the App comes first (with your version, updates, sharing the app and a review link), About you is now Your recovery, the schedule tools are split up, and swap settings fold away neatly. Every on/off setting now uses the same switch"
+			},
+			{
+				"title": "A shorter schedule page",
+				"text": "Sessions per day and which days now sit behind one tidy Change button, shown as a title like “2 sessions every other day”"
+			},
+			{
+				"title": "A friendlier look",
+				"text": "Bunny or kitty peeks over the cards and choices while you set up, holds today's routine, and appears on the finished routine card. Successes use a soft jade, and a few emojis fewer"
+			},
+			{
+				"title": "Help me fix bugs",
+				"text": "The apps now also count, anonymously, which optional features are switched on, so I know what to improve. Never your history, notes or anything you typed. Settings → Your data turns it off, and the privacy page says exactly what is sent"
+			},
+			{
+				"title": "On the website",
+				"text": "Email is now the main way to get help, the front page pictures are fresh, and there is a link to my YouTube channel"
+			}
+		]
+	},
+	{
 		"version": "2.2",
 		"date": "2026-12-24",
 		"items": [
