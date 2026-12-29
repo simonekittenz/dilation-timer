@@ -1,6 +1,6 @@
 import { addDays, dayNumber } from './dates';
-import { onPatternDay } from './dayPattern';
-import type { LogEntry, Phase, Settings, SlotId, SlotStatus, SlotView } from './types';
+import { onPatternDay, weekdayNames } from './dayPattern';
+import type { DayPattern, LogEntry, Phase, Settings, SlotId, SlotStatus, SlotView } from './types';
 
 export const SLOT_LABELS: Record<SlotId, string> = {
 	morning: 'Morning',
@@ -83,6 +83,15 @@ export function sessionsChoice(slots: SlotId[]): SessionsChoice {
 	for (const [choice, pair] of Object.entries(PAIRS))
 		if (pair[0] === slots[0] && pair[1] === slots[1]) return choice as SessionsChoice;
 	return 'morning-evening';
+}
+
+/** A phase's routine as a short title: "2 sessions per day", "1 session every other day", "Rest days". */
+export function routineTitle(slots: SlotId[], days: DayPattern | undefined): string {
+	if (slots.length === 0) return 'Rest days';
+	const sessions = `${slots.length} session${slots.length === 1 ? '' : 's'}`;
+	if (days?.kind === 'every-other') return `${sessions} every other day`;
+	if (days?.kind === 'weekdays') return `${sessions} on ${weekdayNames(days.days)}`;
+	return `${sessions} per day`;
 }
 
 /** The parts of the day for a choice. Morning & evening is the usual one. */

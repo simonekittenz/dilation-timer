@@ -10,6 +10,7 @@ import {
 	PAIR_CHOICES,
 	phaseForDate,
 	phaseProgress,
+	routineTitle,
 	sessionsChoice,
 	sharedPair,
 	slotsForChoice,
@@ -389,5 +390,19 @@ describe('one choice for the whole schedule', () => {
 		const out = withPair(phases, 'morning-afternoon', () => true);
 		expect(at(out, 1).slots).toEqual(['morning', 'afternoon']);
 		expect(sharedPair(out, () => true)).toBe('morning-afternoon');
+	});
+});
+
+describe('the title of a routine', () => {
+	it('counts the sessions and says on which days', () => {
+		expect(routineTitle([], undefined)).toBe('Rest days');
+		expect(routineTitle(['daily'], undefined)).toBe('1 session per day');
+		expect(routineTitle(['morning', 'evening'], undefined)).toBe('2 sessions per day');
+		expect(routineTitle(['morning', 'evening'], { kind: 'every-other' })).toBe(
+			'2 sessions every other day'
+		);
+		expect(routineTitle(['daily'], { kind: 'weekdays', days: [4, 0, 2] })).toBe(
+			'1 session on Mon, Wed, Fri'
+		);
 	});
 });

@@ -3,12 +3,17 @@
 	import {
 		DAY_CHOICES,
 		daysChoice,
-		describePattern,
 		patternForChoice,
 		toggleWeekday,
 		WEEKDAY_NAMES
 	} from './dayPattern';
-	import { SESSION_CHOICES, sessionsChoice, slotsForChoice } from './schedule';
+	import {
+		routineTitle,
+		SESSION_CHOICES,
+		sessionsChoice,
+		SLOT_EMOJI,
+		slotsForChoice
+	} from './schedule';
 	import type { DayPattern, SlotId } from './types';
 
 	let {
@@ -18,9 +23,7 @@
 
 	let open = $state(false);
 
-	const sessions = $derived(
-		SESSION_CHOICES.find((c) => c.value === sessionsChoice(slots)) ?? SESSION_CHOICES[0]
-	);
+	const icons = $derived(slots.map((slot) => SLOT_EMOJI[slot]).join(''));
 
 	function showDialog(dialog: HTMLDialogElement) {
 		const root = document.documentElement;
@@ -36,13 +39,9 @@
 
 <div class="sect" data-testid="phase-routine">
 	<div class="field-row">
-		<span class="text">
-			<span class="label small">Sessions per day</span>
-			<span class="value-line">
-				{sessions?.icon}
-				{sessions?.label}{#if slots.length > 0 && days}
-					· {describePattern(days)}{/if}
-			</span>
+		<span class="title">
+			{#if slots.length > 0}<span aria-hidden="true">{icons}</span>{/if}
+			{routineTitle(slots, days)}
 		</span>
 		<button class="pill" data-testid="phase-routine-open" onclick={() => (open = true)}>
 			Change
@@ -103,7 +102,7 @@
 {/if}
 
 <style>
-	.value-line {
+	.title {
 		font-weight: 800;
 		color: var(--ink);
 	}
