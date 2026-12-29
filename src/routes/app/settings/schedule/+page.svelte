@@ -15,24 +15,15 @@
 	} from '#lib/phases.ts';
 	import {
 		PAIR_CHOICES,
-		SESSION_CHOICES,
 		phaseProgress,
-		sessionsChoice,
 		sharedPair,
-		slotsForChoice,
 		withPair,
 		type TwoSessions
 	} from '#lib/schedule.ts';
 	import { useSettingsForm } from '#lib/settingsForm.svelte.ts';
 	import ChoiceChips from '#lib/ChoiceChips.svelte';
-	import {
-		DAY_CHOICES,
-		daysChoice,
-		describePattern,
-		patternForChoice,
-		toggleWeekday,
-		WEEKDAY_NAMES
-	} from '#lib/dayPattern.ts';
+	import { describePattern } from '#lib/dayPattern.ts';
+	import PhaseRoutine from '#lib/PhaseRoutine.svelte';
 	import StepsEditor from '#lib/StepsEditor.svelte';
 	import DilatorTools from '#lib/DilatorTools.svelte';
 	import Stepper from '#lib/Stepper.svelte';
@@ -207,44 +198,7 @@
 			</span>
 		</summary>
 		<div class="body sections">
-			<div class="sect">
-				<span class="label small">Sessions per day</span>
-				<ChoiceChips
-					label="Sessions per day"
-					value={sessionsChoice(phase.slots)}
-					options={SESSION_CHOICES}
-					onchange={(choice) => (phase.slots = slotsForChoice(choice))}
-				/>
-			</div>
-
-			{#if phase.slots.length > 0}
-				<div class="sect" data-testid="phase-days">
-					<span class="label small">On which days</span>
-					<ChoiceChips
-						label="On which days"
-						value={daysChoice(phase.days)}
-						options={DAY_CHOICES}
-						onchange={(choice) => (phase.days = patternForChoice(choice))}
-					/>
-					{#if phase.days?.kind === 'weekdays'}
-						{const chosen = $derived(phase.days.days)}
-						<div class="row weekdays" role="group" aria-label="Chosen days">
-							{#each WEEKDAY_NAMES as name, weekday (weekday)}
-								<button
-									type="button"
-									class={['pill', { strong: chosen.includes(weekday) }]}
-									aria-pressed={chosen.includes(weekday)}
-									onclick={() => (phase.days = toggleWeekday(phase.days, weekday))}
-								>
-									{name}
-								</button>
-							{/each}
-						</div>
-					{:else if phase.days?.kind === 'every-other'}
-						<p class="hint">Starts on the first day of this phase.</p>
-					{/if}
-				</div>
-			{/if}
+			<PhaseRoutine bind:slots={phase.slots} bind:days={phase.days} />
 
 			{#if phase.toDay !== null}
 				{const end = $derived(phase.toDay)}

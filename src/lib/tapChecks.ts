@@ -914,7 +914,12 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	{
 		name: 'choose three times a day for the current phase, and see it on Today',
 		scenario: 'settings-schedule',
-		taps: [{ css: '#current-phase button', text: 'Three times a day' }, 'Today'],
+		taps: [
+			{ css: '#current-phase [data-testid="phase-routine-open"]' },
+			{ css: '#current-phase button', text: 'Three times a day' },
+			{ css: '#current-phase dialog button', text: 'Done' },
+			'Today'
+		],
 		shows: 'Afternoon'
 	},
 
@@ -1033,13 +1038,17 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	{
 		name: 'choose every other day for a phase, and it says so',
 		scenario: 'settings-schedule',
-		taps: [{ css: '#current-phase [data-testid="phase-days"] button', text: 'Every other day' }],
+		taps: [
+			{ css: '#current-phase [data-testid="phase-routine-open"]' },
+			{ css: '#current-phase [data-testid="phase-days"] button', text: 'Every other day' }
+		],
 		shows: 'Starts on the first day of this phase.'
 	},
 	{
 		name: 'choose days of the week for a phase, and add Tuesday',
 		scenario: 'settings-schedule',
 		taps: [
+			{ css: '#current-phase [data-testid="phase-routine-open"]' },
 			{ css: '#current-phase [data-testid="phase-days"] button', text: 'Chosen days' },
 			{ css: '#current-phase [aria-label="Chosen days"] button', text: 'Tue' }
 		],
