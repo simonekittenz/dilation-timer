@@ -1,7 +1,7 @@
 // Copies the sound packs into the built app: native-sounds/<pack>/<sound>.caf becomes build/packs/<pack>/<sound>.caf.
 //   It runs at the end of `npm run build:native` (the iPhone and Android builds), never for the website.
 //
-// They are only added when the build is made with VITE_SOUND_PACKS=1: until the purchase exists the packs are not released.
+// They are only added when the build is made with VITE_SOUND_PACKS=1, which `npm run ios:archive` and `ios:testflight` set by themselves.
 // The packs are sold in the iPhone app and are not in this repository (they are in .gitignore): they live on the Mac that
 // makes the iPhone build. Without the folder this does nothing, so the project still builds for everyone else.
 // Android leaves them out of the app itself (`ignoreAssetsPattern` in android/app/build.gradle), and the iPhone build

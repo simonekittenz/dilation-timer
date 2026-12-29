@@ -38,6 +38,10 @@ const buildDir = join(root, 'ios/build');
 const mode = process.argv[2];
 const unsigned = process.argv.includes('--unsigned');
 
+// The real builds (archive, TestFlight) carry the sound packs: they are part of the iPhone app. Set VITE_SOUND_PACKS=0 for one without.
+// Set before anything is built, so the web build and the pack copy see it too.
+if (mode !== '--check') process.env.VITE_SOUND_PACKS ??= '1';
+
 if (!['--check', '--archive', '--upload'].includes(mode)) {
 	console.error('Usage: node scripts/build-ios.mjs --check | --archive [--unsigned] | --upload');
 	process.exit(1);
@@ -60,8 +64,9 @@ if (spawnSync('xcodebuild', ['-version']).status !== 0)
 // the web app, copied into the iOS project
 run('npm', ['run', 'cap:sync']);
 
-// With VITE_SOUND_PACKS=1 the build has the sound packs, which are not in the repository (see scripts/add-packs.mjs): then
-// a release without the files would give people packs that stay silent. Only the quick simulator check may go on without.
+// With VITE_SOUND_PACKS=1 (the default for archive and TestFlight, see above) the build has the sound packs, which are not in the
+// repository (see scripts/add-packs.mjs): a release without the files would give people packs that stay silent, so it stops.
+// Only the quick simulator check may go on without.
 const withPacks = process.env.VITE_SOUND_PACKS === '1';
 if (withPacks && !existsSync(join(iosApp, 'App/public/packs'))) {
 	const message =

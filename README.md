@@ -195,7 +195,7 @@ page sleeps or the app is closed and reopened.
   per release (the script works out whether the current one is already published). Direct installs offer
   the Google Play test first and the APK as an alternative. Play builds link to the store for updates.
 - **iPhone app:** `npm run apk` first (it raises the version for both apps), then `npm run ios:testflight`
-  signs the app and uploads it to App Store Connect. In App Store Connect, add the new version, pick the build,
+  signs the app, with the sound packs, and uploads it to App Store Connect. In App Store Connect, add the new version, pick the build,
   paste the "What's new" text and press **Add for Review**; the App Store does the updating. The account steps
   and the listing text are in [`docs/app-store.md`](docs/app-store.md).
 - **Dependencies:** Dependabot opens a pull request a week for npm (minor and patch together, a major on its own) and one a
@@ -205,7 +205,7 @@ page sleeps or the app is closed and reopened.
   and it is the start of the App Store's "What's new". Then run `npm run releases` and commit
   `static/site/releases.json` with it: the website's [What's new](https://dilation.site/whats-new) page and the app's
   Settings → About the App → What's new both read that file (`npm run coverage` fails when it is out of date).
-- **Google Play (closed testing):** `npm run aab` builds the bundle to upload, signed with a separate upload key. The
+- **Google Play (closed testing):** `npm run aab` builds the bundle to upload (copy it to `~/Desktop/Play-Store-assets/`), signed with a separate upload key. The
   account steps, form answers and listing text are in [`docs/play-store.md`](docs/play-store.md). The
   privacy policy the listing needs is the app's own `/privacy` page.
 - **Signing key:** the release key lives **outside** this folder, in `~/.dilation-timer-signing`. Keep a

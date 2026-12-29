@@ -478,18 +478,18 @@ made by Hio uwu (credited in the app, `PACK_CREDIT` in `src/lib/soundPacks.ts`) 
   loudness (alarms -10 dB, the small start sound -14 dB), and limits the peaks to -1 dBFS. It prints before and after, and
   rerunning it is safe. CAF with IMA4 plays in the app's audio plugin and is also a format an iPhone notification can name
   (an `.m4a` of Apple Lossless cannot be used there).
-- **The packs are switched off unless the build is made with `VITE_SOUND_PACKS=1`** (for example
-  `VITE_SOUND_PACKS=1 npm run ios:testflight`). Without it the iPhone app has no pack files and no "Sound packs" section, and a
-  pack chosen earlier is ignored. So an ordinary release can never give them away; only a TestFlight build made on purpose has them.
-  The development server always shows the section.
+- **The packs are part of the iPhone app.** `npm run ios:archive` and `npm run ios:testflight` set `VITE_SOUND_PACKS=1` by themselves
+  and stop if `native-sounds/` is missing. `VITE_SOUND_PACKS=0 npm run ios:testflight` makes a build without them (no pack files, no
+  "Sound packs" section, a pack chosen earlier is ignored). The website, Android and `ios:check` never have them. The development
+  server always shows the section.
 - `npm run build:native` runs `scripts/add-packs.mjs`, which (with the switch on) copies them to `build/packs`. Without the folder it
   does nothing, so the project still builds for anyone else. The website build (`npm run build`) never has them.
 - Android leaves them out of the app (`ignoreAssetsPattern` in `android/app/build.gradle`: `!packs`), and with the switch on
   `npm run ios:archive` / `ios:testflight` stop if the files are missing.
 - `src/lib/soundPacks.ts` says which pack sound plays where. The plugin plays the pack's file when the app has it and the app's
   own sound otherwise; locked-screen notifications name the pack's file too.
-- **The purchase is built** (below). Not done: packs on Android. A build with the packs (`VITE_SOUND_PACKS=1`) has them locked
-  until bought, so it can go to the App Store once the three purchases are approved with that version.
+- **The purchase is built** (below). Not done: packs on Android. The iPhone build has the packs locked
+  until bought, so the three purchases must be approved with the app version that goes to the App Store.
 
 ### Syncing through iCloud Drive (iPhone)
 

@@ -1,6 +1,6 @@
 ---
 name: Release
-description: Prepare or publish a Dilation timer release for the website, Android on GitHub, or iPhone on TestFlight and the App Store.
+description: Prepare or publish a Dilation timer release for the website, Android on GitHub, the Google Play bundle, or iPhone on TestFlight and the App Store.
 ---
 
 ## Before a release
@@ -20,8 +20,10 @@ A push to `main` starts CI, and also deploys the website. Don't trust it blindly
 
 - **Website only:** push the intended commits to `main` and verify the production site. No native version bump is needed.
 - **New native version:** run `npm run apk` first, including for a new iPhone version. It signs and checks the APK and sets the shared version. Verify the resulting version matches the release notes. Review and commit `android/app/build.gradle` and `src/lib/appRelease.json` together. Keep the APK and signing material out of Git.
-- **Android:** push the release commit to `main`, then run `npm run apk:publish` from that commit. The script creates the GitHub release and attaches `Dilation-timer.apk`. Verify the tag, attachment, and the website’s `/downloads/Dilation-timer.apk` link. Google Play is a separate workflow (`docs/play-store.md`), only when requested.
-- **iPhone:** run `npm run ios:testflight` to upload the build. Verify the version and build in App Store Connect. For an App Store submission, follow section 7 of `docs/app-store.md`: select the processed build, use the release notes for “What’s New”, and submit for review. A TestFlight-only request stops before submission.
+- **Android:** push the release commit to `main`, then run `npm run apk:publish` from that commit. The script creates the GitHub release and attaches `Dilation-timer.apk`. Verify the tag, attachment, and the website’s `/downloads/Dilation-timer.apk` link.
+- **iPhone:** run `npm run ios:testflight` to upload the build. It includes the paid sound packs by itself (`VITE_SOUND_PACKS=1`, from `native-sounds/` on this Mac) and stops if they are missing: never ship an iPhone build without them, and never set `VITE_SOUND_PACKS=0` unless the user asks. Mention the packs in the release notes. Verify the version and build in App Store Connect. For an App Store submission, follow section 7 of `docs/app-store.md`: select the processed build, use the release notes for “What’s New”, and submit for review. A TestFlight-only request stops before submission.
+- **Google Play (test track):** after the release commit is pushed, run `npm run aab`. It reuses the version (the Play code is the website's code plus one) and writes `android/app/build/outputs/signing/Dilation-timer-play.aab`, signed with the upload key. Copy it to `~/Desktop/Play-Store-assets/Dilation-Timer-<version>-<code>.aab` and tell the user the path: uploading in the Play Console is theirs (`docs/play-store.md`). Always do this when the request is for all platforms, Android or Play.
+- **All platforms** means all of: website (push), Android on GitHub (`apk:publish`), iPhone (`ios:testflight`, with sound packs) and the Play bundle (`aab`, copied to the Desktop). Checklist before reporting done: tag and APK on GitHub, site live, iPhone build uploaded, `.aab` on the Desktop.
 - **What's New for the App Store:** whenever the iPhone app is part of a release, end your report with a ready-to-paste text in one code block. Make it from `docs/release-notes/<version>.md`: plain text only (the App Store shows no Markdown: no `**`, no `-`), a short line first, then one `•` bullet per feature in the same words people will see, well under the 4000 character limit. Never leave it out, and never make the user ask for it.
 
 Report the version, release commit, and verified status of each requested channel, and the "What's New" text when iPhone is one of them. If a step fails or an upload is still processing, identify the pending step and check what already exists before retrying.

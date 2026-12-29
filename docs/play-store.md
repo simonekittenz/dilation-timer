@@ -85,7 +85,8 @@ Permissions the Play build asks for: notifications, exact alarms, wake lock, res
    (`npm run apk` keeps that line.) Update the tester tap check and flow map link for the public release.
 2. Later releases: raise the version with `npm run apk` (that also updates the downloadable file), then
    `npm run aab`, and upload the bundle to the **Production** track. Each upload must have a higher version
-   code than the one before. Rebuilding the same version with `npm run aab` reuses its reserved Play code.
+   code than the one before. Rebuilding the same version with `npm run aab` reuses its reserved Play code. Copy the bundle to
+   `~/Desktop/Play-Store-assets/Dilation-Timer-<version>-<code>.aab`, as for the earlier releases.
 
 ## Listing text (copy and paste)
 
