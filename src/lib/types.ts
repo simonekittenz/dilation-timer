@@ -53,6 +53,8 @@ export interface Phase {
 export interface Messages {
 	running: string[];
 	done: string[];
+	early?: string[];
+	welcome?: string[];
 }
 
 /** A pack of alarm sounds, sold in the iPhone app. No pack means the app's own sounds. */
@@ -189,6 +191,8 @@ export interface ActiveSession {
 	alertSince?: number | null;
 	/** Stop and save may show the finish screen long after the timer was paused or ended. */
 	finishScreenAt?: number;
+	/** Stopped by hand before half of the original planned time with the dilators. */
+	shortFinish?: boolean;
 	/** Extra gentle time added with "+1 min" on the switch screen. Applies to this switch only. */
 	windowExtraMs?: number;
 	/** "Chill out, I'm on it": no nudging before this moment. Applies to this switch only. */

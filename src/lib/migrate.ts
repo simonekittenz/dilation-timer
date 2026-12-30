@@ -74,6 +74,10 @@ function migrateMessages(saved: Partial<Settings>, base: Settings): Settings['me
 	const lastDone = must(base.messages.done.at(-1), 'the last default "done" message');
 	return {
 		running: saved.messages?.running ?? base.messages.running,
+		welcome:
+			saved.messages?.welcome ??
+			(saved.messages?.running?.length === 0 ? [] : base.messages.welcome),
+		early: saved.messages?.early ?? (saved.messages?.done?.length === 0 ? [] : base.messages.early),
 		// the old default named the bunny; it now follows whichever friend you pick
 		done: (saved.messages?.done ?? base.messages.done).map((m) =>
 			m === OLD_BUNNY_MESSAGE ? lastDone : m

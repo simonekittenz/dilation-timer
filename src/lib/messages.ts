@@ -12,6 +12,16 @@ export const DEFAULT_MESSAGES: Messages = {
 		'You and {name} make a great team.',
 		'Deep breath in… and out… 🫧'
 	],
+	welcome: [
+		'Welcome back ♡ Let’s take it slow.',
+		'I’m so glad you’re here again ♡',
+		'It’s lovely to see you again 🌸'
+	],
+	early: [
+		'Let’s leave it at this for now ♡',
+		'It’s okay to stop here ♡',
+		'A little time counts too 🌸'
+	],
 	done: [
 		'You did it! So proud of you 🎀',
 		'Another one done. Consistency is magic ✨',

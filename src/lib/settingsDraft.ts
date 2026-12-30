@@ -8,10 +8,17 @@ import type { Phase, Settings } from './types';
 export interface MessageText {
 	running: string;
 	done: string;
+	early: string;
+	welcome: string;
 }
 
 export function messagesToText(m: Settings['messages']): MessageText {
-	return { running: m.running.join('\n'), done: m.done.join('\n') };
+	return {
+		running: m.running.join('\n'),
+		done: m.done.join('\n'),
+		early: m.early?.join('\n') ?? '',
+		welcome: m.welcome?.join('\n') ?? ''
+	};
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -82,6 +89,8 @@ export function buildSettings(draft: Settings, text: MessageText): Settings | nu
 		dilators,
 		messages: {
 			running: parseMessages(text.running),
+			early: parseMessages(text.early),
+			welcome: parseMessages(text.welcome),
 			done: parseMessages(text.done)
 		},
 		phases

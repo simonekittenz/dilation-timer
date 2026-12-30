@@ -362,9 +362,22 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 	{
 		name: 'stop and save a partial session, skipping the remaining dilators',
 		scenario: 'timer-running',
-		taps: ['Stop', 'Stop and save', 'Yay!'],
+		taps: ['Stop', 'Stop and save', 'Done ♡'],
 		shows: 'Morning Done',
 		gone: 'Next dilator'
+	},
+	{
+		name: 'a short finish has a quiet goodbye',
+		scenario: 'timer-early',
+		taps: ['Done ♡'],
+		shows: 'Morning Done'
+	},
+	{
+		name: 'a first session back can end gently too',
+		scenario: 'timer-return',
+		taps: ['Stop', 'Stop and save'],
+		shows: 'Thank you for showing up',
+		gone: 'Yay!'
 	},
 	{
 		name: 'stop and save a paused timer with its actual time',

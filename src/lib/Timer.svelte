@@ -14,6 +14,7 @@
 	import { displayName, sizeStep } from './dilators';
 	import { createHoldRepeat } from './holdRepeat';
 	import { pickMessage } from './messages';
+	import { backAfterBreak } from './sinceLast';
 	import { must } from './must';
 	import {
 		ADJUST_MS,
@@ -116,6 +117,8 @@
 		minus.up();
 		plus.up();
 	});
+	const returning = $derived(backAfterBreak(store.log, s.startedAt));
+	const gentle = $derived(s.phase === 'finished' && s.shortFinish);
 	const bubble = $derived.by(() => {
 		const m = store.settings.messages;
 		const name = current.nickname || current.label;
@@ -123,9 +126,12 @@
 		if (overrun) return "Your planned time is up ♡ Finish whenever you're ready.";
 		if (s.phase === 'running') {
 			const minute = Math.floor((store.now - s.stepStartedAt) / 60_000);
+			if (s.stepIndex === 0 && minute === 0 && returning)
+				return pickMessage(m.welcome ?? [], s.id, name, pet);
 			return pickMessage(m.running, `${s.id}:${s.stepIndex}:${minute}`, name, pet);
 		}
-		if (s.phase === 'finished') return pickMessage(m.done, `${s.id}:done`, name, pet);
+		if (s.phase === 'finished')
+			return pickMessage(gentle ? (m.early ?? []) : m.done, `${s.id}:done`, name, pet);
 		return null;
 	});
 
@@ -134,10 +140,10 @@
 	// the same light-up for the clock: each press of -1, +1, Continue, or "I switched" restarts it
 	let clockLit = $state(0);
 
-	const conquered = $derived(s.phase === 'finished' ? store.conquered : []);
+	const conquered = $derived(s.phase === 'finished' && !gentle ? store.conquered : []);
 	// the history does not have this session yet, so it is what it is compared with
 	const summary = $derived(summarizeSession(s));
-	const praised = $derived(summary ? praise(summary, store.log) : []);
+	const praised = $derived(summary && !gentle ? praise(summary, store.log) : []);
 
 	// Without anything to read or choose, the all-done screen closes by itself after a while: the Yay
 	// button fills up and, when it is full, the session is filed away. Touching the screen stops it (someone
@@ -600,9 +606,9 @@
 	{:else}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div class="stage" onpointerdown={() => (autoClosing = false)}>
-			<div class={asked ? 'compact-finish' : 'full-finish'}>
-				<Mascot mood="done" size={asked ? 64 : 120} />
-				<p class="title">All done, you did it! 🎉</p>
+			<div class={asked || gentle ? 'compact-finish' : 'full-finish'}>
+				<Mascot mood={gentle ? 'happy' : 'done'} size={asked || gentle ? 64 : 120} />
+				<p class="title">{gentle ? 'Thank you for showing up ♡' : 'All done, you did it! 🎉'}</p>
 				<p class="big">Take the last one out 🌸</p>
 			</div>
 			{#each conquered as d (d.id)}
@@ -674,7 +680,7 @@
 				onclick={() => finishNow(true)}
 			>
 				{#if autoClosing}{#key autoRun}<span class="fill" aria-hidden="true"></span>{/key}{/if}
-				<span class="words">Yay! ♡</span>
+				<span class="words">{gentle ? 'Done ♡' : 'Yay! ♡'}</span>
 			</button>
 			<button class="btn ghost more" onclick={moreStatistics} data-testid="more-stats">
 				More statistics

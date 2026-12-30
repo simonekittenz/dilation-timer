@@ -34,6 +34,8 @@ describe('messages', () => {
 		});
 		expect(custom.messages.running).toEqual(['mine']);
 		expect(custom.messages.done).toEqual([]);
+		expect(custom.messages.early).toEqual([]);
+		expect(custom.messages.welcome).toEqual(DEFAULT_MESSAGES.welcome);
 	});
 
 	it('carries nicknames into session steps', () => {

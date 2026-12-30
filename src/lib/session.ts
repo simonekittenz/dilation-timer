@@ -275,15 +275,27 @@ export function adjust(s: ActiveSession, deltaMs: number, now: number): ActiveSe
 	return { ...next, warned: remainingMs(next, now) <= WARN_MS ? s.warned : false };
 }
 
+/** Before Stop trims the plan, compare time held (without swaps or pauses) with the whole routine. */
+function beforeHalfway(s: ActiveSession, end: number) {
+	const held = s.records.reduce(
+		(sum, r) => sum + (r.endedAt ?? end) - r.startedAt - (r.switchedAfterMs ?? 0),
+		0
+	);
+	const planned = s.steps.reduce((sum, step) => sum + step.minutes * 60_000, 0);
+	return held < planned / 2;
+}
+
 /** Ends the current timer right now (e.g. "next dilator" or "I'm done early"). */
 export function skipStep(s: ActiveSession, now: number): ActiveSession {
 	if (s.phase !== 'running') return s;
+	const end = s.pausedAt ?? now;
 	return {
 		...s,
+		...(isLastStep(s) ? { shortFinish: beforeHalfway(s, end) } : {}),
 		pausedAt: null,
 		phase: isLastStep(s) ? 'finished' : 'switch',
 		// finishing while paused ends it where it was paused: the pause is not part of the time
-		alertSince: s.pausedAt ?? now
+		alertSince: end
 	};
 }
 
@@ -294,6 +306,7 @@ export function finishEarly(s: ActiveSession, now: number): ActiveSession {
 	const stopped = skipStep(tick(s, now), now);
 	return {
 		...stopped,
+		shortFinish: stopped.shortFinish ?? beforeHalfway(stopped, alertStart(stopped)),
 		phase: 'finished',
 		steps: s.steps.slice(0, s.stepIndex + 1),
 		finishScreenAt: now

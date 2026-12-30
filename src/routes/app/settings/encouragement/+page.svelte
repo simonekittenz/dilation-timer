@@ -79,6 +79,14 @@
 				<span class="label small">When a session is finished</span>
 				<textarea rows="5" bind:value={messageText.done}></textarea>
 			</label>
+			<label class="stack">
+				<span class="label small">When I stop before halfway</span>
+				<textarea rows="3" bind:value={messageText.early}></textarea>
+			</label>
+			<label class="stack">
+				<span class="label small">My first minute back after a week or more away</span>
+				<textarea rows="3" bind:value={messageText.welcome}></textarea>
+			</label>
 			<div class="actions-row">
 				<button class="pill" onclick={() => form.resetMessages()}>
 					Reset messages to defaults

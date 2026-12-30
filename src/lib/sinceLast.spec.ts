@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeAgo, lastSessionEnd, sinceLastSession } from './sinceLast';
+import { backAfterBreak, describeAgo, lastSessionEnd, sinceLastSession } from './sinceLast';
 import type { LogEntry } from './types';
 
 const MIN = 60_000;
@@ -14,6 +14,12 @@ const entry = (finishedAt: number, skipped = false): LogEntry => ({
 	finishedAt,
 	skipped,
 	steps: []
+});
+
+it('welcomes someone back after a week, ignoring skips and excluding first visits', () => {
+	expect(backAfterBreak([], 10 * D)).toBe(false);
+	expect(backAfterBreak([entry(D), entry(7 * D, true)], 8 * D)).toBe(true);
+	expect(backAfterBreak([entry(D), entry(D + 1)], 8 * D)).toBe(false);
 });
 
 describe('describeAgo', () => {

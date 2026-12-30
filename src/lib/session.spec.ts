@@ -11,6 +11,7 @@ import {
 	extendSwitchWindow,
 	MIN_CHILL_MS,
 	finish,
+	finishEarly,
 	isEscalated,
 	isOverrun,
 	isPaused,
@@ -32,6 +33,20 @@ const steps = [
 ];
 
 describe('session', () => {
+	it('counts the full plan even if Stop cuts off later steps or a pause lasts for hours', () => {
+		const s = startSession(steps, 'morning', '2026-01-01', 0, 'x');
+		expect(finishEarly(pause(s, 55_000), 9_000_000).shortFinish).toBe(true);
+		expect(finishEarly(tick(s, 60_000), 300_000).shortFinish).toBe(true);
+	});
+
+	it('Finish now excludes swap time and uses the usual celebration at exactly halfway', () => {
+		const s = startSession(steps, 'morning', '2026-01-01', 0, 'x');
+		const last = confirmSwitch(tick(s, 60_000), 180_000);
+		expect(skipStep(last, 209_999).shortFinish).toBe(true);
+		expect(skipStep(last, 210_000).shortFinish).toBe(false);
+		expect(finishEarly(last, 210_000).shortFinish).toBe(false);
+	});
+
 	it('waits for the user before starting the next step', () => {
 		let s = startSession(steps, 'morning', '2026-01-01', 0, 'x');
 		s = tick(s, 59_000);

@@ -4,7 +4,16 @@ import { defaultSettings } from './defaults';
 import { DILATOR_SETS, placeBySize, withSet } from './dilatorSets';
 import { resolveSteps } from './dilators';
 import { phaseForDay } from './schedule';
-import { alertStart, confirmSwitch, finish, newSession, pause, ready, tick } from './session';
+import {
+	alertStart,
+	confirmSwitch,
+	finish,
+	finishEarly,
+	newSession,
+	pause,
+	ready,
+	tick
+} from './session';
 import { STORAGE_KEYS } from './storageKeys';
 import type { ActiveSession, LogEntry, SessionStep, Settings, SetupStage, SlotId } from './types';
 
@@ -519,6 +528,20 @@ export const SCENARIOS: readonly Scenario[] = [
 		session: morning(endOfStep(1) + 100_000, 1),
 		extra: (state) => {
 			state.settings = { ...state.settings, swapCountdown: false, showSwapTimer: false };
+		}
+	}),
+	scenario('timer-early', {
+		shows: 'Thank you for showing up',
+		title: 'Timer, stopped before halfway',
+		session: (steps, now, date) => finishEarly(morning(RUNNING_INTO)(steps, now, date), now)
+	}),
+	scenario('timer-return', {
+		shows: 'Welcome back',
+		title: 'Timer, first minute back after a break',
+		session: morning(READY_MS + 10_000),
+		extra: (state, now) => {
+			state.log = [completed(state.settings, now, 9, 'morning', 8)];
+			state.settings.messages.welcome = ['Welcome back ♡ Let’s take it slow.'];
 		}
 	}),
 	scenario('timer-finished', {

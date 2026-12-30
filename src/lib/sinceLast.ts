@@ -14,6 +14,11 @@ export function lastSessionEnd(log: readonly LogEntry[]): number | null {
 	return last;
 }
 
+export function backAfterBreak(log: readonly LogEntry[], startedAt: number): boolean {
+	const last = lastSessionEnd(log);
+	return last !== null && startedAt - last >= 7 * DAY;
+}
+
 /** "just now", "12 min ago", "3 h 20 min ago", "1 day 4 h ago", "9 days ago". */
 export function describeAgo(ms: number): string {
 	if (ms < MINUTE) return 'just now';
