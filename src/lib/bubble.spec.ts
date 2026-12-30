@@ -16,7 +16,8 @@ describe('the encouragement under the timer', () => {
 	it('swaps messages with a quiet fade only: no movement, and the pill itself stays put', () => {
 		expect(bubble).toContain('{#key text}');
 		expect(bubble).toMatch(/in:fade\|global/);
-		expect(bubble).toMatch(/out:fade\|global/);
+		// Only fading between messages: a global outro keeps the running timer beside the switch screen.
+		expect(bubble).toMatch(/out:fade\|local/);
 		expect(bubble).not.toMatch(/fly|scale|slide|transform/);
 		// the pill is outside the keyed part, so it is never rebuilt or resized by a new message
 		expect(bubble.indexOf('<p class="bubble"')).toBeLessThan(bubble.indexOf('{#key text}'));

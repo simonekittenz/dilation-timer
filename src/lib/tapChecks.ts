@@ -233,7 +233,8 @@ export const TAP_CHECKS: readonly TapCheck[] = [
 		name: 'skip to the next dilator',
 		scenario: 'timer-running',
 		taps: ['Next dilator'],
-		shows: 'Time to switch'
+		shows: 'Time to switch',
+		gone: 'Next dilator'
 	},
 	{
 		name: 'the switch screen says how much wider the next dilator is',

@@ -15,7 +15,7 @@
 			<span
 				class="line"
 				in:fade|global={{ duration: 700, delay: 350 }}
-				out:fade|global={{ duration: 450 }}
+				out:fade|local={{ duration: 450 }}
 			>
 				{text}
 			</span>

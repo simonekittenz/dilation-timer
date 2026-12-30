@@ -870,6 +870,7 @@ class Store {
 
 	/** End this dilator's timer now and move on to the switch prompt. */
 	skipStep() {
+		if (this.active?.phase !== 'running') return;
 		this.endStep(skipStep);
 	}
 
@@ -878,13 +879,11 @@ class Store {
 		this.endStep(finishEarly);
 	}
 
-	/** A button ended the timer on its own, so the way to the end screen gets the short sound, not the whole fanfare. */
+	/** A tap gets one short cue whether it takes us to the switch or the finish screen. */
 	private endStep(action: typeof skipStep) {
 		this.change(action);
-		if (this.active?.phase === 'finished') {
-			cueSwitched();
-			void keepAwake(false);
-		}
+		cueSwitched();
+		if (this.active?.phase === 'finished') void keepAwake(false);
 	}
 
 	cancel() {
