@@ -184,6 +184,23 @@ export const CELEBRATE_MS = Math.round(
 	((CELEBRATE_TIMES - 1) * FANFARE_GAP + FANFARE_LENGTH + 1) * 1000
 );
 
+/** How long the fanfare takes to fade away when the finish button is pressed. */
+export const CELEBRATION_FADE_MS = 350;
+
+/** The Web Audio fanfare that is playing, so it can be turned down; null when it is not (or the app's file plays it). */
+let celebration: GainNode | null = null;
+/** True from the start of a fanfare until it is faded out (a fanfare that played to its end leaves it set; fading it is harmless). */
+let celebrating = false;
+
+function webCelebrate(times: number) {
+	const context = ctx;
+	if (!context || !bus || !ready()) return;
+	const own = context.createGain();
+	own.connect(bus);
+	celebration = own;
+	playScore(context, own, fanfareScore(times), context.currentTime);
+}
+
 /** Happy fanfare for the end of a session, played three times. */
 export function celebrate(times = CELEBRATE_TIMES) {
 	const unit = [150, 80, 150, 80, 400, FANFARE_GAP * 1000 - 860];
@@ -192,10 +209,27 @@ export function celebrate(times = CELEBRATE_TIMES) {
 			.flat()
 			.slice(0, -1)
 	);
-	const web = () => webPlay(fanfareScore(times));
+	celebrating = true;
 	// the bundled fanfare file is the standard three plays
-	if (times === CELEBRATE_TIMES) sound('fanfare', web);
-	else web();
+	if (times === CELEBRATE_TIMES) sound('fanfare', () => webCelebrate(times));
+	else webCelebrate(times);
+}
+
+/**
+ * The finish button was pressed while the fanfare is still going: turn it down quickly instead of letting it play on
+ * (or cutting it off). Nothing happens when no fanfare was started.
+ */
+export function fadeOutCelebration() {
+	if (!celebrating) return;
+	celebrating = false;
+	if (nativeAudioAvailable()) void stopNative(CELEBRATION_FADE_MS);
+	if (ctx && celebration) {
+		const level = celebration.gain;
+		const now = ctx.currentTime;
+		level.setValueAtTime(1, now);
+		level.linearRampToValueAtTime(0, now + CELEBRATION_FADE_MS / 1000);
+	}
+	celebration = null;
 }
 
 /** Pressing "Start session": a little rising sparkle. */

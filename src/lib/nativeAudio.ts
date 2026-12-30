@@ -20,7 +20,8 @@ export interface AudioDuckingPlugin {
 	loop(
 		options: PackOptions & { sound: SoundName; volume: number; intervalMs: number }
 	): Promise<void>;
-	stop(): Promise<void>;
+	/** Silences what is playing, at once, or with `fadeMs` by turning it down to nothing first. */
+	stop(options?: { fadeMs?: number }): Promise<void>;
 	/** iPhone only: keeps the screen from locking itself while a session runs. */
 	keepAwake(options: { on: boolean }): Promise<void>;
 }
@@ -108,7 +109,8 @@ export const loopNative = (
 	pack?: SoundPackId
 ) => call((p) => p.loop({ sound, volume, intervalMs, ...packOptions(sound, pack) }));
 
-export const stopNative = () => call((p) => p.stop());
+export const stopNative = (fadeMs?: number) =>
+	call((p) => (fadeMs ? p.stop({ fadeMs }) : p.stop()));
 
 /**
  * Keeps the screen on through the iPhone app's own plugin. The web view's wake lock only exists on newer

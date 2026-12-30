@@ -98,13 +98,24 @@ public class AudioDuckingPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    /// Silences the sound at once, or with `fadeMs` turns it down to nothing first (the fanfare, when the finish button is pressed).
     @objc func stop(_ call: CAPPluginCall) {
         stopEverythingAskedSoFar() // at once, before this waits its turn on the audio queue
+        let fade = Double(min(2000, max(0, call.getInt("fadeMs") ?? 0))) / 1000.0
         audioQueue.async {
             self.cancelLoop()
-            self.player?.stop()
-            self.player = nil
-            self.releaseAudioIfIdle()
+            guard fade > 0, let fading = self.player, fading.isPlaying else {
+                self.player?.stop()
+                self.player = nil
+                self.releaseAudioIfIdle()
+                return call.resolve()
+            }
+            fading.setVolume(0, fadeDuration: fade)
+            self.audioQueue.asyncAfter(deadline: .now() + fade + 0.05) {
+                fading.stop()
+                if self.player === fading { self.player = nil }
+                self.releaseAudioIfIdle() // does nothing if a newer sound has started since
+            }
             call.resolve()
         }
     }

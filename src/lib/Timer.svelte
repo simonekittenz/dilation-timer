@@ -153,7 +153,8 @@
 	const canAutoClose = $derived(
 		s.phase === 'finished' && conquered.length === 0 && !asked && !overviewOpen
 	);
-	const finishNow = () => store.acknowledgeFinish(hasAnswers(answers) ? answers : undefined);
+	const finishNow = (tapped = false) =>
+		store.acknowledgeFinish(hasAnswers(answers) ? answers : undefined, tapped);
 
 	$effect(() => {
 		if (!canAutoClose) {
@@ -179,7 +180,7 @@
 	});
 
 	function moreStatistics() {
-		finishNow();
+		finishNow(true);
 		void goto('/app/history/stats');
 	}
 
@@ -670,7 +671,7 @@
 				data-testid="yay"
 				data-closing={autoClosing ? 'true' : undefined}
 				style:--auto-close="{AUTO_CLOSE_MS}ms"
-				onclick={finishNow}
+				onclick={() => finishNow(true)}
 			>
 				{#if autoClosing}{#key autoRun}<span class="fill" aria-hidden="true"></span>{/key}{/if}
 				<span class="words">Yay! ♡</span>

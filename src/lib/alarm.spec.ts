@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { at } from './arrays';
 
 const starts: { freq: number; t: number }[] = [];
-const gains: { gain: { value: number } }[] = [];
+const gains: {
+	gain: { value: number; linearRampToValueAtTime: (v: number, t: number) => void };
+}[] = [];
 
 class FakeAudioContext {
 	state = 'running';
@@ -106,6 +108,25 @@ describe('finish celebration', () => {
 		const lastNoteStart = Math.max(...starts.map((s) => s.t)) - 10; // context time started at 10
 		// the final note lasts at most ~0.6s
 		expect(CELEBRATE_MS / 1000).toBeGreaterThan(lastNoteStart + 0.6);
+	});
+
+	it('turns a fanfare that is still playing down to nothing, quickly, when asked', async () => {
+		const { unlock, celebrate, fadeOutCelebration, CELEBRATION_FADE_MS } = await import('./alarm');
+		unlock();
+		celebrate();
+		const fanfare = at(gains, 1); // after the master volume, before the notes' own gains
+		const ramp = vi.spyOn(fanfare.gain, 'linearRampToValueAtTime');
+		fadeOutCelebration();
+		expect(ramp).toHaveBeenCalledExactlyOnceWith(0, 10 + CELEBRATION_FADE_MS / 1000);
+		fadeOutCelebration();
+		expect(ramp).toHaveBeenCalledTimes(1); // already fading
+	});
+
+	it('has nothing to fade when no fanfare was started', async () => {
+		const { unlock, fadeOutCelebration } = await import('./alarm');
+		unlock();
+		fadeOutCelebration();
+		expect(gains).toHaveLength(1); // only the master volume
 	});
 });
 

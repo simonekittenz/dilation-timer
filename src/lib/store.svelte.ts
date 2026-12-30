@@ -4,6 +4,7 @@ import {
 	cueGo,
 	cueStart,
 	cueSwitched,
+	fadeOutCelebration,
 	keepAwake,
 	ping,
 	setAppActive,
@@ -113,6 +114,7 @@ import {
 	beginCustomSession,
 	beginSession,
 	confirmStep,
+	fanfarePlaying,
 	fileSession,
 	restoreBlockedBy,
 	skippedEntry,
@@ -724,9 +726,14 @@ class Store {
 		else stopAlarm();
 	}
 
+	/** When the fanfare for the end of the session began, while the end screen is up. */
+	private celebratedAt: number | null = null;
+
 	private playCue(cue: StepCue | null) {
-		if (cue === 'celebrate') celebrate();
-		else if (cue === 'chime') chime();
+		if (cue === 'celebrate') {
+			this.celebratedAt = this.now;
+			celebrate();
+		} else if (cue === 'chime') chime();
 		else if (cue === 'ping') {
 			this.cueUntil = this.now + CUE_MS;
 			ping();
@@ -744,9 +751,18 @@ class Store {
 		);
 	}
 
-	/** The end screen's "Yay" button: files the session away and clears the screen. */
-	acknowledgeFinish(answers?: Answers) {
-		if (this.active?.phase === 'finished') this.complete(answers);
+	/**
+	 * The end screen's "Yay" button: files the session away and clears the screen. When it was tapped, a fanfare that is
+	 * still playing fades into the short "I switched" sound.
+	 */
+	acknowledgeFinish(answers?: Answers, tapped = false) {
+		if (this.active?.phase !== 'finished') return;
+		if (tapped) {
+			if (fanfarePlaying(this.celebratedAt, Date.now())) fadeOutCelebration();
+			cueSwitched();
+		}
+		this.celebratedAt = null;
+		this.complete(answers);
 	}
 
 	/** The last dilator is done: log the session (ending when the timer ended) and clear it. */
@@ -862,10 +878,11 @@ class Store {
 		this.endStep(finishEarly);
 	}
 
+	/** A button ended the timer on its own, so the way to the end screen gets the short sound, not the whole fanfare. */
 	private endStep(action: typeof skipStep) {
 		this.change(action);
 		if (this.active?.phase === 'finished') {
-			celebrate();
+			cueSwitched();
 			void keepAwake(false);
 		}
 	}

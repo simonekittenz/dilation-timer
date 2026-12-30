@@ -8,6 +8,7 @@ import {
 	beginSession,
 	confirmStep,
 	fileSession,
+	fanfarePlaying,
 	FINISH_SCREEN_MS,
 	restoreBlockedBy,
 	skippedEntry,
@@ -82,6 +83,12 @@ describe('each quarter of a second, for a session that is running', () => {
 		expect(plan.cue).toBe('celebrate');
 		expect(plan.releaseScreen).toBe(true);
 		expect(plan.alarm).toBeNull();
+	});
+
+	it('knows the fanfare is playing from when it began until its last note is over', () => {
+		expect(fanfarePlaying(null, T0)).toBe(false);
+		expect(fanfarePlaying(T0, T0 + 5 * SEC)).toBe(true);
+		expect(fanfarePlaying(T0, T0 + 7 * SEC)).toBe(false); // 2 gaps of 2.3s, then 2s
 	});
 
 	it('stays quiet about something that happened while the app was asleep', () => {

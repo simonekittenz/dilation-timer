@@ -9,6 +9,7 @@ import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -37,6 +38,7 @@ public class AudioDuckingPlugin extends Plugin {
     private final AudioManager.OnAudioFocusChangeListener focusListener = change -> {};
 
     private MediaPlayer player;
+    private float playerVolume = 1f;
     private AudioFocusRequest focusRequest; // Android 8+
     private boolean hasFocus = false;
     private Runnable loopTask;
@@ -110,12 +112,18 @@ public class AudioDuckingPlugin extends Plugin {
         });
     }
 
+    /** Silences the sound at once, or with fadeMs turns it down to nothing first (the fanfare, when the finish button is pressed). */
     @PluginMethod
     public void stop(PluginCall call) {
+        final int fadeMs = Math.min(2000, Math.max(0, call.getInt("fadeMs", 0)));
         main.post(() -> {
             cancelLoop();
-            releasePlayer();
-            abandonFocus();
+            if (fadeMs > 0 && player != null) {
+                fadeOut(fadeMs);
+            } else {
+                releasePlayer();
+                abandonFocus();
+            }
             call.resolve();
         });
     }
@@ -148,6 +156,7 @@ public class AudioDuckingPlugin extends Plugin {
             }
             next.setAudioAttributes(attributes);
             next.setVolume(volume, volume);
+            playerVolume = volume;
             next.setOnCompletionListener(mp -> {
                 mp.release();
                 if (player == mp) player = null;
@@ -206,6 +215,31 @@ public class AudioDuckingPlugin extends Plugin {
             main.removeCallbacks(loopTask);
             loopTask = null;
         }
+    }
+
+    /** Turns the playing sound down to nothing over fadeMs, then lets it go. A newer sound taking over ends the fade. */
+    private void fadeOut(final int fadeMs) {
+        final MediaPlayer fading = player;
+        final float from = playerVolume;
+        final long began = SystemClock.uptimeMillis();
+        main.post(new Runnable() {
+            @Override
+            public void run() {
+                if (player != fading) return; // it ended, or another sound replaced it
+                float left = 1f - Math.min(1f, (SystemClock.uptimeMillis() - began) / (float) fadeMs);
+                try {
+                    fading.setVolume(from * left, from * left);
+                } catch (IllegalStateException ignored) {
+                    left = 0f;
+                }
+                if (left > 0f) {
+                    main.postDelayed(this, 30);
+                    return;
+                }
+                releasePlayer();
+                abandonFocus();
+            }
+        });
     }
 
     private void releasePlayer() {

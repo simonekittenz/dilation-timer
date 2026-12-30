@@ -103,6 +103,19 @@ describe('alarm inside the iOS/Android app (native plugin)', () => {
 		expect(contexts).toBe(0);
 	});
 
+	it('fades the fanfare out through the plugin, only while it is still playing', async () => {
+		const plugin = fakePlugin();
+		const { alarm } = await load(plugin);
+		alarm.fadeOutCelebration();
+		await settle();
+		expect(plugin.stop).not.toHaveBeenCalled(); // no fanfare yet
+		alarm.celebrate();
+		alarm.fadeOutCelebration();
+		alarm.fadeOutCelebration();
+		await settle();
+		expect(plugin.stop.mock.calls).toEqual([[{ fadeMs: alarm.CELEBRATION_FADE_MS }]]);
+	});
+
 	it('tests the switch and reminder at the chosen volume, unless setup has moved on', async () => {
 		const plugin = fakePlugin();
 		const { alarm } = await load(plugin);

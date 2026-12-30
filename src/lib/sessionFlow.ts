@@ -1,4 +1,5 @@
 import { resolveSteps } from './dilators';
+import { CELEBRATE_TIMES, FANFARE_GAP, FANFARE_LENGTH } from './sounds';
 import {
 	alertStart,
 	confirmSwitch,
@@ -79,6 +80,11 @@ export function stepSession(s: ActiveSession, now: number, windowMs: number): St
 		alarm: filed ? null : alarmFor(next, now, windowMs)
 	};
 }
+
+/** True while the fanfare that began at `startedAt` (or null: none did) is still playing, so there is something to fade. */
+export const fanfarePlaying = (startedAt: number | null, now: number): boolean =>
+	startedAt !== null &&
+	now - startedAt < ((CELEBRATE_TIMES - 1) * FANFARE_GAP + FANFARE_LENGTH) * 1000;
 
 /** "Go!" or "I switched": the next timer starts. `cue` is the sound for it (after the alarm has been silenced). */
 export function confirmStep(
