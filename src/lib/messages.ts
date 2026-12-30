@@ -13,9 +13,9 @@ export const DEFAULT_MESSAGES: Messages = {
 		'Deep breath in… and out… 🫧'
 	],
 	welcome: [
-		'Welcome back ♡ Let’s take it slow.',
+		`Welcome back ♡ It's good to see you again!`,
 		'I’m so glad you’re here again ♡',
-		'It’s lovely to see you again 🌸'
+		`Yay, you're back again! 🌸`
 	],
 	early: [
 		'Let’s leave it at this for now ♡',

@@ -541,7 +541,7 @@ export const SCENARIOS: readonly Scenario[] = [
 		session: morning(READY_MS + 10_000),
 		extra: (state, now) => {
 			state.log = [completed(state.settings, now, 9, 'morning', 8)];
-			state.settings.messages.welcome = ['Welcome back ♡ Let’s take it slow.'];
+			state.settings.messages.welcome = [`Welcome back ♡ It's good to see you again!`];
 		}
 	}),
 	scenario('timer-finished', {
