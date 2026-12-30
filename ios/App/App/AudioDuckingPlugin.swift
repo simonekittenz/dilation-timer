@@ -146,13 +146,15 @@ public class AudioDuckingPlugin: CAPPlugin, CAPBridgedPlugin {
             return nil
         }
         var url = builtIn
+        var volume = Float(min(1.0, max(0.0, call.getDouble("volume") ?? 1.0)))
         if let pack = call.getString("pack"), let packSound = call.getString("packSound"),
            pack.range(of: simple, options: .regularExpression) != nil,
            packSound.range(of: simple, options: .regularExpression) != nil,
            let inPack = Bundle.main.url(forResource: packSound, withExtension: "caf", subdirectory: "public/packs/\(pack)") {
             url = inPack
+            // Match the roughly 2 dB reduction already rendered into the built-in fanfare.
+            if name == "fanfare" { volume *= 0.8 }
         }
-        let volume = Float(min(1.0, max(0.0, call.getDouble("volume") ?? 1.0)))
         return Request(url: url, volume: volume)
     }
 

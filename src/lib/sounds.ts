@@ -72,14 +72,16 @@ export function nudgeScore(): Note[] {
 
 /** Happy fanfare for the end of a session, played three times by default. */
 export function fanfareScore(times = CELEBRATE_TIMES): Note[] {
+	// About 2 dB softer than the original 0.9 after the limiter.
+	const gain = 0.3;
 	const notes: Note[] = [];
 	for (let i = 0; i < times; i++) {
 		const t = i * FANFARE_GAP;
 		[NOTES.C5, NOTES.E5, NOTES.G5, NOTES.C6].forEach((freq, k) =>
-			notes.push({ freq, at: t + k * 0.18, length: k === 3 ? 0.5 : 0.25, gain: 0.9 })
+			notes.push({ freq, at: t + k * 0.18, length: k === 3 ? 0.5 : 0.25, gain })
 		);
 		[NOTES.E5, NOTES.G5, NOTES.C6].forEach((freq, k) =>
-			notes.push({ freq, at: t + 1.0 + k * 0.2, length: k === 2 ? 0.7 : 0.3, gain: 0.9 })
+			notes.push({ freq, at: t + 1.0 + k * 0.2, length: k === 2 ? 0.7 : 0.3, gain })
 		);
 	}
 	return notes;
